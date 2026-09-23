@@ -1,6 +1,6 @@
 # Workflows
 
-Results 실험(`docs/results-experiment-plan.md`)에서 쓰는 워크플로만 둡니다. JSON은 레지스트리의
+Results 실험(`docs/results-experiment-plan.md`)에서 쓰는 워크플로만 둡니다. 각 워크플로는 UI 형식(`*.json`)과 서버 제출용 API 형식(`*.api.json`)으로 생성됩니다. JSON은 레지스트리의
 실제 노드 시그니처를 읽어 생성하므로, 노드를 바꿨으면 JSON을 손으로 고치지 말고 다시 생성하세요.
 생성 시 필수 입력 누락, 위젯 수 불일치, 끊어진 링크, 포트 자료형 불일치를 검사합니다.
 
@@ -11,6 +11,7 @@ python engine/scripts/generate_case_study_workflows.py
 | 파일 | 용도 | 상태 |
 |---|---|---|
 | `paper_gse110004_methods.json` | Wu et al. 2018 (GSE110004) 공개 Methods를 축소 입력(4 run × 50,000 pair, chrI)으로 재실행. E1 분석 안정성·E2 워크플로우 재현성에 사용 | 생성·구조 검증 완료. 실행은 Linux 원 논문 버전 환경에서 진행 예정 |
+| `e3_airway_parallel.json` | GSE52778 8샘플 Salmon 정량을 `max_parallel` = 1, 2, 4, 8로 실행하는 E3 병렬 처리 평가 | 생성·구조 검증 완료. 데이터는 `data/download_case_study_data.py e3` |
 
 PNG(워크플로 내장 이미지)는 E2-c 실험에서 ComfyUI 캔버스로 내보내 추가합니다.
 

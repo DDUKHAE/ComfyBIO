@@ -1,3 +1,5 @@
+import json
+import numpy as np
 import importlib.util
 from pathlib import Path
 import pandas as pd
@@ -395,3 +397,92 @@ def test_deseq2_failure_suggests_fix_instead_of_switching_method():
     assert "No fit_type avoids this check" in hint
     with pytest.raises(ValueError, match="fit_type must be"):
         DESeq2().run("c.csv", "m.csv", fit_type='mean"); system("x')
+
+
+def test_run_per_sample_overlaps_keeps_order_and_stops_after_failure():
+    import threading
+    import time
+    from nodes.class_2.common import run_per_sample
+
+    running, peak, lock = [0], [0], threading.Lock()
+
+    def work(s):
+        with lock:
+            running[0] += 1
+            peak[0] = max(peak[0], running[0])
+        time.sleep(0.05 * (5 - s))  # later samples finish first
+        with lock:
+            running[0] -= 1
+        return s * 10
+
+    assert run_per_sample(work, range(5), max_parallel=3) == [0, 10, 20, 30, 40]
+    assert peak[0] == 3
+    assert run_per_sample(work, range(3), max_parallel=1) == [0, 10, 20]
+
+    started = []
+
+    def boom(s):
+        started.append(s)
+        if s == 0:
+            raise RuntimeError("sample 0 failed")
+        time.sleep(0.2)
+        return s
+
+    with pytest.raises(RuntimeError, match="sample 0 failed"):
+        run_per_sample(boom, range(10), max_parallel=2)
+    assert len(started) < 10  # queued samples were cancelled
+
+
+def test_salmon_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch):
+    reads = tmp_path / "reads"
+    reads.mkdir()
+    for s in ("a", "b", "c", "d"):
+        (reads / f"{s}_1.fq.gz").touch()
+        (reads / f"{s}_2.fq.gz").touch()
+    idx = tmp_path / "idx"
+    idx.mkdir()
+    import shutil
+    import nodes.class_2.salmon as salmon_mod
+    monkeypatch.setattr(salmon_mod, "resolve_tool_environment", None)
+    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/salmon")
+
+    def fake_run(argv=None, cwd=None, **kw):
+        (Path(cwd) / "quant.sf").write_text(f"Name\n{Path(cwd).name}\n")
+    monkeypatch.setattr(salmon_mod, "_run", fake_run)
+
+    seq, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "seq"))
+    par, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "par"), max_parallel=4)
+    assert [Path(p).parent.name for p in seq.split(",")] == [Path(p).parent.name for p in par.split(",")]
+    assert [Path(p).read_text() for p in par.split(",")] == [Path(p).read_text() for p in seq.split(",")]
+
+
+def test_deseq2_covariate_design_and_missing_condition(tmp_path):
+    from nodes.class_2.deseq2 import DESeq2, _find_rscript
+    if not _find_rscript():
+        pytest.skip("Rscript with DESeq2 not available")
+    rng = np.random.default_rng(3)
+    cells = ["c1", "c1", "c2", "c2", "c3", "c3", "c4", "c4"]
+    dex = ["untrt", "trt"] * 4
+    samples = [f"s{i}" for i in range(8)]
+    rows = []
+    for g in range(200):
+        base = rng.uniform(50, 500)
+        cell_eff = {c: rng.uniform(0.5, 2) for c in set(cells)}
+        fold = 4.0 if g < 10 else 1.0
+        mus = [base * cell_eff[c] * (fold if d == "trt" else 1) for c, d in zip(cells, dex)]
+        rows.append([f"G{g}"] + [int(rng.negative_binomial(10, 10 / (10 + m))) for m in mus])
+    counts = tmp_path / "counts.csv"
+    pd.DataFrame(rows, columns=["gene_id"] + samples).to_csv(counts, index=False)
+    meta = tmp_path / "meta.csv"
+    pd.DataFrame({"sample_id": samples, "cell": cells, "dex": dex}).to_csv(meta, index=False)
+
+    res_csv, _, summary, scales = DESeq2().run(str(counts), str(meta), str(tmp_path / "out"),
+                                               condition_col="dex", contrast_reference="untrt",
+                                               contrast_target="trt", covariate_cols="cell")
+    assert json.loads(summary)["design"] == "~ cell + dex"
+    res = pd.read_csv(res_csv, index_col="gene_id")
+    assert (res.loc[[f"G{g}" for g in range(10)], "log2FoldChange"] > 1).all()
+    assert len(scales.split(",")) == 8
+
+    with pytest.raises(ValueError, match="condition_col 'treatment' not in metadata"):
+        DESeq2().run(str(counts), str(meta), str(tmp_path / "out2"), condition_col="treatment")

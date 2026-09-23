@@ -109,6 +109,16 @@ results/paper_validation/reproducibility/*
 !results/paper_validation/reproducibility/*.sh
 !results/paper_validation/reproducibility/*.R
 !results/paper_validation/reproducibility/*/
+!results/paper_validation/parallel/
+results/paper_validation/parallel/*
+!results/paper_validation/parallel/*.tsv
+!results/paper_validation/parallel/*.csv
+!results/paper_validation/parallel/*.py
+!results/paper_validation/parallel/*.json
+!results/paper_validation/parallel/*.md
+!results/paper_validation/parallel/*.sh
+!results/paper_validation/parallel/*.R
+!results/paper_validation/parallel/*/
 !results/paper_validation/*.py
 !results/overhead_benchmark/
 results/overhead_benchmark/*

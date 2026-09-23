@@ -129,6 +129,8 @@ class DESeq2:
                 "alpha": ("FLOAT", {"default": 0.05, "min": 0.0, "max": 1.0, "step": 0.01}),
                 "lfc_threshold": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 10.0, "step": 0.1}),
                 "fit_type": (["parametric", "local", "mean"], {"default": "parametric"}),
+                # metadata columns adjusted for, e.g. "cell" gives design ~ cell + condition
+                "covariate_cols": ("STRING", {"default": ""}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
@@ -144,6 +146,7 @@ class DESeq2:
         alpha: float = 0.05,
         lfc_threshold: float = 0.0,
         fit_type: str = "parametric",
+        covariate_cols: str = "",
         extra_command: str = "",
         **kwargs,
     ) -> Tuple[str, str, str, str]:
@@ -197,12 +200,17 @@ class DESeq2:
 
         # 4. Validate experimental design and contrasts
         if condition_col not in meta_df.columns:
-            candidates = [c for c in meta_df.columns if c != sample_id_col]
-            if not candidates:
-                raise ValueError(f"No experimental condition column found in metadata '{meta_path}'")
-            condition_col = candidates[0]
+            raise ValueError(f"condition_col '{condition_col}' not in metadata columns {list(meta_df.columns)}")
+        covariates = [c.strip() for c in covariate_cols.split(",") if c.strip()]
+        for c in covariates:
+            if c not in meta_df.columns or c in (condition_col, sample_id_col):
+                raise ValueError(f"covariate '{c}' must be a metadata column other than the sample id and "
+                                 f"condition_col; columns: {list(meta_df.columns)}")
 
         meta_sub = meta_df[meta_df[sample_id_col].astype(str).isin(common_samples)].copy()
+        for c in covariates:
+            if meta_sub[c].isna().any():
+                raise ValueError(f"covariate '{c}' has missing values for some samples")
         conditions = [str(c) for c in meta_sub[condition_col].unique() if pd.notna(c) and str(c).strip()]
         if len(conditions) < 2:
             raise ValueError(
@@ -261,6 +269,7 @@ suppressPackageStartupMessages({{
 counts_file <- "{counts_path}"
 meta_file <- "{meta_path}"
 condition_col <- "{condition_col}"
+covariates <- c({", ".join(json.dumps(c) for c in covariates)})
 ref_level <- "{ref}"
 target_level <- "{target}"
 results_csv <- "{results_csv}"
@@ -292,7 +301,8 @@ if (!ref_level %in% levels(meta[[condition_col]])) {{
 meta[[condition_col]] <- relevel(meta[[condition_col]], ref = ref_level)
 
 # Build DESeqDataSet
-design_formula <- as.formula(paste("~", condition_col))
+for (cv in covariates) meta[[cv]] <- factor(meta[[cv]])
+design_formula <- as.formula(paste("~", paste(paste0("`", c(covariates, condition_col), "`"), collapse = " + ")))
 dds <- DESeqDataSetFromMatrix(countData = round(as.matrix(counts)), colData = meta, design = design_formula)
 
 # One fit, no silent method switching: a failure stops the node with a fix hint.
@@ -374,6 +384,7 @@ cat("DESeq2_version:", as.character(packageVersion("DESeq2")), "\\n")
             "rscript_executable": rscript_bin,
             "samples_analyzed": common_samples,
             "fit_type": fit_type,
+            "design": "~ " + " + ".join(covariates + [condition_col]),
         }
         # DESeq2 itself (not this node) replaces a failed parametric trend with a local fit; surface it.
         if "fitting a local regression instead" in proc.stderr:

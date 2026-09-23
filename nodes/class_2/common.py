@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -27,6 +28,25 @@ def record_command(out_dir, argv) -> None:
     exe = shutil.which(argv[0]) or argv[0]
     with open(Path(out_dir) / "commands.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps({"argv": argv, "executable": os.path.realpath(exe)}) + "\n")
+
+
+def run_per_sample(fn, samples, max_parallel: int = 1) -> list:
+    """fn(sample) for every sample, at most max_parallel at once; results keep input order.
+
+    Each call spends its time in an external tool process, so threads are enough. On the first
+    failure no further sample starts; samples already running finish, then the error is raised.
+    """
+    samples = list(samples)
+    if max_parallel <= 1 or len(samples) <= 1:
+        return [fn(s) for s in samples]
+    with ThreadPoolExecutor(max_workers=max_parallel) as pool:
+        futures = [pool.submit(fn, s) for s in samples]
+        for done in as_completed(futures):
+            if done.exception() is not None:
+                for f in futures:
+                    f.cancel()
+                raise done.exception()
+        return [f.result() for f in futures]
 
 
 def split_paths(value: str) -> List[Path]:

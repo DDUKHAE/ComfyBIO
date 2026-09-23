@@ -23,6 +23,7 @@ import gzip
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 import tarfile
 import urllib.request
@@ -78,6 +79,21 @@ def _check_ena():
     assert _ena("SRR5458066", 1).endswith("SRR545/006/SRR5458066/SRR5458066_1.fastq.gz")
     assert _ena("SRR12324253", 2).endswith("SRR123/053/SRR12324253/SRR12324253_2.fastq.gz")
     assert _ena("SRR1039508", 1).endswith("SRR103/008/SRR1039508/SRR1039508_1.fastq.gz")
+
+
+# GSE52778 donor/treatment per run, checked against ENA sample titles (2026-09-23).
+_AIRWAY8 = {
+    "SRR1039508": ("N61311", "untreated"), "SRR1039509": ("N61311", "dexamethasone"),
+    "SRR1039512": ("N052611", "untreated"), "SRR1039513": ("N052611", "dexamethasone"),
+    "SRR1039516": ("N080611", "untreated"), "SRR1039517": ("N080611", "dexamethasone"),
+    "SRR1039520": ("N061011", "untreated"), "SRR1039521": ("N061011", "dexamethasone"),
+}
+E3_PAIRS = 1_000_000
+E3_SEED = 100
+_E3_FILES = [
+    ("https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_19/"
+     "gencode.v19.pc_transcripts.fa.gz", "transcriptome.fasta.gz"),
+] + [(_ena(srr, m), f"{srr}_{m}.fastq.gz", "seqtk") for srr in _AIRWAY8 for m in (1, 2)]
 
 
 MANIFEST = {
@@ -169,6 +185,17 @@ MANIFEST = {
     # ---------------------------------------------------------------- CS-5
     # scVelo's pancreas endocrinogenesis E15.5 (Bastidas-Ponce et al. 2019).
     # Same file either way — the paper data *is* the test data.
+    # ---------------------------------------------------------------- E3
+    # GSE52778 airway, all 4 donors x untreated/Dex (the airway / DESeq2-vignette set).
+    # Full runs are downloaded, then seqtk-sampled with one seed per mate so pairs stay matched.
+    "e3": {
+        "dir": "airway_gse52778_e3",
+        "nfcore": _E3_FILES,
+        "paper": _E3_FILES,
+        "metadata_rows": ("sample_metadata.csv", "sample_id,cell,dex",
+                          {srr: f"{cell},{dex}" for srr, (cell, dex) in _AIRWAY8.items()}),
+        "tx2gene": "transcriptome.fasta.gz",
+    },
     "cs5": {
         "dir": "Pancreas",
         "nfcore": [("https://github.com/theislab/scvelo_notebooks/raw/master/data/Pancreas/"
@@ -207,7 +234,43 @@ def _sha256(path):
     return h.hexdigest()
 
 
+def _seqtk_sample(url, dest):
+    """Download the full run, keep E3_PAIRS reads chosen by seqtk with a fixed seed."""
+    full = dest.with_name(dest.name + ".full")
+    _fetch(url, full, 0)
+    with open(dest, "wb") as out:
+        seqtk = subprocess.Popen(["seqtk", "sample", f"-s{E3_SEED}", str(full), str(E3_PAIRS)],
+                                 stdout=subprocess.PIPE)
+        subprocess.run(["gzip", "-c"], stdin=seqtk.stdout, stdout=out, check=True)
+        if seqtk.wait() != 0:
+            raise RuntimeError(f"seqtk failed on {full}")
+    full.unlink()
+    return E3_PAIRS
+
+
+def _write_tx2gene(fasta_gz, out_dir):
+    """GENCODE headers ENST|ENSG|...|symbol|... -> tx2gene.tsv (salmon --gencode names) + gene_symbols.tsv."""
+    tx2gene, symbols = [], {}
+    with gzip.open(fasta_gz, "rt") as fh:
+        for line in fh:
+            if line.startswith(">"):
+                f = line[1:].rstrip("\n").split("|")
+                tx2gene.append(f"{f[0]}\t{f[1]}")
+                symbols[f[1]] = f[5]
+    (out_dir / "tx2gene.tsv").write_text("\n".join(tx2gene) + "\n", encoding="utf-8")
+    (out_dir / "gene_symbols.tsv").write_text(
+        "gene_id\tsymbol\n" + "".join(f"{g}\t{s}\n" for g, s in symbols.items()), encoding="utf-8")
+    print(f"    wrote tx2gene.tsv ({len(tx2gene)} transcripts), gene_symbols.tsv")
+
+
 def _write_metadata(case, out_dir, source):
+    rows = MANIFEST[case].get("metadata_rows")
+    if rows:
+        name, header, mapping = rows
+        (out_dir / name).write_text("\n".join([header] + [f"{k},{v}" for k, v in mapping.items()]) + "\n",
+                                    encoding="utf-8")
+        print(f"    wrote {name}")
+        return
     spec = MANIFEST[case].get("metadata")
     if not spec:
         return
@@ -245,7 +308,10 @@ def main():
             if dest.exists() and not args.force:
                 print(f"    skip {name} (exists)")
                 continue
-            reads = _fetch(url, dest, args.max_reads if mode == "fastq" else 0)
+            if mode == "seqtk":
+                reads = _seqtk_sample(url, dest)
+            else:
+                reads = _fetch(url, dest, args.max_reads if mode == "fastq" else 0)
             size = dest.stat().st_size
             digest = _sha256(dest)
             lock[str(dest.relative_to(DATA_DIR))] = {"url": url, "sha256": digest, "bytes": size}
@@ -265,6 +331,8 @@ def main():
                     kids[0].rmdir()
                 print(f"    extracted -> {target.name}/")
         _write_metadata(case, out_dir, args.source)
+        if entry.get("tx2gene"):
+            _write_tx2gene(out_dir / entry["tx2gene"], out_dir)
 
     LOCK.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"\n[OK] recorded {len(lock)} files in data/{LOCK.name}")

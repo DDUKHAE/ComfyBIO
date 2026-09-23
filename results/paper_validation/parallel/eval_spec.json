@@ -1,0 +1,23 @@
+{
+  "experiment": "E3 parallel sample processing (ComfyBIOWMS SalmonQuantReads max_parallel)",
+  "registered": "2026-09-23",
+  "registration_note": "Fixed before any E3 run. Changing a value after a run must be reported with the reason next to the result.",
+  "workflow": "workflows/e3_airway_parallel.api.json",
+  "inputs": "data/airway_gse52778_e3 (8 GSE52778 runs, seqtk -s100, 1,000,000 pairs each); sha256 in data/manifest.lock.json",
+  "design": {
+    "max_parallel": [1, 2, 4, 8],
+    "threads_per_sample": 2,
+    "repeats": 3,
+    "baseline": "max_parallel=1 repeat 1; max_parallel=1 repeats 2-3 measure run-to-run variation without parallelism"
+  },
+  "tolerances": {
+    "salmon_numreads": {"rule": "allclose", "rtol": 1e-5, "atol": 5e-5},
+    "salmon_tpm": {"rule": "allclose", "rtol": 1e-5, "atol": 5e-5},
+    "gene_counts": {"rule": "allclose", "rtol": 1e-5, "atol": 1e-4},
+    "deseq2_log2FoldChange": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4},
+    "deseq2_pvalue": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4},
+    "deseq2_padj": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4}
+  },
+  "timing": "Wall time, mean CPU %, peak RSS of the ComfyUI process tree are reported descriptively; no pass threshold.",
+  "na_rule": "NA in both runs counts as a match; NA in one run only is a mismatch."
+}

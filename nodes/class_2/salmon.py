@@ -27,6 +27,11 @@ except Exception:
 
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from bioflow.runtime.command_runner import BioCommandRunner, resolve_tool_environment, validate_extra_command_conflicts
     from bioflow.runtime.artifacts import compute_input_fingerprint, get_run_output_dir
 except Exception:
@@ -226,6 +231,8 @@ class SalmonQuantReads:
                 "gc_bias": ("BOOLEAN", {"default": True}),
                 "seq_bias": ("BOOLEAN", {"default": True}),
                 "threads": ("INT", {"default": 4, "min": 1, "max": 256}),
+                # samples quantified at once; total CPU use is max_parallel x threads
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
@@ -241,6 +248,7 @@ class SalmonQuantReads:
         gc_bias: bool = True,
         seq_bias: bool = True,
         threads: int = 4,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         idx_dir = _dir(salmon_index_dir, "Salmon Index Directory")
@@ -262,14 +270,13 @@ class SalmonQuantReads:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(reads_fwd.strip()).is_file()
-        quant_files = []
-
         managed_flags = {
             "-i", "-l", "-o", "-p", "-1", "-2", "-r",
             "--validateMappings", "--gcBias", "--seqBias"
         }
 
-        for sample_id, fwd_path, rev_path in samples:
+        def quant_one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
 
@@ -317,7 +324,9 @@ class SalmonQuantReads:
             if not quant_file.is_file() or quant_file.stat().st_size == 0:
                 raise RuntimeError(f"Salmon failed to produce quant.sf for {sample_id} in {sample_out}")
 
-            quant_files.append(str(quant_file))
+            return str(quant_file)
+
+        quant_files = run_per_sample(quant_one, samples, max_parallel)
 
         if is_single:
             return quant_files[0], str(base_out)

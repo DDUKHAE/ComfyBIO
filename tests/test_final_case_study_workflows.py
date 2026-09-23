@@ -26,7 +26,7 @@ def _widget(node_type, graph_node, name):
 
 def test_committed_workflows_match_generator():
     mod = load_module()
-    assert [w[0] for w in mod.WORKFLOWS] == ["paper_gse110004_methods"]
+    assert [w[0] for w in mod.WORKFLOWS] == ["paper_gse110004_methods", "e3_airway_parallel"]
     for name, steps, title, benchmark in mod.WORKFLOWS:
         graph = mod.build(steps, title, benchmark)
         mod.validate(graph)

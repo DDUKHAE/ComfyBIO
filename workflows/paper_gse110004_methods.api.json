@@ -116,6 +116,7 @@
       "alpha": 0.01,
       "lfc_threshold": 0.0,
       "fit_type": "parametric",
+      "covariate_cols": "",
       "extra_command": ""
     },
     "_meta": {

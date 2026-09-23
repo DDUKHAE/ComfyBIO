@@ -1,0 +1,96 @@
+{
+  "1": {
+    "class_type": "SalmonIndex",
+    "inputs": {
+      "transcripts_fasta": "data/airway_gse52778_e3/transcriptome.fasta.gz",
+      "decoys_file": "",
+      "kmer_len": 31,
+      "threads": 4,
+      "extra_command": "--gencode"
+    },
+    "_meta": {
+      "title": "Salmon index (GENCODE v19 protein coding)"
+    }
+  },
+  "2": {
+    "class_type": "SalmonQuantReads",
+    "inputs": {
+      "salmon_index_dir": [
+        "1",
+        0
+      ],
+      "reads_fwd": "data/airway_gse52778_e3/SRR1039508_1.fastq.gz,data/airway_gse52778_e3/SRR1039509_1.fastq.gz,data/airway_gse52778_e3/SRR1039512_1.fastq.gz,data/airway_gse52778_e3/SRR1039513_1.fastq.gz,data/airway_gse52778_e3/SRR1039516_1.fastq.gz,data/airway_gse52778_e3/SRR1039517_1.fastq.gz,data/airway_gse52778_e3/SRR1039520_1.fastq.gz,data/airway_gse52778_e3/SRR1039521_1.fastq.gz",
+      "reads_rev": "data/airway_gse52778_e3/SRR1039508_2.fastq.gz,data/airway_gse52778_e3/SRR1039509_2.fastq.gz,data/airway_gse52778_e3/SRR1039512_2.fastq.gz,data/airway_gse52778_e3/SRR1039513_2.fastq.gz,data/airway_gse52778_e3/SRR1039516_2.fastq.gz,data/airway_gse52778_e3/SRR1039517_2.fastq.gz,data/airway_gse52778_e3/SRR1039520_2.fastq.gz,data/airway_gse52778_e3/SRR1039521_2.fastq.gz",
+      "strandedness": "unstranded",
+      "validate_mappings": true,
+      "gc_bias": true,
+      "seq_bias": true,
+      "threads": 2,
+      "max_parallel": 1,
+      "extra_command": ""
+    },
+    "_meta": {
+      "title": "Salmon quant, 8 samples (max_parallel set per run)"
+    }
+  },
+  "3": {
+    "class_type": "Tximport",
+    "inputs": {
+      "quant_files": [
+        "2",
+        0
+      ],
+      "tx2gene_tsv": "data/airway_gse52778_e3/tx2gene.tsv",
+      "sample_names": "",
+      "counts_from_abundance": "lengthScaledTPM"
+    },
+    "_meta": {
+      "title": "tximport gene matrix"
+    }
+  },
+  "4": {
+    "class_type": "DESeq2",
+    "inputs": {
+      "count_matrix_csv": [
+        "3",
+        0
+      ],
+      "sample_metadata_csv": "data/airway_gse52778_e3/sample_metadata.csv",
+      "condition_col": "dex",
+      "contrast_reference": "untreated",
+      "contrast_target": "dexamethasone",
+      "alpha": 0.05,
+      "lfc_threshold": 0.0,
+      "fit_type": "parametric",
+      "covariate_cols": "cell",
+      "extra_command": ""
+    },
+    "_meta": {
+      "title": "DESeq2 ~ cell + dex"
+    }
+  },
+  "5": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "4",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "DESeq2 DEG summary"
+    }
+  },
+  "6": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Gene count matrix"
+    }
+  }
+}

@@ -224,6 +224,31 @@ PAPER_GSE110004 = [
     {"id": 17, "type": PREVIEW_ANY, "title": "Antisense bigWig", "i": {"source": (10, "bigwig_file")}},
 ]
 
+# --------------------------------------------------------------------------
+# E3: the same Salmon quantification over 8 airway samples, run with max_parallel = 1, 2, 4, 8.
+# max_parallel is overridden at submit time (submit_prompt.py --set 2.max_parallel=N).
+# --------------------------------------------------------------------------
+E3_DIR = "data/airway_gse52778_e3"
+E3_RUNS = ["SRR1039508", "SRR1039509", "SRR1039512", "SRR1039513",
+           "SRR1039516", "SRR1039517", "SRR1039520", "SRR1039521"]
+E3_AIRWAY_PARALLEL = [
+    {"id": 1, "type": "SalmonIndex", "title": "Salmon index (GENCODE v19 protein coding)",
+     "w": {"transcripts_fasta": f"{E3_DIR}/transcriptome.fasta.gz", "extra_command": "--gencode"}},
+    {"id": 2, "type": "SalmonQuantReads", "title": "Salmon quant, 8 samples (max_parallel set per run)",
+     "w": {"reads_fwd": ",".join(f"{E3_DIR}/{r}_1.fastq.gz" for r in E3_RUNS),
+           "reads_rev": ",".join(f"{E3_DIR}/{r}_2.fastq.gz" for r in E3_RUNS),
+           "strandedness": "unstranded", "threads": 2, "max_parallel": 1},
+     "i": {"salmon_index_dir": (1, "salmon_index_dir")}},
+    {"id": 3, "type": "Tximport", "title": "tximport gene matrix",
+     "w": {"tx2gene_tsv": f"{E3_DIR}/tx2gene.tsv"}, "i": {"quant_files": (2, "quant_sf")}},
+    {"id": 4, "type": "DESeq2", "title": "DESeq2 ~ cell + dex",
+     "w": {"sample_metadata_csv": f"{E3_DIR}/sample_metadata.csv", "condition_col": "dex",
+           "contrast_reference": "untreated", "contrast_target": "dexamethasone", "covariate_cols": "cell"},
+     "i": {"count_matrix_csv": (3, "gene_counts_tsv")}},
+    {"id": 5, "type": PREVIEW_ANY, "title": "DESeq2 DEG summary", "i": {"source": (4, "deg_summary_json")}},
+    {"id": 6, "type": PREVIEW_ANY, "title": "Gene count matrix", "i": {"source": (3, "gene_counts_tsv")}},
+]
+
 WORKFLOWS = [
     (
         "paper_gse110004_methods",
@@ -248,6 +273,22 @@ WORKFLOWS = [
                 "DESeq2 1.12.3 is not on bioconda; 1.12.4 is the closest build.",
             ],
             "limitation": "Reduced input reruns the published Methods; it does not reproduce the paper's genome-wide results.",
+        },
+    ),
+    (
+        "e3_airway_parallel",
+        E3_AIRWAY_PARALLEL,
+        "E3 parallel sample processing: GSE52778 airway, 8 samples",
+        {
+            "case_id": "E3",
+            "claim_level": "parallel_execution",
+            "paper": "Himes et al. 2014 PLoS ONE (GSE52778)",
+            "runs": E3_RUNS,
+            "read_pairs_per_run": 1000000,
+            "subsampling": "seqtk sample -s100, full ENA runs (data/download_case_study_data.py e3)",
+            "design": "~ cell + dex",
+            "vary": "node 2 max_parallel in {1, 2, 4, 8}; threads per sample fixed at 2",
+            "limitation": "Parallelism is per sample inside one batch node, not across nodes or hosts.",
         },
     ),
 ]

@@ -113,8 +113,6 @@ def compute_input_fingerprint(*args: Any, **kwargs: Any) -> str:
                             # Recursively inspect files inside directory to track content/size/mtime changes
                             file_count = 0
                             for child in sorted(resolved.rglob("*")):
-                                if any(part.startswith(".") for part in child.parts):
-                                    continue
                                 if child.is_file():
                                     c_st = child.stat()
                                     rel = child.relative_to(resolved)

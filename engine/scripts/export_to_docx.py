@@ -168,7 +168,7 @@ def convert_markdown_to_docx(md_path: Path, docx_path: Path):
                 run.add_picture(str(img_path), width=Inches(6.0))
             continue
         
-        caption_match = re.match(r'^\*(그림\s*\d+\..*?)\*$', line.strip())
+        caption_match = re.match(r'^\*(그림\s*\d+.*?)\*$', line.strip())
         if caption_match:
             cap_text = caption_match.group(1)
             p_cap = doc.add_paragraph()

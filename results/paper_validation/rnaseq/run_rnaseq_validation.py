@@ -154,7 +154,7 @@ record_step("R-02", "Tximport_Aggregation", "SUCCESS", f"Aggregated {len(df_comf
 # 5. DESeq2
 deseq_node = DESeq2()
 deseq_out = r02_out / "deseq2"
-deseq_res_csv, norm_counts_csv, deg_summary = deseq_node.run(
+deseq_res_csv, norm_counts_csv, deg_summary, _ = deseq_node.run(
     count_matrix_csv=str(gene_counts_tsv),
     sample_metadata_csv=str(METADATA),
     output_dir=str(deseq_out),
@@ -384,7 +384,7 @@ for rep in range(1, 4):
     
     # DESeq2
     d_rep_out = rep_dir / "deseq2"
-    res_c, _, _ = deseq_node.run(c_tsv, str(METADATA), output_dir=str(d_rep_out), contrast_reference="WT", contrast_target="RAP1_IAA_30M")
+    res_c, _, _, _ = deseq_node.run(c_tsv, str(METADATA), output_dir=str(d_rep_out), contrast_reference="WT", contrast_target="RAP1_IAA_30M")
     
     duration = time.time() - t0
     df_c = pd.read_csv(c_tsv, sep="\t", index_col=0)
@@ -535,7 +535,7 @@ r07_counts, r07_tpm, _ = tximport_node.run(
     sample_names=",".join([s[0] for s in SAMPLES])
 )
 
-r07_deseq_csv, _, _ = deseq_node.run(
+r07_deseq_csv, _, _, _ = deseq_node.run(
     r07_counts,
     str(METADATA),
     output_dir=str(r07_out / "deseq2"),
@@ -669,41 +669,85 @@ for y in [0.78, 0.58, 0.38, 0.18]:
     ax_a.annotate("", xy=(0.5, y - 0.06), xytext=(0.5, y),
                   arrowprops=dict(arrowstyle="->", lw=1.5, color="#333333"))
 
-# Panel B: Execution Status Matrix Heatmap
+# Panel B: Log-Derived Execution Case Summary & Fault Handling
 ax_b = fig.add_subplot(gs[0, 1])
-ax_b.set_title("(B) Execution & Fault Injection Matrix", fontsize=11, fontweight="bold", loc="left")
-conditions = ["R-01 (Smoke)", "R-02 (Full E2E)", "R-03 (Native CLI)", "R-04 (Repeat 1-3)", "R-05 (Param Delta)", "R-06 (Fault Inject)", "R-07 (Replay)"]
-stages = ["Inputs", "Preproc", "Quant", "Aggreg", "DEG"]
-status_matrix = np.array([
-    [1, 1, 1, 1, 1], # R-01
-    [1, 1, 1, 1, 1], # R-02
-    [1, 1, 1, 1, 1], # R-03
-    [1, 1, 1, 1, 1], # R-04
-    [1, 1, 1, 1, 1], # R-05
-    [0, 0, 0, 0, 0], # R-06 (Clean Failure Handled)
-    [1, 1, 1, 1, 1], # R-07
-])
-cmap = plt.cm.colors.ListedColormap(["#ef5350", "#66bb6a"])
-im = ax_b.imshow(status_matrix, cmap=cmap, aspect="auto")
-ax_b.set_xticks(range(len(stages)))
-ax_b.set_xticklabels(stages, fontsize=9)
-ax_b.set_yticks(range(len(conditions)))
-ax_b.set_yticklabels(conditions, fontsize=9)
-for i in range(len(conditions)):
-    for j in range(len(stages)):
-        txt = "PASSED" if status_matrix[i, j] == 1 else "FAILED\n(Clean)"
-        ax_b.text(j, i, txt, ha="center", va="center", color="white", fontweight="bold", fontsize=8)
+ax_b.set_title("(B) Execution Cases & Fault Injection Summary", fontsize=11, fontweight="bold", loc="left")
+ax_b.axis("off")
 
-# Panel C: Sample QC Read Retention & Mapping
+# Load actual logged cases from execution_cases.csv and fault_injection_log.json
+cases_csv = BASE_DIR / "execution_cases.csv"
+fault_log = BASE_DIR / "fault_injection_log.json"
+df_cases = pd.read_csv(cases_csv)
+with open(fault_log, "r", encoding="utf-8") as f:
+    faults_data = json.load(f)
+
+suite_specs = [
+    ("R-01", "Contract & Registration", "2 contract checks"),
+    ("R-02", "ComfyUI Full E2E Pipeline", "5 analytical stages"),
+    ("R-03", "Native CLI Concordance", "5 stages (Fastp..DESeq2)"),
+    ("R-04", "Repeatability & Cache", "3 repeats + IS_CHANGED"),
+    ("R-05", "Parameter & Data Delta", "2 perturbation runs"),
+    ("R-06", "Fault Injection Defense", "3 injected error cases"),
+    ("R-07", "Independent Replay", "1 out-of-tree replay"),
+]
+
+table_rows = []
+for exp_id, scope, desc in suite_specs:
+    sub = df_cases[df_cases["experiment_id"] == exp_id]
+    n_logged = len(sub)
+    if exp_id == "R-06":
+        n_handled = sum(sub["status"] == "HANDLED_FAILURE")
+        verdict = f"HANDLED ({n_handled}/{len(faults_data)})"
+        badge_color = "#1976d2"  # Blue for handled error
+    else:
+        n_passed = sum(sub["status"].isin(["SUCCESS", "PASSED", "PASS"]))
+        if n_passed == n_logged and n_logged > 0:
+            verdict = f"PASSED ({n_passed}/{n_logged})"
+            badge_color = "#2e7d32"  # Green
+        else:
+            verdict = f"FAIL ({n_passed}/{n_logged})"
+            badge_color = "#c62828"  # Red
+    table_rows.append((exp_id, scope, desc, verdict, badge_color))
+
+y_start = 0.88
+row_height = 0.11
+col_x = [0.03, 0.16, 0.52, 0.77]
+
+# Header
+ax_b.add_patch(plt.Rectangle((0.01, y_start), 0.98, 0.09, facecolor="#37474f", edgecolor="none", zorder=1))
+ax_b.text(col_x[0], y_start + 0.045, "Case", color="white", fontweight="bold", fontsize=8.5, va="center")
+ax_b.text(col_x[1], y_start + 0.045, "Protocol / Target", color="white", fontweight="bold", fontsize=8.5, va="center")
+ax_b.text(col_x[2], y_start + 0.045, "Evaluated Stages", color="white", fontweight="bold", fontsize=8.5, va="center")
+ax_b.text(col_x[3] + 0.09, y_start + 0.045, "Logged Status", color="white", fontweight="bold", fontsize=8.5, ha="center", va="center")
+
+for idx, (exp_id, scope, desc, verdict, badge_color) in enumerate(table_rows):
+    y_row = y_start - (idx + 1) * row_height
+    bg_color = "#f5f5f5" if idx % 2 == 0 else "#ffffff"
+    ax_b.add_patch(plt.Rectangle((0.01, y_row), 0.98, row_height, facecolor=bg_color, edgecolor="#e0e0e0", lw=0.5, zorder=1))
+    ax_b.text(col_x[0], y_row + row_height/2, exp_id, fontweight="bold", fontsize=8.5, va="center", color="#212121", zorder=2)
+    ax_b.text(col_x[1], y_row + row_height/2, scope, fontsize=8.2, va="center", color="#37474f", zorder=2)
+    ax_b.text(col_x[2], y_row + row_height/2, desc, fontsize=7.8, va="center", color="#546e7a", zorder=2)
+    bbox_props = dict(boxstyle="round,pad=0.25", facecolor=badge_color, edgecolor="none")
+    ax_b.text(col_x[3] + 0.09, y_row + row_height/2, verdict, color="white", fontweight="bold", fontsize=7.5, ha="center", va="center", bbox=bbox_props, zorder=2)
+
+ax_b.set_xlim(0, 1)
+ax_b.set_ylim(0, 1)
+
+# Panel C: Sample QC Read Retention & Mapping (Standardized to Pairs / Fragments)
 ax_c = fig.add_subplot(gs[0, 2])
 ax_c.set_title("(C) Sample QC & Mapping Concordance", fontsize=11, fontweight="bold", loc="left")
 x_pos = np.arange(len(df_qc))
 w = 0.35
-ax_c.bar(x_pos - w/2, df_qc["filtered_reads"] / 1000, width=w, label="Filtered Reads (k)", color="#42a5f5")
-ax_c.bar(x_pos + w/2, df_qc["mapped_reads"] / 1000, width=w, label="Mapped Reads (k)", color="#26a69a")
+filtered_pairs = df_qc["filtered_reads"] / 2.0
+mapped_frags = df_qc["mapped_reads"].astype(float)
+ax_c.bar(x_pos - w/2, filtered_pairs / 1000.0, width=w, label="Filtered Pairs (k)", color="#42a5f5")
+ax_c.bar(x_pos + w/2, mapped_frags / 1000.0, width=w, label="Mapped Fragments (k)", color="#26a69a")
+for i, (fp, mf, rate) in enumerate(zip(filtered_pairs, mapped_frags, df_qc["mapping_rate_percent"])):
+    ax_c.text(i + w/2, (mf / 1000.0) + 0.8, f"{rate:.1f}%", ha="center", va="bottom", fontsize=7.5, color="#00695c", fontweight="bold")
 ax_c.set_xticks(x_pos)
 ax_c.set_xticklabels(df_qc["sample_id"], rotation=25, ha="right", fontsize=8)
-ax_c.set_ylabel("Read Pairs (x 10³)", fontsize=9)
+ax_c.set_ylabel("Read Pairs / Fragments (x 10³)", fontsize=9)
+ax_c.set_ylim(0, max(filtered_pairs / 1000.0) * 1.15)
 ax_c.legend(fontsize=8, loc="upper right")
 ax_c.grid(axis="y", linestyle="--", alpha=0.5)
 
@@ -787,8 +831,8 @@ print(f"  Successfully generated and synchronized {fig_png} and {fig_pdf}!")
 # Write Caption Draft based on ground-truth source metrics
 caption_md = f"""### Figure R1. Execution and Provenance Validation using Bulk RNA-Seq Pipeline.
 **(A)** DAG schematic of the verified Salmon-direct RNA-seq pipeline showing five consecutive execution stages from paired-end FASTQ validation through lengthScaledTPM tximport aggregation to Bioconductor DESeq2 GLM dispersion estimation and Wald testing.
-**(B)** Execution matrix across seven experimental validation conditions (R-01 to R-07) and five core pipeline stages. Green cells denote complete successful execution (`exit code 0`); red cells in R-06 demonstrate that injected faults (missing paired R2 read, unregistered binary path, sample-metadata ID mismatch) triggered clean isolated exceptions without silent execution or partial output corruption.
-**(C)** Per-sample read retention and mapping statistics for four *S. cerevisiae* GSE110004 runs (WT: SRR6357070, SRR6357072; RAP1_IAA_30M: SRR6357076, SRR6357077). Fastp filtering retained {ret_min:.2f}%–{ret_max:.2f}% of read pairs (47,606–48,013 pairs retained from 50,000 input pairs per sample) with Q30 Phred rates between {q30_min:.2f}% and {q30_max:.2f}%, and Salmon achieved {map_min:.2f}%–{map_max:.2f}% mapping rates (39,799–40,773 mapped fragments per sample).
+**(B)** Log-derived execution case summary across seven experimental validation conditions (R-01 to R-07) compiled directly from `execution_cases.csv` and `fault_injection_log.json`. R-01 reflects contract and graph registration tests (2/2 passed); R-02 and R-03 reflect full E2E pipeline and native CLI runs (5/5 stages passed each); R-04 and R-05 reflect repeatability, cache checks, and sensitivity perturbations; R-06 reflects three injected error scenarios (missing paired R2 read, unregistered binary path, sample-metadata ID mismatch) all cleanly handled with isolated exceptions (3/3 handled); R-07 confirms independent out-of-tree replay.
+**(C)** Per-sample read retention and mapping statistics for four *S. cerevisiae* GSE110004 runs (WT: SRR6357070, SRR6357072; RAP1_IAA_30M: SRR6357076, SRR6357077) standardized to paired units. Fastp filtering retained {ret_min:.2f}%–{ret_max:.2f}% of read pairs (47,606–48,013 pairs retained from 50,000 input pairs per sample) with Q30 Phred rates between {q30_min:.2f}% and {q30_max:.2f}%, and Salmon achieved {map_min:.2f}%–{map_max:.2f}% mapping rates (39,799–40,773 mapped fragments per sample; units standardized to read pairs and mapped fragments).
 **(D)** Numerical concordance between direct native CLI/Bioconductor execution and ComfyBIOWMS custom nodes across {n_total_genes} quantified genes ({n_valid_wald} genes with valid Wald test statistics; {n_total_genes - n_valid_wald} zero-count genes with baseMean=0 assigned NA). Scatter plot of $\\text{{log}}_2(\\text{{Fold Change}})$ demonstrates high numerical equivalence ($r = 1.000$, maximum absolute LFC difference $\\le {max_lfc_diff:.2e}$; maximum length-scaled count difference $\\le {max_cnt_diff:.3f}$, origin not decomposed, maximum TPM difference $\\le {max_tpm_diff_val:.2e}$). Inset shows the distribution of residuals centered tightly around zero.
 **(E)** Audit manifest summary and independent replay verification. Re-execution in an independent directory (`run_R07_replay`) compared against frozen baseline (`run_R02_frozen`) confirmed distinct file inodes (preventing self-comparison) and identical results (maximum LFC difference $= 0.0$, maximum $p$-value difference $= 0.0$), confirming complete computational provenance tracking.
 """

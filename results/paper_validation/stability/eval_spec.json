@@ -1,0 +1,28 @@
+{
+  "experiment": "E1 analysis stability (ComfyBIOWMS vs native CLI) and E2 workflow reproducibility",
+  "registered": "2026-09-23",
+  "registration_note": "Fixed before any E1/E2 run. Changing a value after a run must be reported with the reason next to the result.",
+  "workflow": "workflows/paper_gse110004_methods.json",
+  "inputs": "data/nf_core_rnaseq (nf-core/test-datasets rnaseq@e07c1b1); sha256 in data/manifest.lock.json",
+  "runs": ["SRR6357070", "SRR6357072", "SRR6357076", "SRR6357077"],
+  "tool_versions": {
+    "cutadapt": "1.9.1 (conda, engine/envs/gse110004_paper.yaml)",
+    "STAR": "2.5.2a (conda, engine/envs/gse110004_paper.yaml)",
+    "RSEM": "1.3.0 (quay.io/biocontainers/rsem:1.3.0--boost1.64_3)",
+    "DESeq2": "1.12.4 / R 3.3.1 (quay.io/biocontainers/bioconductor-deseq2:1.12.4--r3.3.1_5)",
+    "samtools, bedtools, bedGraphToBigWig": "engine/envs/bulk_rna_seq.yaml (paper does not state versions)"
+  },
+  "tolerances": {
+    "cutadapt_pairs_written": {"rule": "exact"},
+    "star_uniquely_mapped_reads": {"rule": "exact", "condition": "same --runThreadN"},
+    "star_multimapped_reads": {"rule": "exact", "condition": "same --runThreadN"},
+    "rsem_expected_count": {"rule": "abs", "atol": 0.01},
+    "rsem_tpm": {"rule": "allclose", "rtol": 1e-5, "atol": 5e-5},
+    "deseq2_log2FoldChange": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4},
+    "deseq2_pvalue": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4},
+    "deseq2_padj": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4},
+    "coverage_1kb_bins": {"rule": "pearson_and_max_abs", "min_pearson_r": 0.9999, "max_abs_diff": 1e-6}
+  },
+  "na_rule": "NA in both paths counts as a match; NA in one path only is a mismatch.",
+  "not_criteria": "Byte hashes of BAM, bigWig and gzip files (headers and compression differ with identical content)."
+}

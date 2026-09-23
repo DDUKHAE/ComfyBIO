@@ -1,0 +1,222 @@
+{
+  "Pancreas/endocrinogenesis_day15.h5ad": {
+    "bytes": 52477898,
+    "sha256": "9e3e459eca00ba06b496ec80def32941b5b2889918720e3e7aa6ffb811fbe7c6",
+    "url": "https://github.com/theislab/scvelo_notebooks/raw/master/data/Pancreas/endocrinogenesis_day15.h5ad"
+  },
+  "nf_core_bacass/phix174_ref.fasta": {
+    "bytes": 5520,
+    "sha256": "caa155c83967cc080f4f188f14f1f28c18d77448e87c3d00d3579ed348f4de2a",
+    "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001422.1&rettype=fasta&retmode=text"
+  },
+  "nf_core_bacass/reads_R1.fastq.gz": {
+    "bytes": 57604034,
+    "sha256": "a44652997aeb9dc3443b8e5688b550bdea2b455686d05a247b648e2805117df6",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/32853ba6db10b45dce00b3986b9be39f9aaab038/ERR044595_1M_1.fastq.gz"
+  },
+  "nf_core_bacass/reads_R2.fastq.gz": {
+    "bytes": 59494461,
+    "sha256": "d20b1072d305e3046798870ea849815376f0d9d3695e766a8ff78a1099005bed",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/32853ba6db10b45dce00b3986b9be39f9aaab038/ERR044595_1M_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039508_1.fastq.gz": {
+    "bytes": 5113762,
+    "sha256": "91cca7f464d7f262222befabbfff2f44a6b733cdba3382fec34b4d44b2bd7cc6",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/008/SRR1039508/SRR1039508_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039508_2.fastq.gz": {
+    "bytes": 5050007,
+    "sha256": "4f24d72115d0191e4f1938d33cf6e8e466c5eef9019b4714eb82b0fbd12e2567",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/008/SRR1039508/SRR1039508_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039509_1.fastq.gz": {
+    "bytes": 5111491,
+    "sha256": "bdacd4b9cd4e9e9167c1d0b1b8d26243ed12b246c41d7b3d1e807f8557d0ebf0",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/009/SRR1039509/SRR1039509_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039509_2.fastq.gz": {
+    "bytes": 5131143,
+    "sha256": "904558aa7671cac169452c06358d1ca04dbb48f47d3ce6354ca1bac8065c8cca",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/009/SRR1039509/SRR1039509_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039512_1.fastq.gz": {
+    "bytes": 5300154,
+    "sha256": "666d943e65de519066ace12020b38233849203058dad5c2946765d3dabf77b90",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/002/SRR1039512/SRR1039512_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039512_2.fastq.gz": {
+    "bytes": 5371606,
+    "sha256": "0407a2b9b3c12f6fd49bba7d6e57a35a6cd7a08682abf02ab194b3f0822a7de0",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/002/SRR1039512/SRR1039512_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039513_1.fastq.gz": {
+    "bytes": 5114283,
+    "sha256": "bc62bfe05e2621e67b4e4943c5da8d77dcdec243f7f548f25cdb69bce9da74d3",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/003/SRR1039513/SRR1039513_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR1039513_2.fastq.gz": {
+    "bytes": 5142217,
+    "sha256": "2609bd7b56cf39874b4b6b9c1130f5f7e2c4d6f1734f9c861acd34b79a914cf4",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR103/003/SRR1039513/SRR1039513_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357070_1.fastq.gz": {
+    "bytes": 2239317,
+    "sha256": "3f50541fa9cf2bedc87e7b682ada0fccfdfcd6d27b9bb81f17be230ff140ebe7",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357070_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357070_2.fastq.gz": {
+    "bytes": 2232117,
+    "sha256": "8590e1e01e568fba256aa7dced40519604cbb111ee44ab106a3dcb869660aaf4",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357070_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357072_1.fastq.gz": {
+    "bytes": 2148269,
+    "sha256": "6c92efe43dc8145951c4131cd30e3e169f9877f041fcf20c2577eeeb7ec2b6ed",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357072_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357072_2.fastq.gz": {
+    "bytes": 2167239,
+    "sha256": "4501eb0062d4005cc1a4c836a86c036c15d3c38d685138d02675c5ecef84c0a3",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357072_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357076_1.fastq.gz": {
+    "bytes": 2268588,
+    "sha256": "1ba6b60cd24c8abf1db57dec5a13b23eeb35beece6193af8ce6f9bac4fd4546f",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357076_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357076_2.fastq.gz": {
+    "bytes": 2250281,
+    "sha256": "4a04e6de648091eb42d703f67489d87e929544af478ce5e28b0c790f79a82a5d",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357076_2.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357077_1.fastq.gz": {
+    "bytes": 2193777,
+    "sha256": "0c347027e547a4dc823e367f5474c8c9d71e19d2a6f258056c1b60bbb18c8074",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357077_1.fastq.gz"
+  },
+  "nf_core_rnaseq/SRR6357077_2.fastq.gz": {
+    "bytes": 2194219,
+    "sha256": "30732b850d29ea3ffcfc8bd25d1dc312ba68452e17778e66bc57515baebbda00",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/testdata/GSE110004/SRR6357077_2.fastq.gz"
+  },
+  "nf_core_rnaseq/genes.gtf": {
+    "bytes": 204286,
+    "sha256": "8d9e66311d90f14517cdb8683066d4b376547ea7c2153b05b510fb9ba7988835",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/reference/genes.gtf"
+  },
+  "nf_core_rnaseq/genome.fasta": {
+    "bytes": 234058,
+    "sha256": "df70973809f672aa58a414fef3f01e0e465bf26f10159174a616b0dee2d458e1",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/reference/genome.fasta"
+  },
+  "nf_core_rnaseq/samplesheet_test.csv": {
+    "bytes": 1341,
+    "sha256": "f5ad318117e80bcb239b2899f3d5abd1efd39160c92111299aab06dde477ae3b",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/samplesheet/samplesheet_test.csv"
+  },
+  "nf_core_rnaseq/transcriptome.fasta": {
+    "bytes": 155606,
+    "sha256": "4f6a6733546b01a96a71f13c63215d9b854dfb1873c2fa484ed69707d6443ac3",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/e07c1b158d1c4c9ea7978959d31e651098bec581/reference/transcriptome.fasta"
+  },
+  "nf_core_rnaseq/transcriptome.fasta.gz": {
+    "bytes": 28424535,
+    "sha256": "450a2af39f2a812978fee2478dfd1f21dba8fb35b6d7b12eb5fb761fe4527153",
+    "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_19/gencode.v19.pc_transcripts.fa.gz"
+  },
+  "nf_core_sarek/genome.fasta": {
+    "bytes": 818613,
+    "sha256": "e6da32e7a11739023a513ec4f4bf32a96d13a0cb7cbb2b64c2367bca3ca550ff",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/24cdbea48c4415a29f668a724ce602fef8fed813/reference/human_g1k_v37_decoy.small.fasta"
+  },
+  "nf_core_sarek/genome.fasta.fai": {
+    "bytes": 125,
+    "sha256": "62b57dc78887e62cadd3b6471a0fe4f9ff22a9a2dd7a63aeed2d1c5d5a7338af",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/24cdbea48c4415a29f668a724ce602fef8fed813/reference/human_g1k_v37_decoy.small.fasta.fai"
+  },
+  "nf_core_sarek/giab_truth.bed": {
+    "bytes": 15479939,
+    "sha256": "dc3485e60447a3e863c34dfc063c3710ea5ed5efae50855c5197ba62538263b9",
+    "url": "https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/NA12878_HG001/NISTv4.2.1/GRCh38/HG001_GRCh38_1_22_v4.2.1_benchmark.bed"
+  },
+  "nf_core_sarek/giab_truth.vcf.gz": {
+    "bytes": 125932193,
+    "sha256": "93bc4c2c696eaf13515ab058caecc064bfed704f85bac7482330ca91bc730daa",
+    "url": "https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/NA12878_HG001/NISTv4.2.1/GRCh38/HG001_GRCh38_1_22_v4.2.1_benchmark.vcf.gz"
+  },
+  "nf_core_sarek/sample1_R1.fastq.gz": {
+    "bytes": 45010,
+    "sha256": "f30c6fc07ec1e0b39fcb75b10993bafba5c15fa8f921cda8420bfd50480968a1",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/24cdbea48c4415a29f668a724ce602fef8fed813/testdata/tiny/normal/tiny_n_L001_R1_xxx.fastq.gz"
+  },
+  "nf_core_sarek/sample1_R2.fastq.gz": {
+    "bytes": 47703,
+    "sha256": "72992beff1ed767f98c925473c7859f0372847dcac994035bfdd1de0a651d114",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/24cdbea48c4415a29f668a724ce602fef8fed813/testdata/tiny/normal/tiny_n_L001_R2_xxx.fastq.gz"
+  },
+  "nf_core_taxprofiler/bracken_db.tar.gz": {
+    "bytes": 14424948,
+    "sha256": "7fdd86c1936a1c0772a922c82cc76539028af5719b5782381f0a1e37b4d740dc",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/c9601c9ed3c44e7808e4b01bf128f27d4ee46b9c/data/database/bracken/testdb-bracken.tar.gz"
+  },
+  "nf_core_taxprofiler/kraken2_db.tar.gz": {
+    "bytes": 14373328,
+    "sha256": "f83a000e70712bd3c35efb0a0b234cd0562a64c6693b85ad3e792f8206c3cf5c",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/c9601c9ed3c44e7808e4b01bf128f27d4ee46b9c/data/database/kraken2/testdb-kraken2.tar.gz"
+  },
+  "nf_core_taxprofiler/reads_R1.fastq.gz": {
+    "bytes": 60596160,
+    "sha256": "101a583baa1eedd5480019d20406458a844c49a286c8a8353cede08061c82525",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/c9601c9ed3c44e7808e4b01bf128f27d4ee46b9c/data/fastq/ERX5474932_ERR5766176_1.fastq.gz"
+  },
+  "nf_core_taxprofiler/reads_R2.fastq.gz": {
+    "bytes": 67298047,
+    "sha256": "c75d9ff1ced3473fb0ee974d7c01c8f7e9f86c8740b0b054f841b988e8b22c65",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/c9601c9ed3c44e7808e4b01bf128f27d4ee46b9c/data/fastq/ERX5474932_ERR5766176_2.fastq.gz"
+  },
+  "nf_core_taxprofiler/sylph_db.syldb": {
+    "bytes": 1058285,
+    "sha256": "7b6d7b929166feb7a28028740ad2ed6580adcd8686d17ffae8375cf897b5d397",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/c9601c9ed3c44e7808e4b01bf128f27d4ee46b9c/data/database/sylph/testdb-sylph.syldb"
+  },
+  "paper_giab_hg001/genome.fasta": {
+    "bytes": 65518244,
+    "sha256": "0ff3eab72be69fad01973c2261b965e1e4bd6bc49b77bb858d603ffbe11456d7",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/24cdbea48c4415a29f668a724ce602fef8fed813/reference/chr20_hg38/Homo_sapiens_assembly38_chr20.fasta"
+  },
+  "paper_giab_hg001/genome.fasta.fai": {
+    "bytes": 23,
+    "sha256": "7455fb06dab8ff448f729300bc8fb43ab486a06cfb97b8d91851696c1995a887",
+    "url": "https://raw.githubusercontent.com/nf-core/test-datasets/24cdbea48c4415a29f668a724ce602fef8fed813/reference/chr20_hg38/Homo_sapiens_assembly38_chr20.fasta.fai"
+  },
+  "paper_giab_hg001/sample1_R1.fastq.gz": {
+    "bytes": 5980895,
+    "sha256": "bad1e0ec979ff5cfecfd0752c15c02d91b8518ed2b028a6a4d75d2907b77518b",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194147_1.fastq.gz"
+  },
+  "paper_giab_hg001/sample1_R2.fastq.gz": {
+    "bytes": 6186171,
+    "sha256": "414495a54d8820ebad9e53b6b7ce3aa8cbb49b61e0e2ab254ebff1ae9d31a738",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194147_2.fastq.gz"
+  },
+  "paper_phix174/reads_R1.fastq.gz": {
+    "bytes": 3724786,
+    "sha256": "1c23c4a42677de94714021a92cb966b78b8019e60ae161bc85601cc46d8d1527",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR545/006/SRR5458066/SRR5458066_1.fastq.gz"
+  },
+  "paper_phix174/reads_R2.fastq.gz": {
+    "bytes": 4366524,
+    "sha256": "3f0737994fdcde5552f0e52144173d46c2aeeb1ca60c521b354a767250e8879f",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR545/006/SRR5458066/SRR5458066_2.fastq.gz"
+  },
+  "paper_zymo_d6300/reads_R1.fastq.gz": {
+    "bytes": 5722913,
+    "sha256": "ee8597b4ad203b66521fb3fb88960520bfdb87d2609107477c28a7f3fe58b043",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR123/053/SRR12324253/SRR12324253_1.fastq.gz"
+  },
+  "paper_zymo_d6300/reads_R2.fastq.gz": {
+    "bytes": 5721326,
+    "sha256": "0efc31fb5835eafb1b7a657ef6be6ca8222ab34c217c213ffef6b60fc72e7d84",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR123/053/SRR12324253/SRR12324253_2.fastq.gz"
+  }
+}

@@ -170,6 +170,7 @@ class RSeQCInferExperiment:
 
 
         out_txt = out / f"{bam_path.stem}_infer_experiment.txt"
+        kept = shlex.split(extra_command) if extra_command.strip() else []
         with open(out_txt, "w", encoding="utf-8") as wf:
             proc = subprocess.run([executable, "-i", str(bam_path), "-r", str(bed_path)] + kept, stdout=wf, stderr=subprocess.PIPE, text=True)
 

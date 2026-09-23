@@ -14,6 +14,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+try:
+    from .common import record_command, sample_name, split_paths
+except ImportError:
+    from nodes.class_2.common import record_command, sample_name, split_paths
+
 
 
 def _file(value, label):
@@ -36,6 +41,9 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 
 
+_stem = sample_name
+
+
 def _executable():
     executable = shutil.which("samtools")
     if not executable:
@@ -46,6 +54,7 @@ def _executable():
 
 
 def _run(argv, cwd, partial=None):
+    record_command(cwd, argv)
     try:
         subprocess.run(argv, cwd=cwd, check=True)
     except subprocess.CalledProcessError as e:
@@ -99,7 +108,7 @@ class SamtoolsSort:
             if is_single and output_bam and str(output_bam).strip() and not Path(output_bam).is_dir():
                 output = Path(output_bam).expanduser().resolve()
             else:
-                output = base_out if is_single else (base_out / source.stem)
+                output = base_out if is_single else (base_out / _stem(source))
                 output = (output / f"{_stem(source)}.sorted.bam") if not is_single else (base_out / f"{_stem(source)}.sorted.bam")
             output.parent.mkdir(parents=True, exist_ok=True)
             argv = [executable, "sort", "-@", str(threads), "-m", memory_per_thread, "-O", "BAM", "-o", str(output)]
@@ -200,15 +209,58 @@ class SamtoolsMarkdup:
         return (str(output),)
 
 
+class SamtoolsView:
+    """Flag/MAPQ filter, e.g. BamTools `-mapQuality 255 -isProperPair true ...` == `-q 255 -f 3 -F 268`."""
+
+    OUTPUT_NODE = True
+    CATEGORY = "ComfyBIO/Alignment"
+    FUNCTION = "run"
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("filtered_bam",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"input_bam": ("STRING", {"default": ""})},
+            "optional": {
+                "min_mapq": ("INT", {"default": 0, "min": 0, "max": 255}),
+                "require_flags": ("INT", {"default": 0, "min": 0, "max": 4095}),
+                "exclude_flags": ("INT", {"default": 0, "min": 0, "max": 4095}),
+                "threads": ("INT", {"default": 1, "min": 1, "max": 256}),
+                "extra_command": ("STRING", {"default": "", "multiline": True}),
+            },
+        }
+
+    def run(self, input_bam, output_dir="", min_mapq=0, require_flags=0, exclude_flags=0, threads=1, extra_command=""):
+        sources = [_file(str(p), "Input BAM") for p in split_paths(input_bam)]
+        if not sources:
+            raise FileNotFoundError("Input BAM is empty")
+        executable = _executable()
+        out = _output_dir("SamtoolsView", output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        extra = shlex.split(extra_command) if extra_command.strip() else []
+        outputs = []
+        for source in sources:
+            output = out / f"{_stem(source)}.filtered.bam"
+            argv = [executable, "view", "-@", str(threads), "-b", "-q", str(min_mapq),
+                    "-f", str(require_flags), "-F", str(exclude_flags), *extra, "-o", str(output), str(source)]
+            _run(argv, out, output)
+            _run([executable, "quickcheck", str(output)], out)
+            outputs.append(str(output))
+        return (",".join(outputs),)
+
+
 NODE_CLASS_MAPPINGS = {
     "SamtoolsSort": SamtoolsSort,
     "SamtoolsIndex": SamtoolsIndex,
     "SamtoolsMarkdup": SamtoolsMarkdup,
+    "SamtoolsView": SamtoolsView,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "SamtoolsSort": "samtools: Sort Alignment",
     "SamtoolsIndex": "samtools: Index Alignment",
     "SamtoolsMarkdup": "samtools: Mark Duplicates",
+    "SamtoolsView": "samtools: Filter Alignments (view)",
 }
 
 

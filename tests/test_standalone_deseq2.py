@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -37,6 +38,12 @@ def test_deseq2_module_loads_standalone_and_owns_mappings():
     assert mod.DESeq2AnalysisNode is cls
 
 
+def _nb_background(n_samples, rng, mean=200, dispersion=0.1):
+    """Replicate noise DESeq2 can fit; identical rows have zero dispersion and make DESeq2 stop."""
+    size = 1 / dispersion
+    return rng.negative_binomial(size, size / (size + mean), n_samples).tolist()
+
+
 def test_deseq2_differential_expression_synthetic_dataset(tmp_path):
     mod = load_module(DESEQ2_MODULE, "standalone_deseq2")
     node = mod.DESeq2()
@@ -48,6 +55,7 @@ def test_deseq2_differential_expression_synthetic_dataset(tmp_path):
     # Gene_01: strongly upregulated in trt
     # Gene_02: strongly downregulated in trt
     # Gene_03..20: house-keeping / invariant background
+    rng = np.random.default_rng(0)
     data = []
     for g in genes:
         if g == "Gene_01":
@@ -55,7 +63,7 @@ def test_deseq2_differential_expression_synthetic_dataset(tmp_path):
         elif g == "Gene_02":
             row = [g, 620, 590, 610, 12, 15, 14]
         else:
-            row = [g, 200, 210, 195, 205, 198, 202]
+            row = [g, *_nb_background(6, rng)]
         data.append(row)
 
     count_df = pd.DataFrame(data, columns=["gene_id"] + samples)
@@ -70,7 +78,7 @@ def test_deseq2_differential_expression_synthetic_dataset(tmp_path):
     meta_df.to_csv(meta_file, index=False)
 
     out_dir = tmp_path / "deseq2_out"
-    res_csv, norm_csv, summary_json = node.run(
+    res_csv, norm_csv, summary_json, _ = node.run(
         count_matrix_csv=str(counts_file),
         sample_metadata_csv=str(meta_file),
         output_dir=str(out_dir),
@@ -116,14 +124,15 @@ def test_deseq2_interoperability_with_volcano_and_ma_plots(tmp_path):
 
     samples = ["C1", "C2", "T1", "T2"]
     genes = [f"G_{i}" for i in range(10)]
+    rng = np.random.default_rng(1)
     data = []
     for g in genes:
         if g == "G_0":
-            data.append([g, 10, 10, 500, 500])
+            data.append([g, 10, 12, 500, 480])
         elif g == "G_1":
-            data.append([g, 500, 500, 10, 10])
+            data.append([g, 500, 520, 10, 11])
         else:
-            data.append([g, 100, 100, 100, 100])
+            data.append([g, *_nb_background(4, rng, mean=100)])
 
     counts_file = tmp_path / "counts_small.csv"
     pd.DataFrame(data, columns=["gene_id"] + samples).to_csv(counts_file, index=False)
@@ -134,7 +143,7 @@ def test_deseq2_interoperability_with_volcano_and_ma_plots(tmp_path):
         "group": ["ctrl", "ctrl", "treat", "treat"],
     }).to_csv(meta_file, index=False)
 
-    res_csv, norm_csv, _ = node_deseq.run(
+    res_csv, norm_csv, _, _ = node_deseq.run(
         count_matrix_csv=str(counts_file),
         sample_metadata_csv=str(meta_file),
         output_dir=str(tmp_path / "deseq_res"),

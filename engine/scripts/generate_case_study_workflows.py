@@ -1,13 +1,11 @@
 #!/usr/bin/env python
-"""Generate ComfyUI workflow JSON for legacy and reduced case-study sets.
+"""Generate the ComfyUI workflow JSON used by the Results experiments.
 
 Widget order and port names are read from the live registry, so a node signature
 change here is a regenerate away instead of a hand-edited JSON drift.
 
 Usage:
   python engine/scripts/generate_case_study_workflows.py
-  python engine/scripts/generate_case_study_workflows.py paper
-  python engine/scripts/generate_case_study_workflows.py final
 """
 
 import json
@@ -18,19 +16,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from nodes.registry import NODE_CLASS_MAPPINGS  # noqa: E402
-
-# Terminal driver: ComfyUI core PreviewAny / PreviewImage nodes, OUTPUT_NODE=True.
-# Note: All ComfyBIO nodes now also declare OUTPUT_NODE = True for standalone execution.
-MODE = sys.argv[1] if len(sys.argv) > 1 else "nfcore"
-SOURCE = "paper" if MODE == "paper" else "nfcore"
-
-# Data dirs per --source. The paper sets carry ground truth (mock composition,
-# GIAB truth regions, the exact PhiX genome) that the nf-core test data cannot
-# provide; CS-1/CS-5 have no paper variant here (different graph shape / same file).
-_DIRS = {
-    "nfcore": ("data/nf_core_taxprofiler", "data/nf_core_sarek", "data/nf_core_bacass"),
-    "paper": ("data/paper_zymo_d6300", "data/paper_giab_hg001", "data/paper_phix174"),
-}[SOURCE]
 
 PREVIEW_ANY = "PreviewAny"
 PREVIEW_IMAGE = "PreviewImage"
@@ -133,6 +118,24 @@ def build(steps, title, benchmark=None):
     }
 
 
+def build_api(steps):
+    """ComfyUI API (prompt) format: what POST /prompt takes and what the UI exports as 'API'."""
+    steps_by_id = {s["id"]: s for s in steps}
+    prompt = {}
+    for s in steps:
+        inputs = {}
+        if s["type"] not in (PREVIEW_ANY, PREVIEW_IMAGE):
+            names, defaults = _widgets(s["type"])
+            inputs = dict(zip(names, defaults))
+            inputs.update(s.get("w", {}))
+        for in_name, (src_id, out_name) in s.get("i", {}).items():
+            src_names, _ = _outputs(steps_by_id[src_id]["type"])
+            inputs[in_name] = [str(src_id), src_names.index(out_name)]
+        prompt[str(s["id"])] = {"class_type": s["type"], "inputs": inputs,
+                                "_meta": {"title": s.get("title", s["type"])}}
+    return prompt
+
+
 def validate(graph):
     """Fail loudly on the mistakes a hand-written workflow JSON actually makes."""
     by_id = {n["id"]: n for n in graph["nodes"]}
@@ -160,284 +163,101 @@ def validate(graph):
         assert by_id[dst]["order"] > by_id[src]["order"], f"link {lid}: not topologically ordered"
 
 
-# --------------------------------------------------------------------------
-# CS-1  nf-core/rnaseq — quantification-route concordance (Salmon / STAR+Salmon / HISAT2+StringTie)
-# --------------------------------------------------------------------------
 RNA = "data/nf_core_rnaseq"
-CS1 = [
-    {"id": 1, "type": "FastQC", "title": "FastQC (raw reads)", "w": {"input_file": RNA}},
-    {"id": 2, "type": "TrimGalore", "title": "TrimGalore (batch trimming)",
-     "w": {"reads_fwd": RNA}},
-    {"id": 3, "type": "SalmonIndex", "w": {"transcripts_fasta": f"{RNA}/transcriptome.fasta"}},
-    {"id": 4, "type": "InferStrandedness",
-     "i": {"salmon_index_dir": (3, "salmon_index_dir"),
-           "reads_fwd": (2, "trimmed_reads_fwd"), "reads_rev": (2, "trimmed_reads_rev")}},
-    # route A - Salmon selective alignment (nf-core --pseudo_aligner salmon)
-    {"id": 5, "type": "SalmonQuantReads", "title": "Route A: Salmon (selective alignment)",
-     "i": {"salmon_index_dir": (3, "salmon_index_dir"), "reads_fwd": (2, "trimmed_reads_fwd"),
-           "reads_rev": (2, "trimmed_reads_rev"), "strandedness": (4, "strandedness")}},
-    # route B - STAR + Salmon alignment mode (nf-core default: star_salmon)
-    {"id": 6, "type": "STARGenomeGenerate", "title": "STAR index",
+
+# --------------------------------------------------------------------------
+# Wu et al. 2018 Mol Cell (GSE110004) published Methods, GEO GSM2879618
+# cutadapt -> STAR/RSEM -> DESeq2 ; STAR BAM -> BamTools-equivalent filter -> strand bedGraph -> bigWig
+# Nodes keep generic defaults; every paper parameter is set here, in the workflow.
+# --------------------------------------------------------------------------
+GSE_RUNS = ["SRR6357070", "SRR6357072", "SRR6357076", "SRR6357077"]
+# The STAR call rsem-calculate-expression --star makes (RSEM 1.3.0, ENCODE3 parameters).
+RSEM_STAR_PARAMS = (
+    "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD "
+    "--outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 "
+    "--alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 "
+    "--alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory"
+)
+PAPER_GSE110004 = [
+    {"id": 1, "type": "Cutadapt", "title": "cutadapt 1.9.1 (paper parameters)",
+     "w": {"read1": ",".join(f"{RNA}/{r}_1.fastq.gz" for r in GSE_RUNS),
+           "read2": ",".join(f"{RNA}/{r}_2.fastq.gz" for r in GSE_RUNS),
+           "adapter_r1": "AGATCGGAAGAGC", "adapter_r2": "AGATCGGAAGAGC",
+           "quality_cutoff": 20, "minimum_length": 25}},
+    # chrI is 230 kb: SAindexNbases = min(14, log2(230218)/2 - 1) = 8. Affects index size only.
+    {"id": 2, "type": "STARGenomeGenerate", "title": "STAR index (R64-1-1 chrI)",
      "w": {"genome_fasta": f"{RNA}/genome.fasta", "gtf_file": f"{RNA}/genes.gtf",
-           "genome_sa_index_nbases": 9}},
-    {"id": 7, "type": "STARAlignReads",
-     "i": {"star_index_dir": (6, "star_index_dir"), "reads_fwd": (2, "trimmed_reads_fwd"),
-           "reads_rev": (2, "trimmed_reads_rev")}},
-    {"id": 8, "type": "SalmonQuantAlignment", "title": "Route B: STAR + Salmon (alignment mode)",
-     "w": {"transcripts_fasta": f"{RNA}/transcriptome.fasta"},
-     "i": {"transcriptome_bam": (7, "transcriptome_bam"), "strandedness": (4, "strandedness")}},
-    # route C - HISAT2 + StringTie
-    {"id": 9, "type": "HISAT2Build", "w": {"reference_fasta": f"{RNA}/genome.fasta"}},
-    {"id": 10, "type": "HISAT2Align",
-     "i": {"hisat2_index_prefix": (9, "hisat2_index_prefix"),
-           "reads_fwd": (2, "trimmed_reads_fwd"), "reads_rev": (2, "trimmed_reads_rev"),
-           "strandedness": (4, "strandedness")}},
-    {"id": 11, "type": "SamtoolsSort", "i": {"input_alignment": (10, "aligned_sam")}},
-    {"id": 12, "type": "StringTie", "title": "Route C: HISAT2 + StringTie",
-     "w": {"guide_gtf": f"{RNA}/genes.gtf"}, "i": {"bam_file": (11, "sorted_bam")}},
-    # aggregate + QC
-    # tximport directly consumes batch quant.sf from Salmon route A
-    {"id": 13, "type": "Tximport", "title": "tximport (4-sample gene matrix)",
-     "i": {"quant_files": (5, "quant_sf")}},
-    {"id": 14, "type": "DESeq2SampleQC", "w": {"metadata_tsv": f"{RNA}/sample_metadata.csv"},
-     "i": {"counts_tsv": (13, "gene_counts_tsv")}},
-    {"id": 15, "type": "MultiQC", "w": {"analysis_dir": "results/cs1_rnaseq",
-                                        "report_title": "CS-1 nf-core/rnaseq route concordance"},
-     "i": {"extra_scan_dirs": (5, "salmon_out_dir")}},
-    # DEG analysis + Volcano visualization
-    {"id": 16, "type": "DESeq2", "title": "DESeq2 (Differential Expression)",
-     "w": {"sample_metadata_csv": f"{RNA}/sample_metadata.csv"},
-     "i": {"count_matrix_csv": (13, "gene_counts_tsv")}},
-    {"id": 17, "type": "VolcanoPlot", "title": "Volcano Plot (DEGs)",
-     "i": {"deg_results_csv": (16, "deseq2_results_csv")}},
-    {"id": 18, "type": PREVIEW_ANY, "title": "Route A gene counts",
-     "i": {"source": (13, "gene_counts_tsv")}},
-    {"id": 19, "type": PREVIEW_ANY, "title": "Route B quant.sf", "i": {"source": (8, "quant_sf")}},
-    {"id": 20, "type": PREVIEW_ANY, "title": "Route C abundances",
-     "i": {"source": (12, "gene_abundances_tsv")}},
-    {"id": 21, "type": PREVIEW_ANY, "title": "Sample QC summary", "i": {"source": (14, "summary_json")}},
-    {"id": 22, "type": PREVIEW_ANY, "title": "DESeq2 DEG summary", "i": {"source": (16, "deg_summary_json")}},
-    {"id": 23, "type": PREVIEW_ANY, "title": "Volcano Plot PNG", "i": {"source": (17, "plot_path")}},
-    {"id": 24, "type": PREVIEW_ANY, "title": "MultiQC report", "i": {"source": (15, "multiqc_html")}},
-    {"id": 25, "type": PREVIEW_ANY, "title": "FastQC report", "i": {"source": (1, "html_report")}},
+           "sjdb_overhang": 100, "genome_sa_index_nbases": 8}},
+    {"id": 3, "type": "RSEMPrepareReference", "title": "RSEM reference",
+     "w": {"genome_fasta": f"{RNA}/genome.fasta", "gtf_file": f"{RNA}/genes.gtf"}},
+    {"id": 4, "type": "STARAlignReads", "title": "STAR 2.5.2a (RSEM --star parameters)",
+     "w": {"quant_mode": "TranscriptomeSAM", "twopass_mode": "None",
+           "out_unmapped_fastx": False, "extra_command": RSEM_STAR_PARAMS},
+     "i": {"star_index_dir": (2, "star_index_dir"), "reads_fwd": (1, "read1"), "reads_rev": (1, "read2")}},
+    {"id": 5, "type": "RSEMCalculateExpression", "title": "RSEM 1.3.0 (--forward-prob 0)",
+     "w": {"strandedness": "reverse", "paired_end": True},
+     "i": {"transcriptome_bam": (4, "transcriptome_bam"),
+           "rsem_reference_prefix": (3, "rsem_reference_prefix")}},
+    {"id": 6, "type": "Tximport", "title": "RSEM expected_count matrix",
+     "w": {"counts_from_abundance": "no"}, "i": {"quant_files": (5, "genes_results_tsv")}},
+    {"id": 7, "type": "DESeq2", "title": "DESeq2 1.12 (padj <= 0.01)",
+     "w": {"sample_metadata_csv": f"{RNA}/sample_metadata.csv", "condition_col": "condition",
+           "contrast_reference": "WT", "contrast_target": "RAP1_IAA_30M", "alpha": 0.01},
+     "i": {"count_matrix_csv": (6, "gene_counts_tsv")}},
+    # BamTools -mapQuality 255 -isMapped -isMateMapped -isPaired -isProperPair -isPrimaryAlignment
+    {"id": 8, "type": "SamtoolsView", "title": "BamTools-equivalent filter",
+     "w": {"min_mapq": 255, "require_flags": 3, "exclude_flags": 268},
+     "i": {"input_bam": (4, "aligned_bam")}},
+    # Reverse-stranded library: '-' is sense, '+' is antisense and is drawn negative.
+    {"id": 9, "type": "BedtoolsGenomeCoverage", "title": "genomeCoverageBed -bg -split -du -scale",
+     "w": {"split_strands": True, "negate_strand": "+", "extra_command": "-du"},
+     "i": {"bam_file": (8, "filtered_bam"), "scale_factors": (7, "coverage_scale_factors")}},
+    {"id": 10, "type": "BedGraphToBigWig", "title": "bigWig (antisense)",
+     "i": {"bedgraph_file": (9, "fwd_bedgraph"), "chrom_sizes": (2, "star_index_dir")}},
+    {"id": 11, "type": "BedGraphToBigWig", "title": "bigWig (sense)",
+     "i": {"bedgraph_file": (9, "rev_bedgraph"), "chrom_sizes": (2, "star_index_dir")}},
+    {"id": 12, "type": PREVIEW_ANY, "title": "DESeq2 DEG summary", "i": {"source": (7, "deg_summary_json")}},
+    {"id": 13, "type": PREVIEW_ANY, "title": "RSEM gene count matrix", "i": {"source": (6, "gene_counts_tsv")}},
+    {"id": 14, "type": PREVIEW_ANY, "title": "cutadapt reports", "i": {"source": (1, "report")}},
+    {"id": 15, "type": PREVIEW_ANY, "title": "STAR Log.final.out", "i": {"source": (4, "log_final")}},
+    {"id": 16, "type": PREVIEW_ANY, "title": "Sense bigWig", "i": {"source": (11, "bigwig_file")}},
+    {"id": 17, "type": PREVIEW_ANY, "title": "Antisense bigWig", "i": {"source": (10, "bigwig_file")}},
 ]
 
-# --------------------------------------------------------------------------
-# CS-2  nf-core/taxprofiler — Zymo D6300 mock, 3 profilers
-# --------------------------------------------------------------------------
-TAXP = _DIRS[0]
-# Reference DBs ship with the nf-core test set and are reused by both sources.
-TAXDB = "data/nf_core_taxprofiler"
-CS2 = [
-    {"id": 1, "type": "Fastp", "w": {"read1": f"{TAXP}/reads_R1.fastq.gz",
-                                     "read2": f"{TAXP}/reads_R2.fastq.gz",
-                                     "detect_adapter_for_pe": True}},
-    {"id": 4, "type": "Kraken2Classify", "title": "Profiler 1: Kraken2",
-     "w": {"kraken2_db": f"{TAXDB}/kraken2_db", "confidence": 0.05},
-     "i": {"reads_fwd": (1, "read1"), "reads_rev": (1, "read2")}},
-    {"id": 5, "type": "Bracken", "w": {"bracken_db": f"{TAXDB}/bracken_db", "read_length": 150},
-     "i": {"kraken_report": (4, "kraken_report_txt")}},
-    {"id": 6, "type": "MetaPhlAn", "title": "Profiler 2: MetaPhlAn",
-     "i": {"reads_fwd": (1, "read1"), "reads_rev": (1, "read2")}},
-    {"id": 7, "type": "SylphProfile", "title": "Profiler 3: sylph",
-     "w": {"sylph_db": f"{TAXDB}/sylph_db.syldb"},
-     "i": {"reads_fwd": (1, "read1"), "reads_rev": (1, "read2")}},
-    {"id": 8, "type": "MicrobiomeStackedBar",
-     "w": {"figure_title": "Bracken species composition", "top_taxa": 10},
-     "i": {"abundance_csv": (5, "bracken_abundance_tsv")}},
-    {"id": 9, "type": PREVIEW_IMAGE, "i": {"images": (8, "preview_image")}},
-    {"id": 10, "type": PREVIEW_ANY, "title": "Bracken abundance",
-     "i": {"source": (5, "bracken_abundance_tsv")}},
-    {"id": 11, "type": PREVIEW_ANY, "title": "MetaPhlAn profile",
-     "i": {"source": (6, "profiled_metagenome_tsv")}},
-    {"id": 12, "type": PREVIEW_ANY, "title": "sylph profile", "i": {"source": (7, "sylph_profile_tsv")}},
-    {"id": 14, "type": PREVIEW_ANY, "title": "fastp report", "i": {"source": (1, "json_report")}},
-]
-
-# --------------------------------------------------------------------------
-# CS-3  nf-core/sarek (bcftools branch) — GIAB NA12878 / HG001
-# --------------------------------------------------------------------------
-GIAB = _DIRS[1]
-CS3 = [
-    {"id": 1, "type": "Fastp", "w": {"read1": f"{GIAB}/sample1_R1.fastq.gz",
-                                     "read2": f"{GIAB}/sample1_R2.fastq.gz"}},
-    {"id": 2, "type": "BwaMem2Index", "w": {"reference_fasta": f"{GIAB}/genome.fasta"}},
-    {"id": 3, "type": "BwaMem2Align",
-     "w": {"threads": 4, "read_group": r"@RG\tID:HG001\tSM:NA12878\tPL:ILLUMINA"},
-     "i": {"indexed_reference": (2, "indexed_reference"),
-           "read1": (1, "read1"), "read2": (1, "read2")}},
-    {"id": 4, "type": "SamtoolsSort", "w": {"threads": 4}, "i": {"input_alignment": (3, "sam_file")}},
-    {"id": 5, "type": "PicardMarkDuplicates", "i": {"input_bam": (4, "sorted_bam")}},
-    {"id": 6, "type": "SamtoolsIndex", "i": {"input_bam": (5, "marked_bam")}},
-    {"id": 7, "type": "Mosdepth", "title": "Coverage QC", "i": {"bam_file": (5, "marked_bam")}},
-    {"id": 8, "type": "BcftoolsMpileup", "w": {"reference_fasta": f"{GIAB}/genome.fasta",
-                                               "max_depth": 250, "min_base_quality": 20},
-     "i": {"input_bam": (5, "marked_bam")}},
-    {"id": 9, "type": "BcftoolsCall", "i": {"input_bcf": (8, "pileup_bcf")}},
-    {"id": 10, "type": "BcftoolsFilter", "w": {"exclude": "QUAL<30 || DP<10"},
-     "i": {"input_vcf": (9, "called_vcf")}},
-    {"id": 11, "type": "Cyvcf2Stats", "i": {"vcf_file": (10, "filtered_vcf")}},
-    {"id": 12, "type": "PybedtoolsIntersect", "title": "Calls inside GIAB high-conf regions",
-     "w": {"bed_b": f"{GIAB}/giab_truth.bed"},
-     "i": {"bed_a": (10, "filtered_vcf")}},
-    {"id": 13, "type": PREVIEW_ANY, "title": "Variant stats", "i": {"source": (11, "summary_json")}},
-    {"id": 14, "type": PREVIEW_ANY, "title": "High-conf call count",
-     "i": {"source": (12, "feature_count")}},
-    {"id": 15, "type": PREVIEW_ANY, "title": "Coverage summary", "i": {"source": (7, "summary_txt")}},
-    {"id": 16, "type": PREVIEW_ANY, "title": "Duplicate metrics", "i": {"source": (5, "metrics_txt")}},
-    {"id": 17, "type": PREVIEW_ANY, "title": "BAM index", "i": {"source": (6, "alignment_index")}},
-]
-
-# The GIAB truth-region intersect only means anything against the paper truth
-# set; the nf-core test reference has no benchmark BED.
-if SOURCE != "paper":
-    CS3 = [step for step in CS3 if step["id"] not in (12, 14)]
-
-
-# --------------------------------------------------------------------------
-# CS-4  nf-core/bacass — PhiX174 (NC_001422.1) assembly + annotation
-# --------------------------------------------------------------------------
-BACASS = _DIRS[2]
-CS4 = [
-    {"id": 1, "type": "Fastp", "w": {"read1": f"{BACASS}/reads_R1.fastq.gz",
-                                     "read2": f"{BACASS}/reads_R2.fastq.gz",
-                                     "detect_adapter_for_pe": True, "correction": True}},
-    {"id": 2, "type": "FastQC", "i": {"input_file": (1, "read1")}},
-    {"id": 3, "type": "SeqKitStats", "i": {"sequence_file": (1, "read1")}},
-    {"id": 4, "type": "Spades", "w": {"careful": True, "threads": 8, "memory_gb": 8},
-     "i": {"read1": (1, "read1"), "read2": (1, "read2")}},
-    {"id": 5, "type": "Quast",
-     "title": "QUAST vs NC_001422.1 (5,386 bp)" if SOURCE == "paper" else "QUAST (reference-free)",
-     "w": {"min_contig": 200,
-           **({"reference": f"{BACASS}/phix174_ref.fasta"} if SOURCE == "paper" else {})},
-     "i": {"assembly_fasta": (4, "contigs")}},
-    {"id": 6, "type": "Prokka", "w": {"kingdom": "Bacteria"},
-     "i": {"genome_fasta": (4, "contigs")}},
-    {"id": 7, "type": "SeqKitStats", "title": "Assembly stats",
-     "i": {"sequence_file": (4, "contigs")}},
-    {"id": 8, "type": PREVIEW_ANY, "title": "QUAST report.tsv", "i": {"source": (5, "report_tsv")}},
-    {"id": 9, "type": PREVIEW_ANY, "title": "Prokka GFF", "i": {"source": (6, "annotation_gff")}},
-    {"id": 10, "type": PREVIEW_ANY, "title": "Assembly stats", "i": {"source": (7, "stats_tsv")}},
-    {"id": 11, "type": PREVIEW_ANY, "title": "Read stats", "i": {"source": (3, "stats_tsv")}},
-    {"id": 12, "type": PREVIEW_ANY, "title": "FastQC report", "i": {"source": (2, "html_report")}},
-]
-
-# --------------------------------------------------------------------------
-# CS-5  Scanpy best-practices — pancreas endocrinogenesis (E15.5)
-# --------------------------------------------------------------------------
-PANC = "data/Pancreas/endocrinogenesis_day15.h5ad"
-CS5 = [
-    {"id": 1, "type": "AnnDataInspect", "w": {"h5ad_file": PANC}},
-    {"id": 2, "type": "ScanpyQC", "w": {"input_h5ad": PANC, "min_genes": 200, "min_cells": 3,
-                                        "max_percent_mito": 20.0}},
-    {"id": 3, "type": "ScanpyNormalize", "w": {"target_sum": 10000.0, "n_top_genes": 2000},
-     "i": {"input_h5ad": (2, "filtered_h5ad")}},
-    {"id": 4, "type": "ScanpyCluster", "w": {"n_pcs": 30, "resolution": 0.5},
-     "i": {"input_h5ad": (3, "normalized_h5ad")}},
-    {"id": 5, "type": PREVIEW_ANY, "title": "Dataset summary", "i": {"source": (1, "summary_json")}},
-    {"id": 6, "type": PREVIEW_ANY, "title": "QC metrics", "i": {"source": (2, "qc_metrics_json")}},
-    {"id": 7, "type": PREVIEW_ANY, "title": "UMAP PNG path", "i": {"source": (4, "umap_plot_png")}},
-    {"id": 8, "type": PREVIEW_ANY, "title": "Clustered h5ad", "i": {"source": (4, "clustered_h5ad")}},
-]
-
-CASES = [
-    ("cs1_nfcore_rnaseq_route_concordance", CS1, "CS-1 nf-core/rnaseq quantification-route concordance"),
-    ("cs2_nfcore_taxprofiler_multiprofiler", CS2, "CS-2 nf-core/taxprofiler multi-profiler comparison"),
-    ("cs3_nfcore_sarek_variant_calling", CS3, "CS-3 nf-core/sarek bcftools variant-calling branch"),
-    ("cs4_nfcore_bacass_assembly", CS4, "CS-4 nf-core/bacass assembly + annotation"),
-    ("cs5_scanpy_pancreas_endocrinogenesis", CS5, "CS-5 Scanpy best-practices scRNA-seq"),
-]
-
-# Public-facing reduced set. These labels intentionally distinguish a protocol
-# smoke test from a biological reproduction claim.
-ZYMO_PAPER_DIR = "data/paper_zymo_d6300"
-ZYMO_METAPHLAN = [
-    {"id": 1, "type": "Fastp", "w": {"read1": f"{ZYMO_PAPER_DIR}/reads_R1.fastq.gz",
-                                     "read2": f"{ZYMO_PAPER_DIR}/reads_R2.fastq.gz",
-                                     "detect_adapter_for_pe": True}},
-    {"id": 6, "type": "MetaPhlAn", "title": "Profiler 2: MetaPhlAn",
-     "i": {"reads_fwd": (1, "read1"), "reads_rev": (1, "read2")}},
-    {"id": 11, "type": PREVIEW_ANY, "title": "MetaPhlAn profile",
-     "i": {"source": (6, "profiled_metagenome_tsv")}},
-    {"id": 14, "type": PREVIEW_ANY, "title": "fastp report", "i": {"source": (1, "json_report")}},
-]
-FINAL_CASES = [
+WORKFLOWS = [
     (
-        "final_01_pancreas_scanpy_e2e",
-        CS5,
-        "Pancreas E15.5 dataset-backed Scanpy technical E2E",
+        "paper_gse110004_methods",
+        PAPER_GSE110004,
+        "Wu et al. 2018 (GSE110004) published Methods, reduced-input rerun",
         {
-            "case_id": "CS-R1",
-            "claim_level": "technical_e2e",
-            "dataset_status": "verified_exact_file",
-            "dataset_sha256": "9e3e459eca00ba06b496ec80def32941b5b2889918720e3e7aa6ffb811fbe7c6",
-            "dimensions": {"cells": 3696, "genes": 27998},
-            "limitation": "This graph validates Scanpy execution; it is not an scVelo result reproduction.",
-        },
-    ),
-    (
-        "final_02_zymo_metaphlan_e2e",
-        ZYMO_METAPHLAN,
-        "ZymoBIOMICS D6300 read-backed MetaPhlAn E2E",
-        {
-            "case_id": "CS-E1",
-            "claim_level": "e2e",
-            "dataset_status": "verified_accession_first_100000_pairs",
-            "source_accession": "SRR12324253",
-            "read_pairs": 100000,
-            "dataset_sha256": {
-                "reads_R1.fastq.gz": "ee8597b4ad203b66521fb3fb88960520bfdb87d2609107477c28a7f3fe58b043",
-                "reads_R2.fastq.gz": "0efc31fb5835eafb1b7a657ef6be6ca8222ab34c217c213ffef6b60fc72e7d84",
-            },
-            "runtime_database_required": True,
-            "limitation": "A compatible full MetaPhlAn database is not bundled with the downloaded reads.",
-        },
-    ),
-    (
-        "final_03_gse110004_chri_smoke",
-        CS1,
-        "GSE110004 chromosome-I RNA-seq workflow smoke test",
-        {
-            "case_id": "CS-S1",
-            "claim_level": "smoke",
-            "dataset_status": "verified_nfcore_fixture",
+            "case_id": "E1-E2",
+            "claim_level": "published_methods_rerun_reduced_input",
+            "paper": "Wu et al. 2018 Mol Cell, PMID 30576656",
+            "methods_source": "GEO GSM2879618 data processing",
+            "paper_tool_versions": {"cutadapt": "1.9.1", "STAR": "2.5.2a", "RSEM": "1.3.0", "DESeq2": "1.12.3"},
             "source_revision": "nf-core/test-datasets rnaseq@e07c1b1",
-            "runs": ["SRR6357070", "SRR6357072", "SRR6357076", "SRR6357077"],
+            "runs": GSE_RUNS,
             "read_pairs_per_run": 50000,
             "reference_scope": "Saccharomyces cerevisiae chromosome I only",
-            "limitation": "Subsampled reads and a chromosome-I reference cannot reproduce the full paper result.",
+            "deviations": [
+                "STAR runs as its own node with the exact STAR parameters rsem-calculate-expression --star uses; RSEM then quantifies its transcriptome BAM.",
+                "STAR genome BAM is coordinate-sorted (order only; alignments unchanged).",
+                "genomeSAindexNbases 8 for the 230 kb chrI reference.",
+                "Track scale = 1/DESeq2 sizeFactor (paper: 'normalisation factors generated by DESeq2').",
+                "bedGraphToBigWig replaces wigToBigWig -clip.",
+                "DESeq2 1.12.3 is not on bioconda; 1.12.4 is the closest build.",
+            ],
+            "limitation": "Reduced input reruns the published Methods; it does not reproduce the paper's genome-wide results.",
         },
     ),
-]
-
-FINAL_STATUS = [
-    {"case_id": "CS-R1", "status": "ready_technical_e2e", "workflow": "final_01_pancreas_scanpy_e2e.json"},
-    {"case_id": "CS-E1", "status": "requires_runtime_database", "workflow": "final_02_zymo_metaphlan_e2e.json"},
-    {
-        "case_id": "CS-E2",
-        "status": "blocked",
-        "workflow": None,
-        "reason": "Downloaded SRR5458066 is a human-skin 16S run, not a PhiX174 assembly read set.",
-    },
-    {"case_id": "CS-S1", "status": "ready_smoke", "workflow": "final_03_gse110004_chri_smoke.json"},
 ]
 
 if __name__ == "__main__":
-    out_dir = ROOT / "workflows"
-    if MODE == "final":
-        cases = FINAL_CASES
-    else:
-        cases = [c for c in CASES if c[0][:3] in ("cs2", "cs3", "cs4")] if SOURCE == "paper" else CASES
-    for case in cases:
-        name, steps, title, *metadata = case
-        if SOURCE == "paper":
-            name, title = f"{name}_paper", f"{title} (paper ground truth)"
-        graph = build(steps, title, metadata[0] if metadata else None)
+    for name, steps, title, benchmark in WORKFLOWS:
+        graph = build(steps, title, benchmark)
         validate(graph)
-        dest = out_dir / f"{name}.json"
+        dest = ROOT / "workflows" / f"{name}.json"
         dest.write_text(json.dumps(graph, indent=2) + "\n", encoding="utf-8")
-        print(f"[OK] {dest.relative_to(ROOT)}  ({len(graph['nodes'])} nodes, {len(graph['links'])} links)")
-    if MODE == "final":
-        dest = out_dir / "final_case_study_status.json"
-        dest.write_text(json.dumps(FINAL_STATUS, indent=2) + "\n", encoding="utf-8")
-        print(f"[OK] {dest.relative_to(ROOT)}")
+        api_dest = ROOT / "workflows" / f"{name}.api.json"
+        api_dest.write_text(json.dumps(build_api(steps), indent=2) + "\n", encoding="utf-8")
+        print(f"[OK] {dest.relative_to(ROOT)}  ({len(graph['nodes'])} nodes, {len(graph['links'])} links) + API format")

@@ -11,6 +11,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    from .common import record_command, sample_name, split_paths
+except ImportError:
+    from nodes.class_2.common import record_command, sample_name, split_paths
+
 
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
@@ -33,10 +38,80 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 
 def _run(argv: list[str], cwd: Path) -> None:
+    record_command(cwd, argv)
     try:
         subprocess.run(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"RSEM exited with code {e.returncode}: {shlex.join(argv)}") from e
+
+
+def _rsem_strandedness(value: str) -> str:
+    """RSEM cannot infer strandedness; silently falling back to unstranded skews counts."""
+    s = str(value).strip().lower()
+    if s in ("reverse", "rf", "isr", "sr"):
+        return "reverse"  # == --forward-prob 0
+    if s in ("forward", "fr", "isf", "sf"):
+        return "forward"  # == --forward-prob 1
+    if s in ("none", "unstranded", "iu", "u"):
+        return "none"  # == --forward-prob 0.5
+    raise ValueError(
+        f"RSEM strandedness must be explicit (none/forward/reverse), got {value!r}; "
+        "run RSeQCInferExperiment or InferStrandedness first"
+    )
+
+
+class RSEMPrepareReference:
+    OUTPUT_NODE = True
+    CATEGORY = "ComfyBIO/Quantification"
+    FUNCTION = "run"
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("rsem_reference_prefix",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "genome_fasta": ("STRING", {"default": ""}),
+                "gtf_file": ("STRING", {"default": ""}),
+            },
+            "optional": {
+                "reference_name": ("STRING", {"default": "rsem_ref"}),
+                "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
+                "extra_command": ("STRING", {"default": "", "multiline": True}),
+            },
+        }
+
+    def run(
+        self,
+        genome_fasta: str,
+        gtf_file: str,
+        output_dir: str = "",
+        reference_name: str = "rsem_ref",
+        threads: int = 4,
+        extra_command: str = "",
+    ):
+        fasta = _file(genome_fasta, "Genome FASTA")
+        gtf = _file(gtf_file, "GTF annotation")
+
+        executable = shutil.which("rsem-prepare-reference")
+        if not executable:
+            raise RuntimeError("rsem-prepare-reference executable not found on PATH; install bioconda package rsem")
+
+        out = _output_dir("RSEMPrepareReference", output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        prefix = out / reference_name
+
+        argv = [executable, "--gtf", str(gtf), "--num-threads", str(threads)]
+        if extra_command.strip():
+            argv.extend(shlex.split(extra_command))
+        argv += [str(fasta), str(prefix)]
+        _run(argv, out)
+
+        for ext in (".grp", ".ti", ".seq", ".transcripts.fa"):
+            p = Path(f"{prefix}{ext}")
+            if not p.is_file() or p.stat().st_size == 0:
+                raise RuntimeError(f"RSEM reference incomplete, missing {p}")
+        return (str(prefix),)
 
 
 class RSEMCalculateExpression:
@@ -55,7 +130,7 @@ class RSEMCalculateExpression:
                 "rsem_reference_prefix": ("STRING", {"default": ""}),
             },
             "optional": {
-                "strandedness": ("STRING", {"default": "auto"}),
+                "strandedness": (["none", "forward", "reverse"], {"default": "none"}),
                 "paired_end": ("BOOLEAN", {"default": True}),
                 "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
@@ -67,12 +142,14 @@ class RSEMCalculateExpression:
         transcriptome_bam: str,
         rsem_reference_prefix: str,
         output_dir: str = "",
-        strandedness: str = "auto",
+        strandedness: str = "none",
         paired_end: bool = True,
         threads: int = 4,
         extra_command: str = "",
     ):
-        bam_path = _file(transcriptome_bam, "Transcriptome BAM")
+        bams = [_file(str(p), "Transcriptome BAM") for p in split_paths(transcriptome_bam)]
+        if not bams:
+            raise FileNotFoundError("Transcriptome BAM input is empty")
 
         executable = shutil.which("rsem-calculate-expression")
         if not executable:
@@ -82,7 +159,16 @@ class RSEMCalculateExpression:
         out.mkdir(parents=True, exist_ok=True)
 
 
-        sample_prefix = str(out / f"{bam_path.stem}_rsem")
+        genes, isoforms = [], []
+        for bam_path in bams:
+            g, i = self._one(executable, bam_path, rsem_reference_prefix, out, strandedness, paired_end, threads, extra_command)
+            genes.append(g)
+            isoforms.append(i)
+        return (",".join(genes), ",".join(isoforms))
+
+    @staticmethod
+    def _one(executable, bam_path, rsem_reference_prefix, out, strandedness, paired_end, threads, extra_command):
+        sample_prefix = str(out / f"{sample_name(bam_path)}_rsem")
 
         argv = [
             executable,
@@ -93,13 +179,7 @@ class RSEMCalculateExpression:
         if paired_end:
             argv.append("--paired-end")
 
-        s = strandedness.strip().lower()
-        if "rev" in s or "rf" in s or "isr" in s:
-            argv += ["--strandedness", "reverse"]
-        elif "fwd" in s or "fr" in s or "isf" in s:
-            argv += ["--strandedness", "forward"]
-        else:
-            argv += ["--strandedness", "none"]
+        argv += ["--strandedness", _rsem_strandedness(strandedness)]
 
         argv += [str(bam_path), rsem_reference_prefix, sample_prefix]
 
@@ -113,15 +193,21 @@ class RSEMCalculateExpression:
         if not genes_out.is_file() or genes_out.stat().st_size == 0:
             raise RuntimeError(f"RSEM failed to produce genes results at {genes_out}")
 
-        return (str(genes_out), str(isoforms_out) if isoforms_out.is_file() else "")
+        return str(genes_out), (str(isoforms_out) if isoforms_out.is_file() else "")
 
 
-NODE_CLASS_MAPPINGS = {"RSEMCalculateExpression": RSEMCalculateExpression}
-NODE_DISPLAY_NAME_MAPPINGS = {"RSEMCalculateExpression": "RSEM: Calculate Expression from BAM"}
+NODE_CLASS_MAPPINGS = {
+    "RSEMPrepareReference": RSEMPrepareReference,
+    "RSEMCalculateExpression": RSEMCalculateExpression,
+}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "RSEMPrepareReference": "RSEM: Prepare Reference",
+    "RSEMCalculateExpression": "RSEM: Calculate Expression from BAM",
+}
 
 
 # Backward compatibility aliases
 RSEMCalculateExpressionNode = RSEMCalculateExpression
 
-__all__ = ["RSEMCalculateExpression",
+__all__ = ["RSEMPrepareReference", "RSEMCalculateExpression",
     "RSEMCalculateExpressionNode", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

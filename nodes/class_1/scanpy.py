@@ -43,6 +43,11 @@ class ScanpyQC:
     RETURN_NAMES = ("filtered_h5ad", "qc_metrics_json")
 
     @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        from bioflow.runtime.artifacts import compute_input_fingerprint
+        return compute_input_fingerprint(**kwargs)
+
+    @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
@@ -102,6 +107,11 @@ class ScanpyNormalize:
     RETURN_NAMES = ("normalized_h5ad",)
 
     @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        from bioflow.runtime.artifacts import compute_input_fingerprint
+        return compute_input_fingerprint(**kwargs)
+
+    @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
@@ -134,8 +144,13 @@ class ScanpyCluster:
     OUTPUT_NODE = True
     CATEGORY = "ComfyBIO/Single-Cell"
     FUNCTION = "run"
-    RETURN_TYPES = ("STRING", "STRING")
-    RETURN_NAMES = ("clustered_h5ad", "umap_plot_png")
+    RETURN_TYPES = ("STRING", "STRING", "IMAGE")
+    RETURN_NAMES = ("clustered_h5ad", "umap_plot_png", "preview_image")
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        from bioflow.runtime.artifacts import compute_input_fingerprint
+        return compute_input_fingerprint(**kwargs)
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -155,6 +170,7 @@ class ScanpyCluster:
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         import scanpy as sc
+        from nodes.class_1.plots import figure_to_image_tensor
 
         h5ad_path = _file(input_h5ad, "Input AnnData (.h5ad)")
         out = _output_dir("ScanpyCluster", output_dir)
@@ -169,11 +185,12 @@ class ScanpyCluster:
         umap_png = out / f"{h5ad_path.stem}_umap.png"
         fig = sc.pl.umap(adata, color=["leiden"], show=False, return_fig=True)
         fig.savefig(umap_png, dpi=200, bbox_inches="tight")
+        img_tensor = figure_to_image_tensor(fig)
         plt.close(fig)
 
         out_file = out / f"{h5ad_path.stem}_clustered.h5ad"
         adata.write(out_file)
-        return (str(out_file), str(umap_png))
+        return (str(out_file), str(umap_png), img_tensor)
 
 
 NODE_CLASS_MAPPINGS = {

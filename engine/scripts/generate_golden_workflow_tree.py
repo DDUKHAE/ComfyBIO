@@ -15,12 +15,12 @@ from matplotlib.path import Path
 DOMAINS_DATA = [
     {
         "name": "Quality Control & Read Preprocessing",
-        "total_count": 17,
+        "total_count": 18,
         "color": "#0d9488",      # Teal
         "bg_color": "#ccfbf1",
         "nodes": [
             "FastQC & MultiQC",
-            "Fastp, Trimmomatic & TrimGalore",
+            "Fastp, Trimmomatic, TrimGalore & Cutadapt",
             "SortMeRNA & BBSplit",
             "CatFastq, InferStrandedness & UmiToolsExtract",
             "Preseq, QualimapRNASeq & DupRadar",
@@ -29,7 +29,7 @@ DOMAINS_DATA = [
     },
     {
         "name": "Sequence Alignment & Coordinate Processing",
-        "total_count": 13,
+        "total_count": 14,
         "color": "#2563eb",      # Blue
         "bg_color": "#dbeafe",
         "nodes": [
@@ -37,7 +37,7 @@ DOMAINS_DATA = [
             "HISAT2Align & HISAT2Build",
             "Bowtie2Align & Bowtie2Build",
             "BwaMem2Align & BwaMem2Index",
-            "SamtoolsSort, SamtoolsIndex & SamtoolsMarkdup",
+            "SamtoolsSort, SamtoolsIndex, SamtoolsMarkdup & SamtoolsView",
             "PicardMarkDuplicates & UmiToolsDedup",
         ]
     },
@@ -55,12 +55,12 @@ DOMAINS_DATA = [
     },
     {
         "name": "Expression Quantification & Statistical Modeling",
-        "total_count": 8,
+        "total_count": 9,
         "color": "#4f46e5",      # Indigo
         "bg_color": "#e0e7ff",
         "nodes": [
             "SalmonQuantReads, SalmonQuantAlignment & SalmonIndex",
-            "KallistoQuant & RSEMCalculateExpression",
+            "KallistoQuant, RSEMPrepareReference & RSEMCalculateExpression",
             "Tximport & DESeq2",
             "GSEAPathway",
         ]

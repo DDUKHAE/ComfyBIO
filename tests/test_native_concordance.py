@@ -199,7 +199,7 @@ write.csv(res_df, '{native_csv}', row.names=FALSE)
     # 2. Run ComfyBIOWMS DESeq2 Node
     node_out = tmp_path / "node_deseq2"
     node = DESeq2()
-    res_csv, norm_csv, summary_json = node.run(
+    res_csv, norm_csv, summary_json, _ = node.run(
         count_matrix_csv=str(counts_file),
         sample_metadata_csv=str(meta_file),
         output_dir=str(node_out),

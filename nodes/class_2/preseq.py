@@ -90,6 +90,7 @@ class Preseq:
             argv.append("-pe")
         argv.append(str(bam_path))
 
+        kept = shlex.split(extra_command) if extra_command.strip() else []
         proc = subprocess.run(argv + kept, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"preseq failed ({proc.returncode}): {proc.stderr}")

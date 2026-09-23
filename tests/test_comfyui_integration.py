@@ -21,8 +21,8 @@ def test_comfyui_node_registration_integrity():
     mappings = comfy_entrypoint.NODE_CLASS_MAPPINGS
     display_mappings = comfy_entrypoint.NODE_DISPLAY_NAME_MAPPINGS
 
-    assert len(mappings) == 98, f"Expected exactly 98 active registered nodes, found {len(mappings)}"
-    assert len(display_mappings) == 98
+    assert len(mappings) == 101, f"Expected exactly 101 active registered nodes, found {len(mappings)}"
+    assert len(display_mappings) == 101
 
     for node_name, node_cls in mappings.items():
         assert hasattr(node_cls, "INPUT_TYPES"), f"{node_name} missing INPUT_TYPES"
@@ -69,11 +69,8 @@ def test_comfyui_caching_simulation(tmp_path):
 def test_final_case_study_workflows_graph_integrity():
     """Verify that case study workflow JSONs match registered ComfyUI nodes and valid link contracts."""
     workflow_dir = Path("workflows")
-    workflow_files = [
-        p for p in workflow_dir.glob("*.json")
-        if (p.name.startswith("final_") or p.name.startswith("cs")) and p.name != "final_case_study_status.json"
-    ]
-    assert len(workflow_files) >= 3, f"Expected at least 3 case study workflows, found {len(workflow_files)}"
+    workflow_files = sorted(workflow_dir.glob("*.json"))
+    assert workflow_files, "No workflow JSON found in workflows/"
 
     registered_classes = set(comfy_entrypoint.NODE_CLASS_MAPPINGS.keys())
     # ComfyUI core visualizers/preview nodes that workflows link to
@@ -83,10 +80,12 @@ def test_final_case_study_workflows_graph_integrity():
         with open(wf_path, "r", encoding="utf-8") as f:
             wf_data = json.load(f)
 
-        assert "nodes" in wf_data or "prompt" in wf_data, f"Invalid workflow structure in {wf_path}"
-        nodes = wf_data.get("nodes", [])
-        for node in nodes:
-            node_type = node.get("type", "")
+        if wf_path.name.endswith(".api.json"):  # API/prompt format: {id: {class_type, inputs}}
+            node_types = [n["class_type"] for n in wf_data.values()]
+        else:
+            assert "nodes" in wf_data, f"Invalid workflow structure in {wf_path}"
+            node_types = [n.get("type", "") for n in wf_data["nodes"]]
+        for node_type in node_types:
             # Verify node type is registered or recognized preview terminal
             assert (
                 node_type in registered_classes or node_type in allowed_terminal_nodes

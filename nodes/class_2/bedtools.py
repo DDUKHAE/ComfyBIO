@@ -11,6 +11,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    from .common import record_command, sample_name, split_paths
+except ImportError:
+    from nodes.class_2.common import record_command, sample_name, split_paths
+
 
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
@@ -33,10 +38,44 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 
 def _run_to_file(argv: list[str], out_file: Path) -> None:
+    record_command(out_file.parent, argv)
     with open(out_file, "w", encoding="utf-8") as out_fp:
         proc = subprocess.run(argv, stdout=out_fp, stderr=subprocess.PIPE, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"bedtools genomecov failed ({proc.returncode}): {proc.stderr}")
+
+
+def _negate_bedgraph(path: Path) -> None:
+    """Flip coverage sign so two strands can share one browser track (display only)."""
+    lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cols = line.split("\t")
+        if len(cols) >= 4 and not line.startswith(("track", "browser", "#")):
+            v = cols[3]
+            if float(v) != 0:  # flip the sign textually: keeps the exact digits bedtools wrote
+                cols[3] = v[1:] if v.startswith("-") else "-" + v
+        lines.append("\t".join(cols))
+    path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+
+
+def _scale_per_bam(scale_factors: str, bams: list) -> list:
+    """Positional "0.9,1.1" or by sample "s1=0.9,s2=1.1" (DESeq2 coverage_scale_factors)."""
+    items = [x.strip() for x in scale_factors.split(",") if x.strip()]
+    if not items:
+        return []
+    if all("=" in x for x in items):
+        by_name = dict(x.split("=", 1) for x in items)
+        missing = [sample_name(b) for b in bams if sample_name(b) not in by_name]
+        if missing:
+            raise ValueError(f"scale_factors has no value for samples {missing}; given {sorted(by_name)}")
+        values = [by_name[sample_name(b)] for b in bams]
+    elif len(items) == len(bams):
+        values = items
+    else:
+        raise ValueError(f"scale_factors has {len(items)} values for {len(bams)} BAM files")
+    for v in values:
+        float(v)  # reject non-numeric early, before any bedtools run
+    return values
 
 
 class BedtoolsGenomeCoverage:
@@ -55,6 +94,8 @@ class BedtoolsGenomeCoverage:
             },
             "optional": {
                 "split_strands": ("BOOLEAN", {"default": True}),
+                "scale_factors": ("STRING", {"default": ""}),
+                "negate_strand": (["none", "+", "-"], {"default": "none"}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
@@ -64,9 +105,16 @@ class BedtoolsGenomeCoverage:
         bam_file: str,
         output_dir: str = "",
         split_strands: bool = True,
+        scale_factors: str = "",
+        negate_strand: str = "none",
         extra_command: str = "",
     ):
-        bam_path = _file(bam_file, "Input BAM")
+        bams = [_file(str(p), "Input BAM") for p in split_paths(bam_file)]
+        if not bams:
+            raise FileNotFoundError("Input BAM is empty")
+        scales = _scale_per_bam(scale_factors, bams)
+        if negate_strand != "none" and not split_strands:
+            raise ValueError("negate_strand requires split_strands=True")
 
         executable = shutil.which("bedtools")
         if not executable:
@@ -76,29 +124,34 @@ class BedtoolsGenomeCoverage:
 
         out = _output_dir("BedtoolsGenomeCoverage", output_dir)
         out.mkdir(parents=True, exist_ok=True)
+        kept = shlex.split(extra_command) if extra_command.strip() else []
 
+        fwd_out, rev_out = [], []
+        for i, bam_path in enumerate(bams):
+            name = sample_name(bam_path)
+            scale = ["-scale", scales[i]] if scales else []
+            base_argv = [executable, "genomecov", "-ibam", str(bam_path), "-bg", "-split"] + scale + kept
 
-        base_argv = [executable, "genomecov", "-ibam", str(bam_path), "-bg", "-split"] + kept
+            if split_strands:
+                fwd_bg = out / f"{name}_forward.bedgraph"
+                rev_bg = out / f"{name}_reverse.bedgraph"
+                _run_to_file(base_argv + ["-strand", "+"], fwd_bg)
+                _run_to_file(base_argv + ["-strand", "-"], rev_bg)
+                if not fwd_bg.is_file() or fwd_bg.stat().st_size == 0:
+                    raise RuntimeError(f"BEDTools failed to generate forward bedgraph at {fwd_bg}")
+                if negate_strand != "none":
+                    _negate_bedgraph(fwd_bg if negate_strand == "+" else rev_bg)
+                fwd_out.append(str(fwd_bg))
+                rev_out.append(str(rev_bg))
+            else:
+                cov_bg = out / f"{name}_coverage.bedgraph"
+                _run_to_file(base_argv, cov_bg)
+                if not cov_bg.is_file() or cov_bg.stat().st_size == 0:
+                    raise RuntimeError(f"BEDTools failed to generate bedgraph at {cov_bg}")
+                fwd_out.append(str(cov_bg))
+                rev_out.append("")
 
-        if split_strands:
-            fwd_bg = out / f"{bam_path.stem}_forward.bedgraph"
-            rev_bg = out / f"{bam_path.stem}_reverse.bedgraph"
-
-            _run_to_file(base_argv + ["-strand", "+"], fwd_bg)
-            _run_to_file(base_argv + ["-strand", "-"], rev_bg)
-
-            if not fwd_bg.is_file() or fwd_bg.stat().st_size == 0:
-                raise RuntimeError(f"BEDTools failed to generate forward bedgraph at {fwd_bg}")
-
-            return (str(fwd_bg), str(rev_bg))
-        else:
-            cov_bg = out / f"{bam_path.stem}_coverage.bedgraph"
-            _run_to_file(base_argv, cov_bg)
-
-            if not cov_bg.is_file() or cov_bg.stat().st_size == 0:
-                raise RuntimeError(f"BEDTools failed to generate bedgraph at {cov_bg}")
-
-            return (str(cov_bg), "")
+        return (",".join(fwd_out), ",".join(rev_out) if split_strands else "")
 
 
 NODE_CLASS_MAPPINGS = {"BedtoolsGenomeCoverage": BedtoolsGenomeCoverage}

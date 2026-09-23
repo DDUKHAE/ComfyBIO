@@ -52,7 +52,14 @@ def _dir(value: str, label: str) -> Path:
     return path
 
 
+try:
+    from .common import record_command
+except ImportError:
+    from nodes.class_2.common import record_command
+
+
 def _run(argv: list[str], cwd: Path) -> None:
+    record_command(cwd, argv)
     try:
         subprocess.run(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
@@ -204,7 +211,7 @@ class STARAlignReads:
             ]
 
             if str(fwd_path).endswith(".gz"):
-                argv.extend(["--readFilesCommand", "zcat"])
+                argv.extend(["--readFilesCommand", "gzip", "-cd"])  # macOS zcat only reads .Z
             elif str(fwd_path).endswith(".bz2"):
                 argv.extend(["--readFilesCommand", "bzcat"])
 

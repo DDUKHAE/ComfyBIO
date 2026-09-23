@@ -1,6 +1,9 @@
 """Common utilities for bioinformatics nodes: sample discovery and batch processing."""
 
+import json
+import os
 import re
+import shutil
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -15,6 +18,30 @@ def _clean_stem(filename: str) -> str:
         if stem.endswith(sfx):
             stem = stem[:-len(sfx)]
             break
+    return stem
+
+
+def record_command(out_dir, argv) -> None:
+    """Append the exact argv and resolved executable to <out_dir>/commands.jsonl (rerun diffing)."""
+    argv = [str(a) for a in argv]
+    exe = shutil.which(argv[0]) or argv[0]
+    with open(Path(out_dir) / "commands.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"argv": argv, "executable": os.path.realpath(exe)}) + "\n")
+
+
+def split_paths(value: str) -> List[Path]:
+    """Batch ports carry comma-joined paths; returns them resolved, empties dropped."""
+    return [Path(x.strip()).expanduser().resolve() for x in str(value).split(",") if x.strip()]
+
+
+def sample_name(path: Path) -> str:
+    """STAR writes every sample's output under the same file name; use its per-sample directory then."""
+    stem = _clean_stem(path.name)
+    if stem.startswith("Aligned."):
+        return path.parent.name
+    for suffix in (".filtered", ".sorted", ".markdup"):  # added by samtools nodes
+        if stem.endswith(suffix):
+            return stem[: -len(suffix)]
     return stem
 
 

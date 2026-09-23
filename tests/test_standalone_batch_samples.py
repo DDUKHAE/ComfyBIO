@@ -292,3 +292,106 @@ def test_star_batch_directory(tmp_path, monkeypatch):
     bam_list = bams.split(",")
     assert len(bam_list) == 2
     assert all(Path(b).is_file() for b in bam_list)
+
+
+def _star_like_outputs(tmp_path):
+    """Two samples laid out like STARAlignReads batch output: identical file names, per-sample dirs."""
+    tx, genome = [], []
+    for sid in ("s1", "s2"):
+        d = tmp_path / "star_out" / sid
+        d.mkdir(parents=True)
+        (d / "Aligned.toTranscriptome.out.bam").write_text("TxBAM")
+        (d / "Aligned.sortedByCoord.out.bam").write_text("BAM")
+        tx.append(str(d / "Aligned.toTranscriptome.out.bam"))
+        genome.append(str(d / "Aligned.sortedByCoord.out.bam"))
+    return ",".join(tx), ",".join(genome)
+
+
+def test_rsem_and_samtools_sort_keep_star_batch_samples_apart(tmp_path, monkeypatch):
+    tx_bams, genome_bams = _star_like_outputs(tmp_path)
+    import shutil
+    import nodes.class_2.rsem as rsem_mod
+    import nodes.class_2.samtools as samtools_mod
+    monkeypatch.setattr(shutil, "which", lambda cmd: f"/usr/bin/{cmd}")
+
+    seen = []
+    def mock_rsem(argv, cwd):
+        seen.append(argv)
+        Path(f"{argv[-1]}.genes.results").write_text("gene_id\n")
+    monkeypatch.setattr(rsem_mod, "_run", mock_rsem)
+    genes, _ = rsem_mod.RSEMCalculateExpression().run(
+        tx_bams, "ref", output_dir=str(tmp_path / "rsem"), strandedness="reverse")
+    assert [Path(g).name for g in genes.split(",")] == ["s1_rsem.genes.results", "s2_rsem.genes.results"]
+    assert all(a[a.index("--strandedness") + 1] == "reverse" for a in seen)
+
+    def mock_samtools(argv, cwd, partial=None):
+        if argv[1] == "sort":
+            Path(argv[argv.index("-o") + 1]).write_text("BAM")
+    monkeypatch.setattr(samtools_mod, "_run", mock_samtools)
+    (sorted_bams,) = samtools_mod.SamtoolsSort().run(genome_bams, str(tmp_path / "sorted"))
+    assert len(set(sorted_bams.split(","))) == 2
+
+
+def test_rsem_rejects_implicit_strandedness():
+    from nodes.class_2.rsem import _rsem_strandedness
+    assert _rsem_strandedness("ISR") == "reverse"
+    assert _rsem_strandedness("unstranded") == "none"
+    with pytest.raises(ValueError, match="must be explicit"):
+        _rsem_strandedness("auto")
+
+
+def test_bedtools_scale_factors_must_match_bam_count(tmp_path):
+    from nodes.class_2.bedtools import BedtoolsGenomeCoverage
+    _, genome_bams = _star_like_outputs(tmp_path)
+    with pytest.raises(ValueError, match="2 BAM files"):
+        BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), scale_factors="1.0")
+
+
+def test_bedtools_negates_only_the_requested_strand(tmp_path, monkeypatch):
+    import shutil
+    import nodes.class_2.bedtools as bt
+    _, genome_bams = _star_like_outputs(tmp_path)
+    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/bedtools")
+    monkeypatch.setattr(bt, "_run_to_file", lambda argv, out: Path(out).write_text("I\t0\t10\t2.5\nI\t10\t20\t0\n"))
+    fwd, rev = bt.BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), negate_strand="+")
+    assert Path(fwd.split(",")[0]).read_text() == "I\t0\t10\t-2.5\nI\t10\t20\t0\n"
+    assert Path(rev.split(",")[0]).read_text() == "I\t0\t10\t2.5\nI\t10\t20\t0\n"
+
+
+def test_tximport_reads_rsem_genes_results_as_raw_counts(tmp_path):
+    header = "gene_id\ttranscript_id(s)\tlength\teffective_length\texpected_count\tTPM\tFPKM\n"
+    for sid, (a, b) in {"s1": ("10.00", "0.00"), "s2": ("3.50", "0.00")}.items():
+        (tmp_path / f"{sid}_rsem.genes.results").write_text(
+            header + f"YAL001C\tT1\t300\t200\t{a}\t5.0\t5.0\nYAL_TINY\tT2\t50\t0.00\t{b}\t0.0\t0.0\n")
+    files = ",".join(str(tmp_path / f"{s}_rsem.genes.results") for s in ("s1", "s2"))
+    counts, _, _ = Tximport().run(files, str(tmp_path / "tx"), counts_from_abundance="no")
+    df = pd.read_csv(counts, sep="\t", index_col=0)
+    assert list(df.columns) == ["s1", "s2"]
+    assert df.loc["YAL001C"].tolist() == [10.0, 3.5]
+    assert df.loc["YAL_TINY"].tolist() == [0.0, 0.0]  # effective_length 0 kept as zero row
+
+
+def test_bedtools_scale_factors_by_sample_name(tmp_path, monkeypatch):
+    import shutil
+    import nodes.class_2.bedtools as bt
+    bams = []
+    for sid in ("s2", "s1"):  # BAM order differs from the DESeq2 order below
+        p = tmp_path / f"{sid}.filtered.bam"
+        p.write_text("BAM")
+        bams.append(str(p))
+    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/bedtools")
+    seen = []
+    monkeypatch.setattr(bt, "_run_to_file", lambda argv, out: (seen.append(argv), Path(out).write_text("I\t0\t1\t1\n")))
+    bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), split_strands=False,
+                                    scale_factors="s1=0.5,s2=2.0")
+    assert [a[a.index("-scale") + 1] for a in seen] == ["2.0", "0.5"]
+    with pytest.raises(ValueError, match="no value for samples"):
+        bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), scale_factors="s1=0.5")
+
+
+def test_deseq2_failure_suggests_fix_instead_of_switching_method():
+    from nodes.class_2.deseq2 import DESeq2, _failure_hint
+    hint = _failure_hint("Error: all gene-wise dispersion estimates are within 2 orders of magnitude", "parametric")
+    assert "No fit_type avoids this check" in hint
+    with pytest.raises(ValueError, match="fit_type must be"):
+        DESeq2().run("c.csv", "m.csv", fit_type='mean"); system("x')

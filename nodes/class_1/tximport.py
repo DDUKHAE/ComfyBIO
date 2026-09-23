@@ -4,6 +4,7 @@ Implements transcript-to-gene aggregation matching Bioconductor tximport specifi
 (Soneson, Love, and Robinson, F1000Research 2015).
 Supports length-scaled count generation (countsFromAbundance='lengthScaledTPM'),
 ensuring accurate gene-level count and TPM matrices for downstream DESeq2 analysis.
+Accepts Salmon quant.sf and RSEM *.genes.results / *.isoforms.results (tximport type="rsem").
 
 Python packages: numpy, pandas
 External binaries: none (native exact lengthScaledTPM implementation, Bioconductor-equivalent)
@@ -35,6 +36,13 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
             base = Path.cwd() / "ComfyUI" / "output"
         out = base / node_name
     return out
+
+
+def _rsem_sample_name(filename: str) -> str:
+    for suffix in ("_rsem.genes.results", "_rsem.isoforms.results", ".genes.results", ".isoforms.results"):
+        if filename.endswith(suffix):
+            return filename[: -len(suffix)]
+    return ""
 
 
 class Tximport:
@@ -109,7 +117,10 @@ class Tximport:
             samples = []
             for idx, p in enumerate(file_paths):
                 parent_name = p.parent.name
-                if parent_name and parent_name not in ("quant", "SalmonQuantReads", "SalmonQuantAlignment", "output", ".", ""):
+                rsem_sample = _rsem_sample_name(p.name)
+                if rsem_sample:
+                    samples.append(rsem_sample)
+                elif parent_name and parent_name not in ("quant", "SalmonQuantReads", "SalmonQuantAlignment", "output", ".", ""):
                     samples.append(parent_name)
                 else:
                     samples.append(f"sample_{idx + 1:02d}")
@@ -148,17 +159,26 @@ class Tximport:
             with open(path, "r", encoding="utf-8") as f:
                 reader = csv.DictReader(f, delimiter="\t")
                 for row in reader:
-                    tx_id = row.get("Name", "").strip()
+                    if "Name" in row:  # Salmon quant.sf
+                        tx_id = row["Name"]
+                    elif path.name.endswith(".genes.results"):  # RSEM gene level
+                        tx_id = row.get("gene_id", "")
+                    else:  # RSEM isoform level
+                        tx_id = row.get("transcript_id", "")
+                    tx_id = (tx_id or "").strip()
                     feature_id = tx2gene.get(tx_id) or (tx2gene.get(tx_id.split(".")[0]) if "." in tx_id else None) or tx_id
 
                     try:
-                        read_count = float(row.get("NumReads", 0.0))
+                        read_count = float(row.get("NumReads", row.get("expected_count", 0.0)))
                         tpm_val = float(row.get("TPM", 0.0))
-                        eff_len = float(row.get("EffectiveLength") or row.get("Length", 1000.0))
+                        eff_len = float(row.get("EffectiveLength") or row.get("Length")
+                                        or row.get("effective_length") or row.get("length") or 1000.0)
                     except (ValueError, TypeError):
                         continue
 
-                    if read_count < 0 or tpm_val < 0 or eff_len <= 0:
+                    # RSEM reports effective_length 0 for features shorter than the fragment;
+                    # tximport keeps them as zero-count rows, so only negatives are rejected.
+                    if read_count < 0 or tpm_val < 0 or eff_len < 0:
                         continue
 
                     sample_counts[feature_id] = sample_counts.get(feature_id, 0.0) + read_count

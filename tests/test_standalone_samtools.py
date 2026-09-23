@@ -23,11 +23,12 @@ def samtools_module():
     return load_module("standalone_samtools", MODULE)
 
 
-def test_samtools_file_owns_three_nodes_and_optional_extra_command(samtools_module):
+def test_samtools_file_owns_four_nodes_and_optional_extra_command(samtools_module):
     assert set(samtools_module.NODE_CLASS_MAPPINGS) == {
         "SamtoolsSort",
         "SamtoolsIndex",
         "SamtoolsMarkdup",
+        "SamtoolsView",
     }
     for node in samtools_module.NODE_CLASS_MAPPINGS.values():
         assert "extra_command" in node.INPUT_TYPES()["optional"]

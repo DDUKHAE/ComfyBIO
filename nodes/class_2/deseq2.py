@@ -77,13 +77,35 @@ def _find_rscript() -> Optional[str]:
     return None
 
 
+_FAILURE_HINTS = [
+    ("all gene-wise dispersion estimates are within 2 orders of magnitude",
+     "Gene-wise dispersions are all near zero (replicates are near-identical, e.g. synthetic or duplicated "
+     "columns). No fit_type avoids this check: fix the input, or deliberately use gene-wise dispersions "
+     "outside this node and report it."),
+    ("every gene contains at least one zero",
+     "Size factors cannot be estimated from geometric means. Check that the matrix holds raw counts and "
+     "drop empty samples (this node does not expose sfType='poscounts')."),
+    ("dispersion trend",
+     "The dispersion trend fit failed. Set fit_type='local' or 'mean' explicitly and report it in Methods."),
+]
+
+
+def _failure_hint(stderr: str, fit_type: str) -> str:
+    for needle, hint in _FAILURE_HINTS:
+        if needle in stderr:
+            return f"Suggested fix: {hint}"
+    return (f"Suggested fix: inspect STDERR below; if it concerns dispersion fitting, rerun with a "
+            f"different fit_type than '{fit_type}' and report the choice.")
+
+
 class DESeq2:
     OUTPUT_NODE = True
     OUPUT_NODE = True
     CATEGORY = "ComfyBIO/RNA-Seq"
     FUNCTION = "run"
-    RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("deseq2_results_csv", "normalized_counts_csv", "deg_summary_json")
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    # coverage_scale_factors: "sample=1/sizeFactor,..." for BedtoolsGenomeCoverage -scale
+    RETURN_NAMES = ("deseq2_results_csv", "normalized_counts_csv", "deg_summary_json", "coverage_scale_factors")
 
     @classmethod
     def IS_CHANGED(cls, **kwargs):
@@ -106,6 +128,7 @@ class DESeq2:
                 "contrast_target": ("STRING", {"default": ""}),
                 "alpha": ("FLOAT", {"default": 0.05, "min": 0.0, "max": 1.0, "step": 0.01}),
                 "lfc_threshold": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 10.0, "step": 0.1}),
+                "fit_type": (["parametric", "local", "mean"], {"default": "parametric"}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
@@ -120,11 +143,14 @@ class DESeq2:
         contrast_target: str = "",
         alpha: float = 0.05,
         lfc_threshold: float = 0.0,
+        fit_type: str = "parametric",
         extra_command: str = "",
         **kwargs,
-    ) -> Tuple[str, str, str]:
+    ) -> Tuple[str, str, str, str]:
         import pandas as pd
 
+        if fit_type not in ("parametric", "local", "mean"):
+            raise ValueError(f"fit_type must be parametric, local or mean, got {fit_type!r}")
         counts_path = _file(count_matrix_csv, "Gene Count Matrix")
         meta_path = _file(sample_metadata_csv, "Sample Metadata")
 
@@ -133,6 +159,7 @@ class DESeq2:
 
         results_csv = out / "deseq2_results.csv"
         norm_counts_csv = out / "normalized_counts.csv"
+        size_factors_csv = out / "size_factors.csv"
         r_script_path = out / "run_deseq2.R"
         r_log_path = out / "deseq2_rscript.log"
         manifest_json_path = out / "deseq2_manifest.json"
@@ -238,6 +265,7 @@ ref_level <- "{ref}"
 target_level <- "{target}"
 results_csv <- "{results_csv}"
 norm_counts_csv <- "{norm_counts_csv}"
+size_factors_csv <- "{size_factors_csv}"
 lfc_thresh <- {lfc_threshold}
 alpha_thresh <- {alpha}
 
@@ -267,26 +295,8 @@ meta[[condition_col]] <- relevel(meta[[condition_col]], ref = ref_level)
 design_formula <- as.formula(paste("~", condition_col))
 dds <- DESeqDataSetFromMatrix(countData = round(as.matrix(counts)), colData = meta, design = design_formula)
 
-# Run DESeq with robust dispersion fitting for variable gene counts
-dds <- tryCatch(
-    DESeq(dds, quiet = TRUE),
-    error = function(e) {{
-        tryCatch(
-            DESeq(dds, fitType = "local", quiet = TRUE),
-            error = function(e2) {{
-                tryCatch(
-                    DESeq(dds, fitType = "mean", quiet = TRUE),
-                    error = function(e3) {{
-                        dds <- estimateSizeFactors(dds)
-                        dds <- estimateDispersionsGeneEst(dds, quiet = TRUE)
-                        dispersions(dds) <- mcols(dds)$dispGeneEst
-                        nbinomWaldTest(dds, quiet = TRUE)
-                    }}
-                )
-            }}
-        )
-    }}
-)
+# One fit, no silent method switching: a failure stops the node with a fix hint.
+dds <- DESeq(dds, fitType = "{fit_type}", quiet = TRUE)
 
 res <- results(dds, contrast = c(condition_col, target_level, ref_level), alpha = alpha_thresh)
 res_df <- as.data.frame(res)
@@ -302,6 +312,8 @@ write.csv(res_df, results_csv, row.names = FALSE)
 
 norm_counts <- counts(dds, normalized = TRUE)
 write.csv(norm_counts, norm_counts_csv)
+sf <- sizeFactors(dds)
+write.csv(data.frame(sample = names(sf), size_factor = sf), size_factors_csv, row.names = FALSE)
 
 cat("SUCCESS\\n")
 cat("DESeq2_version:", as.character(packageVersion("DESeq2")), "\\n")
@@ -323,7 +335,8 @@ cat("DESeq2_version:", as.character(packageVersion("DESeq2")), "\\n")
 
         if proc.returncode != 0 or not results_csv.is_file() or results_csv.stat().st_size == 0:
             raise RuntimeError(
-                f"Bioconductor DESeq2 failed with returncode {proc.returncode}.\n"
+                f"Bioconductor DESeq2 failed with returncode {proc.returncode} (fitType={fit_type}).\n"
+                f"{_failure_hint(proc.stderr, fit_type)}\n"
                 f"Command: {rscript_bin} {r_script_path}\n"
                 f"STDERR:\n{proc.stderr}\n"
                 f"STDOUT:\n{proc.stdout}"
@@ -360,7 +373,11 @@ cat("DESeq2_version:", as.character(packageVersion("DESeq2")), "\\n")
             "deseq2_version": deseq2_version,
             "rscript_executable": rscript_bin,
             "samples_analyzed": common_samples,
+            "fit_type": fit_type,
         }
+        # DESeq2 itself (not this node) replaces a failed parametric trend with a local fit; surface it.
+        if "fitting a local regression instead" in proc.stderr:
+            summary["dispersion_trend_note"] = "DESeq2 replaced the failed parametric trend with a local regression"
 
         manifest_json_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         manifest_sh_path = out / "run_manifest.sh"
@@ -375,7 +392,9 @@ cat("DESeq2_version:", as.character(packageVersion("DESeq2")), "\\n")
         manifest_sh_path.write_text("\n".join(sh_lines), encoding="utf-8")
         manifest_sh_path.chmod(0o755)
 
-        return str(results_csv), str(norm_counts_csv), json.dumps(summary, indent=2)
+        sf_df = pd.read_csv(size_factors_csv)
+        scale_factors = ",".join(f"{s}={1.0 / float(v)!r}" for s, v in zip(sf_df["sample"], sf_df["size_factor"]))
+        return str(results_csv), str(norm_counts_csv), json.dumps(summary, indent=2), scale_factors
 
 
 NODE_CLASS_MAPPINGS = {"DESeq2": DESeq2}

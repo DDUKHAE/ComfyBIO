@@ -9,6 +9,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
+try:
+    from .common import record_command, split_paths
+except ImportError:
+    from nodes.class_2.common import record_command, split_paths
+
 
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
@@ -72,8 +77,17 @@ class BedGraphToBigWig:
         }
 
     def run(self, bedgraph_file: str, chrom_sizes: str, output_dir: str = "", extra_command: str = ""):
-        bg_path = _file(bedgraph_file, "bedGraph file")
-        sizes_path = _file(chrom_sizes, "Chromosome sizes file")
+        bgs = [_file(str(p), "bedGraph file") for p in split_paths(bedgraph_file)]
+        if not bgs:
+            raise FileNotFoundError("bedGraph input is empty")
+        return (",".join(self._one(bg, chrom_sizes, output_dir, extra_command) for bg in bgs),)
+
+    @staticmethod
+    def _one(bg_path: Path, chrom_sizes: str, output_dir: str, extra_command: str) -> str:
+        sizes = Path(chrom_sizes).expanduser()
+        if sizes.is_dir():  # a STAR index carries chrom sizes as chrNameLength.txt
+            sizes = sizes / "chrNameLength.txt"
+        sizes_path = _file(str(sizes), "Chromosome sizes file")
 
         executable = shutil.which("bedGraphToBigWig")
         if not executable:
@@ -94,6 +108,7 @@ class BedGraphToBigWig:
             argv += shlex.split(extra_command.strip())
         argv += [str(sorted_bg), str(sizes_path), str(out_bw)]
 
+        record_command(out, argv)
         proc = subprocess.run(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"bedGraphToBigWig failed ({proc.returncode}): {proc.stderr}")
@@ -101,7 +116,7 @@ class BedGraphToBigWig:
         if not out_bw.is_file() or out_bw.stat().st_size == 0:
             raise RuntimeError(f"bedGraphToBigWig failed to produce valid bigWig at {out_bw}")
 
-        return (str(out_bw),)
+        return str(out_bw)
 
 
 NODE_CLASS_MAPPINGS = {"BedGraphToBigWig": BedGraphToBigWig}

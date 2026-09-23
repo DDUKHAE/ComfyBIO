@@ -173,13 +173,13 @@ def generate_figure(out_png='figures/fig1_system_architecture.png', out_jpg='fig
 
     bullets_c2 = [
         "• Safe CLI Tokenization: shlex.split (shell=False execution)",
-        "• Vulnerability Prevention: Command injection immunity",
+        "• Shell Bypass: Direct argument list without shell evaluation",
         "• Dedicated Conda Envs: Fastp, STAR, Salmon, BWA-MEM2,",
         "  SPAdes, MACS3, DESeq2 (R 4.5), Samtools, BCFtools",
-        "• Subprocess Dispatch: conda run -n [env] --no-capture-output",
-        "• Process Control: Exit code check & live log stream",
+        "• Direct Binary Dispatch: Resolved env executable invocation",
+        "• Process Control: Exit code check & disk-streamed logging",
         "• Audit Logging: Auto-generated run_manifest.sh & json",
-        "• Provenance Replay: Independent CLI reproduction",
+        "• Provenance Replay: Python node API & manifest script replay",
     ]
     y_start_c2 = y_main + h_main/2.0 - 0.056
     for i, b in enumerate(bullets_c2):

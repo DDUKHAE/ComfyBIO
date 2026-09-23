@@ -60,8 +60,10 @@ build/
 dist/
 *.egg-info/
 
-# Data & Test results
-data/
+# Data & Test results (download code and checksums are tracked; data files are not)
+data/*
+!data/download_case_study_data.py
+!data/manifest.lock.json
 plots/
 *.tar.gz
 *.k2d
@@ -87,6 +89,27 @@ results/paper_validation/scrnaseq/*
 !results/paper_validation/scrnaseq/*.py
 !results/paper_validation/scrnaseq/*.json
 !results/paper_validation/scrnaseq/*.md
+!results/paper_validation/stability/
+results/paper_validation/stability/*
+!results/paper_validation/stability/*.tsv
+!results/paper_validation/stability/*.csv
+!results/paper_validation/stability/*.py
+!results/paper_validation/stability/*.json
+!results/paper_validation/stability/*.md
+!results/paper_validation/stability/*.sh
+!results/paper_validation/stability/*.R
+!results/paper_validation/stability/*/
+!results/paper_validation/reproducibility/
+results/paper_validation/reproducibility/*
+!results/paper_validation/reproducibility/*.tsv
+!results/paper_validation/reproducibility/*.csv
+!results/paper_validation/reproducibility/*.py
+!results/paper_validation/reproducibility/*.json
+!results/paper_validation/reproducibility/*.md
+!results/paper_validation/reproducibility/*.sh
+!results/paper_validation/reproducibility/*.R
+!results/paper_validation/reproducibility/*/
+!results/paper_validation/*.py
 !results/overhead_benchmark/
 results/overhead_benchmark/*
 !results/overhead_benchmark/*.json
@@ -110,3 +133,6 @@ paper_platform/
 # (node verification matrix, case-study protocols, reproducibility guide and
 #  internal review records travel with the manuscript as supplementary files)
 docs/
+
+# Linux experiment working dir (docs/linux-handoff.md)
+_runs/

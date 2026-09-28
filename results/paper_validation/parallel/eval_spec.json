@@ -5,19 +5,54 @@
   "workflow": "workflows/e3_airway_parallel.api.json",
   "inputs": "data/airway_gse52778_e3 (8 GSE52778 runs, seqtk -s100, 1,000,000 pairs each); sha256 in data/manifest.lock.json",
   "design": {
-    "max_parallel": [1, 2, 4, 8],
+    "max_parallel": [
+      1,
+      2,
+      4,
+      8
+    ],
     "threads_per_sample": 2,
     "repeats": 3,
     "baseline": "max_parallel=1 repeat 1; max_parallel=1 repeats 2-3 measure run-to-run variation without parallelism"
   },
   "tolerances": {
-    "salmon_numreads": {"rule": "allclose", "rtol": 1e-5, "atol": 5e-5},
-    "salmon_tpm": {"rule": "allclose", "rtol": 1e-5, "atol": 5e-5},
-    "gene_counts": {"rule": "allclose", "rtol": 1e-5, "atol": 1e-4},
-    "deseq2_log2FoldChange": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4},
-    "deseq2_pvalue": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4},
-    "deseq2_padj": {"rule": "allclose", "rtol": 1e-4, "atol": 1e-4}
+    "salmon_numreads": {
+      "rule": "allclose",
+      "rtol": 1e-05,
+      "atol": 5e-05
+    },
+    "salmon_tpm": {
+      "rule": "allclose",
+      "rtol": 1e-05,
+      "atol": 5e-05
+    },
+    "gene_counts": {
+      "rule": "allclose",
+      "rtol": 1e-05,
+      "atol": 0.0001
+    },
+    "deseq2_log2FoldChange": {
+      "rule": "allclose",
+      "rtol": 0.0001,
+      "atol": 0.0001
+    },
+    "deseq2_pvalue": {
+      "rule": "allclose",
+      "rtol": 0.0001,
+      "atol": 0.0001
+    },
+    "deseq2_padj": {
+      "rule": "allclose",
+      "rtol": 0.0001,
+      "atol": 0.0001
+    }
   },
-  "timing": "Wall time, mean CPU %, peak RSS of the ComfyUI process tree are reported descriptively; no pass threshold.",
-  "na_rule": "NA in both runs counts as a match; NA in one run only is a mismatch."
+  "timing": "Wall time, mean CPU %, peak RSS are reported descriptively only; no speed-up or efficiency is derived or claimed.",
+  "na_rule": "NA in both runs counts as a match; NA in one run only is a mismatch.",
+  "claim": "ComfyBIOWMS runs the same analysis on several samples at once inside one node, as configured, with outputs equal to sequential execution. Speed-up and parallel efficiency are properties of the wrapped CLI tools and the host, so they are not claimed.",
+  "amended": "2026-09-28, before any E3 run: speed-up/efficiency dropped as claims; concurrency check added.",
+  "concurrency": {
+    "rule": "peak number of sample runs open at the same instant (from per-sample run_manifest.json start/end) equals min(max_parallel, 8)",
+    "script": "results/paper_validation/parallel/concurrency.py"
+  }
 }

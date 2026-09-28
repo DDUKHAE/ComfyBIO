@@ -1,0 +1,33 @@
+## repo commit
+7212227c58d32fd4ea54a18391b33769c2d0e03b
+## ComfyUI commit
+b5cc8830279eae909a59de030af1e50761c36751
+## uname -a
+Linux 0b69c4badefc 5.4.0-144-generic #161-Ubuntu SMP Fri Feb 3 14:49:04 UTC 2023 x86_64 x86_64 x86_64 GNU/Linux
+## nproc
+64
+## free -g
+              total        used        free      shared  buff/cache   available
+Mem:           1510          76          18           0        1415        1426
+Swap:            14           0          14
+## lscpu | head -20
+Architecture:                    x86_64
+CPU op-mode(s):                  32-bit, 64-bit
+Byte Order:                      Little Endian
+Address sizes:                   46 bits physical, 48 bits virtual
+CPU(s):                          64
+On-line CPU(s) list:             0-63
+Thread(s) per core:              2
+Core(s) per socket:              16
+Socket(s):                       2
+NUMA node(s):                    2
+Vendor ID:                       GenuineIntel
+CPU family:                      6
+Model:                           85
+Model name:                      Intel(R) Xeon(R) Silver 4216 CPU @ 2.10GHz
+Stepping:                        7
+CPU MHz:                         2476.443
+CPU max MHz:                     3200.0000
+CPU min MHz:                     800.0000
+BogoMIPS:                        4200.00
+Virtualization:                  VT-x

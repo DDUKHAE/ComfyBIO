@@ -1,0 +1,50 @@
+package	version	source	date	url
+AnnotationDbi	1.34.4	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/AnnotationDbi_1.34.4.tar.gz
+Biobase	2.32.0	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/Biobase_2.32.0.tar.gz
+BiocGenerics	0.18.0	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/BiocGenerics_0.18.0.tar.gz
+BiocParallel	1.6.6	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/BiocParallel_1.6.6.tar.gz
+DBI	0.5-1	cran	2016-09-10	https://cran.r-project.org/src/contrib/Archive/DBI/DBI_0.5-1.tar.gz
+DESeq2	1.12.4	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/DESeq2_1.12.4.tar.gz
+Formula	1.2-1	cran	2015-04-07	https://cran.r-project.org/src/contrib/Archive/Formula/Formula_1.2-1.tar.gz
+GenomeInfoDb	1.8.7	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/GenomeInfoDb_1.8.7.tar.gz
+GenomicRanges	1.24.3	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/GenomicRanges_1.24.3.tar.gz
+Hmisc	3.17-4	cran	2016-05-02	https://cran.r-project.org/src/contrib/Archive/Hmisc/Hmisc_3.17-4.tar.gz
+IRanges	2.6.1	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/IRanges_2.6.1.tar.gz
+RColorBrewer	1.1-2	cran	2014-12-07	https://cran.r-project.org/src/contrib/Archive/RColorBrewer/RColorBrewer_1.1-2.tar.gz
+RCurl	1.95-4.8	cran	2016-03-01	https://cran.r-project.org/src/contrib/Archive/RCurl/RCurl_1.95-4.8.tar.gz
+RSQLite	1.0.0	cran	2014-10-25	https://cran.r-project.org/src/contrib/Archive/RSQLite/RSQLite_1.0.0.tar.gz
+Rcpp	0.12.7	cran	2016-09-05	https://cran.r-project.org/src/contrib/Archive/Rcpp/Rcpp_0.12.7.tar.gz
+RcppArmadillo	0.7.400.2.0	cran	2016-08-25	https://cran.r-project.org/src/contrib/Archive/RcppArmadillo/RcppArmadillo_0.7.400.2.0.tar.gz
+S4Vectors	0.10.3	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/S4Vectors_0.10.3.tar.gz
+SummarizedExperiment	1.2.3	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/SummarizedExperiment_1.2.3.tar.gz
+XML	3.98-1.4	cran	2016-03-01	https://cran.r-project.org/src/contrib/Archive/XML/XML_3.98-1.4.tar.gz
+XVector	0.12.1	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/XVector_0.12.1.tar.gz
+acepack	1.3-3.3	cran	2014-11-24	https://cran.r-project.org/src/contrib/Archive/acepack/acepack_1.3-3.3.tar.gz
+annotate	1.50.1	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/annotate_1.50.1.tar.gz
+bitops	1.0-6	cran	2013-08-17	https://cran.r-project.org/src/contrib/Archive/bitops/bitops_1.0-6.tar.gz
+chron	2.3-47	cran	2015-06-24	https://cran.r-project.org/src/contrib/Archive/chron/chron_2.3-47.tar.gz
+colorspace	1.2-7	cran	2016-10-11	https://cran.r-project.org/src/contrib/Archive/colorspace/colorspace_1.2-7.tar.gz
+data.table	1.9.6	cran	2015-09-19	https://cran.r-project.org/src/contrib/Archive/data.table/data.table_1.9.6.tar.gz
+dichromat	2.0-0	cran	2013-01-24	https://cran.r-project.org/src/contrib/Archive/dichromat/dichromat_2.0-0.tar.gz
+digest	0.6.10	cran	2016-08-02	https://cran.r-project.org/src/contrib/Archive/digest/digest_0.6.10.tar.gz
+futile.logger	1.4.3	cran	2016-07-10	https://cran.r-project.org/src/contrib/Archive/futile.logger/futile.logger_1.4.3.tar.gz
+futile.options	1.0.0	cran	2010-04-06	https://cran.r-project.org/src/contrib/Archive/futile.options/futile.options_1.0.0.tar.gz
+genefilter	1.54.2	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/genefilter_1.54.2.tar.gz
+geneplotter	1.50.0	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/geneplotter_1.50.0.tar.gz
+ggplot2	2.1.0	cran	2016-03-01	https://cran.r-project.org/src/contrib/Archive/ggplot2/ggplot2_2.1.0.tar.gz
+gridExtra	2.2.1	cran	2016-02-29	https://cran.r-project.org/src/contrib/Archive/gridExtra/gridExtra_2.2.1.tar.gz
+gtable	0.2.0	cran	2016-02-26	https://cran.r-project.org/src/contrib/Archive/gtable/gtable_0.2.0.tar.gz
+labeling	0.3	cran	2014-08-23	https://cran.r-project.org/src/contrib/Archive/labeling/labeling_0.3.tar.gz
+lambda.r	1.1.9	cran	2016-07-10	https://cran.r-project.org/src/contrib/Archive/lambda.r/lambda.r_1.1.9.tar.gz
+latticeExtra	0.6-28	cran	2016-02-09	https://cran.r-project.org/src/contrib/Archive/latticeExtra/latticeExtra_0.6-28.tar.gz
+locfit	1.5-9.1	cran	2013-04-20	https://cran.r-project.org/src/contrib/Archive/locfit/locfit_1.5-9.1.tar.gz
+magrittr	1.5	cran	2014-11-22	https://cran.r-project.org/src/contrib/Archive/magrittr/magrittr_1.5.tar.gz
+munsell	0.4.3	cran	2016-02-13	https://cran.r-project.org/src/contrib/Archive/munsell/munsell_0.4.3.tar.gz
+plyr	1.8.4	cran	2016-06-08	https://cran.r-project.org/src/contrib/Archive/plyr/plyr_1.8.4.tar.gz
+reshape2	1.4.1	cran	2014-12-06	https://cran.r-project.org/src/contrib/Archive/reshape2/reshape2_1.4.1.tar.gz
+scales	0.4.0	cran	2016-02-26	https://cran.r-project.org/src/contrib/Archive/scales/scales_0.4.0.tar.gz
+snow	0.4-2	cran	2016-10-14	https://cran.r-project.org/src/contrib/Archive/snow/snow_0.4-2.tar.gz
+stringi	1.1.2	cran	2016-10-01	https://cran.r-project.org/src/contrib/Archive/stringi/stringi_1.1.2.tar.gz
+stringr	1.1.0	cran	2016-08-19	https://cran.r-project.org/src/contrib/Archive/stringr/stringr_1.1.0.tar.gz
+xtable	1.8-2	cran	2016-02-05	https://cran.r-project.org/src/contrib/Archive/xtable/xtable_1.8-2.tar.gz
+zlibbioc	1.18.0	bioc3.3		https://bioconductor.org/packages/3.3/bioc/src/contrib/zlibbioc_1.18.0.tar.gz

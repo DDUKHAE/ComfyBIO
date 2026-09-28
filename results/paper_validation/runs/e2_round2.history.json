@@ -1,0 +1,397 @@
+{
+  "prompt": [
+    0,
+    "c6fc121d-515b-4930-80cb-0df6f9649e38",
+    {
+      "1": {
+        "class_type": "Cutadapt",
+        "inputs": {
+          "read1": "data/nf_core_rnaseq/SRR6357070_1.fastq.gz,data/nf_core_rnaseq/SRR6357072_1.fastq.gz,data/nf_core_rnaseq/SRR6357076_1.fastq.gz,data/nf_core_rnaseq/SRR6357077_1.fastq.gz",
+          "read2": "data/nf_core_rnaseq/SRR6357070_2.fastq.gz,data/nf_core_rnaseq/SRR6357072_2.fastq.gz,data/nf_core_rnaseq/SRR6357076_2.fastq.gz,data/nf_core_rnaseq/SRR6357077_2.fastq.gz",
+          "adapter_r1": "AGATCGGAAGAGC",
+          "adapter_r2": "AGATCGGAAGAGC",
+          "quality_cutoff": 20,
+          "minimum_length": 25,
+          "cores": 1,
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "cutadapt 1.9.1 (paper parameters)"
+        }
+      },
+      "2": {
+        "class_type": "STARGenomeGenerate",
+        "inputs": {
+          "genome_fasta": "data/nf_core_rnaseq/genome.fasta",
+          "gtf_file": "data/nf_core_rnaseq/genes.gtf",
+          "sjdb_overhang": 100,
+          "genome_sa_index_nbases": 8,
+          "threads": 4,
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "STAR index (R64-1-1 chrI)"
+        }
+      },
+      "3": {
+        "class_type": "RSEMPrepareReference",
+        "inputs": {
+          "genome_fasta": "data/nf_core_rnaseq/genome.fasta",
+          "gtf_file": "data/nf_core_rnaseq/genes.gtf",
+          "reference_name": "rsem_ref",
+          "threads": 4,
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "RSEM reference"
+        }
+      },
+      "4": {
+        "class_type": "STARAlignReads",
+        "inputs": {
+          "star_index_dir": [
+            "2",
+            0
+          ],
+          "reads_fwd": [
+            "1",
+            0
+          ],
+          "reads_rev": [
+            "1",
+            1
+          ],
+          "threads": 4,
+          "quant_mode": "TranscriptomeSAM",
+          "twopass_mode": "None",
+          "out_unmapped_fastx": false,
+          "extra_command": "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory"
+        },
+        "_meta": {
+          "title": "STAR 2.5.2a (RSEM --star parameters)"
+        }
+      },
+      "5": {
+        "class_type": "RSEMCalculateExpression",
+        "inputs": {
+          "transcriptome_bam": [
+            "4",
+            1
+          ],
+          "rsem_reference_prefix": [
+            "3",
+            0
+          ],
+          "strandedness": "reverse",
+          "paired_end": true,
+          "threads": 4,
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "RSEM 1.3.0 (--forward-prob 0)"
+        }
+      },
+      "6": {
+        "class_type": "Tximport",
+        "inputs": {
+          "quant_files": [
+            "5",
+            0
+          ],
+          "tx2gene_tsv": "",
+          "sample_names": "",
+          "counts_from_abundance": "no"
+        },
+        "_meta": {
+          "title": "RSEM expected_count matrix"
+        }
+      },
+      "7": {
+        "class_type": "DESeq2",
+        "inputs": {
+          "count_matrix_csv": [
+            "6",
+            0
+          ],
+          "sample_metadata_csv": "data/nf_core_rnaseq/sample_metadata.csv",
+          "condition_col": "condition",
+          "contrast_reference": "WT",
+          "contrast_target": "RAP1_IAA_30M",
+          "alpha": 0.01,
+          "lfc_threshold": 0.0,
+          "fit_type": "parametric",
+          "covariate_cols": "",
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "DESeq2 1.12 (padj <= 0.01)"
+        }
+      },
+      "8": {
+        "class_type": "SamtoolsView",
+        "inputs": {
+          "input_bam": [
+            "4",
+            0
+          ],
+          "min_mapq": 255,
+          "require_flags": 3,
+          "exclude_flags": 268,
+          "threads": 1,
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "BamTools-equivalent filter"
+        }
+      },
+      "9": {
+        "class_type": "BedtoolsGenomeCoverage",
+        "inputs": {
+          "bam_file": [
+            "8",
+            0
+          ],
+          "split_strands": true,
+          "scale_factors": [
+            "7",
+            3
+          ],
+          "negate_strand": "+",
+          "extra_command": "-du"
+        },
+        "_meta": {
+          "title": "genomeCoverageBed -bg -split -du -scale"
+        }
+      },
+      "10": {
+        "class_type": "BedGraphToBigWig",
+        "inputs": {
+          "bedgraph_file": [
+            "9",
+            0
+          ],
+          "chrom_sizes": [
+            "2",
+            0
+          ],
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "bigWig (antisense)"
+        }
+      },
+      "11": {
+        "class_type": "BedGraphToBigWig",
+        "inputs": {
+          "bedgraph_file": [
+            "9",
+            1
+          ],
+          "chrom_sizes": [
+            "2",
+            0
+          ],
+          "extra_command": ""
+        },
+        "_meta": {
+          "title": "bigWig (sense)"
+        }
+      },
+      "12": {
+        "class_type": "PreviewAny",
+        "inputs": {
+          "source": [
+            "7",
+            2
+          ]
+        },
+        "_meta": {
+          "title": "DESeq2 DEG summary"
+        }
+      },
+      "13": {
+        "class_type": "PreviewAny",
+        "inputs": {
+          "source": [
+            "6",
+            0
+          ]
+        },
+        "_meta": {
+          "title": "RSEM gene count matrix"
+        }
+      },
+      "14": {
+        "class_type": "PreviewAny",
+        "inputs": {
+          "source": [
+            "1",
+            2
+          ]
+        },
+        "_meta": {
+          "title": "cutadapt reports"
+        }
+      },
+      "15": {
+        "class_type": "PreviewAny",
+        "inputs": {
+          "source": [
+            "4",
+            4
+          ]
+        },
+        "_meta": {
+          "title": "STAR Log.final.out"
+        }
+      },
+      "16": {
+        "class_type": "PreviewAny",
+        "inputs": {
+          "source": [
+            "11",
+            0
+          ]
+        },
+        "_meta": {
+          "title": "Sense bigWig"
+        }
+      },
+      "17": {
+        "class_type": "PreviewAny",
+        "inputs": {
+          "source": [
+            "10",
+            0
+          ]
+        },
+        "_meta": {
+          "title": "Antisense bigWig"
+        }
+      }
+    },
+    {
+      "client_id": "0bfd72fb-f94c-4455-b039-2835f5c2e174",
+      "create_time": 1790149858152
+    },
+    [
+      "12",
+      "17",
+      "1",
+      "4",
+      "6",
+      "2",
+      "9",
+      "5",
+      "10",
+      "14",
+      "8",
+      "15",
+      "11",
+      "7",
+      "13",
+      "3",
+      "16"
+    ]
+  ],
+  "outputs": {
+    "12": {
+      "text": [
+        "{\n  \"total_genes_tested\": 124,\n  \"contrast\": \"RAP1_IAA_30M vs WT\",\n  \"condition_column\": \"condition\",\n  \"reference_level\": \"WT\",\n  \"target_level\": \"RAP1_IAA_30M\",\n  \"alpha_cutoff\": 0.01,\n  \"lfc_threshold\": 0.0,\n  \"significant_upregulated\": 0,\n  \"significant_downregulated\": 4,\n  \"total_significant_degs\": 4,\n  \"engine\": \"Bioconductor_DESeq2\",\n  \"deseq2_version\": \"1.12.4\",\n  \"rscript_executable\": \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/paper_bin/Rscript\",\n  \"samples_analyzed\": [\n    \"SRR6357070\",\n    \"SRR6357072\",\n    \"SRR6357076\",\n    \"SRR6357077\"\n  ],\n  \"fit_type\": \"parametric\",\n  \"design\": \"~ condition\"\n}"
+      ]
+    },
+    "17": {
+      "text": [
+        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357070_forward.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357072_forward.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357076_forward.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357077_forward.bigWig"
+      ]
+    },
+    "14": {
+      "text": [
+        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/Cutadapt/SRR6357070_cutadapt.log,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/Cutadapt/SRR6357072_cutadapt.log,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/Cutadapt/SRR6357076_cutadapt.log,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/Cutadapt/SRR6357077_cutadapt.log"
+      ]
+    },
+    "15": {
+      "text": [
+        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/STARAlignReads/SRR6357070/Log.final.out,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/STARAlignReads/SRR6357072/Log.final.out,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/STARAlignReads/SRR6357076/Log.final.out,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/STARAlignReads/SRR6357077/Log.final.out"
+      ]
+    },
+    "13": {
+      "text": [
+        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/Tximport/gene_counts.tsv"
+      ]
+    },
+    "16": {
+      "text": [
+        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357070_reverse.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357072_reverse.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357076_reverse.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2/BedGraphToBigWig/SRR6357077_reverse.bigWig"
+      ]
+    }
+  },
+  "status": {
+    "status_str": "success",
+    "completed": true,
+    "messages": [
+      [
+        "execution_start",
+        {
+          "prompt_id": "c6fc121d-515b-4930-80cb-0df6f9649e38",
+          "timestamp": 1790149858155
+        }
+      ],
+      [
+        "execution_cached",
+        {
+          "nodes": [],
+          "prompt_id": "c6fc121d-515b-4930-80cb-0df6f9649e38",
+          "timestamp": 1790149858169
+        }
+      ],
+      [
+        "execution_success",
+        {
+          "prompt_id": "c6fc121d-515b-4930-80cb-0df6f9649e38",
+          "timestamp": 1790150090093
+        }
+      ]
+    ]
+  },
+  "meta": {
+    "12": {
+      "node_id": "12",
+      "display_node": "12",
+      "parent_node": null,
+      "real_node_id": "12"
+    },
+    "17": {
+      "node_id": "17",
+      "display_node": "17",
+      "parent_node": null,
+      "real_node_id": "17"
+    },
+    "14": {
+      "node_id": "14",
+      "display_node": "14",
+      "parent_node": null,
+      "real_node_id": "14"
+    },
+    "15": {
+      "node_id": "15",
+      "display_node": "15",
+      "parent_node": null,
+      "real_node_id": "15"
+    },
+    "13": {
+      "node_id": "13",
+      "display_node": "13",
+      "parent_node": null,
+      "real_node_id": "13"
+    },
+    "16": {
+      "node_id": "16",
+      "display_node": "16",
+      "parent_node": null,
+      "real_node_id": "16"
+    }
+  },
+  "wall_seconds": 232.66,
+  "overrides": []
+}

@@ -76,3 +76,7 @@ sample` then samples the readable part and exits 0. Suggested fix (not applied, 
 Content-Length (or the ENA-listed md5) before sampling, retry/resume on short reads, and check that both
 mates have E3_PAIRS reads. Reproduce: `PATH="$UTILS_ENV/bin:$PATH" python data/download_case_study_data.py e3`
 on a slow or unstable link, then count reads per file. `data/manifest.lock.json` was not changed.
+
+Update 2026-09-28: fixed upstream in cb5cea8 (Content-Length check, ENA read count, record-by-record
+pair check). The truncated files were moved to `_runs/aborted/e3_truncated/` and E3 inputs are being
+re-downloaded with the fixed script.

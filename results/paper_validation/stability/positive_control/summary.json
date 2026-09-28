@@ -1,0 +1,58 @@
+{
+  "a": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy",
+  "b": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest",
+  "spec": "results/paper_validation/stability/eval_spec.json",
+  "metrics": {
+    "commands_argv": {
+      "items": 11,
+      "passed": 0,
+      "max_abs_diff": null
+    },
+    "coverage_1kb_bins": {
+      "items": 8,
+      "passed": 8,
+      "max_abs_diff": 0.0
+    },
+    "cutadapt_pairs_written": {
+      "items": 4,
+      "passed": 4,
+      "max_abs_diff": 0.0
+    },
+    "deseq2_log2FoldChange": {
+      "items": 124,
+      "passed": 28,
+      "max_abs_diff": 3.456857546962026
+    },
+    "deseq2_padj": {
+      "items": 124,
+      "passed": 122,
+      "max_abs_diff": 0.014253304227997976
+    },
+    "deseq2_pvalue": {
+      "items": 124,
+      "passed": 64,
+      "max_abs_diff": 0.05217361360817202
+    },
+    "rsem_expected_count": {
+      "items": 496,
+      "passed": 496,
+      "max_abs_diff": 0.0
+    },
+    "rsem_tpm": {
+      "items": 496,
+      "passed": 496,
+      "max_abs_diff": 0.0
+    },
+    "star_multimapped_reads": {
+      "items": 4,
+      "passed": 4,
+      "max_abs_diff": 0.0
+    },
+    "star_uniquely_mapped_reads": {
+      "items": 4,
+      "passed": 4,
+      "max_abs_diff": 0.0
+    }
+  },
+  "all_passed": false
+}

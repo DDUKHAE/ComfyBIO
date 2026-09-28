@@ -93,7 +93,7 @@ E3_SEED = 100
 _E3_FILES = [
     ("https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_19/"
      "gencode.v19.pc_transcripts.fa.gz", "transcriptome.fasta.gz"),
-] + [(_ena(srr, m), f"{srr}_{m}.fastq.gz", "seqtk") for srr in _AIRWAY8 for m in (1, 2)]
+] + [(_ena(srr, 1), f"{srr}_1.fastq.gz", "seqtk_pair", _ena(srr, 2), f"{srr}_2.fastq.gz") for srr in _AIRWAY8]
 
 
 MANIFEST = {
@@ -221,8 +221,13 @@ def _fetch(url, dest, max_reads):
                         if kept >= max_reads:
                             break
             return kept
+        expected = resp.headers.get("Content-Length")
         with open(dest, "wb") as out:
             shutil.copyfileobj(resp, out, 1 << 20)
+    if expected is not None and dest.stat().st_size != int(expected):
+        got = dest.stat().st_size
+        dest.unlink()
+        raise IOError(f"truncated download {url}: {got:,} of {int(expected):,} bytes")
     return None
 
 
@@ -234,17 +239,64 @@ def _sha256(path):
     return h.hexdigest()
 
 
-def _seqtk_sample(url, dest):
-    """Download the full run, keep E3_PAIRS reads chosen by seqtk with a fixed seed."""
-    full = dest.with_name(dest.name + ".full")
-    _fetch(url, full, 0)
-    with open(dest, "wb") as out:
-        seqtk = subprocess.Popen(["seqtk", "sample", f"-s{E3_SEED}", str(full), str(E3_PAIRS)],
-                                 stdout=subprocess.PIPE)
-        subprocess.run(["gzip", "-c"], stdin=seqtk.stdout, stdout=out, check=True)
-        if seqtk.wait() != 0:
-            raise RuntimeError(f"seqtk failed on {full}")
-    full.unlink()
+def _count_reads(fastq_gz):
+    gz = subprocess.Popen(["gzip", "-dc", str(fastq_gz)], stdout=subprocess.PIPE)
+    lines = int(subprocess.run(["wc", "-l"], stdin=gz.stdout, capture_output=True, check=True).stdout.split()[0])
+    if gz.wait() != 0:
+        raise IOError(f"corrupt gzip: {fastq_gz}")
+    return lines // 4
+
+
+def _ena_read_count(url):
+    run = url.rsplit("/", 1)[1].split("_")[0]
+    api = f"https://www.ebi.ac.uk/ena/portal/api/filereport?accession={run}&result=read_run&fields=read_count"
+    with urllib.request.urlopen(api, timeout=60) as resp:
+        return int(resp.read().decode().splitlines()[1].split("\t")[-1])
+
+
+def _pairs_match(dest1, dest2):
+    """Read count if both mates hold the same reads in the same order, else None."""
+    n = 0
+    with gzip.open(dest1, "rt") as f1, gzip.open(dest2, "rt") as f2:
+        for i, (a, b) in enumerate(zip(f1, f2)):
+            if i % 4 == 0:
+                if a.split()[0].removesuffix("/1") != b.split()[0].removesuffix("/2"):
+                    return None
+                n += 1
+        if f1.readline() or f2.readline():  # one mate is longer
+            return None
+    return n
+
+
+def _seqtk_pair(url1, dest1, url2, dest2):
+    """Download both full mates, check they hold ENA's read count, sample both with one seed.
+
+    seqtk keeps pairs only when both inputs have identical records, so any mismatch here stops
+    before sampling, and the sampled pair is checked record by record afterwards.
+    """
+    expected = _ena_read_count(url1)
+    fulls = []
+    for url, dest in ((url1, dest1), (url2, dest2)):
+        full = dest.with_name(dest.name + ".full")
+        _fetch(url, full, 0)
+        got = _count_reads(full)
+        if got != expected:
+            full.unlink()
+            raise IOError(f"{full.name}: {got:,} reads, ENA reports {expected:,}")
+        fulls.append(full)
+    for full, dest in zip(fulls, (dest1, dest2)):
+        with open(dest, "wb") as out:
+            seqtk = subprocess.Popen(["seqtk", "sample", f"-s{E3_SEED}", str(full), str(E3_PAIRS)],
+                                     stdout=subprocess.PIPE)
+            subprocess.run(["gzip", "-c"], stdin=seqtk.stdout, stdout=out, check=True)
+            if seqtk.wait() != 0:
+                raise RuntimeError(f"seqtk failed on {full}")
+    if _pairs_match(dest1, dest2) != E3_PAIRS:
+        dest1.unlink()
+        dest2.unlink()
+        raise RuntimeError(f"sampled mates {dest1.name}/{dest2.name} are not {E3_PAIRS:,} matched pairs")
+    for full in fulls:
+        full.unlink()
     return E3_PAIRS
 
 
@@ -305,13 +357,23 @@ def main():
             url, name = item[0], item[1]
             mode = item[2] if len(item) > 2 else None
             dest = out_dir / name
+            if mode == "seqtk_pair":
+                dest2 = out_dir / item[4]
+                if dest.exists() and dest2.exists() and not args.force:
+                    if _pairs_match(dest, dest2) == E3_PAIRS:
+                        print(f"    skip {name} + {item[4]} (exist, {E3_PAIRS:,} matched pairs)")
+                        continue
+                    print(f"    redo {name} + {item[4]} (mates do not pair)")
+                reads = _seqtk_pair(url, dest, item[3], dest2)
+                for u, d in ((url, dest), (item[3], dest2)):
+                    lock[str(d.relative_to(DATA_DIR))] = {"url": u, "sha256": _sha256(d), "bytes": d.stat().st_size}
+                    print(f"    got  {d.name}  ({d.stat().st_size:,} B, {reads:,} pairs, seed {E3_SEED})")
+                LOCK.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+                continue
             if dest.exists() and not args.force:
                 print(f"    skip {name} (exists)")
                 continue
-            if mode == "seqtk":
-                reads = _seqtk_sample(url, dest)
-            else:
-                reads = _fetch(url, dest, args.max_reads if mode == "fastq" else 0)
+            reads = _fetch(url, dest, args.max_reads if mode == "fastq" else 0)
             size = dest.stat().st_size
             digest = _sha256(dest)
             lock[str(dest.relative_to(DATA_DIR))] = {"url": url, "sha256": digest, "bytes": size}

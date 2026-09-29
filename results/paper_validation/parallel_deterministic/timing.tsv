@@ -1,0 +1,13 @@
+max_parallel	repeat	wall_seconds	mean_cpu_percent	peak_rss_mb	status
+1	1	1587.25	199.2	3406.7	success
+1	2	1593.89	198.7	3405.8	success
+1	3	1647.05	198.9	3837.0	success
+2	1	835.93	378.9	3502.5	success
+2	2	861.96	377.8	3399.2	success
+2	3	925.09	375.1	4078.6	success
+4	1	469.47	684.3	3403.2	success
+4	2	469.82	689.6	3412.4	success
+4	3	484.67	688.0	3380.6	success
+8	1	288.68	1152.2	5139.0	success
+8	2	282.39	1182.1	5314.1	success
+8	3	288.5	1179.0	5104.2	success

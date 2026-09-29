@@ -113,3 +113,32 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   (no parallelism), so run-to-run variation of Salmon itself (2 threads per sample) already exceeds rtol 1e-5.
   Kept as is (rule 1). Row-level `mismatches.tsv` (about 250 MB) are not committed at the user's request;
   `summary.json` per comparison is. Full tables stay on the server in `_runs/e3_mismatches/`.
+
+## 8. E3b (salmon 2.8.0, handoff §5b, 2026-09-29)
+
+- `conda install -n bulk_rna_seq -c conda-forge -c bioconda salmon=2.8.0 -y`: only salmon changed
+  (2.5.1 -> 2.8.0, dry-run checked); `salmon --version` = `salmon 2.8.0`.
+- `stop_comfy` and `--monitor-pid` were narrowed to the port-8188 server (`pkill -f "... main.py --listen
+  127.0.0.1 --port 8188"`, same pattern for pgrep). As written in §5b they would have killed the E2 UI
+  server on 8189 after every run, and `pgrep ... | head -1` would have picked the 8189 server (lower PID)
+  as the monitored process. The monitored PID was checked to be the 8188 server. Driver: `runs/e3b/run_e3b.sh`.
+- **Overlap with the user's UI run:** the 8189 server executed the UI-format workflow from 16:20:22 to
+  16:24:15 (`runs/e3b/ui_queue_8189.tsv`, 10 s polling). This overlaps E3b run **max_parallel=2, repeat 1**
+  (16:16:09-16:30:21) only. Its wall time / CPU % / RSS include that load; outputs are unaffected
+  (all comparisons pass). No other E3b run overlapped.
+- Host load from other containers varied (1-min load average up to about 61 on 64 cores during repeat 3;
+  `runs/e3b/run_windows.tsv`), so timing is descriptive only, as registered.
+- `mismatches.tsv` are not committed (handoff §5b); all 11 were empty of failures and stay in `_runs/e3b_mismatches/`.
+
+## 9. E2 UI-format step (2026-09-29)
+
+- Server: port 8189, fresh process, output `_runs/e2_ui`, paper-version tools, `--cpu`
+  (`_runs/run_ui_server_8189.sh`). The user loaded `workflows/paper_gse110004_methods.json` in the browser
+  over SSH port forwarding and queued it (247.6 s). ComfyUI-Custom-Scripts is not installed in the
+  experiment ComfyUI (`_runs/ComfyUI/custom_nodes/`); it exists only in the host's main ComfyUI.
+- A UI-queued run writes no `history.json` (that comes from `submit_prompt.py`), so none is in `runs/`.
+- Result vs E1 path A (`reproducibility/ui/`): all numeric metrics pass with zero difference; `commands_argv`
+  10/11. The failing item is `BedGraphToBigWig/commands.jsonl`: the same 8 commands, in a different order
+  (API run: forward x4 then reverse x4; UI run: reverse x4 then forward x4). Independent graph branches
+  were scheduled in a different order for the UI-submitted graph. Kept as is (rule 1).
+- The exported PNG is on the user's PC and is not in the repo yet (`workflows/paper_gse110004_methods.png`).

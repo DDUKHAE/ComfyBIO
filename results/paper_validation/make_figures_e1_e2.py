@@ -1,8 +1,9 @@
 #!/usr/bin/env python
-"""Figures 3 (E1 analysis stability) and 4 (E2 workflow reproducibility) from the result tables.
+"""Figures 3 (E1), 4 (E2) and 5 (E3) from the committed result tables.
 
 Reads only committed result files under <root>/results/paper_validation:
-  stability/report/concordance.tsv, stability/report/summary.json,
+  stability/report/concordance.tsv, stability/report/summary.json, stability/positive_control/summary.json,
+  parallel/concurrency.tsv, parallel/timelines/n*_rep*/*.json, parallel/n*_rep*/summary.json,
   reproducibility/round{1,2,3}/summary.json, reproducibility/workflow_sha256.txt,
   runs/{e1_comfy,e2_round1,e2_round2,e2_round3,smoke_latest}.history.json
 
@@ -23,7 +24,7 @@ import pandas as pd  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 # Reference palette (dataviz skill, light mode); pair validated all-pairs.
-BLUE, ORANGE = "#2a78d6", "#eb6834"
+BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#8a8983", "#e4e3df", "#fcfcfb"
 PASS_FILL = "#dbe8f8"  # light step of the blue ramp
 
@@ -102,26 +103,39 @@ def figure3(base, out):
     ax.legend(loc="upper left", fontsize=6.5, frameon=False, handletextpad=0.2, borderaxespad=0.2)
     _panel(ax, "B")
 
-    # C: every pre-registered metric: items compared, all passed, max difference
+    # C: share of items within the pre-registered tolerance: native CLI (the test) vs latest tools (positive control)
     ax = axes[2]
-    s = json.loads((base / "stability/report/summary.json").read_text())["metrics"]
-    labels = [lab for _, lab in METRICS][::-1]
-    items = [s[k]["items"] for k, _ in METRICS][::-1]
-    passed = [s[k]["passed"] for k, _ in METRICS][::-1]
-    y = np.arange(len(labels))
-    ax.barh(y, items, height=0.62, color=PASS_FILL, zorder=1)
-    ax.barh(y, passed, height=0.62, color=BLUE, zorder=2)
-    ax.set_xscale("log")
-    ax.set_xlim(1, 3000)
-    ax.set_yticks(y, labels)
+    native = json.loads((base / "stability/report/summary.json").read_text())["metrics"]
+    latest = json.loads((base / "stability/positive_control/summary.json").read_text())["metrics"]
+    rows = METRICS + [("commands_argv", "Command argv (commands.jsonl)")]
+    y = np.arange(len(rows))[::-1]
+    for yi, (k, _) in zip(y, rows):
+        ax.plot([0, 100], [yi, yi], color=GRID, lw=0.6, zorder=1)
+        if k in native:
+            v = native[k]
+            ax.scatter(100 * v["passed"] / v["items"], yi + 0.14, s=34, color=BLUE, edgecolors=SURFACE,
+                       linewidths=0.5, zorder=3)
+        else:  # the native script does not write commands.jsonl
+            ax.text(101, yi + 0.14, "n/a (native run keeps no command log)", va="center", ha="right",
+                    fontsize=6.5, color=MUTED)
+        v = latest[k]
+        pct = 100 * v["passed"] / v["items"]
+        ax.scatter(pct, yi - 0.14, s=34, color=AQUA, edgecolors=SURFACE, linewidths=0.5, zorder=3)
+        if pct < 100:
+            ax.text(pct + 2.5 if pct < 80 else pct - 2.5, yi - 0.14, f"{v['passed']}/{v['items']}",
+                    va="center", ha="left" if pct < 80 else "right", fontsize=6.5, color=INK2)
+    ax.set_yticks(y, [lab for _, lab in rows])
     ax.tick_params(axis="y", length=0)
-    for yi, (k, _) in zip(y, METRICS[::-1]):
-        ax.text(s[k]["items"] * 1.25, yi, f"{s[k]['passed']}/{s[k]['items']}", va="center", fontsize=6.5, color=INK2)
-    ax.set_xlabel("Items compared (log scale), filled = passed")
-    ax.set_title(f"Pre-registered metrics: all {sum(items):,} items passed, max abs. difference = 0",
+    ax.set_xlim(-4, 104)
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.set_xlabel("Items within the pre-registered tolerance (%)")
+    ax.set_title("Same comparison: native CLI (test) and latest tool versions (positive control)",
                  color=INK, loc="left")
-    ax.grid(axis="x", color=GRID, lw=0.5)
-    ax.set_axisbelow(True)
+    ax.scatter([], [], s=34, color=BLUE, label="ComfyBIOWMS vs native CLI, paper versions")
+    ax.scatter([], [], s=34, color=AQUA, label="ComfyBIOWMS paper versions vs latest versions")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=2, fontsize=6.5, frameon=False)
+    for sp in ("left",):
+        ax.spines[sp].set_visible(False)
     ax.text(-0.22, 1.06, "C", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
 
     _save(fig, out / "fig3_e1_stability")
@@ -195,6 +209,85 @@ def figure4(base, out):
     _save(fig, out / "fig4_e2_reproducibility")
 
 
+def figure5(base, out):
+    from datetime import datetime
+    fig = plt.figure(figsize=(7.2, 5.0))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.35, 1], hspace=0.6, wspace=0.45)
+
+    # A: per-sample Salmon intervals, repeat 1 of each max_parallel
+    ax = fig.add_subplot(gs[0, :])
+    tl = base / "parallel/timelines"
+    ns = [1, 2, 4, 8]
+    ytick, ylab, yi = [], [], 0
+    for n in ns:
+        spans = []
+        for f in sorted((tl / f"n{n}_rep1").glob("*.json")):
+            m = json.loads(f.read_text())
+            spans.append((f.stem, datetime.fromisoformat(m["start_time"]), datetime.fromisoformat(m["end_time"])))
+        t0 = min(s for _, s, _ in spans)
+        for name, s0, s1 in spans:
+            ax.barh(yi, (s1 - s0).total_seconds(), left=(s0 - t0).total_seconds(), height=0.72, color=BLUE,
+                    edgecolor=SURFACE, lw=0.6)
+            yi += 1
+        end = max((s1 - t0).total_seconds() for _, _, s1 in spans)
+        ax.text(end + 12, yi - len(spans) / 2 - 0.5, f"{end:.0f} s", va="center", fontsize=6.5, color=INK2)
+        ytick.append(yi - len(spans) / 2 - 0.5)
+        ylab.append(f"max_parallel = {n}")
+        yi += 1.5
+    ax.set_yticks(ytick, ylab)
+    ax.set_ylim(yi - 1, -1)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("Time since the first sample started (s); one bar per sample, 8 samples per run")
+    ax.set_title("Salmon runs inside one SalmonQuantReads node (repeat 1)", color=INK, loc="left")
+    ax.grid(axis="x", color=GRID, lw=0.5)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+    ax.text(-0.1, 1.04, "A", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
+
+    # B: peak concurrency vs setting, all 12 runs
+    ax = fig.add_subplot(gs[1, 0])
+    c = pd.read_csv(base / "parallel/concurrency.tsv", sep="\t")
+    ax.plot([0.5, 8.5], [0.5, 8.5], color=MUTED, lw=0.8, ls=(0, (4, 3)), zorder=1)
+    jitter = {1: -0.18, 2: 0.0, 3: 0.18}
+    ax.scatter(c.max_parallel + c.repeat.map(jitter), c.peak_concurrent, s=26, color=BLUE, edgecolors=SURFACE,
+               linewidths=0.5, zorder=2)
+    ax.set_xticks(ns)
+    ax.set_yticks(ns)
+    ax.set_xlim(0.3, 8.7)
+    ax.set_ylim(0.3, 8.7)
+    ax.set_xlabel("max_parallel (setting)")
+    ax.set_ylabel("Peak samples running at once")
+    ax.set_title(f"{int(c['pass'].sum())}/{len(c)} runs match the setting", color=INK, loc="left")
+    ax.grid(color=GRID, lw=0.5)
+    ax.set_axisbelow(True)
+    ax.text(-0.3, 1.06, "B", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
+
+    # C: share of Salmon NumReads beyond tolerance vs max_parallel = 1 repeat 1; grey = sequential repeats
+    ax = fig.add_subplot(gs[1, 1])
+    xs, ys, cols = [], [], []
+    for d in sorted((base / "parallel").glob("n*_rep*")):
+        n, rep = map(int, d.name[1:].split("_rep"))
+        v = json.loads((d / "summary.json").read_text())["metrics"]["salmon_numreads"]
+        xs.append(n + {1: -0.18, 2: 0.0, 3: 0.18}[rep])
+        ys.append(100 * (v["items"] - v["passed"]) / v["items"])
+        cols.append(MUTED if n == 1 else BLUE)
+    base_vals = [y for x, y, c_ in zip(xs, ys, cols) if c_ == MUTED]
+    ax.axhspan(min(base_vals), max(base_vals), color=GRID, zorder=0)
+    ax.scatter(xs, ys, s=26, c=cols, edgecolors=SURFACE, linewidths=0.5, zorder=2)
+    ax.set_xticks(ns)
+    ax.set_xlim(0.3, 8.7)
+    ax.set_ylim(0, max(ys) * 1.3)
+    ax.set_xlabel("max_parallel")
+    ax.set_ylabel("Salmon NumReads beyond tolerance (%)")
+    ax.set_title("vs max_parallel = 1, repeat 1", color=INK, loc="left")
+    ax.text(1.35, min(base_vals) - 0.6, "band: sequential\nrepeats (grey)", fontsize=6.5, color=INK2, va="top")
+    ax.grid(axis="y", color=GRID, lw=0.5)
+    ax.set_axisbelow(True)
+    ax.text(-0.3, 1.06, "C", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
+
+    _save(fig, out / "fig5_e3_parallel")
+
+
 def _save(fig, stem):
     stem.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(stem.with_suffix(".png"), dpi=300, bbox_inches="tight")
@@ -211,6 +304,7 @@ def main():
     base = args.root / "results/paper_validation"
     figure3(base, args.out)
     figure4(base, args.out)
+    figure5(base, args.out)
 
 
 if __name__ == "__main__":

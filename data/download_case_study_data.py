@@ -269,21 +269,24 @@ def _pairs_match(dest1, dest2):
 
 
 def _seqtk_pair(url1, dest1, url2, dest2):
-    """Download both full mates, check they hold ENA's read count, sample both with one seed.
+    """Download both full mates, check they hold the same number of reads, sample both with one seed.
 
     seqtk keeps pairs only when both inputs have identical records, so any mismatch here stops
-    before sampling, and the sampled pair is checked record by record afterwards.
+    before sampling, and the sampled pair is checked record by record afterwards. ENA's read_count
+    counts spots, and some runs (SRR1039513/516/520/521) also hold single-mate spots that ENA serves
+    as a third file, so the paired files may hold fewer reads than read_count but never more.
     """
-    expected = _ena_read_count(url1)
-    fulls = []
+    spots = _ena_read_count(url1)
+    fulls, counts = [], []
     for url, dest in ((url1, dest1), (url2, dest2)):
         full = dest.with_name(dest.name + ".full")
         _fetch(url, full, 0)
-        got = _count_reads(full)
-        if got != expected:
-            full.unlink()
-            raise IOError(f"{full.name}: {got:,} reads, ENA reports {expected:,}")
         fulls.append(full)
+        counts.append(_count_reads(full))
+    if counts[0] != counts[1] or counts[0] > spots or counts[0] < E3_PAIRS:
+        for full in fulls:
+            full.unlink()
+        raise IOError(f"{dest1.name}/{dest2.name}: {counts[0]:,}/{counts[1]:,} reads, ENA reports {spots:,} spots")
     for full, dest in zip(fulls, (dest1, dest2)):
         with open(dest, "wb") as out:
             seqtk = subprocess.Popen(["seqtk", "sample", f"-s{E3_SEED}", str(full), str(E3_PAIRS)],

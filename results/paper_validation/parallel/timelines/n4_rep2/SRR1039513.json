@@ -1,0 +1,62 @@
+{
+  "node_type": "Salmon",
+  "node_id": "",
+  "workflow_id": "",
+  "environment": "bulk_rna_seq",
+  "executable": "/home/ydj/miniforge3/envs/bulk_rna_seq/bin/salmon",
+  "argv": [
+    "/home/ydj/miniforge3/envs/bulk_rna_seq/bin/salmon",
+    "quant",
+    "-i",
+    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2/SalmonIndex",
+    "-l",
+    "IU",
+    "-o",
+    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2/SalmonQuantReads/SRR1039513",
+    "-p",
+    "2",
+    "-1",
+    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039513_1.fastq.gz",
+    "-2",
+    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039513_2.fastq.gz",
+    "--validateMappings",
+    "--gcBias",
+    "--seqBias"
+  ],
+  "cwd": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2/SalmonQuantReads/SRR1039513",
+  "start_time": "2026-09-29T04:49:12.802748+00:00",
+  "end_time": "2026-09-29T04:52:13.439230+00:00",
+  "duration_seconds": 180.6364,
+  "returncode": 0,
+  "status": "SUCCESS",
+  "stdout_log": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2/SalmonQuantReads/SRR1039513/stdout.log",
+  "stderr_log": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2/SalmonQuantReads/SRR1039513/stderr.log",
+  "inputs": [
+    {
+      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039513_1.fastq.gz",
+      "exists": true,
+      "size": 58336322,
+      "mtime_ns": 1790650870890444570
+    },
+    {
+      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2/SalmonIndex",
+      "exists": true,
+      "size": 12288,
+      "mtime_ns": 1790657352781725981
+    },
+    {
+      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039513_2.fastq.gz",
+      "exists": true,
+      "size": 58491505,
+      "mtime_ns": 1790650894432426798
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2/SalmonQuantReads/SRR1039513/quant.sf",
+      "exists": true,
+      "size": 4380362,
+      "mtime_ns": 1790657533408736383
+    }
+  ]
+}

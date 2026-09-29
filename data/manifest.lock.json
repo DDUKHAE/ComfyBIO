@@ -4,6 +4,86 @@
     "sha256": "9e3e459eca00ba06b496ec80def32941b5b2889918720e3e7aa6ffb811fbe7c6",
     "url": "https://github.com/theislab/scvelo_notebooks/raw/master/data/Pancreas/endocrinogenesis_day15.h5ad"
   },
+  "airway_gse52778_e3/SRR1039508_1.fastq.gz": {
+    "bytes": 61515046,
+    "sha256": "c9924175d0e6dceb7f59d38cea74db47cd47af348758cf6f3e87a3e5a378efbb",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039508/SRR1039508"
+  },
+  "airway_gse52778_e3/SRR1039508_2.fastq.gz": {
+    "bytes": 61165267,
+    "sha256": "001610eb50babe9fbb083e322eab20fabfd810781fe2127971c881dae1f48f33",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039508/SRR1039508"
+  },
+  "airway_gse52778_e3/SRR1039509_1.fastq.gz": {
+    "bytes": 61319350,
+    "sha256": "e23062e8cccac3e7b1e21499a97bf8fe1bf1bfbdb83c945a0ce091e1ad0db0a3",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039509/SRR1039509"
+  },
+  "airway_gse52778_e3/SRR1039509_2.fastq.gz": {
+    "bytes": 61865022,
+    "sha256": "61f8bb46103dfba4d2bab4496060da977e6ac157a3049d780e0d74a4c86034ae",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039509/SRR1039509"
+  },
+  "airway_gse52778_e3/SRR1039512_1.fastq.gz": {
+    "bytes": 63922658,
+    "sha256": "111b164fecd78346826ebf347958d376f10404c0874cce29eb839271dfb06b86",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039512/SRR1039512"
+  },
+  "airway_gse52778_e3/SRR1039512_2.fastq.gz": {
+    "bytes": 63774617,
+    "sha256": "f02f6a8b55456dc387598df806a6719ac82fcfdd7e52684bd3d058f281c1f320",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039512/SRR1039512"
+  },
+  "airway_gse52778_e3/SRR1039513_1.fastq.gz": {
+    "bytes": 58336322,
+    "sha256": "9ad8f7bae3519f6d7881fe8aa8a7ea84f3544844617e7dee89c3a7d16d6631ef",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039513/SRR1039513"
+  },
+  "airway_gse52778_e3/SRR1039513_2.fastq.gz": {
+    "bytes": 58491505,
+    "sha256": "28a824219325de8eb3cd24cee6502a9489fd8db606dcbdc0cd2d2be4ca28a04c",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039513/SRR1039513"
+  },
+  "airway_gse52778_e3/SRR1039516_1.fastq.gz": {
+    "bytes": 58156805,
+    "sha256": "1801032614b3e26649b83aa092f920e5782fb6425411e46aefb06ca9cd24079e",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039516/SRR1039516"
+  },
+  "airway_gse52778_e3/SRR1039516_2.fastq.gz": {
+    "bytes": 58203761,
+    "sha256": "54399cbec7a20dc5e9574cc8bd6bd21b0d7c604d780d850859f30438c793ad8f",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039516/SRR1039516"
+  },
+  "airway_gse52778_e3/SRR1039517_1.fastq.gz": {
+    "bytes": 66773557,
+    "sha256": "d6c327df5df6b3f2bf4ca9b6a84c05e964ccd193fea49f0dec853d0ca34aff61",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039517/SRR1039517"
+  },
+  "airway_gse52778_e3/SRR1039517_2.fastq.gz": {
+    "bytes": 66569718,
+    "sha256": "03904648fb4bbf364da0f46650fa08a9769d4447349c9b9cda396785c14a18b8",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039517/SRR1039517"
+  },
+  "airway_gse52778_e3/SRR1039520_1.fastq.gz": {
+    "bytes": 58473105,
+    "sha256": "eec7b83e84f1c54424ac6dcb356206d172d1490787151b8612b9d32acecb26b7",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039520/SRR1039520"
+  },
+  "airway_gse52778_e3/SRR1039520_2.fastq.gz": {
+    "bytes": 58568750,
+    "sha256": "275530f2f43b5b80712d9db6641bede283e1066372b6898af188d0475b128f26",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039520/SRR1039520"
+  },
+  "airway_gse52778_e3/SRR1039521_1.fastq.gz": {
+    "bytes": 58798123,
+    "sha256": "769d2c7f1844f13b63587b80ba7ae85e25dff86be908ca18da4d2a62a8dae203",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039521/SRR1039521"
+  },
+  "airway_gse52778_e3/SRR1039521_2.fastq.gz": {
+    "bytes": 58858321,
+    "sha256": "3cabc8c6bd1c80a00a28fd1ecd56996eeb058dc2dcd0d53b2a63357930c47066",
+    "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1039521/SRR1039521"
+  },
   "nf_core_bacass/phix174_ref.fasta": {
     "bytes": 5520,
     "sha256": "caa155c83967cc080f4f188f14f1f28c18d77448e87c3d00d3579ed348f4de2a",

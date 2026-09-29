@@ -80,3 +80,36 @@ on a slow or unstable link, then count reads per file. `data/manifest.lock.json`
 Update 2026-09-28: fixed upstream in cb5cea8 (Content-Length check, ENA read count, record-by-record
 pair check). The truncated files were moved to `_runs/aborted/e3_truncated/` and E3 inputs are being
 re-downloaded with the fixed script.
+
+## 6. E3 inputs from the AWS NCBI SRA mirror (2026-09-29)
+
+ENA FTP kept truncating downloads and returned HTTP 403 (five tries of the fixed script on 2026-09-28,
+logs in `_runs/aborted/e3_ena_attempt/`). With the user's approval the same eight GSE52778 runs were taken
+from `https://sra-pub-run-odp.s3.amazonaws.com/sra/<run>/<run>` (resumable, ~8 MB/s) by
+`runs/e3/run_e3_mirror.sh`, which reproduces `_seqtk_pair` outside the repo script:
+size == Content-Length and `vdb-validate` pass -> `fasterq-dump --split-3` (sra-tools 3.4.1) ->
+count check -> `seqtk sample -s100` 1,000,000 per mate -> gzip -> record-by-record pair check.
+`data/manifest.lock.json` records the mirror URL. FASTQ headers differ from ENA's
+(`@SRR1039508.1 1 length=63`), so sha256 values are not comparable to an ENA-derived set.
+
+**Defect in the fixed script (cb5cea8), reported not fixed:** `_seqtk_pair` requires each full mate to
+hold ENA `read_count` reads. SRR1039513, SRR1039516, SRR1039520 and SRR1039521 contain spots with one mate
+only (ENA serves a third, unpaired FASTQ), so paired reads < read_count and the check always fails for
+them. Counts (pairs + single = ENA spots), all exact: SRR1039513 16,823,088 + 26,533,376 = 43,356,464;
+SRR1039516 27,298,970 + 2,744,054 = 30,043,024; SRR1039520 21,275,888 + 13,299,398 = 34,575,286;
+SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-mate spots
+(`runs/e3/mirror_read_counts.txt`). The mirror script checks R1 == R2 and pairs + single == read_count.
+
+## 7. E3 run (2026-09-29)
+
+- Handoff §5 runs `python results/paper_validation/submit_prompt.py` inside the subshell that puts
+  `$UTILS_ENV/bin` first, so `python` is the bulk_rna_seq interpreter, which lacks psutil
+  (`ModuleNotFoundError: No module named 'psutil'`). A first pass failed this way on all 12 runs before any
+  prompt was queued (archived in `_runs/aborted/e3_run_psutil/`, not used). The reported pass names
+  `$WORK/comfy_venv/bin/python` for submit_prompt.py. **The handoff needs this fix too.**
+- Host load: this container ran only E3 during measurement; other containers on the same host kept the
+  1-min load average at about 9-18 on 64 cores (`runs/e3/loadavg.tsv`, before/after each run).
+- All 11 comparisons against N = 1 repeat 1 fail the registered tolerances, including N = 1 repeats 2 and 3
+  (no parallelism), so run-to-run variation of Salmon itself (2 threads per sample) already exceeds rtol 1e-5.
+  Kept as is (rule 1). Row-level `mismatches.tsv` (about 250 MB) are not committed at the user's request;
+  `summary.json` per comparison is. Full tables stay on the server in `_runs/e3_mismatches/`.

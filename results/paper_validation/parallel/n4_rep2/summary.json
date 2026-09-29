@@ -1,0 +1,37 @@
+{
+  "a": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n1_rep1",
+  "b": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3_n4_rep2",
+  "metrics": {
+    "deseq2_log2FoldChange": {
+      "items": 20643,
+      "passed": 19897,
+      "max_abs_diff": 0.652105179306392
+    },
+    "deseq2_padj": {
+      "items": 20643,
+      "passed": 17984,
+      "max_abs_diff": 0.2037790681528321
+    },
+    "deseq2_pvalue": {
+      "items": 20643,
+      "passed": 19881,
+      "max_abs_diff": 0.34603109273813004
+    },
+    "gene_counts": {
+      "items": 165144,
+      "passed": 89717,
+      "max_abs_diff": 26.848
+    },
+    "salmon_numreads": {
+      "items": 754920,
+      "passed": 704123,
+      "max_abs_diff": 59.33
+    },
+    "salmon_tpm": {
+      "items": 754920,
+      "passed": 614847,
+      "max_abs_diff": 83.526487
+    }
+  },
+  "all_passed": false
+}

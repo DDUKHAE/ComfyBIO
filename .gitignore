@@ -119,6 +119,17 @@ results/paper_validation/parallel/*
 !results/paper_validation/parallel/*.sh
 !results/paper_validation/parallel/*.R
 !results/paper_validation/parallel/*/
+!results/paper_validation/parallel_deterministic/
+results/paper_validation/parallel_deterministic/*
+!results/paper_validation/parallel_deterministic/*.tsv
+!results/paper_validation/parallel_deterministic/*.csv
+!results/paper_validation/parallel_deterministic/*.py
+!results/paper_validation/parallel_deterministic/*.json
+!results/paper_validation/parallel_deterministic/*.md
+!results/paper_validation/parallel_deterministic/*.sh
+!results/paper_validation/parallel_deterministic/*.R
+!results/paper_validation/parallel_deterministic/*.txt
+!results/paper_validation/parallel_deterministic/*/
 !results/paper_validation/*.py
 !results/overhead_benchmark/
 results/overhead_benchmark/*

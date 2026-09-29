@@ -10,6 +10,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -43,6 +44,12 @@ def compare(a, b, spec):
         parts.append(_block("salmon_numreads", ids, qa["NumReads"].values, qb["NumReads"].values,
                             tol["salmon_numreads"]))
         parts.append(_block("salmon_tpm", ids, qa["TPM"].values, qb["TPM"].values, tol["salmon_tpm"]))
+
+    # byte identity of quant.sf: what salmon >= 2.6.0 promises across runs and thread counts
+    same = [hashlib.sha256((a / "SalmonQuantReads" / run / "quant.sf").read_bytes()).hexdigest()
+            == hashlib.sha256((b / "SalmonQuantReads" / run / "quant.sf").read_bytes()).hexdigest() for run in RUNS]
+    parts.append(pd.DataFrame({"metric": "salmon_quant_sf_identical", "item": RUNS, "a": np.nan, "b": np.nan,
+                               "abs_diff": np.nan, "pass": same}))
 
     ca, cb = (pd.read_csv(r / "Tximport" / "gene_counts.tsv", sep="\t", index_col=0) for r in (a, b))
     cb = cb.reindex(index=ca.index, columns=ca.columns)

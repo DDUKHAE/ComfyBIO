@@ -134,6 +134,11 @@ results/paper_validation/parallel_deterministic/*
 results/paper_validation/node_smoke/*
 !results/paper_validation/node_smoke/*.py
 !results/paper_validation/node_smoke/*.json
+!results/paper_validation/parallel_nodes/
+results/paper_validation/parallel_nodes/*
+!results/paper_validation/parallel_nodes/*.py
+!results/paper_validation/parallel_nodes/*.json
+!results/paper_validation/parallel_nodes/*.tsv
 !results/paper_validation/*.py
 !results/overhead_benchmark/
 results/overhead_benchmark/*

@@ -131,6 +131,7 @@ def run_node(mod_name, call, mode_dir, max_parallel):
 
 
 def main():
+    global THREADS
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--work", required=True, type=Path)
@@ -138,7 +139,6 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated node names")
     ap.add_argument("--threads", type=int, default=THREADS, help="threads per sample")
     args = ap.parse_args()
-    global THREADS
     THREADS = args.threads
     data, work = args.data.resolve(), args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)

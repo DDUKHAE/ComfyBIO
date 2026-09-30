@@ -15,6 +15,7 @@ dependencies:
   - bedtools=2.31.1
   - ucsc-bedgraphtobigwig=482
   - seqtk=1.5
+  - rseqc=5.0.5
   - bioconductor-deseq2=1.50.2
   - bioconductor-tximport=1.38.2
   - r-ggplot2>=3.5.0

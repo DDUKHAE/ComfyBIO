@@ -1,0 +1,8 @@
+# preseq 3.2.0 builds against zlib < 1.3, which conflicts with samtools 1.24 in bulk_rna_seq,
+# so it lives in its own env (linux-64 solve checked 2026-09-30). The Preseq node finds it on PATH.
+name: preseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - preseq=3.2.0

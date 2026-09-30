@@ -47,6 +47,7 @@ L1S_NOTES = {
     "SamtoolsSort": "node_smoke: E1 STAR BAM 4개, read 수 보존·좌표 정렬 확인 (2026-09-23 코드 수정 후)",
     "SamtoolsMarkdup": "node_smoke: E1 STAR BAM 4개, read 수 보존·중복 표시 확인 (2026-09-23 코드 수정 후)",
     "RSeQCInferExperiment": "node_smoke: E1 STAR BAM 4개 모두 reverse 판정, 라이브러리 설정과 일치 (2026-09-23 코드 수정 후)",
+    "Preseq": "node_smoke: E1 STAR BAM 4개, lc_extrap 표 형식 확인 (seg_len 옵션 추가 후 재실행; 1차는 0/4)",
 }
 L1S = set(L1S_NOTES) | {
     "BBSplit", "BcftoolsCall", "BcftoolsFilter", "BcftoolsMpileup", "BiopythonAlignmentStats",
@@ -58,9 +59,7 @@ L1S = set(L1S_NOTES) | {
     "QualimapRNASeq", "Quast", "RSeQCGeneBodyCoverage", "SalmonQuantAlignment", "SamtoolsIndex", "SortMeRNA",
     "Spades", "StringTie", "SylphProfile", "TrimGalore", "UmiToolsExtract", "VolcanoPlot",
 }
-# Earlier listed as L1+S, but their code could not run (undefined name) until 2026-09-23.
-DOWNGRADED = "이전 L1+S 판정 당시 코드가 실행 불가(정의되지 않은 이름)였음. 2026-09-23 수정 후 실행 검증 없음"
-L1_NOTES = {"Preseq": DOWNGRADED + ". node_smoke 1차: -seg_len 미지원으로 0/4 실패, 노드 수정 후 재실행 대기"}
+L1_NOTES = {}
 
 
 def tier(name):

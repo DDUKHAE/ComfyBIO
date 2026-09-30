@@ -239,3 +239,12 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   Verified with `RSCRIPT_PATH=/home/ydj/miniforge3/envs/bulk_rna_seq/bin/Rscript`: full `pytest -q`
   **82 passed**; `tests/test_comfyui_graph_execution.py` repeated **20/20** passed (8 tests each).
   manuscript limitation 7 rewritten to state the filesystem-resolution case.
+
+## 13. Manuscript number audit (2026-09-30)
+
+- Every number cited in manuscript.md Results/Methods was re-derived from the committed result files
+  (`results/paper_validation/audit_manuscript_numbers.py`). Corrections:
+  - Peak memory: `peak_rss_mb` is RSS summed over the ComfyUI process tree in MiB (`submit_prompt.py`,
+    `/ 2**20`). The manuscript had divided by 1000 and written GB; now GiB: E3 3.3–4.5 GiB, E3/E3b max 5.2 GiB.
+  - Host load in §8 ("up to about 61") is not in any committed file; `runs/e3b/run_windows.tsv` records
+    1-min load average before/after each run, max 42.97. The manuscript now cites 43.0 from that file.

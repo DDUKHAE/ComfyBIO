@@ -167,19 +167,20 @@ def figure4(base, out):
 
     # B: metric x round grid
     ax = fig.add_subplot(gs[1, 0])
-    rounds = [json.loads((base / f"reproducibility/round{i}/summary.json").read_text())["metrics"] for i in (1, 2, 3)]
+    rounds = [json.loads((base / f"reproducibility/{d}/summary.json").read_text())["metrics"]
+              for d in ("round1", "round2", "round3", "ui")]
     rows = METRICS + [("commands_argv", "Command argv (commands.jsonl)")]
     for ri, (k, label) in enumerate(rows):
         for ci, m in enumerate(rounds):
             v = m[k]
             ok = v["passed"] == v["items"]
-            ax.add_patch(plt.Rectangle((ci + 0.04, ri + 0.06), 0.92, 0.88, fc=PASS_FILL if ok else "#f7d9cc",
+            ax.add_patch(plt.Rectangle((ci + 0.04, ri + 0.06), 0.92, 0.88, fc=PASS_FILL if ok else "#fbe1d6",
                                        ec=SURFACE, lw=1.5))
             ax.text(ci + 0.5, ri + 0.5, f"{v['passed']}/{v['items']}", ha="center", va="center", fontsize=6.5,
                     color=INK)
-    ax.set_xlim(0, 3)
+    ax.set_xlim(0, 4)
     ax.set_ylim(len(rows), 0)
-    ax.set_xticks([0.5, 1.5, 2.5], ["Rerun 1", "Rerun 2", "Rerun 3"])
+    ax.set_xticks([0.5, 1.5, 2.5, 3.5], ["API\nrerun 1", "API\nrerun 2", "API\nrerun 3", "UI\nload + run"])
     ax.xaxis.tick_top()
     ax.set_yticks(np.arange(len(rows)) + 0.5, [lab for _, lab in rows])
     ax.tick_params(length=0)
@@ -213,23 +214,24 @@ def figure5(base, out):
     from datetime import datetime
     fig = plt.figure(figsize=(7.2, 5.0))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.35, 1], hspace=0.6, wspace=0.45)
-
-    # A: per-sample Salmon intervals, repeat 1 of each max_parallel
-    ax = fig.add_subplot(gs[0, :])
-    tl = base / "parallel/timelines"
     ns = [1, 2, 4, 8]
+    jitter = {1: -0.18, 2: 0.0, 3: 0.18}
+
+    # A: per-sample Salmon intervals, E3b (salmon 2.8.0) repeat 1 of each max_parallel
+    ax = fig.add_subplot(gs[0, :])
+    tl = base / "parallel_deterministic/timelines"
     ytick, ylab, yi = [], [], 0
     for n in ns:
         spans = []
         for f in sorted((tl / f"n{n}_rep1").glob("*.json")):
             m = json.loads(f.read_text())
-            spans.append((f.stem, datetime.fromisoformat(m["start_time"]), datetime.fromisoformat(m["end_time"])))
-        t0 = min(s for _, s, _ in spans)
-        for name, s0, s1 in spans:
+            spans.append((datetime.fromisoformat(m["start_time"]), datetime.fromisoformat(m["end_time"])))
+        t0 = min(s0 for s0, _ in spans)
+        for s0, s1 in spans:
             ax.barh(yi, (s1 - s0).total_seconds(), left=(s0 - t0).total_seconds(), height=0.72, color=BLUE,
                     edgecolor=SURFACE, lw=0.6)
             yi += 1
-        end = max((s1 - t0).total_seconds() for _, _, s1 in spans)
+        end = max((s1 - t0).total_seconds() for _, s1 in spans)
         ax.text(end + 12, yi - len(spans) / 2 - 0.5, f"{end:.0f} s", va="center", fontsize=6.5, color=INK2)
         ytick.append(yi - len(spans) / 2 - 0.5)
         ylab.append(f"max_parallel = {n}")
@@ -238,49 +240,59 @@ def figure5(base, out):
     ax.set_ylim(yi - 1, -1)
     ax.tick_params(axis="y", length=0)
     ax.set_xlabel("Time since the first sample started (s); one bar per sample, 8 samples per run")
-    ax.set_title("Salmon runs inside one SalmonQuantReads node (repeat 1)", color=INK, loc="left")
+    ax.set_title("Salmon runs inside one SalmonQuantReads node (E3b, salmon 2.8.0, repeat 1)", color=INK, loc="left")
     ax.grid(axis="x", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     ax.spines["left"].set_visible(False)
     ax.text(-0.1, 1.04, "A", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
 
-    # B: peak concurrency vs setting, all 12 runs
+    # B: peak concurrency vs setting, E3 and E3b
     ax = fig.add_subplot(gs[1, 0])
-    c = pd.read_csv(base / "parallel/concurrency.tsv", sep="\t")
     ax.plot([0.5, 8.5], [0.5, 8.5], color=MUTED, lw=0.8, ls=(0, (4, 3)), zorder=1)
-    jitter = {1: -0.18, 2: 0.0, 3: 0.18}
-    ax.scatter(c.max_parallel + c.repeat.map(jitter), c.peak_concurrent, s=26, color=BLUE, edgecolors=SURFACE,
-               linewidths=0.5, zorder=2)
+    total = passed = 0
+    for sub_, color, dx, label in (("parallel", MUTED, -0.08, "E3 (2.5.1)"), ("parallel_deterministic", BLUE, 0.08, "E3b (2.8.0)")):
+        cc = pd.read_csv(base / sub_ / "concurrency.tsv", sep="\t")
+        total, passed = total + len(cc), passed + int(cc["pass"].sum())
+        ax.scatter(cc.max_parallel + cc.repeat.map(jitter) + dx, cc.peak_concurrent, s=22, color=color,
+                   edgecolors=SURFACE, linewidths=0.5, zorder=2, label=label)
     ax.set_xticks(ns)
     ax.set_yticks(ns)
     ax.set_xlim(0.3, 8.7)
     ax.set_ylim(0.3, 8.7)
     ax.set_xlabel("max_parallel (setting)")
     ax.set_ylabel("Peak samples running at once")
-    ax.set_title(f"{int(c['pass'].sum())}/{len(c)} runs match the setting", color=INK, loc="left")
+    ax.set_title(f"{passed}/{total} runs match the setting", color=INK, loc="left")
+    ax.legend(loc="upper left", fontsize=6.5, frameon=False, borderaxespad=0.2)
     ax.grid(color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     ax.text(-0.3, 1.06, "B", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
 
-    # C: share of Salmon NumReads beyond tolerance vs max_parallel = 1 repeat 1; grey = sequential repeats
+    # C: share of Salmon NumReads beyond tolerance vs max_parallel = 1 repeat 1
     ax = fig.add_subplot(gs[1, 1])
-    xs, ys, cols = [], [], []
-    for d in sorted((base / "parallel").glob("n*_rep*")):
-        n, rep = map(int, d.name[1:].split("_rep"))
-        v = json.loads((d / "summary.json").read_text())["metrics"]["salmon_numreads"]
-        xs.append(n + {1: -0.18, 2: 0.0, 3: 0.18}[rep])
-        ys.append(100 * (v["items"] - v["passed"]) / v["items"])
-        cols.append(MUTED if n == 1 else BLUE)
-    base_vals = [y for x, y, c_ in zip(xs, ys, cols) if c_ == MUTED]
-    ax.axhspan(min(base_vals), max(base_vals), color=GRID, zorder=0)
-    ax.scatter(xs, ys, s=26, c=cols, edgecolors=SURFACE, linewidths=0.5, zorder=2)
+    pts = {}
+    for sub_ in ("parallel", "parallel_deterministic"):
+        for d in sorted((base / sub_).glob("n*_rep*")):
+            n, rep = map(int, d.name[1:].split("_rep"))
+            v = json.loads((d / "summary.json").read_text())["metrics"]["salmon_numreads"]
+            pts.setdefault(sub_, []).append((n, rep, 100 * (v["items"] - v["passed"]) / v["items"]))
+    e3 = pts["parallel"]
+    seq = [y for n, _, y in e3 if n == 1]
+    ax.axhspan(min(seq), max(seq), color=GRID, zorder=0)
+    ax.scatter([n + jitter[r] for n, r, _ in e3], [y for *_, y in e3], s=22, zorder=2, edgecolors=SURFACE,
+               linewidths=0.5, c=[MUTED if n == 1 else BLUE for n, _, _ in e3])
+    e3b = pts["parallel_deterministic"]
+    ax.scatter([n + jitter[r] for n, r, _ in e3b], [y for *_, y in e3b], s=22, zorder=3, color=AQUA,
+               edgecolors=SURFACE, linewidths=0.5)
+    ax.text(0.45, max(y for *_, y in e3) + 0.8, "E3, salmon 2.5.1 (grey band: sequential repeats)", ha="left", va="bottom",
+            fontsize=6.5, color=INK2)
+    ax.text(8.6, 0.5, "E3b, salmon 2.8.0: 0% (quant.sf byte-identical)", ha="right", va="bottom", fontsize=6.5,
+            color=INK2)
     ax.set_xticks(ns)
     ax.set_xlim(0.3, 8.7)
-    ax.set_ylim(0, max(ys) * 1.3)
+    ax.set_ylim(-0.4, max(y for *_, y in e3) * 1.45)
     ax.set_xlabel("max_parallel")
     ax.set_ylabel("Salmon NumReads beyond tolerance (%)")
     ax.set_title("vs max_parallel = 1, repeat 1", color=INK, loc="left")
-    ax.text(1.35, min(base_vals) - 0.6, "band: sequential\nrepeats (grey)", fontsize=6.5, color=INK2, va="top")
     ax.grid(axis="y", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     ax.text(-0.3, 1.06, "C", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")

@@ -19,7 +19,8 @@ class SimpleComfyExecutor:
     """
     Simulates the ComfyUI execution engine lifecycle:
     1. Dependency graph resolution from output targets.
-    2. IS_CHANGED-based input/parameter caching.
+    2. IS_CHANGED-based input/parameter caching; ancestor signatures are part of the key, as in
+       comfy_execution/caching.py get_node_signature.
     3. Error handling: node failure immediately halts execution and marks dependent downstream nodes as 'blocked'.
     4. Records execution status for each node: 'executed', 'cached', 'failed', 'blocked', 'not_evaluated'.
     """
@@ -80,6 +81,7 @@ class SimpleComfyExecutor:
             node_status[nid] = "pending"
 
         node_outputs = {}
+        final_keys = {}  # node_id -> (own key, final keys of linked parents)
         execution_log = []
 
         # 4. Execute in topological order
@@ -132,6 +134,10 @@ class SimpleComfyExecutor:
             if cache_key is None:
                 # Fallback to tuple of inputs
                 cache_key = str(sorted(resolved_inputs.items()))
+            parents = [str(v[0]) for _, v in sorted(input_spec.items())
+                       if isinstance(v, list) and len(v) == 2 and isinstance(v[0], (str, int))]
+            cache_key = (cache_key, tuple(final_keys.get(pid) for pid in parents))
+            final_keys[nid] = cache_key
 
             # Check cache
             cached_entry = self.cache_store.get(nid)

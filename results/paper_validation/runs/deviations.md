@@ -229,3 +229,13 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   that node's own resolved inputs only; changing upstream `threads` leaves the upstream output path string
   unchanged, so the downstream node is reported cached (no invalidation propagated from a re-executed ancestor).
   Not fixed here.
+- **Cause and fix (2026-09-30, on d475a05):** investigation confirmed (a) the mock Fastp output has the same size
+  for threads 2 and 8 (32 bytes), (b) this host's overlay filesystem records mtime in 4 ms steps (986/1000
+  back-to-back same-size writes kept the same `st_mtime_ns`; 0/1000 with a 10 ms pause), so the downstream
+  IS_CHANGED key was identical across the two runs, and (c) the mock executor, unlike ComfyUI
+  (`comfy_execution/caching.py` `get_node_signature`, ancestors' signatures appended), did not include
+  ancestors in the key. The fix makes each node's key `(own key, final keys of linked parents in sorted input
+  order)` inside `SimpleComfyExecutor` only (5 lines + docstring); tests, mock nodes and asserts unchanged.
+  Verified with `RSCRIPT_PATH=/home/ydj/miniforge3/envs/bulk_rna_seq/bin/Rscript`: full `pytest -q`
+  **82 passed**; `tests/test_comfyui_graph_execution.py` repeated **20/20** passed (8 tests each).
+  manuscript limitation 7 rewritten to state the filesystem-resolution case.

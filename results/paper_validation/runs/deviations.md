@@ -194,3 +194,20 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   and overwrite each other. Sequential runs keep the last sample (SRR6357077, both runs); parallel runs keep
   whichever finishes last (SRR6357076, both runs). The comparison therefore compares different samples.
   Reproduce: the smoke command above, then `head -1 _runs/parallel_nodes/StringTie/max_parallel_{1,4}/Aligned.sortedByCoord.out/*_transcripts.gtf`.
+- **Re-run after the StringTie fix (2026-09-30, main 11e4f5c + efb8e9f):** 11e4f5c names StringTie outputs by
+  sample_name; the smoke script gained `--threads`, which first failed to compile
+  (`SyntaxError: name 'THREADS' is used prior to global declaration`, line 141; nothing ran, nothing changed)
+  and was fixed upstream in efb8e9f. Full 15-node run with defaults (2 threads per sample): 15/15 ran,
+  **14/15 pass**, concurrency 1/4 on all. StringTie now passes (4 per-sample output dirs, both outputs 4/4
+  equal). STARAlignReads still fails: genome BAM 4/4 equal, transcriptome BAM 3/4 (SRR6357077 differs this
+  time; SRR6357076 in the first run), consistent with STAR run-to-run variation at 2 threads.
+  `summary.json`/`summary.tsv` now hold this run; `rerun_summary.json` and `repeat_check.tsv` are from the
+  first run's 1-vs-1 check (2 threads) and are kept as that evidence.
+- **STAR with 1 thread (`--only STARAlignReads --threads 1 --work _runs/parallel_nodes_t1 --report
+  _runs/parallel_nodes_star_t1`, run twice):** `runThreadN 1` confirmed in every `Log.out`. Both runs pass;
+  genome and transcriptome BAMs (normalised records) are identical for all 4 samples across max_parallel 1
+  and 4 and across the two runs (`star_threads1_check.tsv`; summaries `star_threads1_run{1,2}_summary.json`).
+  So with one thread STAR is deterministic and max_parallel does not change its output. Between the two runs
+  the shared report/work dirs were copied aside (`_runs/parallel_nodes_t1_run{1,2}/`) because the second
+  run overwrites them. Wall time at 1 thread (197 s sequential) was about the same as at 2 threads on this
+  small input.

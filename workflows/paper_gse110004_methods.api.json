@@ -9,7 +9,8 @@
       "quality_cutoff": 20,
       "minimum_length": 25,
       "cores": 1,
-      "extra_command": ""
+      "extra_command": "",
+      "max_parallel": 1
     },
     "_meta": {
       "title": "cutadapt 1.9.1 (paper parameters)"
@@ -61,7 +62,8 @@
       "quant_mode": "TranscriptomeSAM",
       "twopass_mode": "None",
       "out_unmapped_fastx": false,
-      "extra_command": "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory"
+      "extra_command": "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory",
+      "max_parallel": 1
     },
     "_meta": {
       "title": "STAR 2.5.2a (RSEM --star parameters)"
@@ -81,7 +83,8 @@
       "strandedness": "reverse",
       "paired_end": true,
       "threads": 4,
-      "extra_command": ""
+      "extra_command": "",
+      "max_parallel": 1
     },
     "_meta": {
       "title": "RSEM 1.3.0 (--forward-prob 0)"
@@ -134,7 +137,8 @@
       "require_flags": 3,
       "exclude_flags": 268,
       "threads": 1,
-      "extra_command": ""
+      "extra_command": "",
+      "max_parallel": 1
     },
     "_meta": {
       "title": "BamTools-equivalent filter"
@@ -153,7 +157,8 @@
         3
       ],
       "negate_strand": "+",
-      "extra_command": "-du"
+      "extra_command": "-du",
+      "max_parallel": 1
     },
     "_meta": {
       "title": "genomeCoverageBed -bg -split -du -scale"
@@ -170,7 +175,8 @@
         "2",
         0
       ],
-      "extra_command": ""
+      "extra_command": "",
+      "max_parallel": 1
     },
     "_meta": {
       "title": "bigWig (antisense)"
@@ -187,7 +193,8 @@
         "2",
         0
       ],
-      "extra_command": ""
+      "extra_command": "",
+      "max_parallel": 1
     },
     "_meta": {
       "title": "bigWig (sense)"

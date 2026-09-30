@@ -11,6 +11,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
 
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
@@ -58,6 +63,7 @@ class StringTie:
                 "strandedness": ("STRING", {"default": "auto"}),
                 "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -68,6 +74,7 @@ class StringTie:
         guide_gtf: str = "",
         strandedness: str = "auto",
         threads: int = 4,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         raw = str(bam_file).strip()
@@ -93,9 +100,8 @@ class StringTie:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(bams) == 1 and p.is_file()
-        gtfs, abunds = [], []
 
-        for bam_path in bams:
+        def one(bam_path):
             sample_out = base_out if is_single else (base_out / bam_path.stem)
             sample_out.mkdir(parents=True, exist_ok=True)
 
@@ -128,8 +134,9 @@ class StringTie:
             if not out_gtf.is_file() or out_gtf.stat().st_size == 0:
                 raise RuntimeError(f"StringTie failed to create assembled GTF at {out_gtf}")
 
-            gtfs.append(str(out_gtf))
-            abunds.append(str(out_abund) if out_abund.is_file() else "")
+            return str(out_gtf), (str(out_abund) if out_abund.is_file() else "")
+
+        gtfs, abunds = zip(*run_per_sample(one, bams, max_parallel))
 
         if is_single:
             return (gtfs[0], abunds[0])

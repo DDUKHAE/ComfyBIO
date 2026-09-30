@@ -47,7 +47,7 @@
       ],
       "size": [
         340,
-        218
+        242
       ],
       "flags": {},
       "order": 0,
@@ -90,7 +90,8 @@
         20,
         25,
         1,
-        ""
+        "",
+        1
       ],
       "title": "cutadapt 1.9.1 (paper parameters)"
     },
@@ -180,7 +181,7 @@
       ],
       "size": [
         340,
-        218
+        242
       ],
       "flags": {},
       "order": 3,
@@ -266,7 +267,8 @@
         "TranscriptomeSAM",
         "None",
         false,
-        "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory"
+        "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory",
+        1
       ],
       "title": "STAR 2.5.2a (RSEM --star parameters)"
     },
@@ -279,7 +281,7 @@
       ],
       "size": [
         340,
-        170
+        194
       ],
       "flags": {},
       "order": 4,
@@ -327,7 +329,8 @@
         "reverse",
         true,
         4,
-        ""
+        "",
+        1
       ],
       "title": "RSEM 1.3.0 (--forward-prob 0)"
     },
@@ -469,7 +472,7 @@
       ],
       "size": [
         340,
-        170
+        194
       ],
       "flags": {},
       "order": 7,
@@ -503,7 +506,8 @@
         3,
         268,
         1,
-        ""
+        "",
+        1
       ],
       "title": "BamTools-equivalent filter"
     },
@@ -516,7 +520,7 @@
       ],
       "size": [
         340,
-        146
+        170
       ],
       "flags": {},
       "order": 8,
@@ -565,7 +569,8 @@
         true,
         "",
         "+",
-        "-du"
+        "-du",
+        1
       ],
       "title": "genomeCoverageBed -bg -split -du -scale"
     },
@@ -578,7 +583,7 @@
       ],
       "size": [
         340,
-        98
+        122
       ],
       "flags": {},
       "order": 9,
@@ -617,7 +622,8 @@
       "widgets_values": [
         "",
         "",
-        ""
+        "",
+        1
       ],
       "title": "bigWig (antisense)"
     },
@@ -630,7 +636,7 @@
       ],
       "size": [
         340,
-        98
+        122
       ],
       "flags": {},
       "order": 10,
@@ -669,7 +675,8 @@
       "widgets_values": [
         "",
         "",
-        ""
+        "",
+        1
       ],
       "title": "bigWig (sense)"
     },

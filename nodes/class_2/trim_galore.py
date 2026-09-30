@@ -15,6 +15,11 @@ import sys
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples
 except Exception:
     try:
@@ -76,6 +81,7 @@ class TrimGalore:
                 "min_length": ("INT", {"default": 20, "min": 0, "max": 1000}),
                 "cores": ("INT", {"default": 2, "min": 1, "max": 128}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -90,6 +96,7 @@ class TrimGalore:
         stringency: int = 1,
         min_length: int = 20,
         cores: int = 2,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         samples = discover_samples(reads_fwd, reads_rev)
@@ -104,9 +111,9 @@ class TrimGalore:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(reads_fwd.strip()).is_file()
-        fwd_results, rev_results, report_results = [], [], []
 
-        for sample_id, fwd_path, rev_path in samples:
+        def one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
 
@@ -147,15 +154,15 @@ class TrimGalore:
                 err = f"Trim Galore! did not generate paired output fastq files for {sample_id}"
                 fwd = _get_output("*_val_1.fq*", "*_val_1.fastq*", err_msg=err)
                 rev = _get_output("*_val_2.fq*", "*_val_2.fastq*", err_msg=err)
-                fwd_results.append(fwd)
-                rev_results.append(rev)
             else:
                 err = f"Trim Galore! did not generate trimmed fastq output for {sample_id}"
                 fwd = _get_output("*_trimmed.fq*", "*_trimmed.fastq*", "*_val_1.fq*", err_msg=err)
-                fwd_results.append(fwd)
+                rev = ""
+            return fwd, rev, report_file
 
-            if report_file:
-                report_results.append(report_file)
+        fwd_results, rev_results, report_results = zip(*run_per_sample(one, samples, max_parallel))
+        rev_results = [p for p in rev_results if p]
+        report_results = [p for p in report_results if p]
 
         if is_single:
             return fwd_results[0], (rev_results[0] if rev_results else ""), (report_results[0] if report_results else "")

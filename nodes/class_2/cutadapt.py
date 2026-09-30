@@ -14,6 +14,11 @@ import subprocess
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples, record_command
 except ImportError:
     from nodes.class_2.common import discover_samples, record_command
@@ -50,6 +55,7 @@ class Cutadapt:
                 "minimum_length": ("INT", {"default": 0, "min": 0, "max": 1000}),
                 "cores": ("INT", {"default": 1, "min": 1, "max": 256}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -63,6 +69,7 @@ class Cutadapt:
         quality_cutoff: int = 0,
         minimum_length: int = 0,
         cores: int = 1,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         samples = discover_samples(read1, read2)
@@ -75,8 +82,8 @@ class Cutadapt:
         out.mkdir(parents=True, exist_ok=True)
         extra = shlex.split(extra_command) if extra_command.strip() else []
 
-        r1s, r2s, reports = [], [], []
-        for sample_id, fwd, rev in samples:
+        def one(sample):
+            sample_id, fwd, rev = sample
             o1 = out / f"{sample_id}_R1.fastq.gz"
             o2 = out / f"{sample_id}_R2.fastq.gz"
             report = out / f"{sample_id}_cutadapt.log"
@@ -98,9 +105,9 @@ class Cutadapt:
             if not o1.is_file():
                 raise RuntimeError(f"cutadapt did not create {o1}")
 
-            r1s.append(str(o1))
-            r2s.append(str(o2) if rev else "")
-            reports.append(str(report))
+            return str(o1), (str(o2) if rev else ""), str(report)
+
+        r1s, r2s, reports = zip(*run_per_sample(one, samples, max_parallel))
 
         return (",".join(r1s), ",".join(r2s) if any(r2s) else "", ",".join(reports))
 

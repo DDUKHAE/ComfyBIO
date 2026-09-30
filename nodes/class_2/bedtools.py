@@ -12,9 +12,9 @@ import sys
 from pathlib import Path
 
 try:
-    from .common import record_command, sample_name, split_paths
+    from .common import record_command, sample_name, split_paths, run_per_sample
 except ImportError:
-    from nodes.class_2.common import record_command, sample_name, split_paths
+    from nodes.class_2.common import record_command, sample_name, split_paths, run_per_sample
 
 
 def _file(value: str, label: str) -> Path:
@@ -97,6 +97,7 @@ class BedtoolsGenomeCoverage:
                 "scale_factors": ("STRING", {"default": ""}),
                 "negate_strand": (["none", "+", "-"], {"default": "none"}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -107,6 +108,7 @@ class BedtoolsGenomeCoverage:
         split_strands: bool = True,
         scale_factors: str = "",
         negate_strand: str = "none",
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         bams = [_file(str(p), "Input BAM") for p in split_paths(bam_file)]
@@ -126,8 +128,8 @@ class BedtoolsGenomeCoverage:
         out.mkdir(parents=True, exist_ok=True)
         kept = shlex.split(extra_command) if extra_command.strip() else []
 
-        fwd_out, rev_out = [], []
-        for i, bam_path in enumerate(bams):
+        def one(i):
+            bam_path = bams[i]
             name = sample_name(bam_path)
             scale = ["-scale", scales[i]] if scales else []
             base_argv = [executable, "genomecov", "-ibam", str(bam_path), "-bg", "-split"] + scale + kept
@@ -141,15 +143,15 @@ class BedtoolsGenomeCoverage:
                     raise RuntimeError(f"BEDTools failed to generate forward bedgraph at {fwd_bg}")
                 if negate_strand != "none":
                     _negate_bedgraph(fwd_bg if negate_strand == "+" else rev_bg)
-                fwd_out.append(str(fwd_bg))
-                rev_out.append(str(rev_bg))
+                return str(fwd_bg), str(rev_bg)
             else:
                 cov_bg = out / f"{name}_coverage.bedgraph"
                 _run_to_file(base_argv, cov_bg)
                 if not cov_bg.is_file() or cov_bg.stat().st_size == 0:
                     raise RuntimeError(f"BEDTools failed to generate bedgraph at {cov_bg}")
-                fwd_out.append(str(cov_bg))
-                rev_out.append("")
+                return str(cov_bg), ""
+
+        fwd_out, rev_out = zip(*run_per_sample(one, range(len(bams)), max_parallel))
 
         return (",".join(fwd_out), ",".join(rev_out) if split_strands else "")
 

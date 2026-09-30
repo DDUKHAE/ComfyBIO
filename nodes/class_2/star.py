@@ -15,6 +15,11 @@ import sys
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples
 except Exception:
     try:
@@ -163,6 +168,7 @@ class STARAlignReads:
                 "twopass_mode": (["Basic", "None"], {"default": "Basic"}),
                 "out_unmapped_fastx": ("BOOLEAN", {"default": True}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -176,6 +182,7 @@ class STARAlignReads:
         quant_mode: str = "Both (GeneCounts + TranscriptomeSAM)",
         twopass_mode: str = "Basic",
         out_unmapped_fastx: bool = True,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         idx_dir = _dir(star_index_dir, "STAR Index Directory")
@@ -189,9 +196,9 @@ class STARAlignReads:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(str(reads_fwd).strip()).is_file()
-        aligned_bams, tx_bams, gene_counts, sjs, logs, unmapped = [], [], [], [], [], []
 
-        for sample_id, fwd_path, rev_path in samples:
+        def one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
             prefix = f"{sample_out}/"
@@ -243,12 +250,9 @@ class STARAlignReads:
             lg = sample_out / "Log.final.out"
             unm = sample_out / "Unmapped.out.mate1"
 
-            aligned_bams.append(str(aligned_bam))
-            tx_bams.append(str(t_bam) if t_bam.is_file() else "")
-            gene_counts.append(str(g_cnt) if g_cnt.is_file() else "")
-            sjs.append(str(sj) if sj.is_file() else "")
-            logs.append(str(lg) if lg.is_file() else "")
-            unmapped.append(str(unm) if unm.is_file() else "")
+            return (str(aligned_bam), *(str(p) if p.is_file() else "" for p in (t_bam, g_cnt, sj, lg, unm)))
+
+        aligned_bams, tx_bams, gene_counts, sjs, logs, unmapped = zip(*run_per_sample(one, samples, max_parallel))
 
         if is_single:
             return (aligned_bams[0], tx_bams[0], gene_counts[0], sjs[0], logs[0], unmapped[0])

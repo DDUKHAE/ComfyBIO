@@ -12,9 +12,9 @@ import sys
 from pathlib import Path
 
 try:
-    from .common import record_command, sample_name, split_paths
+    from .common import record_command, sample_name, split_paths, run_per_sample
 except ImportError:
-    from nodes.class_2.common import record_command, sample_name, split_paths
+    from nodes.class_2.common import record_command, sample_name, split_paths, run_per_sample
 
 
 def _file(value: str, label: str) -> Path:
@@ -134,6 +134,7 @@ class RSEMCalculateExpression:
                 "paired_end": ("BOOLEAN", {"default": True}),
                 "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -145,6 +146,7 @@ class RSEMCalculateExpression:
         strandedness: str = "none",
         paired_end: bool = True,
         threads: int = 4,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         bams = [_file(str(p), "Transcriptome BAM") for p in split_paths(transcriptome_bam)]
@@ -159,11 +161,9 @@ class RSEMCalculateExpression:
         out.mkdir(parents=True, exist_ok=True)
 
 
-        genes, isoforms = [], []
-        for bam_path in bams:
-            g, i = self._one(executable, bam_path, rsem_reference_prefix, out, strandedness, paired_end, threads, extra_command)
-            genes.append(g)
-            isoforms.append(i)
+        genes, isoforms = zip(*run_per_sample(
+            lambda bam_path: self._one(executable, bam_path, rsem_reference_prefix, out, strandedness, paired_end,
+                                       threads, extra_command), bams, max_parallel))
         return (",".join(genes), ",".join(isoforms))
 
     @staticmethod

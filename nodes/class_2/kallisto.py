@@ -14,6 +14,11 @@ import sys
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples
 except Exception:
     try:
@@ -65,6 +70,7 @@ class KallistoQuant:
                 "fragment_length": ("FLOAT", {"default": 200.0, "min": 1.0, "max": 10000.0}),
                 "sd": ("FLOAT", {"default": 20.0, "min": 0.1, "max": 1000.0}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -77,6 +83,7 @@ class KallistoQuant:
         threads: int = 4,
         fragment_length: float = 200.0,
         sd: float = 20.0,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         idx_path = _file(kallisto_index, "Kallisto Index")
@@ -90,9 +97,9 @@ class KallistoQuant:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(str(reads_fwd).strip()).is_file()
-        tsv_list, h5_list = [], []
 
-        for sample_id, fwd_path, rev_path in samples:
+        def one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
 
@@ -121,8 +128,9 @@ class KallistoQuant:
             if not tsv_out.is_file() or tsv_out.stat().st_size == 0:
                 raise RuntimeError(f"kallisto failed to produce abundance.tsv in {sample_out}")
 
-            tsv_list.append(str(tsv_out))
-            h5_list.append(str(h5_out) if h5_out.is_file() else "")
+            return str(tsv_out), (str(h5_out) if h5_out.is_file() else "")
+
+        tsv_list, h5_list = zip(*run_per_sample(one, samples, max_parallel))
 
         if is_single:
             return tsv_list[0], h5_list[0]

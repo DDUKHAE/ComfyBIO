@@ -456,6 +456,42 @@ def test_salmon_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch)
     assert [Path(p).read_text() for p in par.split(",")] == [Path(p).read_text() for p in seq.split(",")]
 
 
+def test_max_parallel_widget_matches_run_signature():
+    import inspect
+    from nodes.registry import NODE_CLASS_MAPPINGS
+    nodes = {n: c for n, c in NODE_CLASS_MAPPINGS.items()
+             if "max_parallel" in c.INPUT_TYPES().get("optional", {})}
+    assert {"SalmonQuantReads", "STARAlignReads", "Cutadapt", "RSEMCalculateExpression", "SamtoolsView",
+            "BedtoolsGenomeCoverage", "BedGraphToBigWig"} <= set(nodes)
+    for name, cls in nodes.items():
+        assert cls.INPUT_TYPES()["optional"]["max_parallel"][1]["default"] == 1, name
+        assert inspect.signature(getattr(cls, cls.FUNCTION)).parameters["max_parallel"].default == 1, name
+
+
+def test_star_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch):
+    reads = tmp_path / "reads"
+    reads.mkdir()
+    for s in ("a", "b", "c", "d"):
+        (reads / f"{s}_1.fq.gz").touch()
+        (reads / f"{s}_2.fq.gz").touch()
+    idx = tmp_path / "idx"
+    idx.mkdir()
+    import shutil
+    import nodes.class_2.star as star_mod
+    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/STAR")
+
+    def fake_run(argv, cwd, *a, **kw):
+        (Path(cwd) / "Aligned.sortedByCoord.out.bam").write_text(Path(cwd).name)
+        (Path(cwd) / "Log.final.out").write_text(Path(cwd).name)
+    monkeypatch.setattr(star_mod, "_run", fake_run)
+
+    seq = star_mod.STARAlignReads().run(str(idx), str(reads), str(tmp_path / "seq"))
+    par = star_mod.STARAlignReads().run(str(idx), str(reads), str(tmp_path / "par"), max_parallel=4)
+    assert [Path(p).parent.name for p in par[0].split(",")] == ["a", "b", "c", "d"]
+    assert [Path(p).read_text() for p in par[4].split(",")] == [Path(p).read_text() for p in seq[4].split(",")]
+    assert par[1] == ",,,"  # absent outputs keep their slot
+
+
 def test_deseq2_covariate_design_and_missing_condition(tmp_path):
     from nodes.class_2.deseq2 import DESeq2, _find_rscript
     if not _find_rscript():

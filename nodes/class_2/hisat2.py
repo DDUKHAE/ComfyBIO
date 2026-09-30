@@ -15,6 +15,11 @@ import sys
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples
 except Exception:
     try:
@@ -125,6 +130,7 @@ class HISAT2Align:
                 "strandedness": ("STRING", {"default": "auto"}),
                 "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -136,6 +142,7 @@ class HISAT2Align:
         reads_rev: str = "",
         strandedness: str = "auto",
         threads: int = 4,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         samples = discover_samples(reads_fwd, reads_rev)
@@ -148,9 +155,9 @@ class HISAT2Align:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(str(reads_fwd).strip()).is_file()
-        sams, summaries = [], []
 
-        for sample_id, fwd_path, rev_path in samples:
+        def one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
 
@@ -186,8 +193,9 @@ class HISAT2Align:
             if not out_sam.is_file() or out_sam.stat().st_size == 0:
                 raise RuntimeError(f"hisat2 failed to produce SAM file for {sample_id} in {sample_out}")
 
-            sams.append(str(out_sam))
-            summaries.append(str(summary_txt) if summary_txt.is_file() else "")
+            return str(out_sam), (str(summary_txt) if summary_txt.is_file() else "")
+
+        sams, summaries = zip(*run_per_sample(one, samples, max_parallel))
 
         if is_single:
             return sams[0], summaries[0]

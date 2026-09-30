@@ -10,8 +10,12 @@ python engine/scripts/generate_case_study_workflows.py
 
 | 파일 | 용도 | 상태 |
 |---|---|---|
-| `paper_gse110004_methods.json` | Wu et al. 2018 (GSE110004) 공개 Methods를 축소 입력(4 run × 50,000 pair, chrI)으로 재실행. E1 분석 안정성·E2 워크플로우 재현성에 사용 | 생성·구조 검증 완료. 실행은 Linux 원 논문 버전 환경에서 진행 예정 |
+| `paper_gse110004_methods.json` | Wu et al. 2018 (GSE110004) 공개 Methods를 축소 입력(4 run × 50,000 pair, chrI)으로 재실행. E1 분석 안정성·E2 워크플로우 재현성에 사용 | E1·E2 실행 완료 (아래 버전 주의) |
 | `e3_airway_parallel.json` | GSE52778 8샘플 Salmon 정량을 `max_parallel` = 1, 2, 4, 8로 실행하는 E3 병렬 처리 평가 | 생성·구조 검증 완료. 데이터는 `data/download_case_study_data.py e3` |
+
+E1·E2에서 실행한 파일은 커밋 `7212227`의 버전입니다(SHA-256은 `results/paper_validation/reproducibility/workflow_sha256.txt`).
+이후 여러 배치 노드에 `max_parallel`이 추가되어 현재 파일은 해당 노드의 위젯 값 끝에 `1`(순차 실행)이 붙은 것만 다릅니다.
+새 위젯을 맨 뒤에 두었으므로 E2 당시의 JSON과 PNG도 기존 값이 그대로 들어가고 `max_parallel`만 기본값 1이 됩니다.
 
 `paper_gse110004_methods.png`는 ComfyUI 화면에서 내보낸 워크플로 내장 PNG입니다. ComfyUI 캔버스에 끌어다 놓으면 그래프가 복원됩니다(원본 JSON과의 비교: `results/paper_validation/reproducibility/png_restore.json`).
 

@@ -17,6 +17,11 @@ import sys
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples
 except Exception:
     try:
@@ -137,6 +142,7 @@ class Fastp:
                 "detect_adapter_for_pe": ("BOOLEAN", {"default": False}),
                 "correction": ("BOOLEAN", {"default": False}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -152,6 +158,7 @@ class Fastp:
         length_required=15,
         detect_adapter_for_pe=False,
         correction=False,
+        max_parallel: int = 1,
         extra_command="",
     ):
         samples = discover_samples(read1, read2)
@@ -174,14 +181,13 @@ class Fastp:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(str(read1).strip()).is_file()
-        out1_list, out2_list, json_list, html_list = [], [], [], []
-
         managed_flags = {
             "-i", "-I", "-o", "-O", "-w", "--thread", "-q", "-u", "-n", "-l",
             "-j", "-h", "--detect_adapter_for_pe", "--correction"
         }
 
-        for sample_id, fwd_path, rev_path in samples:
+        def one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
 
@@ -228,11 +234,13 @@ class Fastp:
             except TypeError:
                 _run(argv, sample_out)
 
-            out1_list.append(_nonempty(out1, f"read 1 output for {sample_id}", report_json))
-            if rev_path:
-                out2_list.append(_nonempty(out2, f"read 2 output for {sample_id}", report_json))
-            json_list.append(_nonempty(report_json, f"JSON report for {sample_id}"))
-            html_list.append(_nonempty(report_html, f"HTML report for {sample_id}"))
+            return (_nonempty(out1, f"read 1 output for {sample_id}", report_json),
+                    _nonempty(out2, f"read 2 output for {sample_id}", report_json) if rev_path else "",
+                    _nonempty(report_json, f"JSON report for {sample_id}"),
+                    _nonempty(report_html, f"HTML report for {sample_id}"))
+
+        out1_list, out2_list, json_list, html_list = zip(*run_per_sample(one, samples, max_parallel))
+        out2_list = [p for p in out2_list if p]
 
         if is_single:
             return out1_list[0], (out2_list[0] if out2_list else ""), json_list[0], html_list[0]

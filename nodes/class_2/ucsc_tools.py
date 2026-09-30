@@ -10,9 +10,9 @@ import subprocess
 from pathlib import Path
 
 try:
-    from .common import record_command, split_paths
+    from .common import record_command, split_paths, run_per_sample
 except ImportError:
-    from nodes.class_2.common import record_command, split_paths
+    from nodes.class_2.common import record_command, split_paths, run_per_sample
 
 
 def _file(value: str, label: str) -> Path:
@@ -73,14 +73,17 @@ class BedGraphToBigWig:
             },
             "optional": {
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
-    def run(self, bedgraph_file: str, chrom_sizes: str, output_dir: str = "", extra_command: str = ""):
+    def run(self, bedgraph_file: str, chrom_sizes: str, output_dir: str = "", max_parallel: int = 1,
+            extra_command: str = ""):
         bgs = [_file(str(p), "bedGraph file") for p in split_paths(bedgraph_file)]
         if not bgs:
             raise FileNotFoundError("bedGraph input is empty")
-        return (",".join(self._one(bg, chrom_sizes, output_dir, extra_command) for bg in bgs),)
+        return (",".join(run_per_sample(lambda bg: self._one(bg, chrom_sizes, output_dir, extra_command), bgs,
+                                          max_parallel)),)
 
     @staticmethod
     def _one(bg_path: Path, chrom_sizes: str, output_dir: str, extra_command: str) -> str:

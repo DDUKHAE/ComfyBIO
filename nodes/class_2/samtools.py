@@ -15,9 +15,9 @@ import tempfile
 from pathlib import Path
 
 try:
-    from .common import record_command, sample_name, split_paths
+    from .common import record_command, run_per_sample, sample_name, split_paths
 except ImportError:
-    from nodes.class_2.common import record_command, sample_name, split_paths
+    from nodes.class_2.common import record_command, run_per_sample, sample_name, split_paths
 
 
 
@@ -83,10 +83,12 @@ class SamtoolsSort:
                 "sort_order": (["coordinate", "name", "lexicographical"], {"default": "coordinate"}),
                 "memory_per_thread": ("STRING", {"default": "768M"}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
-    def run(self, input_alignment, output_bam: str = "", threads=1, sort_order="coordinate", memory_per_thread="768M", extra_command=""):
+    def run(self, input_alignment, output_bam: str = "", threads=1, sort_order="coordinate", memory_per_thread="768M", max_parallel=1,
+            extra_command=""):
         executable = _executable()
         raw = str(input_alignment).strip()
         p = Path(raw).expanduser().resolve()
@@ -103,8 +105,7 @@ class SamtoolsSort:
         base_out.mkdir(parents=True, exist_ok=True)
         is_single = len(sources) == 1 and p.is_file()
 
-        sorted_bams = []
-        for source in sources:
+        def one(source):
             if is_single and output_bam and str(output_bam).strip() and not Path(output_bam).is_dir():
                 output = Path(output_bam).expanduser().resolve()
             else:
@@ -121,7 +122,9 @@ class SamtoolsSort:
             argv.append(str(source))
             _run(argv, output.parent, output)
             _run([executable, "quickcheck", str(output)], output.parent)
-            sorted_bams.append(str(output))
+            return str(output)
+
+        sorted_bams = run_per_sample(one, sources, max_parallel)
 
         if is_single:
             return (sorted_bams[0],)
@@ -228,10 +231,12 @@ class SamtoolsView:
                 "exclude_flags": ("INT", {"default": 0, "min": 0, "max": 4095}),
                 "threads": ("INT", {"default": 1, "min": 1, "max": 256}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
-    def run(self, input_bam, output_dir="", min_mapq=0, require_flags=0, exclude_flags=0, threads=1, extra_command=""):
+    def run(self, input_bam, output_dir="", min_mapq=0, require_flags=0, exclude_flags=0, threads=1, max_parallel=1,
+            extra_command=""):
         sources = [_file(str(p), "Input BAM") for p in split_paths(input_bam)]
         if not sources:
             raise FileNotFoundError("Input BAM is empty")
@@ -239,15 +244,14 @@ class SamtoolsView:
         out = _output_dir("SamtoolsView", output_dir)
         out.mkdir(parents=True, exist_ok=True)
         extra = shlex.split(extra_command) if extra_command.strip() else []
-        outputs = []
-        for source in sources:
+        def one(source):
             output = out / f"{_stem(source)}.filtered.bam"
             argv = [executable, "view", "-@", str(threads), "-b", "-q", str(min_mapq),
                     "-f", str(require_flags), "-F", str(exclude_flags), *extra, "-o", str(output), str(source)]
             _run(argv, out, output)
             _run([executable, "quickcheck", str(output)], out)
-            outputs.append(str(output))
-        return (",".join(outputs),)
+            return str(output)
+        return (",".join(run_per_sample(one, sources, max_parallel)),)
 
 
 NODE_CLASS_MAPPINGS = {

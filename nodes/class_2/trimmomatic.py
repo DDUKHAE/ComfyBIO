@@ -14,6 +14,11 @@ import sys
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples
 except Exception:
     try:
@@ -65,6 +70,7 @@ class Trimmomatic:
                 "trailing": ("INT", {"default": 3, "min": 0, "max": 40}),
                 "minlen": ("INT", {"default": 36, "min": 1, "max": 1000}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -77,6 +83,7 @@ class Trimmomatic:
         leading: int = 3,
         trailing: int = 3,
         minlen: int = 36,
+        max_parallel: int = 1,
         extra_command: str = "",
     ):
         samples = discover_samples(reads_fwd, reads_rev)
@@ -89,9 +96,9 @@ class Trimmomatic:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(str(reads_fwd).strip()).is_file()
-        fwd_list, rev_list = [], []
 
-        for sample_id, fwd_path, rev_path in samples:
+        def one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
 
@@ -120,9 +127,10 @@ class Trimmomatic:
             if not out_fwd.is_file() or out_fwd.stat().st_size == 0:
                 raise RuntimeError(f"Trimmomatic failed to produce output for {sample_id} at {out_fwd}")
 
-            fwd_list.append(str(out_fwd))
-            if out_rev and out_rev.is_file():
-                rev_list.append(str(out_rev))
+            return str(out_fwd), (str(out_rev) if out_rev and out_rev.is_file() else "")
+
+        fwd_list, rev_list = zip(*run_per_sample(one, samples, max_parallel))
+        rev_list = [p for p in rev_list if p]
 
         if is_single:
             return str(fwd_list[0]), (str(rev_list[0]) if rev_list else "")

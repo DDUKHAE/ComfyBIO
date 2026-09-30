@@ -16,6 +16,11 @@ import sys
 from pathlib import Path
 
 try:
+    from .common import run_per_sample
+except ImportError:
+    from nodes.class_2.common import run_per_sample
+
+try:
     from .common import discover_samples
 except Exception:
     try:
@@ -140,6 +145,7 @@ class BwaMem2Align:
                 "minimum_score": ("INT", {"default": 30, "min": 0, "max": 1000000}),
                 "read_group": ("STRING", {"default": ""}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
+                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
@@ -155,6 +161,7 @@ class BwaMem2Align:
         band_width=100,
         minimum_score=30,
         read_group="",
+        max_parallel: int = 1,
         extra_command="",
     ):
         reference = _file(indexed_reference, "Indexed reference")
@@ -165,9 +172,9 @@ class BwaMem2Align:
         base_out.mkdir(parents=True, exist_ok=True)
 
         is_single = len(samples) == 1 and Path(str(read1).strip()).is_file()
-        sam_files = []
 
-        for sample_id, fwd_path, rev_path in samples:
+        def one(sample):
+            sample_id, fwd_path, rev_path = sample
             sample_out = base_out if is_single else (base_out / sample_id)
             sample_out.mkdir(parents=True, exist_ok=True)
             output = sample_out / (f"{sample_id}.sam" if not is_single else (Path(output_sam).name if output_sam.strip() else f"{fwd_path.stem}.sam"))
@@ -196,7 +203,9 @@ class BwaMem2Align:
                 if not handle.readline().startswith("@"):
                     raise RuntimeError(f"bwa-mem2 output is missing a SAM header: {output}")
 
-            sam_files.append(str(output))
+            return str(output)
+
+        sam_files = run_per_sample(one, samples, max_parallel)
 
         if is_single:
             return (sam_files[0],)

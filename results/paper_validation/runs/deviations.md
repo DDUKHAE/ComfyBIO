@@ -141,4 +141,21 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   10/11. The failing item is `BedGraphToBigWig/commands.jsonl`: the same 8 commands, in a different order
   (API run: forward x4 then reverse x4; UI run: reverse x4 then forward x4). Independent graph branches
   were scheduled in a different order for the UI-submitted graph. Kept as is (rule 1).
-- The exported PNG is on the user's PC and is not in the repo yet (`workflows/paper_gse110004_methods.png`).
+- The exported PNG was kept on the user's PC and committed upstream as `workflows/paper_gse110004_methods.png`
+  (b1d7e03); it was not pushed from this server.
+
+## 10. Node smoke check for the four L1 nodes (handoff §5c, 2026-09-30)
+
+- Run exactly as written in §5c; no deviation in the commands. `conda install ... rseqc=5.0.5` added 81 new
+  packages to bulk_rna_seq and changed none (dry-run checked; salmon stays 2.8.0, samtools 1.24).
+  `infer_experiment.py --version` prints `5.05`; preseq env: preseq 3.2.0.
+- Result kept as is: SamtoolsSort 4/4, SamtoolsMarkdup 4/4, RSeQCInferExperiment 4/4 (all `reverse`),
+  **Preseq 0/4**. Every Preseq run fails with `preseq failed (1): ERROR: reads unsorted in: .../Aligned.sortedByCoord.out.bam
+  ... Increase seg_len if in paired end mode`.
+- Likely cause (reported, not fixed; rule 3): `nodes/class_2/preseq.py` passes `-pe` but no `-seg_len`, and the
+  E1 STAR alignments allow introns and mate gaps up to 1,000,000 bp (`--alignIntronMax`, `--alignMatesGapMax`),
+  so merged fragments exceed preseq's default segment length and break its sort-order check.
+  Reproduce: the §5c command above; single sample (node argv without -e/-s, checked to give the same error): `preseq lc_extrap -bam -o /tmp/x.txt -pe
+  _runs/e1_comfy/STARAlignReads/SRR6357070/Aligned.sortedByCoord.out.bam`.
+- samtools markdup warned `number of failed attempts to get coordinates from read names = 17912` (optical-duplicate
+  coordinates cannot be parsed from SRA-style read names); duplicates were still flagged and the check passed.

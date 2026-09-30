@@ -136,7 +136,10 @@ def main():
     ap.add_argument("--work", required=True, type=Path)
     ap.add_argument("--report", required=True, type=Path)
     ap.add_argument("--only", default="", help="comma-separated node names")
+    ap.add_argument("--threads", type=int, default=THREADS, help="threads per sample")
     args = ap.parse_args()
+    global THREADS
+    THREADS = args.threads
     data, work = args.data.resolve(), args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     idx = setup(data, work)
@@ -261,7 +264,7 @@ def main():
             p = subprocess.run([t, "--version"], capture_output=True, text=True)
             versions[t] = ((p.stdout or p.stderr).strip().splitlines() or [""])[0][:120]
     ran = [r for r in results if r["status"] != "skipped"]
-    summary = {"runs": RUNS, "threads_per_sample": THREADS, "max_parallel": [1, PAR], "host": platform.platform(),
+    summary = {"runs": RUNS, "threads_per_sample": THREADS, "only": sorted(only), "max_parallel": [1, PAR], "host": platform.platform(),
                "nproc": __import__("os").cpu_count(), "versions": versions,
                "ran": len(ran), "passed": sum(bool(r.get("pass")) for r in ran),
                "skipped": [r["node"] for r in results if r["status"] == "skipped"], "results": results}

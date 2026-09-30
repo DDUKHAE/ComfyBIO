@@ -542,3 +542,22 @@ def test_preseq_passes_seg_len_and_puts_options_before_the_bam(tmp_path, monkeyp
     argv = seen[0]
     assert argv[argv.index("-seg_len") + 1] == "100000000"
     assert argv[-1] == str(bam) and argv.index("-seed") < len(argv) - 1
+
+
+def test_stringtie_star_bams_get_separate_outputs(tmp_path, monkeypatch):
+    import shutil
+    import nodes.class_2.stringtie as st
+    bams = []
+    for run in ("r1", "r2"):
+        d = tmp_path / "STARAlignReads" / run
+        d.mkdir(parents=True)
+        (d / "Aligned.sortedByCoord.out.bam").write_text(run)
+        bams.append(str(d / "Aligned.sortedByCoord.out.bam"))
+    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/stringtie")
+
+    def fake_run(argv, cwd, *a, **kw):
+        Path(argv[argv.index("-o") + 1]).write_text(Path(argv[1]).read_text())
+    monkeypatch.setattr(st, "_run", fake_run)
+
+    gtfs, _ = st.StringTie().run(",".join(bams), str(tmp_path / "out"), max_parallel=2)
+    assert [Path(p).read_text() for p in gtfs.split(",")] == ["r1", "r2"]

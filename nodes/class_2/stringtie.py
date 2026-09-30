@@ -12,9 +12,9 @@ import sys
 from pathlib import Path
 
 try:
-    from .common import run_per_sample
+    from .common import run_per_sample, sample_name
 except ImportError:
-    from nodes.class_2.common import run_per_sample
+    from nodes.class_2.common import run_per_sample, sample_name
 
 
 def _file(value: str, label: str) -> Path:
@@ -102,11 +102,12 @@ class StringTie:
         is_single = len(bams) == 1 and p.is_file()
 
         def one(bam_path):
-            sample_out = base_out if is_single else (base_out / bam_path.stem)
+            name = sample_name(bam_path)  # STAR BAMs share one file name; the run is the parent dir
+            sample_out = base_out if is_single else (base_out / name)
             sample_out.mkdir(parents=True, exist_ok=True)
 
-            out_gtf = sample_out / f"{bam_path.stem}_transcripts.gtf"
-            out_abund = sample_out / f"{bam_path.stem}_gene_abundances.tsv"
+            out_gtf = sample_out / f"{name}_transcripts.gtf"
+            out_abund = sample_out / f"{name}_gene_abundances.tsv"
 
             argv = [
                 executable,

@@ -159,3 +159,10 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   _runs/e1_comfy/STARAlignReads/SRR6357070/Aligned.sortedByCoord.out.bam`.
 - samtools markdup warned `number of failed attempts to get coordinates from read names = 17912` (optical-duplicate
   coordinates cannot be parsed from SRA-style read names); duplicates were still flagged and the check passed.
+- **Re-run after the fix (2026-09-30, commit 1c9dbb1):** the node now takes `seg_len` and passes options before
+  the input BAM; the smoke script uses `seg_len=100_000_000` as nf-core/rnaseq does. The §5c command was run
+  again unchanged, with a fresh `--work` directory (first run's work dir kept in `_runs/aborted/node_smoke_run1/`).
+  Result: SamtoolsSort 4/4, SamtoolsMarkdup 4/4, RSeQCInferExperiment 4/4, **Preseq 4/4** (all_passed true).
+  Each lc_extrap table has the expected header and 100 estimate rows (up to TOTAL_READS 99,000,000;
+  EXPECTED_DISTINCT there 571,784 / 709,127 / 679,275 / 705,809 for SRR6357070/72/76/77).
+  `summary.json` now holds this re-run; the first run's result is recorded above.

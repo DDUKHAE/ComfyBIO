@@ -11,14 +11,14 @@
     },
     "Preseq": {
       "samples": 4,
-      "passed": 0
+      "passed": 4
     },
     "RSeQCInferExperiment": {
       "samples": 4,
       "passed": 4
     }
   },
-  "all_passed": false,
+  "all_passed": true,
   "results": [
     {
       "node": "SamtoolsSort",
@@ -42,10 +42,12 @@
     },
     {
       "node": "Preseq",
-      "ran": false,
-      "pass": false,
-      "error": "RuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357070/Aligned.sortedByCoord.out.bam\nprev = \tI\t110288\t110395\tFRAG:SRR6357070.31596105\t0\t+\ncurr = \tI\t72782\t72878\tSRR6357070.30995617\t0\t+\nIncrease seg_len if in paired end mode\n",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 73, in check\n    detail = fn()\n             ^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 115, in do_preseq\n    (out,) = Preseq().run(str(bam), str(work / \"Preseq\" / run), paired_end=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/nodes/class_2/preseq.py\", line 96, in run\n    raise RuntimeError(f\"preseq failed ({proc.returncode}): {proc.stderr}\")\nRuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357070/Aligned.sortedByCoord.out.bam\nprev = \tI\t110288\t110395\tFRAG:SRR6357070.31596105\t0\t+\ncurr = \tI\t72782\t72878\tSRR6357070.30995617\t0\t+\nIncrease seg_len if in paired end mode\n\n"
+      "ran": true,
+      "sample": "SRR6357070",
+      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/node_smoke/Preseq/SRR6357070/Aligned.sortedByCoord.out_preseq_lc_extrap.txt",
+      "rows": 100,
+      "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
+      "pass": true
     },
     {
       "node": "RSeQCInferExperiment",
@@ -81,10 +83,12 @@
     },
     {
       "node": "Preseq",
-      "ran": false,
-      "pass": false,
-      "error": "RuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357072/Aligned.sortedByCoord.out.bam\nprev = \tI\t84437\t84545\tFRAG:SRR6357072.38436146\t0\t+\ncurr = \tI\t23703\t23736\tSRR6357072.48146099\t0\t+\nIncrease seg_len if in paired end mode\n",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 73, in check\n    detail = fn()\n             ^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 115, in do_preseq\n    (out,) = Preseq().run(str(bam), str(work / \"Preseq\" / run), paired_end=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/nodes/class_2/preseq.py\", line 96, in run\n    raise RuntimeError(f\"preseq failed ({proc.returncode}): {proc.stderr}\")\nRuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357072/Aligned.sortedByCoord.out.bam\nprev = \tI\t84437\t84545\tFRAG:SRR6357072.38436146\t0\t+\ncurr = \tI\t23703\t23736\tSRR6357072.48146099\t0\t+\nIncrease seg_len if in paired end mode\n\n"
+      "ran": true,
+      "sample": "SRR6357072",
+      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/node_smoke/Preseq/SRR6357072/Aligned.sortedByCoord.out_preseq_lc_extrap.txt",
+      "rows": 100,
+      "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
+      "pass": true
     },
     {
       "node": "RSeQCInferExperiment",
@@ -120,10 +124,12 @@
     },
     {
       "node": "Preseq",
-      "ran": false,
-      "pass": false,
-      "error": "RuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357076/Aligned.sortedByCoord.out.bam\nprev = \tI\t135005\t135100\tFRAG:SRR6357076.46773057\t0\t+\ncurr = \tI\t112113\t112214\tSRR6357076.44669169\t0\t+\nIncrease seg_len if in paired end mode\n",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 73, in check\n    detail = fn()\n             ^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 115, in do_preseq\n    (out,) = Preseq().run(str(bam), str(work / \"Preseq\" / run), paired_end=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/nodes/class_2/preseq.py\", line 96, in run\n    raise RuntimeError(f\"preseq failed ({proc.returncode}): {proc.stderr}\")\nRuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357076/Aligned.sortedByCoord.out.bam\nprev = \tI\t135005\t135100\tFRAG:SRR6357076.46773057\t0\t+\ncurr = \tI\t112113\t112214\tSRR6357076.44669169\t0\t+\nIncrease seg_len if in paired end mode\n\n"
+      "ran": true,
+      "sample": "SRR6357076",
+      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/node_smoke/Preseq/SRR6357076/Aligned.sortedByCoord.out_preseq_lc_extrap.txt",
+      "rows": 100,
+      "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
+      "pass": true
     },
     {
       "node": "RSeQCInferExperiment",
@@ -159,10 +165,12 @@
     },
     {
       "node": "Preseq",
-      "ran": false,
-      "pass": false,
-      "error": "RuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357077/Aligned.sortedByCoord.out.bam\nprev = \tI\t66901\t67043\tFRAG:SRR6357077.49592467\t0\t+\ncurr = \tI\t56044\t56055\tSRR6357077.6607671\t0\t+\nIncrease seg_len if in paired end mode\n",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 73, in check\n    detail = fn()\n             ^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/results/paper_validation/node_smoke/run_node_smoke.py\", line 115, in do_preseq\n    (out,) = Preseq().run(str(bam), str(work / \"Preseq\" / run), paired_end=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/nodes/class_2/preseq.py\", line 96, in run\n    raise RuntimeError(f\"preseq failed ({proc.returncode}): {proc.stderr}\")\nRuntimeError: preseq failed (1): ERROR:\treads unsorted in: /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy/STARAlignReads/SRR6357077/Aligned.sortedByCoord.out.bam\nprev = \tI\t66901\t67043\tFRAG:SRR6357077.49592467\t0\t+\ncurr = \tI\t56044\t56055\tSRR6357077.6607671\t0\t+\nIncrease seg_len if in paired end mode\n\n"
+      "ran": true,
+      "sample": "SRR6357077",
+      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/node_smoke/Preseq/SRR6357077/Aligned.sortedByCoord.out_preseq_lc_extrap.txt",
+      "rows": 100,
+      "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
+      "pass": true
     },
     {
       "node": "RSeQCInferExperiment",

@@ -211,3 +211,21 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   the shared report/work dirs were copied aside (`_runs/parallel_nodes_t1_run{1,2}/`) because the second
   run overwrites them. Wall time at 1 thread (197 s sequential) was about the same as at 2 threads on this
   small input.
+
+## 12. Table S1 tier update from parallel_nodes (main 73c48b8, 2026-09-30)
+
+- `engine/scripts/generate_table_s1.py`: Trimmomatic and HISAT2Align move L1 -> L1+S; notes added for TrimGalore,
+  Bowtie2Align, BwaMem2Align, KallistoQuant, StringTie; "; parallel_nodes 1 vs 4 출력 동일" appended for SamtoolsSort,
+  SamtoolsView, BedGraphToBigWig. L2 nodes unchanged. The six identical notes share one constant (`PARALLEL_NODES`).
+  Generator output: `101 nodes: L2 11, L1+S 56, L1 34`. manuscript §3.1 and claim-evidence SYS-03 updated to match.
+- pytest was run with `/home/ydj/miniforge3/bin/python` (pytest 9.1.1; the ComfyUI venv has no pytest; nothing
+  installed). Without `RSCRIPT_PATH`, three DESeq2 tests fail because the node looks for Rscript under
+  `~/miniconda3/envs/bulk_rna_seq`, while this host's envs are under `~/miniforge3/envs/`. With
+  `RSCRIPT_PATH=/home/ydj/miniforge3/envs/bulk_rna_seq/bin/Rscript`: **81 passed, 1 failed**.
+- **Pre-existing failure, committed anyway at the user's instruction:**
+  `tests/test_comfyui_graph_execution.py::test_execution_04_upstream_option_change`
+  (`AssertionError: Downstream node 2 must re-execute`, `'cached' == 'executed'`). It fails identically on clean
+  main 73c48b8 without these edits. Likely cause: the test's mock `SimpleComfyExecutor` keys each node's cache on
+  that node's own resolved inputs only; changing upstream `threads` leaves the upstream output path string
+  unchanged, so the downstream node is reported cached (no invalidation propagated from a re-executed ancestor).
+  Not fixed here.

@@ -38,16 +38,26 @@ L2 = {
     "ScanpyNormalize": "S-02: 독립 Scanpy 스크립트 (results/paper_validation/scrnaseq/repeat_metrics.tsv)",
     "ScanpyCluster": "S-02: 독립 Scanpy 스크립트 (results/paper_validation/scrnaseq/repeat_metrics.tsv)",
 }
+PARALLEL_NODES = "parallel_nodes: E1 입력 4 run, max_parallel 1 vs 4 모두 실행, 출력 동일 (2026-09-30)"
 L1S_NOTES = {
     "RSEMPrepareReference": "E1/E2에서 실행. 출력은 직접 비교하지 않았고 하류 RSEM 결과가 native와 일치",
-    "SamtoolsView": "E1/E2에서 실행. 출력은 직접 비교하지 않았고 하류 coverage가 native와 일치",
+    "SamtoolsView": "E1/E2에서 실행. 출력은 직접 비교하지 않았고 하류 coverage가 native와 일치"
+                    "; parallel_nodes 1 vs 4 출력 동일",
     "STARGenomeGenerate": "E1/E2에서 실행. 하류 STAR 정렬 통계가 native와 일치",
-    "BedGraphToBigWig": "E1/E2에서 실행. bigWig 자체는 비교하지 않음",
+    "BedGraphToBigWig": "E1/E2에서 실행. bigWig 자체는 비교하지 않음; parallel_nodes 1 vs 4 출력 동일",
     "SalmonIndex": "E3/E3b에서 실행",
-    "SamtoolsSort": "node_smoke: E1 STAR BAM 4개, read 수 보존·좌표 정렬 확인 (2026-09-23 코드 수정 후)",
+    "SamtoolsSort": "node_smoke: E1 STAR BAM 4개, read 수 보존·좌표 정렬 확인 (2026-09-23 코드 수정 후)"
+                    "; parallel_nodes 1 vs 4 출력 동일",
     "SamtoolsMarkdup": "node_smoke: E1 STAR BAM 4개, read 수 보존·중복 표시 확인 (2026-09-23 코드 수정 후)",
     "RSeQCInferExperiment": "node_smoke: E1 STAR BAM 4개 모두 reverse 판정, 라이브러리 설정과 일치 (2026-09-23 코드 수정 후)",
     "Preseq": "node_smoke: E1 STAR BAM 4개, lc_extrap 표 형식 확인 (seg_len 옵션 추가 후 재실행; 1차는 0/4)",
+    "Trimmomatic": PARALLEL_NODES,
+    "HISAT2Align": PARALLEL_NODES,
+    "TrimGalore": PARALLEL_NODES,
+    "Bowtie2Align": PARALLEL_NODES,
+    "BwaMem2Align": PARALLEL_NODES,
+    "KallistoQuant": PARALLEL_NODES,
+    "StringTie": "parallel_nodes: E1 STAR BAM 4개, max_parallel 1 vs 4 출력 동일 (출력 경로 충돌 수정 11e4f5c 후 재실행)",
 }
 L1S = set(L1S_NOTES) | {
     "BBSplit", "BcftoolsCall", "BcftoolsFilter", "BcftoolsMpileup", "BiopythonAlignmentStats",

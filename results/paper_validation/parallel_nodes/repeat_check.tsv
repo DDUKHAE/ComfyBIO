@@ -1,0 +1,11 @@
+node	sample	file	run1_mp1	run2_mp1	run1_mp4	run2_mp4	sequential_repeat_equal
+STARAlignReads	SRR6357070	Aligned.sortedByCoord.out.bam	d96809f70d0e	d96809f70d0e	d96809f70d0e	d96809f70d0e	True
+STARAlignReads	SRR6357070	Aligned.toTranscriptome.out.bam	e21ffb71f7a3	e21ffb71f7a3	e21ffb71f7a3	e21ffb71f7a3	True
+STARAlignReads	SRR6357072	Aligned.sortedByCoord.out.bam	ebc5a46f7058	ebc5a46f7058	ebc5a46f7058	ebc5a46f7058	True
+STARAlignReads	SRR6357072	Aligned.toTranscriptome.out.bam	89039be28e83	89039be28e83	89039be28e83	fef9cd887512	True
+STARAlignReads	SRR6357076	Aligned.sortedByCoord.out.bam	0506b22b9ba4	0506b22b9ba4	0506b22b9ba4	0506b22b9ba4	True
+STARAlignReads	SRR6357076	Aligned.toTranscriptome.out.bam	4291b24f821d	12af9f0529a8	12af9f0529a8	12af9f0529a8	False
+STARAlignReads	SRR6357077	Aligned.sortedByCoord.out.bam	c278826ba86d	c278826ba86d	c278826ba86d	c278826ba86d	True
+STARAlignReads	SRR6357077	Aligned.toTranscriptome.out.bam	70d5855c9d4e	70d5855c9d4e	9ba5bdc01046	70d5855c9d4e	True
+StringTie	all4->one_path	transcripts.gtf (surviving sample, max_parallel=1)	SRR6357077	SRR6357077	-	-	-
+StringTie	all4->one_path	transcripts.gtf (surviving sample, max_parallel=4)	SRR6357076	SRR6357076	-	-	-

@@ -166,3 +166,31 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   Each lc_extrap table has the expected header and 100 estimate rows (up to TOTAL_READS 99,000,000;
   EXPECTED_DISTINCT there 571,784 / 709,127 / 679,275 / 705,809 for SRR6357070/72/76/77).
   `summary.json` now holds this re-run; the first run's result is recorded above.
+
+## 11. Parallel node smoke, max_parallel 1 vs 4 on 15 batch nodes (main e1a5833, 2026-09-30)
+
+- Branch: `main` fast-forwarded from 2882b62 to e1a5833 (results-e1-e2 is merged into it).
+- Tools: new env `parallel_smoke` (hisat2 2.2.3, bowtie2 2.5.5, bwa-mem2 2.3, kallisto 0.52.0, stringtie 3.0.3,
+  trim-galore 2.3.0); existing envs untouched. trimmomatic and fastp were not added there because
+  bulk_rna_seq already has them (0.41, 1.3.6). Versions: `parallel_nodes/tool_versions.tsv` (conda package and
+  what each tool prints; RSEM 1.3.3 prints v1.3.1, bwa-mem2 2.3 prints 2.2.1; trimmomatic needs bulk_rna_seq's
+  java on PATH, otherwise a JNI error). bowtie2/bwa-mem2 warn "Failed to launch x86-64-v3 version" and run
+  their default build.
+- Command as given (PATH bulk_rna_seq/bin, parallel_smoke/bin first; `$WORK/comfy_venv/bin/python`). No node
+  skipped, none errored. 15/15 ran, 13/15 pass; concurrency 1/4 as expected on all 15.
+- **Rerun deviation:** `--only` rewrites `<report>/summary.json` with the selected nodes only, so the 1-vs-1
+  rerun (`--only STARAlignReads,StringTie`) used `--report _runs/parallel_nodes_rerun`; its summary is committed
+  as `parallel_nodes/rerun_summary.json`. `summary.json`/`summary.tsv` are the first full run, unchanged.
+  First-run outputs of the two nodes were kept in `_runs/parallel_nodes_run1/` before the rerun overwrote them.
+- **STARAlignReads (fail, not caused by parallelism):** genome BAM equal in all cases; transcriptome BAM
+  (`Aligned.toTranscriptome.out.bam`) differs for 2/4 samples between modes. Same record count (e.g. 73,482 for
+  SRR6357076); the differences are which alignment of a multimapping read is primary vs secondary (flag 147 vs
+  339/419). A sequential repeat (max_parallel=1 vs 1) also differs for SRR6357076, and each variant occurs under
+  both max_parallel=1 and 4 (`parallel_nodes/repeat_check.tsv`), so this is STAR's run-to-run variation with
+  2 threads, not the node's parallel execution.
+- **StringTie (fail, node output-path collision; reported, not fixed):** `nodes/class_2/stringtie.py` names the
+  per-sample output dir and files from the BAM stem (`bam_path.stem`). The four STAR BAMs are all named
+  `Aligned.sortedByCoord.out.bam`, so all samples write to one path `StringTie/.../Aligned.sortedByCoord.out/`
+  and overwrite each other. Sequential runs keep the last sample (SRR6357077, both runs); parallel runs keep
+  whichever finishes last (SRR6357076, both runs). The comparison therefore compares different samples.
+  Reproduce: the smoke command above, then `head -1 _runs/parallel_nodes/StringTie/max_parallel_{1,4}/Aligned.sortedByCoord.out/*_transcripts.gtf`.

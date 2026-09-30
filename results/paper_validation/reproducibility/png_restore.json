@@ -1,0 +1,72 @@
+{
+  "png": "workflows/paper_gse110004_methods.png",
+  "json": "workflows/paper_gse110004_methods.json",
+  "nodes": {
+    "json": 17,
+    "png": 17,
+    "same_ids_and_types": true
+  },
+  "links": {
+    "json": 20,
+    "png": 20,
+    "same_by_name": true,
+    "same_by_slot_index": false
+  },
+  "widget_value_diffs": {
+    "12": {
+      "type": "PreviewAny",
+      "json": [],
+      "png": [
+        null,
+        null,
+        null
+      ]
+    },
+    "13": {
+      "type": "PreviewAny",
+      "json": [],
+      "png": [
+        null,
+        null,
+        null
+      ]
+    },
+    "14": {
+      "type": "PreviewAny",
+      "json": [],
+      "png": [
+        null,
+        null,
+        null
+      ]
+    },
+    "15": {
+      "type": "PreviewAny",
+      "json": [],
+      "png": [
+        null,
+        null,
+        null
+      ]
+    },
+    "16": {
+      "type": "PreviewAny",
+      "json": [],
+      "png": [
+        null,
+        null,
+        null
+      ]
+    },
+    "17": {
+      "type": "PreviewAny",
+      "json": [],
+      "png": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "widget_diffs_only_in_preview_nodes": true
+}

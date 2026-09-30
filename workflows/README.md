@@ -13,7 +13,7 @@ python engine/scripts/generate_case_study_workflows.py
 | `paper_gse110004_methods.json` | Wu et al. 2018 (GSE110004) 공개 Methods를 축소 입력(4 run × 50,000 pair, chrI)으로 재실행. E1 분석 안정성·E2 워크플로우 재현성에 사용 | 생성·구조 검증 완료. 실행은 Linux 원 논문 버전 환경에서 진행 예정 |
 | `e3_airway_parallel.json` | GSE52778 8샘플 Salmon 정량을 `max_parallel` = 1, 2, 4, 8로 실행하는 E3 병렬 처리 평가 | 생성·구조 검증 완료. 데이터는 `data/download_case_study_data.py e3` |
 
-PNG(워크플로 내장 이미지)는 E2-c 실험에서 ComfyUI 캔버스로 내보내 추가합니다.
+`paper_gse110004_methods.png`는 ComfyUI 화면에서 내보낸 워크플로 내장 PNG입니다. ComfyUI 캔버스에 끌어다 놓으면 그래프가 복원됩니다(원본 JSON과의 비교: `results/paper_validation/reproducibility/png_restore.json`).
 
 ## paper_gse110004_methods
 

@@ -1,5 +1,6 @@
 # Session helper: variables and functions from docs/linux-handoff.md §1 (source from repo root).
-REPO=/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS
+# Env: REPO (repo root; default: four levels up from this file, via BASH_SOURCE since it is sourced).
+REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}"
 WORK=$REPO/_runs
 PAPER_ENV=$(conda env list | awk '$1=="gse110004_paper"{print $NF}')
 UTILS_ENV=$(conda env list | awk '$1=="bulk_rna_seq"{print $NF}')

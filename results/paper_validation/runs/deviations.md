@@ -218,10 +218,10 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   Bowtie2Align, BwaMem2Align, KallistoQuant, StringTie; "; parallel_nodes 1 vs 4 출력 동일" appended for SamtoolsSort,
   SamtoolsView, BedGraphToBigWig. L2 nodes unchanged. The six identical notes share one constant (`PARALLEL_NODES`).
   Generator output: `101 nodes: L2 11, L1+S 56, L1 34`. manuscript §3.1 and claim-evidence SYS-03 updated to match.
-- pytest was run with `/home/ydj/miniforge3/bin/python` (pytest 9.1.1; the ComfyUI venv has no pytest; nothing
+- pytest was run with `<CONDA>/bin/python` (pytest 9.1.1; the ComfyUI venv has no pytest; nothing
   installed). Without `RSCRIPT_PATH`, three DESeq2 tests fail because the node looks for Rscript under
   `~/miniconda3/envs/bulk_rna_seq`, while this host's envs are under `~/miniforge3/envs/`. With
-  `RSCRIPT_PATH=/home/ydj/miniforge3/envs/bulk_rna_seq/bin/Rscript`: **81 passed, 1 failed**.
+  `RSCRIPT_PATH=<CONDA>/envs/bulk_rna_seq/bin/Rscript`: **81 passed, 1 failed**.
 - **Pre-existing failure, committed anyway at the user's instruction:**
   `tests/test_comfyui_graph_execution.py::test_execution_04_upstream_option_change`
   (`AssertionError: Downstream node 2 must re-execute`, `'cached' == 'executed'`). It fails identically on clean
@@ -236,7 +236,7 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   (`comfy_execution/caching.py` `get_node_signature`, ancestors' signatures appended), did not include
   ancestors in the key. The fix makes each node's key `(own key, final keys of linked parents in sorted input
   order)` inside `SimpleComfyExecutor` only (5 lines + docstring); tests, mock nodes and asserts unchanged.
-  Verified with `RSCRIPT_PATH=/home/ydj/miniforge3/envs/bulk_rna_seq/bin/Rscript`: full `pytest -q`
+  Verified with `RSCRIPT_PATH=<CONDA>/envs/bulk_rna_seq/bin/Rscript`: full `pytest -q`
   **82 passed**; `tests/test_comfyui_graph_execution.py` repeated **20/20** passed (8 tests each).
   manuscript limitation 7 rewritten to state the filesystem-resolution case.
 
@@ -248,3 +248,35 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
     `/ 2**20`). The manuscript had divided by 1000 and written GB; now GiB: E3 3.3–4.5 GiB, E3/E3b max 5.2 GiB.
   - Host load in §8 ("up to about 61") is not in any committed file; `runs/e3b/run_windows.tsv` records
     1-min load average before/after each run, max 42.97. The manuscript now cites 43.0 from that file.
+
+## 14. Absolute paths removed from tracked files (main e91973b, 2026-09-30)
+
+- **Placeholders in results and records** (json, tsv, csv, md; 257 files under `results/paper_validation/`):
+  `<REPO>` = the repository root (on the Linux server `/home/…/ComfyUI/custom_nodes/ComfyBioWMS`, on the author's
+  Mac a OneDrive folder); `<COMFYUI>` = the host ComfyUI checkout that contains the repo as a custom node;
+  `<CONDA>` = the conda base (`conda info --base`, envs under `<CONDA>/envs/`); `<HOME>` = the user's home
+  directory. Longest prefix replaced first. `rnaseq/execution_cases.csv` held the macOS path in NFD Unicode
+  (decomposed Hangul), so it was matched in that form as well. Every changed .json still loads.
+- **Scripts take paths from environment variables** (defaults derived at run time, no absolute path in the repo):
+  - `REPO`: repo root; default is four levels up from the script's own location (`BASH_SOURCE` for the sourced
+    `session_env.sh`). Used by all seven scripts.
+  - `CONDA_BASE`: default `$(conda info --base)` (build.sh, run_e3_mirror.sh, rsem wrappers).
+  - `R331_HOME`: R 3.3.1 prefix, default `$REPO/_runs/opt/R-3.3.1` (wrapper_Rscript.sh, build.sh).
+  - `R331_SRC`: default `$REPO/_runs/rbuild/R-3.3.1`; `R_BUILD_ENV`: default `$CONDA_BASE/envs/r331_build` (build.sh).
+  - `RSEM_ENV`: default `$CONDA_BASE/envs/rsem_1.3.0` (rsem wrappers).
+  - `SRA`: default `$CONDA_BASE/envs/sratools/bin`; `UTILS`: default `$CONDA_BASE/envs/bulk_rna_seq/bin` (run_e3_mirror.sh).
+- **Installed wrapper copies:** `$WORK/paper_bin/{Rscript,rsem-calculate-expression,rsem-prepare-reference}` live
+  outside the repo tree, so a location-based `REPO` would be wrong there, and `conda` may not be on PATH inside a
+  node. They were regenerated from the new repo wrappers with the `REPO`/`CONDA_BASE` defaults filled in
+  (previous copies kept in `_runs/paper_bin_backup_pre_param/`).
+- **Verification:** all 7 scripts pass `bash -n`. The 3 repo wrappers and the 3 installed copies give byte-identical
+  `--version` output before and after (rsem-prepare-reference has no `--version` and prints its usage with exit
+  code 2, identical as well); the installed copies also do so with `PATH=/usr/bin:/bin` and no conda. Sourcing
+  `session_env.sh` gives the same REPO, WORK, PWD, PAPER_MOUNTS and PATH as before. build.sh and run_e3*.sh
+  were not re-run; their variable expansions (PATH, CC/CXX/F77/FC, CPPFLAGS, LDFLAGS, PKG_CONFIG_PATH, source
+  dir, prefix; REPO, WORK, D, T, SRA, UTILS, P; the env.sh path) match the old literal values.
+- **Guard:** `tests/test_no_absolute_paths.py` fails if a tracked text file matches `/home/[A-Za-z]|/Users/[A-Za-z]`
+  (allowed: `docs/review-remediation-guideline.md`, `tests/`; skipped outside a git checkout). It was added to
+  `python_files` in `pyproject.toml` — not in the instruction, but that list names test files explicitly and
+  the new test would otherwise not be collected.
+- **History:** git history still contains the old absolute paths; it was not rewritten.

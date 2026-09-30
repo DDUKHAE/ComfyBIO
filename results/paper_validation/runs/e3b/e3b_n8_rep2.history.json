@@ -114,12 +114,12 @@
   "outputs": {
     "5": {
       "text": [
-        "{\n  \"total_genes_tested\": 20643,\n  \"contrast\": \"dexamethasone vs untreated\",\n  \"condition_column\": \"dex\",\n  \"reference_level\": \"untreated\",\n  \"target_level\": \"dexamethasone\",\n  \"alpha_cutoff\": 0.05,\n  \"lfc_threshold\": 0.0,\n  \"significant_upregulated\": 334,\n  \"significant_downregulated\": 181,\n  \"total_significant_degs\": 515,\n  \"engine\": \"Bioconductor_DESeq2\",\n  \"deseq2_version\": \"1.50.2\",\n  \"rscript_executable\": \"/home/ydj/miniforge3/envs/bulk_rna_seq/bin/Rscript\",\n  \"samples_analyzed\": [\n    \"SRR1039508\",\n    \"SRR1039509\",\n    \"SRR1039512\",\n    \"SRR1039513\",\n    \"SRR1039516\",\n    \"SRR1039517\",\n    \"SRR1039520\",\n    \"SRR1039521\"\n  ],\n  \"fit_type\": \"parametric\",\n  \"design\": \"~ cell + dex\"\n}"
+        "{\n  \"total_genes_tested\": 20643,\n  \"contrast\": \"dexamethasone vs untreated\",\n  \"condition_column\": \"dex\",\n  \"reference_level\": \"untreated\",\n  \"target_level\": \"dexamethasone\",\n  \"alpha_cutoff\": 0.05,\n  \"lfc_threshold\": 0.0,\n  \"significant_upregulated\": 334,\n  \"significant_downregulated\": 181,\n  \"total_significant_degs\": 515,\n  \"engine\": \"Bioconductor_DESeq2\",\n  \"deseq2_version\": \"1.50.2\",\n  \"rscript_executable\": \"<CONDA>/envs/bulk_rna_seq/bin/Rscript\",\n  \"samples_analyzed\": [\n    \"SRR1039508\",\n    \"SRR1039509\",\n    \"SRR1039512\",\n    \"SRR1039513\",\n    \"SRR1039516\",\n    \"SRR1039517\",\n    \"SRR1039520\",\n    \"SRR1039521\"\n  ],\n  \"fit_type\": \"parametric\",\n  \"design\": \"~ cell + dex\"\n}"
       ]
     },
     "6": {
       "text": [
-        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep2/Tximport/gene_counts.tsv"
+        "<REPO>/_runs/e3b_n8_rep2/Tximport/gene_counts.tsv"
       ]
     }
   },

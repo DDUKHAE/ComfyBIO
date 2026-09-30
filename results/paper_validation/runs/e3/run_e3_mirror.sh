@@ -3,9 +3,12 @@
 # Same result as data/download_case_study_data.py `seqtk_pair`: full run -> read count == ENA read_count
 # -> seqtk sample -s100 1,000,000 per mate -> gzip -> record-by-record pair check. Then run_e3.sh continues.
 set -uo pipefail
-REPO=/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS
+# Env: REPO (repo root; default: four levels up from this file), CONDA_BASE (default: conda info --base),
+#      SRA (sra-tools bin, default $CONDA_BASE/envs/sratools/bin), UTILS (default $CONDA_BASE/envs/bulk_rna_seq/bin).
+REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}"
+CONDA_BASE="${CONDA_BASE:-$(conda info --base)}"
 WORK=$REPO/_runs; D=$REPO/data/airway_gse52778_e3; T=$WORK/e3_mirror; mkdir -p "$T"
-SRA=/home/ydj/miniforge3/envs/sratools/bin; UTILS=/home/ydj/miniforge3/envs/bulk_rna_seq/bin
+SRA="${SRA:-$CONDA_BASE/envs/sratools/bin}"; UTILS="${UTILS:-$CONDA_BASE/envs/bulk_rna_seq/bin}"
 P=$WORK/logs/e3_progress.log
 say() { echo "$(date '+%F %T') PROGRESS $*" | tee -a "$P"; }
 RUNS=(SRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516 SRR1039517 SRR1039520 SRR1039521)

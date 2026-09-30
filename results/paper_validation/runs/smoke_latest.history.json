@@ -297,32 +297,32 @@
   "outputs": {
     "13": {
       "text": [
-        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/Tximport/gene_counts.tsv"
+        "<REPO>/_runs/smoke_latest/Tximport/gene_counts.tsv"
       ]
     },
     "14": {
       "text": [
-        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/Cutadapt/SRR6357070_cutadapt.log,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/Cutadapt/SRR6357072_cutadapt.log,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/Cutadapt/SRR6357076_cutadapt.log,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/Cutadapt/SRR6357077_cutadapt.log"
+        "<REPO>/_runs/smoke_latest/Cutadapt/SRR6357070_cutadapt.log,<REPO>/_runs/smoke_latest/Cutadapt/SRR6357072_cutadapt.log,<REPO>/_runs/smoke_latest/Cutadapt/SRR6357076_cutadapt.log,<REPO>/_runs/smoke_latest/Cutadapt/SRR6357077_cutadapt.log"
       ]
     },
     "17": {
       "text": [
-        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357070_forward.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357072_forward.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357076_forward.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357077_forward.bigWig"
+        "<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357070_forward.bigWig,<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357072_forward.bigWig,<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357076_forward.bigWig,<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357077_forward.bigWig"
       ]
     },
     "15": {
       "text": [
-        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/STARAlignReads/SRR6357070/Log.final.out,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/STARAlignReads/SRR6357072/Log.final.out,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/STARAlignReads/SRR6357076/Log.final.out,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/STARAlignReads/SRR6357077/Log.final.out"
+        "<REPO>/_runs/smoke_latest/STARAlignReads/SRR6357070/Log.final.out,<REPO>/_runs/smoke_latest/STARAlignReads/SRR6357072/Log.final.out,<REPO>/_runs/smoke_latest/STARAlignReads/SRR6357076/Log.final.out,<REPO>/_runs/smoke_latest/STARAlignReads/SRR6357077/Log.final.out"
       ]
     },
     "12": {
       "text": [
-        "{\n  \"total_genes_tested\": 124,\n  \"contrast\": \"RAP1_IAA_30M vs WT\",\n  \"condition_column\": \"condition\",\n  \"reference_level\": \"WT\",\n  \"target_level\": \"RAP1_IAA_30M\",\n  \"alpha_cutoff\": 0.01,\n  \"lfc_threshold\": 0.0,\n  \"significant_upregulated\": 0,\n  \"significant_downregulated\": 4,\n  \"total_significant_degs\": 4,\n  \"engine\": \"Bioconductor_DESeq2\",\n  \"deseq2_version\": \"1.50.2\",\n  \"rscript_executable\": \"/home/ydj/miniforge3/envs/bulk_rna_seq/bin/Rscript\",\n  \"samples_analyzed\": [\n    \"SRR6357070\",\n    \"SRR6357072\",\n    \"SRR6357076\",\n    \"SRR6357077\"\n  ],\n  \"fit_type\": \"parametric\",\n  \"design\": \"~ condition\"\n}"
+        "{\n  \"total_genes_tested\": 124,\n  \"contrast\": \"RAP1_IAA_30M vs WT\",\n  \"condition_column\": \"condition\",\n  \"reference_level\": \"WT\",\n  \"target_level\": \"RAP1_IAA_30M\",\n  \"alpha_cutoff\": 0.01,\n  \"lfc_threshold\": 0.0,\n  \"significant_upregulated\": 0,\n  \"significant_downregulated\": 4,\n  \"total_significant_degs\": 4,\n  \"engine\": \"Bioconductor_DESeq2\",\n  \"deseq2_version\": \"1.50.2\",\n  \"rscript_executable\": \"<CONDA>/envs/bulk_rna_seq/bin/Rscript\",\n  \"samples_analyzed\": [\n    \"SRR6357070\",\n    \"SRR6357072\",\n    \"SRR6357076\",\n    \"SRR6357077\"\n  ],\n  \"fit_type\": \"parametric\",\n  \"design\": \"~ condition\"\n}"
       ]
     },
     "16": {
       "text": [
-        "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357070_reverse.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357072_reverse.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357076_reverse.bigWig,/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/smoke_latest/BedGraphToBigWig/SRR6357077_reverse.bigWig"
+        "<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357070_reverse.bigWig,<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357072_reverse.bigWig,<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357076_reverse.bigWig,<REPO>/_runs/smoke_latest/BedGraphToBigWig/SRR6357077_reverse.bigWig"
       ]
     }
   },

@@ -2,7 +2,9 @@
 # docs/linux-handoff.md §5b E3b (salmon 2.8.0). Deviations: stop_comfy and --monitor-pid target only the
 # port-8188 server, because the E2 UI server on 8189 must stay up; per-run start/end times are logged for
 # overlap with UI runs; the driver stops at the first run without history.json.
-. /home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/env.sh
+# Env: REPO (repo root; default: four levels up from this file); sources $REPO/_runs/env.sh.
+REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}"
+. "$REPO/_runs/env.sh"
 P8188="$WORK/ComfyUI/main.py --listen 127.0.0.1 --port 8188"
 stop_comfy() { pkill -f "$P8188"; sleep 3; }
 PG="$WORK/logs/e3b_progress.log"; WIN="$WORK/logs/e3b_run_windows.tsv"

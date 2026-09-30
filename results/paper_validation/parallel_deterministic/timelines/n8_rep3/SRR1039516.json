@@ -3,49 +3,49 @@
   "node_id": "",
   "workflow_id": "",
   "environment": "bulk_rna_seq",
-  "executable": "/home/ydj/miniforge3/envs/bulk_rna_seq/bin/salmon",
+  "executable": "<CONDA>/envs/bulk_rna_seq/bin/salmon",
   "argv": [
-    "/home/ydj/miniforge3/envs/bulk_rna_seq/bin/salmon",
+    "<CONDA>/envs/bulk_rna_seq/bin/salmon",
     "quant",
     "-i",
-    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep3/SalmonIndex",
+    "<REPO>/_runs/e3b_n8_rep3/SalmonIndex",
     "-l",
     "IU",
     "-o",
-    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516",
+    "<REPO>/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516",
     "-p",
     "2",
     "-1",
-    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039516_1.fastq.gz",
+    "<REPO>/data/airway_gse52778_e3/SRR1039516_1.fastq.gz",
     "-2",
-    "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039516_2.fastq.gz",
+    "<REPO>/data/airway_gse52778_e3/SRR1039516_2.fastq.gz",
     "--validateMappings",
     "--gcBias",
     "--seqBias"
   ],
-  "cwd": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516",
+  "cwd": "<REPO>/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516",
   "start_time": "2026-09-29T09:30:49.848158+00:00",
   "end_time": "2026-09-29T09:34:17.024106+00:00",
   "duration_seconds": 207.1759,
   "returncode": 0,
   "status": "SUCCESS",
-  "stdout_log": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516/stdout.log",
-  "stderr_log": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516/stderr.log",
+  "stdout_log": "<REPO>/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516/stdout.log",
+  "stderr_log": "<REPO>/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516/stderr.log",
   "inputs": [
     {
-      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039516_1.fastq.gz",
+      "path": "<REPO>/data/airway_gse52778_e3/SRR1039516_1.fastq.gz",
       "exists": true,
       "size": 58156805,
       "mtime_ns": 1790650959205877613
     },
     {
-      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep3/SalmonIndex",
+      "path": "<REPO>/_runs/e3b_n8_rep3/SalmonIndex",
       "exists": true,
       "size": 12288,
       "mtime_ns": 1790674249821367986
     },
     {
-      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/data/airway_gse52778_e3/SRR1039516_2.fastq.gz",
+      "path": "<REPO>/data/airway_gse52778_e3/SRR1039516_2.fastq.gz",
       "exists": true,
       "size": 58203761,
       "mtime_ns": 1790650984812031261
@@ -53,7 +53,7 @@
   ],
   "outputs": [
     {
-      "path": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516/quant.sf",
+      "path": "<REPO>/_runs/e3b_n8_rep3/SalmonQuantReads/SRR1039516/quant.sf",
       "exists": true,
       "size": 4380743,
       "mtime_ns": 1790674456982475454

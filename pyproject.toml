@@ -73,6 +73,7 @@ python_files = [
     "test_standalone_biopython.py",
     "test_standalone_deseq2.py",
     "test_standalone_plots.py",
+    "test_no_absolute_paths.py",
 ]
 markers = [
     "e2e: runs a real library or CLI tool against immutable official data",

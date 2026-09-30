@@ -1,6 +1,6 @@
 {
-  "a": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_comfy",
-  "b": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e2_round2",
+  "a": "<REPO>/_runs/e1_comfy",
+  "b": "<REPO>/_runs/e2_round2",
   "spec": "results/paper_validation/stability/eval_spec.json",
   "metrics": {
     "commands_argv": {

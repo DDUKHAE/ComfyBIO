@@ -486,3 +486,23 @@ def test_deseq2_covariate_design_and_missing_condition(tmp_path):
 
     with pytest.raises(ValueError, match="condition_col 'treatment' not in metadata"):
         DESeq2().run(str(counts), str(meta), str(tmp_path / "out2"), condition_col="treatment")
+
+
+def test_preseq_passes_seg_len_and_puts_options_before_the_bam(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    import nodes.class_2.preseq as preseq_mod
+    bam = tmp_path / "s.bam"
+    bam.write_text("BAM")
+    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/preseq")
+    seen = []
+
+    def fake_run(argv, **kw):
+        seen.append(argv)
+        Path(argv[argv.index("-o") + 1]).write_text("TOTAL_READS\tEXPECTED_DISTINCT\n1\t1\n")
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    monkeypatch.setattr(preseq_mod.subprocess, "run", fake_run)
+    preseq_mod.Preseq().run(str(bam), str(tmp_path / "out"), seg_len=100_000_000, extra_command="-seed 1")
+    argv = seen[0]
+    assert argv[argv.index("-seg_len") + 1] == "100000000"
+    assert argv[-1] == str(bam) and argv.index("-seed") < len(argv) - 1

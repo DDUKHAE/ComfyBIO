@@ -50,6 +50,9 @@ class Preseq:
                 "paired_end": ("BOOLEAN", {"default": True}),
                 "extrapolate_yield": ("INT", {"default": 100000000, "min": 1000000, "max": 1000000000}),
                 "step_size": ("INT", {"default": 1000000, "min": 10000, "max": 50000000}),
+                # max merged fragment length in paired-end mode (preseq default 5000). Spliced RNA-seq
+                # alignments need far more; nf-core/rnaseq passes -seg_len 100000000.
+                "seg_len": ("INT", {"default": 5000, "min": 1, "max": 1000000000}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
@@ -61,6 +64,7 @@ class Preseq:
         paired_end: bool = True,
         extrapolate_yield: int = 100000000,
         step_size: int = 1000000,
+        seg_len: int = 5000,
         extra_command: str = "",
     ):
         bam_path = _file(bam_file, "Input BAM")
@@ -87,11 +91,11 @@ class Preseq:
             str(step_size),
         ]
         if paired_end:
-            argv.append("-pe")
-        argv.append(str(bam_path))
+            argv += ["-pe", "-seg_len", str(seg_len)]
+        argv += shlex.split(extra_command) if extra_command.strip() else []
+        argv.append(str(bam_path))  # options must precede the input file
 
-        kept = shlex.split(extra_command) if extra_command.strip() else []
-        proc = subprocess.run(argv + kept, capture_output=True, text=True)
+        proc = subprocess.run(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"preseq failed ({proc.returncode}): {proc.stderr}")
 

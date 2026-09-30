@@ -112,7 +112,8 @@ def main():
         results.append(check("SamtoolsMarkdup", do_markdup))
 
         def do_preseq():
-            (out,) = Preseq().run(str(bam), str(work / "Preseq" / run), paired_end=True)
+            # STAR allows introns/mate gaps up to 1 Mb; nf-core/rnaseq uses the same -seg_len for preseq
+            (out,) = Preseq().run(str(bam), str(work / "Preseq" / run), paired_end=True, seg_len=100_000_000)
             lines = [line for line in Path(out).read_text().splitlines() if line.strip()]
             header_ok = lines[0].split()[:2] == ["TOTAL_READS", "EXPECTED_DISTINCT"]
             return {"sample": run, "output": out, "rows": len(lines) - 1, "header": lines[0],

@@ -1,7 +1,8 @@
 #!/usr/bin/env python
-"""Figures 3 (E1), 4 (E2) and 5 (E3) from the committed result tables.
+"""Main figures of manuscript_bioinformatics.md: 1 (system + canvas), 2 (E1), 3 (E2), 4 (E3).
 
-Reads only committed result files under <root>/results/paper_validation:
+Figure 1 panel B is the workflow-embedded canvas export workflows/paper_gse110004_methods.png.
+Figures 2-4 read only committed result files under <root>/results/paper_validation:
   stability/report/concordance.tsv, stability/report/summary.json, stability/positive_control/summary.json,
   parallel/concurrency.tsv, parallel/timelines/n*_rep*/*.json, parallel/n*_rep*/summary.json,
   reproducibility/round{1,2,3}/summary.json, reproducibility/workflow_sha256.txt,
@@ -60,6 +61,60 @@ def _identity(ax, lo, hi):
     ax.set_aspect("equal")
     ax.grid(color=GRID, lw=0.5)
     ax.set_axisbelow(True)
+
+
+def _box(ax, x, y, w, h, title, lines=(), fc=SURFACE, ec=INK2, step=0.33):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc=fc, ec=ec, lw=0.8))
+    ax.text(x + 0.18, y + h - 0.16, title, ha="left", va="top", fontsize=7.5, fontweight="bold", color=INK)
+    for i, line in enumerate(lines):
+        ax.text(x + 0.18, y + h - 0.52 - step * i, line, ha="left", va="top", fontsize=6.5, color=INK2)
+
+
+def _arrow(ax, x, y0, y1):
+    ax.add_patch(FancyArrowPatch((x, y0), (x, y1), arrowstyle="-|>", mutation_scale=9, color=INK2, lw=0.8))
+
+
+def figure1(base, out):
+    img = plt.imread(base.parents[1] / "workflows/paper_gse110004_methods.png")
+    h = img.shape[0]
+    img = img[int(0.03 * h):int(0.875 * h)]  # graph area only: drop the empty canvas and the FPS overlay below it
+    fig = plt.figure(figsize=(7.2, 6.3))
+
+    ax = fig.add_axes([0.0, 0.37, 1.0, 0.61])
+    ax.set_axis_off()
+    ax.set_xlim(0, 10)
+    ax.set_ylim(-0.08, 7.3)
+    _box(ax, 0.2, 6.35, 9.6, 0.85, "Inputs", ["FASTQ, BAM, FASTA/GTF, sample sheet CSV; tool parameters are node widgets"])
+    _arrow(ax, 5.0, 6.33, 6.0)
+    _box(ax, 0.2, 4.82, 9.6, 1.16, "ComfyUI (used as is)",
+         ["Browser graph editor, DAG execution, job queue",
+          "Cache key per node: its inputs and parameters (IS_CHANGED: file modification time, size) plus all upstream nodes"])
+    _arrow(ax, 5.0, 4.8, 4.5)
+    ax.add_patch(FancyBboxPatch((0.2, 1.1), 9.6, 3.36, boxstyle="round,pad=0.02,rounding_size=0.1", fc=SURFACE,
+                                ec=BLUE, lw=1.0, ls=(0, (4, 2))))
+    ax.text(0.38, 4.32, "ComfyBIOWMS: 101 nodes in 10 modules", ha="left", va="top", fontsize=8, fontweight="bold",
+            color=BLUE)
+    ax.text(0.38, 3.98, "Files stay on disk; nodes pass file paths as strings (a batch is a comma-separated list)",
+            ha="left", va="top", fontsize=6.5, color=INK2)
+    _box(ax, 0.45, 1.25, 4.35, 2.4, "In-process nodes (Python)",
+         ["Biopython, Scanpy, tximport", "Input checks and format conversion",
+          "Plots returned as IMAGE for on-canvas preview"], fc=PASS_FILL, ec=BLUE)
+    _box(ax, 5.2, 1.25, 4.35, 2.4, "Command-line tool nodes",
+         ["BioCommandRunner runs each tool in its domain Conda env", "Arguments as a list (shlex.split), no shell",
+          "Non-zero exit stops downstream nodes", "max_parallel: samples of a batch run concurrently",
+          "Writes run_manifest.sh/.json and commands.jsonl"], fc=PASS_FILL, ec=BLUE)
+    _arrow(ax, 5.0, 1.08, 0.8)
+    _box(ax, 0.2, 0.0, 9.6, 0.78, "Outputs and provenance",
+         ["Result files, run_manifest.sh/.json, commands.jsonl, ComfyUI history.json"])
+    ax.text(0.0, 7.22, "A", fontsize=11, fontweight="bold", color=INK, va="bottom")
+
+    ax = fig.add_axes([0.0, 0.0, 1.0, 0.31])
+    ax.imshow(img)
+    ax.set_axis_off()
+    ax.text(0.0, 1.03, "B", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
+    ax.text(0.035, 1.035, "GSE110004 Methods as a ComfyBIOWMS graph in the ComfyUI editor (17 nodes)",
+            transform=ax.transAxes, fontsize=9, color=INK, va="bottom")
+    _save(fig, out / "fig1_system_canvas")
 
 
 def figure3(base, out):
@@ -138,7 +193,7 @@ def figure3(base, out):
         ax.spines[sp].set_visible(False)
     ax.text(-0.22, 1.06, "C", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
 
-    _save(fig, out / "fig3_e1_stability")
+    _save(fig, out / "fig2_e1_stability")
 
 
 def figure4(base, out):
@@ -176,8 +231,9 @@ def figure4(base, out):
             ok = v["passed"] == v["items"]
             ax.add_patch(plt.Rectangle((ci + 0.04, ri + 0.06), 0.92, 0.88, fc=PASS_FILL if ok else "#fbe1d6",
                                        ec=SURFACE, lw=1.5))
-            ax.text(ci + 0.5, ri + 0.5, f"{v['passed']}/{v['items']}", ha="center", va="center", fontsize=6.5,
-                    color=INK)
+            note = "\n(order only)" if k == "commands_argv" and not ok else ""  # same argv, other order
+            ax.text(ci + 0.5, ri + 0.5, f"{v['passed']}/{v['items']}{note}", ha="center", va="center",
+                    fontsize=6.5 if not note else 5.5, color=INK)
     ax.set_xlim(0, 4)
     ax.set_ylim(len(rows), 0)
     ax.set_xticks([0.5, 1.5, 2.5, 3.5], ["API\nrerun 1", "API\nrerun 2", "API\nrerun 3", "UI\nload + run"])
@@ -207,7 +263,7 @@ def figure4(base, out):
     ax.set_title("End-to-end run time", color=INK, loc="left")
     ax.text(-0.62, 1.07, "C", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
 
-    _save(fig, out / "fig4_e2_reproducibility")
+    _save(fig, out / "fig3_e2_reproducibility")
 
 
 def figure5(base, out):
@@ -228,7 +284,7 @@ def figure5(base, out):
             spans.append((datetime.fromisoformat(m["start_time"]), datetime.fromisoformat(m["end_time"])))
         t0 = min(s0 for s0, _ in spans)
         for s0, s1 in spans:
-            ax.barh(yi, (s1 - s0).total_seconds(), left=(s0 - t0).total_seconds(), height=0.72, color=BLUE,
+            ax.barh(yi, (s1 - s0).total_seconds(), left=(s0 - t0).total_seconds(), height=0.72, color=AQUA,
                     edgecolor=SURFACE, lw=0.6)
             yi += 1
         end = max((s1 - t0).total_seconds() for _, s1 in spans)
@@ -250,14 +306,19 @@ def figure5(base, out):
     ax = fig.add_subplot(gs[1, 0])
     ax.plot([0.5, 8.5], [0.5, 8.5], color=MUTED, lw=0.8, ls=(0, (4, 3)), zorder=1)
     total = passed = 0
-    for sub_, color, dx, label in (("parallel", MUTED, -0.08, "E3 (2.5.1)"), ("parallel_deterministic", BLUE, 0.08, "E3b (2.8.0)")):
+    # E3 left of the tick, E3b right of it, repeats side by side, so all 24 points are visible
+    for sub_, dx in (("parallel", -0.3), ("parallel_deterministic", 0.3)):
         cc = pd.read_csv(base / sub_ / "concurrency.tsv", sep="\t")
         total, passed = total + len(cc), passed + int(cc["pass"].sum())
-        ax.scatter(cc.max_parallel + cc.repeat.map(jitter) + dx, cc.peak_concurrent, s=22, color=color,
-                   edgecolors=SURFACE, linewidths=0.5, zorder=2, label=label)
+        colors = [AQUA if sub_ == "parallel_deterministic" else (MUTED if n == 1 else BLUE) for n in cc.max_parallel]
+        ax.scatter(cc.max_parallel + dx + (cc.repeat - 2) * 0.12, cc.peak_concurrent, s=18, c=colors,
+                   edgecolors=SURFACE, linewidths=0.4, zorder=2)
+    for color, label in ((MUTED, "E3 sequential (max_parallel = 1)"), (BLUE, "E3 parallel (salmon 2.5.1)"),
+                         (AQUA, "E3b (salmon 2.8.0)")):
+        ax.scatter([], [], s=18, color=color, label=label)
     ax.set_xticks(ns)
     ax.set_yticks(ns)
-    ax.set_xlim(0.3, 8.7)
+    ax.set_xlim(0.2, 8.8)
     ax.set_ylim(0.3, 8.7)
     ax.set_xlabel("max_parallel (setting)")
     ax.set_ylabel("Peak samples running at once")
@@ -297,7 +358,7 @@ def figure5(base, out):
     ax.set_axisbelow(True)
     ax.text(-0.3, 1.06, "C", transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK, va="bottom")
 
-    _save(fig, out / "fig5_e3_parallel")
+    _save(fig, out / "fig4_e3_parallel")
 
 
 def _save(fig, stem):
@@ -314,6 +375,7 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("figures"))
     args = ap.parse_args()
     base = args.root / "results/paper_validation"
+    figure1(base, args.out)
     figure3(base, args.out)
     figure4(base, args.out)
     figure5(base, args.out)

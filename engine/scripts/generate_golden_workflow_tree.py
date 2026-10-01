@@ -6,7 +6,6 @@ categorized into 10 bioinformatic functional modules with exact node counts.
 """
 
 import os
-import shutil
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
@@ -140,7 +139,7 @@ DOMAINS_DATA = [
 ]
 
 
-def render_aligned_tree(out_path='figures/fig2_node_domain_distribution.png'):
+def render_aligned_tree(out_path='figures/figS1_node_domain_distribution.png'):
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     plt.rcParams['font.family'] = 'DejaVu Sans'
     plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial', 'Helvetica']
@@ -266,6 +265,4 @@ def render_aligned_tree(out_path='figures/fig2_node_domain_distribution.png'):
 
 
 if __name__ == '__main__':
-    render_aligned_tree('figures/fig2_node_domain_distribution.png')
-    shutil.copyfile('figures/fig2_node_domain_distribution.png', 'figures/fig2_golden_workflow_tree.png')
-    print("Copied to figures/fig2_golden_workflow_tree.png")
+    render_aligned_tree('figures/figS1_node_domain_distribution.png')

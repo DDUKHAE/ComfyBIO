@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """Figures of manuscript_bioinformatics.md, from committed result files under results/paper_validation.
 
-  figures/fig1_architecture      A system, B node skeleton, C workflow JSON structure, D example workflow canvas
-                                 (D from figures/source/fig1d_canvas_en.png)
+  figures/fig1_architecture      A system, B example workflow canvas (from figures/source/fig1d_canvas_en.png)
+  figures/figS1_node_workflow    A node skeleton, B workflow JSON structure
   figures/fig2_reproducibility   E2 reruns vs the original run (n/N per metric) + positive control
   figures/fig3_parallel          Salmon 2.8.0: wall time, peak memory, outputs vs max_parallel = 1
-  figures/figS2_gantt            per-sample Salmon intervals (Salmon 2.8.0, repeat 1)
-  figures/figS3_salmon251        Salmon 2.5.1 run-to-run differences
-Figure S1 is made by engine/scripts/generate_golden_workflow_tree.py.
+  figures/figS3_gantt            per-sample Salmon intervals (Salmon 2.8.0, repeat 1)
+  figures/figS4_salmon251        Salmon 2.5.1 run-to-run differences
+Figure S2 is made by engine/scripts/generate_golden_workflow_tree.py.
 
 Usage:
   python results/paper_validation/make_figures.py
@@ -136,7 +136,7 @@ NODE_CODE = [  # skeleton shared by the command-line tool nodes (cf. Supplementa
     ("", None),
     ('NODE_CLASS_MAPPINGS = {"<ToolNode>": <ToolNode>}', "reg"),
 ]
-JSON_PART = {"id": ("#52514e", "node id"), "cls": ("#2a78d6", "class_type: the Python class (B)"),
+JSON_PART = {"id": ("#52514e", "node id"), "cls": ("#2a78d6", "class_type: the Python class (A)"),
              "val": ("#1a9e77", "widget value: a parameter"),
              "link": ("#e07b39", '["1", 0]: output 0 of node "1" (an edge)')}
 JSON_CODE = [
@@ -169,33 +169,17 @@ def _legend(fig, x, y, parts, dy=0.014):
 
 
 def fig1():
-    fig = plt.figure(figsize=(7.2, 9.4))
-    _arch(fig, [0.03, 0.82, 0.94, 0.165])
+    """A system design, B the GSE110004 workflow in the ComfyUI canvas."""
+    fig = plt.figure(figsize=(7.2, 4.6))
+    _arch(fig, [0.03, 0.60, 0.94, 0.37])
     _letter(fig, 0.005, 0.985, "A")
-
-    # B: node skeleton with a dot per line (role of the line)
-    _letter(fig, 0.005, 0.805, "B")
-    fig.text(0.04, 0.805, "Node skeleton shared by the command-line tool nodes", fontsize=7.5, va="top")
-    _code_panel(fig.add_axes([0.03, 0.51, 0.66, 0.28]), NODE_CODE, NODE_PART)
-    _legend(fig, 0.71, 0.76, NODE_PART)
     # English-locale, light-theme canvas of workflows/paper_gse110004_methods.json rendered headless in
     # ComfyUI 0.22.0 (columns re-stacked vertically so the larger current widgets do not overlap)
     img = plt.imread(ROOT / "figures/source/fig1d_canvas_en.png")
-
-    # C: the saved workflow file
-    _letter(fig, 0.005, 0.485, "C")
-    fig.text(0.04, 0.485, "Workflow file: workflows/paper_gse110004_methods.api.json (excerpt)", fontsize=7.5,
-             va="top")
-    _code_panel(fig.add_axes([0.03, 0.31, 0.62, 0.16]), JSON_CODE, JSON_PART, fs=5.3)
-    _legend(fig, 0.68, 0.455, JSON_PART)
-    fig.text(0.68, 0.385, "The UI-format file adds node positions and sizes.\n"
-             "Both are embedded in a PNG exported from the\ncanvas (D); dropping that PNG on ComfyUI restores\n"
-             "the graph.", fontsize=5.6, color=INK2, va="top", linespacing=1.4)
-
-    # D: example workflow PNG (the GSE110004 graph, 17 nodes)
-    _letter(fig, 0.005, 0.27, "D")
-    fig.text(0.04, 0.27, "Example workflow in the ComfyUI canvas: GSE110004 published Methods, 17 nodes", fontsize=7.5, va="top")
-    ax = fig.add_axes([0.03, 0.035, 0.94, 0.22])
+    _letter(fig, 0.005, 0.53, "B")
+    fig.text(0.04, 0.53, "Example workflow in the ComfyUI canvas: GSE110004 published Methods, 17 nodes",
+             fontsize=7.5, va="top")
+    ax = fig.add_axes([0.03, 0.02, 0.94, 0.50])
     ax.imshow(img)
     ax.set_xticks([])
     ax.set_yticks([])
@@ -203,6 +187,24 @@ def fig1():
         sp.set_color(INK2)
         sp.set_linewidth(0.6)
     _save(fig, OUT / "fig1_architecture", dpi=300, tight=False)
+
+
+def figS1_node_workflow():
+    """A node skeleton shared by the command-line tool nodes, B structure of the saved workflow file."""
+    fig = plt.figure(figsize=(7.2, 6.0))
+    _letter(fig, 0.005, 0.985, "A")
+    fig.text(0.04, 0.985, "Node skeleton shared by the command-line tool nodes", fontsize=7.5, va="top")
+    _code_panel(fig.add_axes([0.03, 0.47, 0.66, 0.48]), NODE_CODE, NODE_PART)
+    _legend(fig, 0.71, 0.92, NODE_PART, dy=0.024)
+    _letter(fig, 0.005, 0.42, "B")
+    fig.text(0.04, 0.42, "Workflow file: workflows/paper_gse110004_methods.api.json (excerpt)", fontsize=7.5,
+             va="top")
+    _code_panel(fig.add_axes([0.03, 0.02, 0.62, 0.37]), JSON_CODE, JSON_PART, fs=5.3)
+    _legend(fig, 0.68, 0.36, JSON_PART, dy=0.024)
+    fig.text(0.68, 0.22, "The UI-format file adds node positions and sizes.\n"
+             "Both are embedded in a PNG exported from the\ncanvas (Fig. 1B); dropping that PNG on ComfyUI\n"
+             "restores the graph.", fontsize=5.6, color=INK2, va="top", linespacing=1.4)
+    _save(fig, OUT / "figS1_node_workflow", dpi=300, tight=False)
 
 
 def fig2(zero_text=True):
@@ -244,7 +246,7 @@ def fig2(zero_text=True):
     _save(fig, OUT / "fig2_reproducibility")
 
 
-def figS2_gantt():
+def figS3_gantt():
     """Supplementary: per-sample Salmon intervals inside one SalmonQuantReads node (E3b, repeat 1 of each setting)."""
     fig, ax = plt.subplots(figsize=(7.2, 3.0))
     ytick, ylab, yi = [], [], 0
@@ -270,12 +272,12 @@ def figS2_gantt():
     ax.grid(axis="x", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     ax.spines["left"].set_visible(False)
-    _save(fig, OUT / "figS2_gantt")
+    _save(fig, OUT / "figS3_gantt")
 
 
 def fig3():
     """E3b only (Salmon 2.8.0, deterministic). A, B: Snakemake Fig 9-style lines; C: outputs vs max_parallel = 1
-    in the n/N style of Fig 2. Concurrency timeline -> figS2_gantt; E3 (Salmon 2.5.1) -> text/supplement."""
+    in the n/N style of Fig 2. Concurrency timeline -> figS3_gantt; E3 (Salmon 2.5.1) -> text/supplement."""
     ns = [1, 2, 4, 8]
     sub = BASE / "parallel_deterministic"
     t = pd.read_csv(sub / "timing.tsv", sep="\t")
@@ -340,7 +342,7 @@ def fig3():
     _save(fig, OUT / "fig3_parallel")
 
 
-def figS3_salmon251():
+def figS4_salmon251():
     """Supplementary: Salmon 2.5.1 differs between runs even without parallelism (grey band = sequential repeats)."""
     fig, ax = plt.subplots(figsize=(3.6, 2.8))
     pts = []
@@ -362,12 +364,13 @@ def figS3_salmon251():
     ax.set_title("Salmon 2.5.1, vs max_parallel = 1, repeat 1", fontsize=7, color=INK2, loc="left")
     ax.grid(axis="y", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
-    _save(fig, OUT / "figS3_salmon251")
+    _save(fig, OUT / "figS4_salmon251")
 
 
 if __name__ == "__main__":
     fig1()
+    figS1_node_workflow()
     fig2()
     fig3()
-    figS2_gantt()
-    figS3_salmon251()
+    figS3_gantt()
+    figS4_salmon251()

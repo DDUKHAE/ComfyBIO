@@ -139,7 +139,7 @@ DOMAINS_DATA = [
 ]
 
 
-def render_aligned_tree(out_path='figures/figS1_node_domain_distribution.png'):
+def render_aligned_tree(out_path='figures/figS2_node_domain_distribution.png'):
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     plt.rcParams['font.family'] = 'DejaVu Sans'
     plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial', 'Helvetica']
@@ -265,4 +265,4 @@ def render_aligned_tree(out_path='figures/figS1_node_domain_distribution.png'):
 
 
 if __name__ == '__main__':
-    render_aligned_tree('figures/figS1_node_domain_distribution.png')
+    render_aligned_tree('figures/figS2_node_domain_distribution.png')

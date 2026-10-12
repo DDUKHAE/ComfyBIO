@@ -30,6 +30,12 @@ except Exception:
             return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -66,7 +72,7 @@ except ImportError:
 def _run(argv: list[str], cwd: Path) -> None:
     record_command(cwd, argv)
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"STAR exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -107,7 +113,7 @@ class STARGenomeGenerate:
         fa_path = _file(genome_fasta, "Genome FASTA")
         gtf_path = _file(gtf_file, "GTF Annotation") if gtf_file.strip() else None
 
-        executable = shutil.which("STAR")
+        executable = find_tool("STAR")
         if not executable:
             raise RuntimeError("STAR executable not found on PATH; install bioconda package star")
 
@@ -188,7 +194,7 @@ class STARAlignReads:
         idx_dir = _dir(star_index_dir, "STAR Index Directory")
         samples = discover_samples(reads_fwd, reads_rev)
 
-        executable = shutil.which("STAR")
+        executable = find_tool("STAR")
         if not executable:
             raise RuntimeError("STAR executable not found on PATH; install bioconda package star")
 

@@ -24,6 +24,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     if not value or not str(value).strip():
         raise ValueError(f"{label} path is required and cannot be empty.")
@@ -52,7 +58,7 @@ def _find_rscript() -> Optional[str]:
     if env_r and Path(env_r).is_file():
         return str(Path(env_r).resolve())
 
-    ambient = shutil.which("Rscript")
+    ambient = find_tool("Rscript")
     if ambient:
         return ambient
 
@@ -333,7 +339,7 @@ cat("DESeq2_version:", as.character(packageVersion("DESeq2")), "\\n")
         # 8. Execute Rscript
         sub_env = os.environ.copy()
         sub_env["LC_ALL"] = "C"
-        proc = subprocess.run(
+        proc = run_tool(
             [rscript_bin, str(r_script_path)],
             capture_output=True,
             text=True,

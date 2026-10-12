@@ -47,6 +47,12 @@ except Exception:
         compute_input_fingerprint = None
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -80,7 +86,7 @@ def _run(argv, cwd, inputs=None, outputs=None, extra_command="", managed_flags=N
         )
     else:
         try:
-            subprocess.run(argv, cwd=str(cwd), check=True)
+            run_tool(argv, cwd=str(cwd), check=True)
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"fastp exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -168,9 +174,9 @@ class Fastp:
             try:
                 _, executable = resolve_tool_environment("fastp")
             except Exception:
-                executable = shutil.which("fastp")
+                executable = find_tool("fastp")
         else:
-            executable = shutil.which("fastp")
+            executable = find_tool("fastp")
 
         if not executable:
             raise RuntimeError(

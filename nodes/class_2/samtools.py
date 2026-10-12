@@ -21,6 +21,12 @@ except ImportError:
 
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value, label):
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -45,7 +51,7 @@ _stem = sample_name
 
 
 def _executable():
-    executable = shutil.which("samtools")
+    executable = find_tool("samtools")
     if not executable:
         raise RuntimeError(
             "samtools executable not found on PATH; install conda package samtools=1.24"
@@ -56,7 +62,7 @@ def _executable():
 def _run(argv, cwd, partial=None):
     record_command(cwd, argv)
     try:
-        subprocess.run(argv, cwd=cwd, check=True)
+        run_tool(argv, cwd=cwd, check=True)
     except subprocess.CalledProcessError as e:
         if partial:
             Path(partial).unlink(missing_ok=True)

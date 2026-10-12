@@ -30,6 +30,12 @@ except Exception:
             return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -52,7 +58,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"HISAT2 exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -85,7 +91,7 @@ class HISAT2Build:
         extra_command: str = "",
     ):
         ref_path = _file(reference_fasta, "Reference FASTA")
-        executable = shutil.which("hisat2-build")
+        executable = find_tool("hisat2-build")
         if not executable:
             raise RuntimeError("hisat2-build executable not found on PATH; install bioconda package hisat2")
 
@@ -147,7 +153,7 @@ class HISAT2Align:
     ):
         samples = discover_samples(reads_fwd, reads_rev)
 
-        executable = shutil.which("hisat2")
+        executable = find_tool("hisat2")
         if not executable:
             raise RuntimeError("hisat2 executable not found on PATH; install bioconda package hisat2")
 

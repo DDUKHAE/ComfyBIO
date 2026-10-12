@@ -12,6 +12,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -69,7 +75,7 @@ class Preseq:
     ):
         bam_path = _file(bam_file, "Input BAM")
 
-        executable = shutil.which("preseq")
+        executable = find_tool("preseq")
         if not executable:
             raise RuntimeError("preseq executable not found on PATH; install bioconda package preseq")
 
@@ -95,7 +101,7 @@ class Preseq:
         argv += shlex.split(extra_command) if extra_command.strip() else []
         argv.append(str(bam_path))  # options must precede the input file
 
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"preseq failed ({proc.returncode}): {proc.stderr}")
 

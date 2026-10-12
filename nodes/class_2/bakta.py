@@ -11,6 +11,12 @@ import subprocess
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -63,7 +69,7 @@ class Bakta:
         fasta_path = _file(genome_fasta, "Genome FASTA")
         db_path = _dir(bakta_db, "Bakta Database")
 
-        executable = shutil.which("bakta")
+        executable = find_tool("bakta")
         if not executable:
             raise RuntimeError("bakta executable not found on PATH; install bioconda package bakta")
 
@@ -87,7 +93,7 @@ class Bakta:
         if extra_command.strip():
             argv += shlex.split(extra_command.strip())
 
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"Bakta failed ({proc.returncode}): {proc.stderr}")
 

@@ -12,6 +12,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -34,7 +40,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"Mosdepth exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -72,7 +78,7 @@ class Mosdepth:
     ):
         bam_path = _file(bam_file, "Input BAM/CRAM")
 
-        executable = shutil.which("mosdepth")
+        executable = find_tool("mosdepth")
         if not executable:
             raise RuntimeError("mosdepth executable not found on PATH; install bioconda package mosdepth")
 

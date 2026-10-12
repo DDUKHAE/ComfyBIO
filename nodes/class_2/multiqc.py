@@ -12,6 +12,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _dir(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_dir():
@@ -33,7 +39,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"MultiQC exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -87,7 +93,7 @@ class MultiQC:
         if not scan_paths:
             raise ValueError("At least one valid scan directory must be provided to MultiQC")
 
-        executable = shutil.which("multiqc")
+        executable = find_tool("multiqc")
         if not executable:
             raise RuntimeError("MultiQC executable not found on PATH; install package multiqc")
 

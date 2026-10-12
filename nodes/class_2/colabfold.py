@@ -10,6 +10,12 @@ import subprocess
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -53,7 +59,7 @@ class ColabFold:
     def run(self, fasta_file: str, output_dir: str = "", num_recycle: int = 3, extra_command: str = ""):
         fa_path = _file(fasta_file, "Protein FASTA")
 
-        executable = shutil.which("colabfold_batch")
+        executable = find_tool("colabfold_batch")
         if not executable:
             raise RuntimeError("colabfold_batch executable not found on PATH; install package colabfold")
 
@@ -65,7 +71,7 @@ class ColabFold:
             argv += shlex.split(extra_command.strip())
         argv += [str(fa_path), str(out)]
 
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"ColabFold failed ({proc.returncode}): {proc.stderr}")
 

@@ -11,6 +11,12 @@ import subprocess
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -54,7 +60,7 @@ class HUMAnN:
     def run(self, reads_file: str, output_dir: str = "", threads: int = 4, extra_command: str = ""):
         reads_path = _file(reads_file, "Reads File")
 
-        executable = shutil.which("humann")
+        executable = find_tool("humann")
         if not executable:
             raise RuntimeError("humann executable not found on PATH; install bioconda package humann")
 
@@ -73,7 +79,7 @@ class HUMAnN:
         if extra_command.strip():
             argv += shlex.split(extra_command.strip())
 
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"HUMAnN failed ({proc.returncode}): {proc.stderr}")
 

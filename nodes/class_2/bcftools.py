@@ -15,6 +15,12 @@ from pathlib import Path
 
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value, label):
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -36,7 +42,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 
 def _executable():
-    executable = shutil.which("bcftools")
+    executable = find_tool("bcftools")
     if not executable:
         raise RuntimeError(
             "bcftools executable not found on PATH; install conda package bcftools=1.24"
@@ -46,7 +52,7 @@ def _executable():
 
 def _run(argv, cwd, partial=None):
     try:
-        subprocess.run(argv, cwd=cwd, check=True)
+        run_tool(argv, cwd=cwd, check=True)
     except subprocess.CalledProcessError as e:
         if partial:
             Path(partial).unlink(missing_ok=True)

@@ -237,7 +237,7 @@ def test_kallisto_batch_directory(tmp_path, monkeypatch):
     monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/kallisto" if cmd == "kallisto" else None)
 
     import subprocess
-    def mock_subp_run(argv, capture_output=True, text=True):
+    def mock_subp_run(argv, **kwargs):
         out_dir = Path(argv[argv.index("-o") + 1])
         (out_dir / "abundance.tsv").write_text("target_id\tlength\teff_length\test_counts\ttpm\n")
         (out_dir / "abundance.h5").write_text("h5")

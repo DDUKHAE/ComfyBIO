@@ -74,6 +74,7 @@ python_files = [
     "test_standalone_deseq2.py",
     "test_standalone_plots.py",
     "test_no_absolute_paths.py",
+    "test_cache_and_tool_env.py",
 ]
 markers = [
     "e2e: runs a real library or CLI tool against immutable official data",

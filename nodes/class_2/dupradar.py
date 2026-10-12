@@ -9,6 +9,12 @@ import subprocess
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -63,7 +69,7 @@ class DupRadar:
         bam_path = _file(bam_file, "Input BAM")
         gtf_path = _file(gtf_file, "Annotation GTF")
 
-        executable = shutil.which("Rscript")
+        executable = find_tool("Rscript")
         if not executable:
             raise RuntimeError("Rscript executable not found on PATH; install R runtime")
 
@@ -99,7 +105,7 @@ class DupRadar:
         dev.off()
         """
 
-        proc = subprocess.run([executable, "-e", r_script], capture_output=True, text=True)
+        proc = run_tool([executable, "-e", r_script], capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"dupRadar execution failed: {proc.stderr}")
 

@@ -12,6 +12,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -34,7 +40,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"Prokka exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -74,7 +80,7 @@ class Prokka:
     ):
         fasta_path = _file(genome_fasta, "Genome FASTA")
 
-        executable = shutil.which("prokka")
+        executable = find_tool("prokka")
         if not executable:
             raise RuntimeError("prokka executable not found on PATH; install bioconda package prokka")
 

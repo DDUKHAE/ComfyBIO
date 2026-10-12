@@ -20,7 +20,8 @@ def convert_markdown_to_docx(md_path: Path, docx_path: Path):
 
     # Set base styles
     normal_style = doc.styles['Normal']
-    normal_style.font.name = 'Malgun Gothic'
+    has_hangul = re.search(r'[\uac00-\ud7a3]', md_path.read_text(encoding='utf-8')) is not None
+    normal_style.font.name = 'Malgun Gothic' if has_hangul else 'Arial'
     normal_style.font.size = Pt(10.5)
     normal_style.font.color.rgb = RGBColor(0x22, 0x22, 0x22)
     normal_style.paragraph_format.line_spacing = 1.2
@@ -267,6 +268,6 @@ def convert_markdown_to_docx(md_path: Path, docx_path: Path):
     print(f"Successfully generated {docx_path} ({docx_path.stat().st_size:,} bytes)")
 
 if __name__ == '__main__':
-    md = Path('manuscript.md')
-    docx_out = Path('manuscript.docx')
-    convert_markdown_to_docx(md, docx_out)
+    import sys
+    md = Path(sys.argv[1] if len(sys.argv) > 1 else 'manuscript_bioinformatics.md')
+    convert_markdown_to_docx(md, md.with_suffix('.docx'))

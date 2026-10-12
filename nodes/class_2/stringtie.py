@@ -17,6 +17,12 @@ except ImportError:
     from nodes.class_2.common import run_per_sample, sample_name
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -39,7 +45,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"StringTie exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -90,7 +96,7 @@ class StringTie:
 
         gtf_path = _file(guide_gtf, "Guide GTF") if guide_gtf.strip() else None
 
-        executable = shutil.which("stringtie")
+        executable = find_tool("stringtie")
         if not executable:
             raise RuntimeError(
                 "stringtie executable not found on PATH; install bioconda package stringtie"

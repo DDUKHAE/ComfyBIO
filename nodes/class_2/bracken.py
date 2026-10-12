@@ -12,6 +12,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -41,7 +47,7 @@ def _dir(value: str, label: str) -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"Bracken exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -82,7 +88,7 @@ class Bracken:
         report_path = _file(kraken_report, "Kraken Report")
         db_path = _dir(bracken_db, "Bracken Database Directory")
 
-        executable = shutil.which("bracken")
+        executable = find_tool("bracken")
         if not executable:
             raise RuntimeError("bracken executable not found on PATH; install bioconda package bracken")
 

@@ -24,6 +24,12 @@ except ImportError:
     from nodes.class_2.common import discover_samples, record_command
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _output_dir(node_name: str, custom_dir: str = "") -> Path:
     if custom_dir and str(custom_dir).strip():
         return Path(custom_dir).expanduser().resolve()
@@ -74,7 +80,7 @@ class Cutadapt:
     ):
         samples = discover_samples(read1, read2)
 
-        executable = shutil.which("cutadapt")
+        executable = find_tool("cutadapt")
         if not executable:
             raise RuntimeError("cutadapt executable not found on PATH; install bioconda package cutadapt")
 
@@ -99,7 +105,7 @@ class Cutadapt:
 
             with open(report, "w", encoding="utf-8") as log:
                 record_command(out, argv)
-                proc = subprocess.run(argv, stdout=log, stderr=subprocess.PIPE, text=True)
+                proc = run_tool(argv, stdout=log, stderr=subprocess.PIPE, text=True)
             if proc.returncode != 0:
                 raise RuntimeError(f"cutadapt failed ({proc.returncode}) for {sample_id}: {proc.stderr}")
             if not o1.is_file():

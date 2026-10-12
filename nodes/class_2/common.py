@@ -4,9 +4,38 @@ import json
 import os
 import re
 import shutil
+import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import List, Optional, Tuple
+
+try:
+    from bioflow.runtime.command_runner import resolve_tool_environment
+except ImportError:
+    import sys
+    sys.path.append(str(Path(__file__).resolve().parents[2] / "engine" / "src"))
+    from bioflow.runtime.command_runner import resolve_tool_environment
+
+
+def find_tool(name: str) -> Optional[str]:
+    """Like shutil.which, but the installed Conda env comes first.
+
+    Order: COMFYBIO_TOOL_PATH, the tool's domain env, any other env, then PATH.
+    """
+    try:
+        return resolve_tool_environment(name)[1]
+    except (FileNotFoundError, EnvironmentError):
+        return None
+
+
+def run_tool(argv, **kwargs):
+    """subprocess.run with the tool's own bin dir first on PATH, so helpers it calls
+    (e.g. RSEM -> STAR, Rscript -> R) come from the same env."""
+    if argv and os.path.isabs(str(argv[0])):
+        env = dict(kwargs.pop("env", None) or os.environ)
+        env["PATH"] = os.path.dirname(str(argv[0])) + os.pathsep + env.get("PATH", "")
+        kwargs["env"] = env
+    return subprocess.run(argv, **kwargs)
 
 
 def _clean_stem(filename: str) -> str:

@@ -13,7 +13,7 @@ P=results/paper_validation/parallel_deterministic
 say "salmon: $("$UTILS_ENV/bin/salmon" --version)"
 printf 'max_parallel\trepeat\tstart\tend\tloadavg_before\tloadavg_after\n' > "$WIN"
 (
-export PATH="$UTILS_ENV/bin:${PATH//$WORK\/paper_bin:/}" RSCRIPT_PATH="$UTILS_ENV/bin/Rscript"
+export PATH="$UTILS_ENV/bin:${PATH//$WORK\/paper_bin:/}" RSCRIPT_PATH="$UTILS_ENV/bin/Rscript"; unset COMFYBIO_TOOL_PATH
 for rep in 1 2 3; do
   for n in 1 2 4 8; do
     out="$WORK/e3b_n${n}_rep${rep}"

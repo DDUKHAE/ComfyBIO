@@ -8,6 +8,22 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     **CLASS_1_DISPLAY_NAME_MAPPINGS,
     **CLASS_2_DISPLAY_NAME_MAPPINGS,
 }
+
+
+def _input_fingerprint(cls, **kwargs):
+    """Same inputs, parameters and input files (path, size, mtime) -> same value, so ComfyUI
+    reuses the previous result; any change re-runs the node and everything downstream."""
+    try:
+        from bioflow.runtime.artifacts import compute_input_fingerprint
+        return compute_input_fingerprint(**kwargs)
+    except Exception:
+        return float("NaN")  # NaN != NaN: cannot fingerprint, so always re-run
+
+
+# ponytail: in-memory ComfyUI cache only; it is empty after a server restart
+for _cls in NODE_CLASS_MAPPINGS.values():
+    if not hasattr(_cls, "IS_CHANGED"):
+        _cls.IS_CHANGED = classmethod(_input_fingerprint)
 NODE_CLASS_ALIASES = {f"{k}Node": v for k, v in NODE_CLASS_MAPPINGS.items()}
 
 

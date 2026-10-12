@@ -27,6 +27,12 @@ except Exception:
             return [(p.stem, p, None)]
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -49,7 +55,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv, cwd):
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"FastQC exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -122,7 +128,7 @@ class FastQC:
         else:
             raise FileNotFoundError(f"Read input is neither a file nor a directory: {raw_val}")
 
-        executable = shutil.which("fastqc")
+        executable = find_tool("fastqc")
         if not executable:
             raise RuntimeError(
                 "FastQC executable not found on PATH; install conda package fastqc=0.12.1"

@@ -11,6 +11,12 @@ import subprocess
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -62,7 +68,7 @@ class SeqKitStats:
     ):
         seq_path = _file(sequence_file, "Sequence File (FASTA/Q)")
 
-        executable = shutil.which("seqkit")
+        executable = find_tool("seqkit")
         if not executable:
             raise RuntimeError("seqkit executable not found on PATH; install bioconda package seqkit")
 
@@ -78,7 +84,7 @@ class SeqKitStats:
         argv.append(str(seq_path))
 
         with open(out_tsv, "w", encoding="utf-8") as wf:
-            proc = subprocess.run(argv, stdout=wf, stderr=subprocess.PIPE, text=True)
+            proc = run_tool(argv, stdout=wf, stderr=subprocess.PIPE, text=True)
 
         if proc.returncode != 0:
             raise RuntimeError(f"seqkit stats failed ({proc.returncode}): {proc.stderr}")

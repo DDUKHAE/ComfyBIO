@@ -12,6 +12,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -34,7 +40,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"RSeQC tool exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -63,7 +69,7 @@ class RSeQCGeneBodyCoverage:
         bam_path = _file(bam_file, "Input BAM")
         bed_path = _file(ref_gene_bed, "Reference Gene BED12")
 
-        executable = shutil.which("geneBody_coverage.py")
+        executable = find_tool("geneBody_coverage.py")
         if not executable:
             raise RuntimeError(
                 "geneBody_coverage.py not found on PATH; install bioconda package rseqc"
@@ -114,7 +120,7 @@ class RSeQCJunctionSaturation:
         bam_path = _file(bam_file, "Input BAM")
         bed_path = _file(ref_gene_bed, "Reference Gene BED12")
 
-        executable = shutil.which("junction_saturation.py")
+        executable = find_tool("junction_saturation.py")
         if not executable:
             raise RuntimeError(
                 "junction_saturation.py not found on PATH; install bioconda package rseqc"
@@ -159,7 +165,7 @@ class RSeQCInferExperiment:
         bam_path = _file(bam_file, "Input BAM")
         bed_path = _file(ref_gene_bed, "Reference Gene BED12")
 
-        executable = shutil.which("infer_experiment.py")
+        executable = find_tool("infer_experiment.py")
         if not executable:
             raise RuntimeError(
                 "infer_experiment.py not found on PATH; install bioconda package rseqc"
@@ -172,7 +178,7 @@ class RSeQCInferExperiment:
         out_txt = out / f"{bam_path.stem}_infer_experiment.txt"
         kept = shlex.split(extra_command) if extra_command.strip() else []
         with open(out_txt, "w", encoding="utf-8") as wf:
-            proc = subprocess.run([executable, "-i", str(bam_path), "-r", str(bed_path)] + kept, stdout=wf, stderr=subprocess.PIPE, text=True)
+            proc = run_tool([executable, "-i", str(bam_path), "-r", str(bed_path)] + kept, stdout=wf, stderr=subprocess.PIPE, text=True)
 
         if proc.returncode != 0:
             raise RuntimeError(f"infer_experiment.py failed: {proc.stderr}")

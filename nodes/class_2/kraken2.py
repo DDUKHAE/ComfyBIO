@@ -12,6 +12,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -41,7 +47,7 @@ def _dir(value: str, label: str) -> Path:
 
 def _run(argv: list[str], cwd: Path) -> None:
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"Kraken2 exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -83,7 +89,7 @@ class Kraken2Classify:
         rev_path = _file(reads_rev, "Reverse reads FASTQ") if reads_rev.strip() else None
         db_path = _dir(kraken2_db, "Kraken2 Database Directory")
 
-        executable = shutil.which("kraken2")
+        executable = find_tool("kraken2")
         if not executable:
             raise RuntimeError("kraken2 executable not found on PATH; install bioconda package kraken2")
 

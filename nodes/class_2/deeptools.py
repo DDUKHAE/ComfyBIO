@@ -11,6 +11,12 @@ import subprocess
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -69,11 +75,11 @@ class DeeptoolsMatrix:
         bw_path = _file(bigwig_file, "BigWig file")
         bed_path = _file(regions_bed, "Regions BED file")
 
-        executable = shutil.which("computeMatrix")
+        executable = find_tool("computeMatrix")
         if not executable:
             raise RuntimeError("computeMatrix executable not found on PATH; install bioconda package deeptools")
 
-        plot_exec = shutil.which("plotProfile")
+        plot_exec = find_tool("plotProfile")
 
         out = _output_dir("DeeptoolsMatrix", output_dir)
         out.mkdir(parents=True, exist_ok=True)
@@ -102,12 +108,12 @@ class DeeptoolsMatrix:
         if extra_command.strip():
             argv += shlex.split(extra_command.strip())
 
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"computeMatrix failed ({proc.returncode}): {proc.stderr}")
 
         if plot_exec and matrix_gz.is_file():
-            subprocess.run([plot_exec, "-m", str(matrix_gz), "-out", str(plot_png)], capture_output=True)
+            run_tool([plot_exec, "-m", str(matrix_gz), "-out", str(plot_png)], capture_output=True)
 
         return (str(matrix_gz), str(plot_png) if plot_png.is_file() else "")
 

@@ -17,6 +17,12 @@ except ImportError:
     from nodes.class_2.common import record_command, sample_name, split_paths, run_per_sample
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -40,7 +46,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 def _run_to_file(argv: list[str], out_file: Path) -> None:
     record_command(out_file.parent, argv)
     with open(out_file, "w", encoding="utf-8") as out_fp:
-        proc = subprocess.run(argv, stdout=out_fp, stderr=subprocess.PIPE, text=True)
+        proc = run_tool(argv, stdout=out_fp, stderr=subprocess.PIPE, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"bedtools genomecov failed ({proc.returncode}): {proc.stderr}")
 
@@ -118,7 +124,7 @@ class BedtoolsGenomeCoverage:
         if negate_strand != "none" and not split_strands:
             raise ValueError("negate_strand requires split_strands=True")
 
-        executable = shutil.which("bedtools")
+        executable = find_tool("bedtools")
         if not executable:
             raise RuntimeError(
                 "bedtools executable not found on PATH; install bioconda package bedtools"

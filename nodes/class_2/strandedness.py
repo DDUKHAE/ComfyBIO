@@ -22,6 +22,12 @@ except Exception:
             return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -104,7 +110,7 @@ class InferStrandedness:
         samples = discover_samples(reads_fwd, reads_rev)
         _, fwd_path, rev_path = samples[0]
 
-        executable = shutil.which("salmon")
+        executable = find_tool("salmon")
         if not executable:
             raise RuntimeError("Salmon executable not found on PATH; install bioconda package salmon")
 
@@ -142,7 +148,7 @@ class InferStrandedness:
         if extra_command.strip():
             argv += shlex.split(extra_command.strip())
 
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"Salmon strandedness check failed: {proc.stderr}")
 

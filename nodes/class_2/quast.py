@@ -13,6 +13,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -35,7 +41,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv, cwd):
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"quast.py exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -101,7 +107,7 @@ class Quast:
         ref_path = _file(reference, "Reference") if reference else None
         feat_path = _file(features, "Features") if features else None
 
-        executable = shutil.which("quast.py") or shutil.which("quast")
+        executable = find_tool("quast.py") or find_tool("quast")
         if not executable:
             raise RuntimeError(
                 "quast.py executable not found on PATH; install conda package quast=5.3.0"

@@ -31,6 +31,12 @@ except Exception:
             return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -52,7 +58,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 
 def _executable():
-    executable = shutil.which("bwa-mem2")
+    executable = find_tool("bwa-mem2")
     if not executable:
         raise RuntimeError(
             "bwa-mem2 executable not found on PATH; install conda package bwa-mem2=2.3"
@@ -62,7 +68,7 @@ def _executable():
 
 def _run_logs(argv, cwd):
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(
             f"bwa-mem2 exited with code {e.returncode}: {shlex.join(argv)}"
@@ -72,7 +78,7 @@ def _run_logs(argv, cwd):
 def _run_alignment(argv, output_file: Path, cwd: Path):
     try:
         with output_file.open("wb") as handle:
-            subprocess.run(argv, cwd=str(cwd), stdout=handle, check=True)
+            run_tool(argv, cwd=str(cwd), stdout=handle, check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(
             f"bwa-mem2 exited with code {e.returncode}: {shlex.join(argv)}"

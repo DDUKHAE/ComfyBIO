@@ -46,6 +46,12 @@ except Exception:
         compute_input_fingerprint = None
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -86,7 +92,7 @@ def _run(argv: list[str], cwd: Path, inputs=None, outputs=None, extra_command=""
         )
     else:
         try:
-            subprocess.run(argv, cwd=str(cwd), check=True)
+            run_tool(argv, cwd=str(cwd), check=True)
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"Salmon exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -155,9 +161,9 @@ class SalmonIndex:
             try:
                 _, executable = resolve_tool_environment("salmon")
             except Exception:
-                executable = shutil.which("salmon")
+                executable = find_tool("salmon")
         else:
-            executable = shutil.which("salmon")
+            executable = find_tool("salmon")
 
         if not executable:
             raise RuntimeError("Salmon executable not found in any conda environment or PATH; install bioconda package salmon")
@@ -259,9 +265,9 @@ class SalmonQuantReads:
             try:
                 _, executable = resolve_tool_environment("salmon")
             except Exception:
-                executable = shutil.which("salmon")
+                executable = find_tool("salmon")
         else:
-            executable = shutil.which("salmon")
+            executable = find_tool("salmon")
 
         if not executable:
             raise RuntimeError("Salmon executable not found in any conda environment or PATH; install bioconda package salmon")
@@ -393,9 +399,9 @@ class SalmonQuantAlignment:
             try:
                 _, executable = resolve_tool_environment("salmon")
             except Exception:
-                executable = shutil.which("salmon")
+                executable = find_tool("salmon")
         else:
-            executable = shutil.which("salmon")
+            executable = find_tool("salmon")
 
         if not executable:
             raise RuntimeError("Salmon executable not found in any conda environment or PATH; install bioconda package salmon")

@@ -15,6 +15,12 @@ except ImportError:
     from nodes.class_2.common import record_command, split_paths, run_per_sample
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -92,7 +98,7 @@ class BedGraphToBigWig:
             sizes = sizes / "chrNameLength.txt"
         sizes_path = _file(str(sizes), "Chromosome sizes file")
 
-        executable = shutil.which("bedGraphToBigWig")
+        executable = find_tool("bedGraphToBigWig")
         if not executable:
             raise RuntimeError(
                 "bedGraphToBigWig executable not found on PATH; install bioconda package ucsc-bedgraphtobigwig"
@@ -112,7 +118,7 @@ class BedGraphToBigWig:
         argv += [str(sorted_bg), str(sizes_path), str(out_bw)]
 
         record_command(out, argv)
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"bedGraphToBigWig failed ({proc.returncode}): {proc.stderr}")
 

@@ -29,6 +29,12 @@ FORMAT_CHOICES: List[str] = [
 ]
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     if not value or not str(value).strip():
         raise ValueError(f"{label} cannot be empty")
@@ -236,7 +242,7 @@ def _validate_nonempty_file(path: Path, label: str) -> str:
 
 def _run(argv: List[str], cwd: Optional[Path] = None, max_tail_lines: int = 100) -> Tuple[str, str]:
     try:
-        subprocess.run(argv, cwd=cwd, check=True)
+        run_tool(argv, cwd=cwd, check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"macs3 callpeak exited {e.returncode}: {shlex.join(argv)}") from e
     return "", ""
@@ -363,7 +369,7 @@ class Macs3Callpeak:
         control_path = _file(control, "Control") if control and control.strip() else None
 
         # 4. Check executable on PATH before directory creation
-        executable = shutil.which("macs3")
+        executable = find_tool("macs3")
         if not executable:
             raise RuntimeError(
                 "macs3 executable not found on PATH; install bioconda package macs3=3.0.4 or pip install macs3"

@@ -17,6 +17,12 @@ except ImportError:
     from nodes.class_2.common import record_command, sample_name, split_paths, run_per_sample
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -40,7 +46,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 def _run(argv: list[str], cwd: Path) -> None:
     record_command(cwd, argv)
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"RSEM exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -93,7 +99,7 @@ class RSEMPrepareReference:
         fasta = _file(genome_fasta, "Genome FASTA")
         gtf = _file(gtf_file, "GTF annotation")
 
-        executable = shutil.which("rsem-prepare-reference")
+        executable = find_tool("rsem-prepare-reference")
         if not executable:
             raise RuntimeError("rsem-prepare-reference executable not found on PATH; install bioconda package rsem")
 
@@ -153,7 +159,7 @@ class RSEMCalculateExpression:
         if not bams:
             raise FileNotFoundError("Transcriptome BAM input is empty")
 
-        executable = shutil.which("rsem-calculate-expression")
+        executable = find_tool("rsem-calculate-expression")
         if not executable:
             raise RuntimeError("rsem-calculate-expression executable not found on PATH; install bioconda package rsem")
 

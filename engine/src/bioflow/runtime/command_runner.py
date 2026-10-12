@@ -72,6 +72,13 @@ def resolve_tool_environment(tool: str, requested_env: str | None = None) -> tup
         EnvironmentError: If requested_env is specified but does not exist.
         FileNotFoundError: If the tool cannot be found in the specified or canonical environments.
     """
+    # Explicit override for runs that must use specific tool builds (e.g. the original
+    # paper's versions in $WORK/paper_bin): COMFYBIO_TOOL_PATH is searched before any env.
+    for d in filter(None, os.environ.get("COMFYBIO_TOOL_PATH", "").split(os.pathsep)):
+        cand = Path(d) / tool
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return "COMFYBIO_TOOL_PATH", str(cand)
+
     conda_base = get_conda_base()
 
     if requested_env:
@@ -104,7 +111,7 @@ def resolve_tool_environment(tool: str, requested_env: str | None = None) -> tup
 
     # Search other available conda environments if tool is not in canonical env
     if conda_base and (conda_base / "envs").exists():
-        for env_path in (conda_base / "envs").iterdir():
+        for env_path in sorted((conda_base / "envs").iterdir()):
             if env_path.is_dir():
                 bin_path = env_path / "bin" / tool
                 if bin_path.exists() and os.access(bin_path, os.X_OK):

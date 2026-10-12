@@ -13,6 +13,12 @@ import sys
 from pathlib import Path
 
 
+try:
+    from .common import find_tool, run_tool
+except ImportError:
+    from nodes.class_2.common import find_tool, run_tool
+
+
 def _file(value: str, label: str) -> Path:
     path = Path(value).expanduser().resolve()
     if not path.is_file():
@@ -35,7 +41,7 @@ def _output_dir(node_name: str, custom_dir: str = "") -> Path:
 
 def _run(argv, cwd):
     try:
-        subprocess.run(argv, cwd=str(cwd), check=True)
+        run_tool(argv, cwd=str(cwd), check=True)
     except subprocess.CalledProcessError as e:
         raise RuntimeError(f"spades.py exited with code {e.returncode}: {shlex.join(argv)}") from e
 
@@ -113,7 +119,7 @@ class Spades:
         read2_path = _file(read2, "Read 2") if read2 else None
         unpaired_path = _file(unpaired_reads, "Unpaired reads") if unpaired_reads else None
 
-        executable = shutil.which("spades.py")
+        executable = find_tool("spades.py")
         if not executable:
             raise RuntimeError(
                 "spades.py executable not found on PATH; install conda package spades=4.3.0"

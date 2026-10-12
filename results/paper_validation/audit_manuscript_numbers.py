@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""Re-derive every number cited in manuscript.md (Results, Methods 2.8) from the committed result files.
+"""Re-derive every number cited in manuscript_bioinformatics.md from the committed result files.
 
 Each check recomputes a value from results/paper_validation and compares it with the value the manuscript
-cites; TEXT lists the literal strings that must still appear in manuscript.md. Exit code 1 on any mismatch.
+cites; TEXT lists the literal strings that must still appear in manuscript_bioinformatics.md. Exit code 1 on any mismatch.
 Needs data/nf_core_rnaseq/*_1.fastq.gz for the E1 input read count.
 
 Usage (repo root):
@@ -97,6 +97,7 @@ chk("E3 peak mem 3.3–4.5 GiB", rss3, (3.3, 4.5))
 t3b, rss3b = timing("parallel_deterministic")
 chk("E3b wall mean±sd", t3b, [(1609.4, 32.8), (874.3, 45.8), (474.7, 8.7), (286.5, 3.6)])
 chk("E3/E3b peak mem 5.2 GiB (§2.8)", max(rss3[1], rss3b[1]), 5.2)
+chk("E3b speed-up at max_parallel 8 = 5.6x", round(t3b[0][0] / t3b[3][0], 1), 5.6)
 tags_b = seq + par
 mb = [summ("parallel_deterministic", t) for t in tags_b]
 chk("E3b 11 comparisons all pass, diff 0", (len(mb), all(v["items"] == v["passed"] and (v["max_abs_diff"] in (0, 0.0, None)) for m in mb for v in m.values())), (11, True))
@@ -125,13 +126,13 @@ chk("STAR 1 thread all equal", all(r["all_equal"] == "True" for r in t1), True)
 
 # ---------- cited strings still in the manuscript ----------
 TEXT = ["1,384", "49,740–49,785", "99.48–99.57%", "41,555–43,104", "83.54–86.60%", "635–720", "1.28–1.45%",
-        "152개 항목은 0", "검정된 유전자 96개, NA 28개", "243.7초", "245.7초", "96개(최대 차이 3.46)", "p-value 60개(최대 차이 0.052)",
-        "padj 2개(최대 차이 0.014)", "231.6–237.7초", "`ad0570d9…`", "`f71a7a48…`", "노드 17개", "링크 20개", "754,920개",
-        "5.9–7.4%", "6.2–6.8%", "98.8–111.8", "58.0–122.5", "1,543.9 ± 6.9초", "825.2 ± 6.7초", "462.8 ± 10.3초",
-        "281.6 ± 2.9초", "3.3–4.5 GiB", "5.2 GiB", "1,609.4 ± 32.8초", "874.3 ± 45.8초", "474.7 ± 8.7초", "286.5 ± 3.6초",
-        "43.0", "165,144개", "20,643개", "88개 샘플", "520개(증가 334개)", "DUSP1 log2FC 2.89(padj 2.6e-30)",
-        "FKBP5 3.77(5.6e-31)", "KLF15 4.28(7.8e-8)", "TSC22D3 3.35(7.1e-22)", "PER1 2.56(4.9e-6)", "ZBTB16 5.73(2.2e-5)"]
-ms = Path("manuscript.md").read_text()
+        "152개 항목은 0", "검정된 유전자 96개, NA 28개", "243.7초", "96개(최대 차이 3.46)", "p-value 60개(최대 차이 0.052)",
+        "padj 2개(최대 차이 0.014)", "231.6–237.7초", "노드 17개", "링크 20개", "754,920개",
+        "5.9–7.4%", "6.2–6.8%", "98.8–111.8", "58.0–122.5", "5.2 GiB", "1,609.4 ± 32.8초", "874.3 ± 45.8초", "474.7 ± 8.7초", "286.5 ± 3.6초", "5.6배",
+        "165,144개", "20,643개", "88개 샘플", "520개(증가 334개)", "| DUSP1 | 2.89 | 2.6e-30 |",
+        "| FKBP5 | 3.77 | 5.6e-31 |", "| KLF15 | 4.28 | 7.8e-8 |", "| TSC22D3 | 3.35 | 7.1e-22 |", "| PER1 | 2.56 | 4.9e-6 |",
+        "| ZBTB16 | 5.73 | 2.2e-5 |"]
+ms = Path("manuscript_bioinformatics.md").read_text() + Path("supplementary_table_s4_dex_genes.md").read_text()
 for t in TEXT:
     chk(f"manuscript cites {t}", t in ms, True)
 

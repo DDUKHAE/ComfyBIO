@@ -11,8 +11,8 @@ mkdir -p "$WS"
 cp -a "$REPO/_runs/ComfyUI" "$WS/ComfyUI"
 rm -rf "$WS/ComfyUI/custom_nodes/ComfyBIOWMS"
 D=$WS/ComfyUI/custom_nodes/ComfyBioWMS
-rsync -a --exclude .git --exclude _runs --exclude /ComfyUI --exclude /docs --exclude /results \
-  --exclude __pycache__ --exclude '/data/*/' --exclude '*.docx' --exclude /sra_fallback "$REPO/" "$D/"
+mkdir -p "$D"
+(cd "$REPO" && git archive HEAD -- . ':!docs' ':!results') | tar -x -C "$D"  # tracked files only
 for d in "$REPO"/data/*/; do ln -s "$d" "$D/data/$(basename "$d")"; done  # inputs, read only
 cut -f1 "$KIT/modules.tsv" | while read -r m; do rm "$D/nodes/$m.py"; done
 rm -f "$D/nodes/macs3.py" "$D/tests/test_standalone_macs3.py"

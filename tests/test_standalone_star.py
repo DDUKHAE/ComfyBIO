@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/star.py").resolve()
+MODULE = Path("nodes/star.py").resolve()
 
 @pytest.fixture(scope="module")
 def star_module():

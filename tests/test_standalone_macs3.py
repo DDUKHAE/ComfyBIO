@@ -8,11 +8,11 @@ import ast
 from pathlib import Path
 import pytest
 
-MODULE_PATH = Path("nodes/class_2/macs3.py").resolve()
+MODULE_PATH = Path("nodes/macs3.py").resolve()
 
 
 def test_macs3_module_ast_no_project_or_sibling_imports():
-    """Verify nodes/class_2/macs3.py has no project or sibling imports and correct docstring."""
+    """Verify nodes/macs3.py has no project or sibling imports and correct docstring."""
     assert MODULE_PATH.is_file(), f"{MODULE_PATH} must exist"
     tree = ast.parse(MODULE_PATH.read_text(encoding="utf-8"))
 

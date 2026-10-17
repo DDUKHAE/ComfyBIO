@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/trim_galore.py").resolve()
+MODULE = Path("nodes/trim_galore.py").resolve()
 
 @pytest.fixture(scope="module")
 def trim_galore_module():

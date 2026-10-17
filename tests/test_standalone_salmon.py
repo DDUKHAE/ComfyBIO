@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/salmon.py").resolve()
+MODULE = Path("nodes/salmon.py").resolve()
 
 @pytest.fixture(scope="module")
 def salmon_module():

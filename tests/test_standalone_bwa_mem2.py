@@ -6,7 +6,7 @@ import pytest
 from tests.official_data import fetch_official_data
 
 
-MODULE = Path("nodes/class_2/bwa_mem2.py").resolve()
+MODULE = Path("nodes/bwa_mem2.py").resolve()
 
 
 @pytest.fixture(scope="module")

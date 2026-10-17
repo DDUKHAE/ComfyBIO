@@ -13,9 +13,9 @@ import numpy as np
 import pytest
 
 from bioflow.runtime.command_runner import resolve_tool_environment
-from nodes.class_2.fastp import Fastp
-from nodes.class_2.deseq2 import DESeq2
-from nodes.class_1.tximport import Tximport
+from nodes.fastp import Fastp
+from nodes.deseq2 import DESeq2
+from nodes.tximport import Tximport
 
 
 @pytest.mark.e2e

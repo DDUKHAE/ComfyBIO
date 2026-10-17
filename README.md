@@ -9,9 +9,7 @@ ComfyBIOWMS는 검증된 오픈소스 비순환 방향 그래프(DAG) 인터페�
 ## 1. 핵심 아키텍처 및 특징
 
 - **엄격한 과학적 무결성**: 임의의 합성 데이터(synthetic fallback) 및 난수 기반 플레이스홀더를 전면 배제하며, 모든 분석 및 시각화는 실제 생물학 데이터와 공식 도구 바이너리에 기반합니다.
-- **2개 노드 실행 계층 (총 101개 활성 등록 노드)**:
-  - **Class 1 (40개 노드)**: ComfyUI 인메모리 고속 과학 연산(Biopython, Scanpy, AnnData, tximport) 및 20종의 웹 캔버스 연동 시각화 노드(`IMAGE` 텐서 직결).
-  - **Class 2 (58개 노드)**: 격리 Conda 환경 기반 고성능 외부 CLI 브리지 노드(fastp, Salmon, BWA-MEM2, samtools, bcftools, SPAdes, QUAST, Kraken2, Bracken, Bioconductor DESeq2 등).
+- **논문 실험에 쓴 24개 노드**: tximport(Python) 1개와 외부 명령행 도구 노드 23개(fastp, Trim Galore, Trimmomatic, cutadapt, STAR, HISAT2, Bowtie2, BWA-MEM2, Salmon, kallisto, RSEM, StringTie, SAMtools, BEDTools, bedGraphToBigWig, RSeQC, preseq, DESeq2). 다른 도구의 노드는 [노드 생성 프롬프트](supplementary_file_s2_node_generation_prompt.md)로 만들어 추가합니다.
 - **입력 반응형 캐시 무효화 (`IS_CHANGED`)**: 파일 경로, 파일 크기(`st_size`), 최종 수정 시각(`st_mtime_ns`) 및 파라미터 해싱 기반의 결정론적 캐시 키를 생성하여, 파라미터 또는 파일 변경 시 영향받는 서브그래프만 선택적으로 재실행합니다 (캐시 판정 지연 **0.15 ms** 이내).
 - **자동 감사 추적 (Audit Trail)**: 모든 외부 도구 실행 시 작업 디렉터리에 `run_manifest.json`, `run_manifest.sh`, `stdout.log`, `stderr.log`를 자동 기록하여 완전한 독립 재실행성을 보장합니다.
 - **초경량 런타임 오버헤드**: 네이티브 바이너리 직접 실행 대비 래퍼 오버헤드는 단 **0.0023초 (1.0%)** 수준이며, 파일 경로(`STRING`) 포트 전달 아키텍처로 백엔드 파이썬 프로세스 메모리를 안전하게 보존합니다 (Peak RSS: **136 MB**).
@@ -22,7 +20,7 @@ ComfyBIOWMS는 검증된 오픈소스 비순환 방향 그래프(DAG) 인터페�
 
 Results 실험에 쓰는 워크플로우는 `workflows/` 디렉터리에 JSON으로 제공됩니다(`paper_gse110004_methods.json`: GSE110004 원 논문 Methods의 축소 입력 재실행). ComfyUI 웹 인터페이스에서 JSON을 불러오면 전체 그래프와 파라미터가 복원됩니다. 목록과 파라미터는 [`workflows/README.md`](workflows/README.md)를 참고하세요.
 
-전체 101개 등록 노드의 분류, 실행 환경, 검증 등급 및 입출력 명세는 다음 자료에 공개되어 있습니다:
+등록 노드 24개의 분류, 실행 환경, 검증 등급 및 입출력 명세는 다음 자료에 공개되어 있습니다:
 - [보충표 S1: 전체 노드 카탈로그 (Supplementary Table S1)](supplementary_table_s1_node_catalog.md)
 - [기준선 도구 및 nf-core 동등성 비교 보고서](results/validation/baseline_concordance_report.md)
 - 노드 검증 매트릭스, 사례 연구 실험 프로토콜(입력 SHA-256 명세 포함), 독립 재현성 가이드는 원고와 함께 제출되는 보충 파일로 제공됩니다.
@@ -38,11 +36,12 @@ Results 실험에 쓰는 워크플로우는 `workflows/` 디렉터리에 JSON으
 
 ### 3.2 Conda 환경 활성화
 ComfyBIOWMS는 도메인별 의존성 충돌을 원천 차단하기 위해 독립된 전용 Conda 환경을 자동으로 감지하고 호출합니다:
-- `bulk_rna_seq`: fastp 1.3.6, salmon 2.5.1, bioconductor-deseq2 1.46.0, bioconductor-tximport 1.38.2
-- `variant_analysis`: bwa-mem2, samtools 1.24, bcftools 1.24
-- `genome_assembly`: spades 4.3.0, quast 5.3.0, bwa, fastp
-- `metagenome`: kraken2 2.17.1, bracken 2.9, fastp
-- `epigenomics`: macs3, samtools, bedtools, fastp
+- `bulk_rna_seq`: fastp, trimmomatic, cutadapt, STAR, RSEM, Salmon 2.8.0, SAMtools, BEDTools, bedGraphToBigWig, RSeQC, DESeq2, tximport
+- `rnaseq_aligners`: HISAT2, Bowtie2, BWA-MEM2, kallisto, StringTie, Trim Galore
+- `preseq`: preseq (zlib conflict with SAMtools 1.24)
+- `gse110004_paper`: original-paper tool versions for E1/E2 (created only when named explicitly)
+
+Versions are pinned in `engine/envs/*.yaml`.
 
 ---
 

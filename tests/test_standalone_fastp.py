@@ -7,7 +7,7 @@ import pytest
 from tests.official_data import fetch_official_data
 
 
-MODULE = Path("nodes/class_2/fastp.py").resolve()
+MODULE = Path("nodes/fastp.py").resolve()
 
 
 @pytest.fixture(scope="module")

@@ -2,8 +2,8 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-M_HISAT2 = Path("nodes/class_2/hisat2.py").resolve()
-M_RSEM = Path("nodes/class_2/rsem.py").resolve()
+M_HISAT2 = Path("nodes/hisat2.py").resolve()
+M_RSEM = Path("nodes/rsem.py").resolve()
 
 @pytest.fixture(scope="module")
 def hisat2_module():

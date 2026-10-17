@@ -152,7 +152,7 @@
       "inputs": [],
       "outputs": [
         {
-          "name": "rsem_reference_prefix",
+          "name": "rsem_reference_dir",
           "type": "STRING",
           "slot_index": 0,
           "links": [
@@ -296,11 +296,11 @@
           }
         },
         {
-          "name": "rsem_reference_prefix",
+          "name": "rsem_reference_dir",
           "type": "STRING",
           "link": 5,
           "widget": {
-            "name": "rsem_reference_prefix"
+            "name": "rsem_reference_dir"
           }
         }
       ],

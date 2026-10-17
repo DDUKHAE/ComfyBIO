@@ -7,8 +7,8 @@ import pytest
 from tests.official_data import fetch_official_data
 
 
-MODULE = Path("nodes/class_2/samtools.py").resolve()
-BWA_MODULE = Path("nodes/class_2/bwa_mem2.py").resolve()
+MODULE = Path("nodes/samtools.py").resolve()
+BWA_MODULE = Path("nodes/bwa_mem2.py").resolve()
 
 
 def load_module(name, path):

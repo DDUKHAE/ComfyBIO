@@ -19,12 +19,10 @@ from bioflow.runtime.artifacts import (
     get_run_output_dir,
     validate_artifact,
 )
-from nodes.class_2.fastp import Fastp
-from nodes.class_2.salmon import SalmonIndex, SalmonQuantReads
-from nodes.class_2.deseq2 import DESeq2
-from nodes.class_1.tximport import Tximport
-from nodes.class_1.plots import VolcanoPlot
-from nodes.class_1.scanpy import ScanpyQC, ScanpyNormalize, ScanpyCluster
+from nodes.fastp import Fastp
+from nodes.salmon import SalmonIndex, SalmonQuantReads
+from nodes.deseq2 import DESeq2
+from nodes.tximport import Tximport
 
 
 def test_tool_environment_resolution():
@@ -163,10 +161,6 @@ def test_is_changed_implemented_on_core_nodes():
     assert hasattr(SalmonQuantReads, "IS_CHANGED")
     assert hasattr(Tximport, "IS_CHANGED")
     assert hasattr(DESeq2, "IS_CHANGED")
-    assert hasattr(VolcanoPlot, "IS_CHANGED")
-    assert hasattr(ScanpyQC, "IS_CHANGED")
-    assert hasattr(ScanpyNormalize, "IS_CHANGED")
-    assert hasattr(ScanpyCluster, "IS_CHANGED")
 
     res = Fastp.IS_CHANGED(read1="data/test.fq", threads=4)
     assert isinstance(res, str)
@@ -183,16 +177,6 @@ def test_hidden_input_changes_fingerprint(tmp_path, relative):
     source.write_text("200")
     assert before != compute_input_fingerprint(quant_files=str(source.parent))
 
-
-def test_scanpy_h5ad_input_changes_fingerprint(tmp_path):
-    h5ad_file = tmp_path / "test.h5ad"
-    h5ad_file.write_text("dummy h5ad content 1")
-    key1 = ScanpyQC.IS_CHANGED(input_h5ad=str(h5ad_file))
-    assert key1 == ScanpyQC.IS_CHANGED(input_h5ad=str(h5ad_file))
-    time.sleep(0.01)
-    h5ad_file.write_text("modified h5ad content 22222")
-    key2 = ScanpyQC.IS_CHANGED(input_h5ad=str(h5ad_file))
-    assert key1 != key2, "ScanpyQC IS_CHANGED must reflect modified input H5AD file"
 
 
 def test_biological_empty_results_vs_corrupt_files(tmp_path):
@@ -212,33 +196,4 @@ def test_biological_empty_results_vs_corrupt_files(tmp_path):
     # 3. Missing file
     is_valid, reason = validate_artifact(tmp_path / "missing.csv", "deg_table")
     assert not is_valid
-
-
-def test_scanpy_cluster_image_tensor_contract(tmp_path):
-    """Verify that ScanpyCluster produces a ComfyUI-compliant IMAGE tensor."""
-    import anndata as ad
-    import numpy as np
-    
-    # Create small synthetic count matrix
-    np.random.seed(42)
-    adata = ad.AnnData(X=np.random.poisson(2, size=(30, 50)).astype(np.float32))
-    adata.obs_names = [f"cell_{i}" for i in range(30)]
-    adata.var_names = [f"gene_{i}" for i in range(50)]
-    h5ad_in = tmp_path / "synth_norm.h5ad"
-    adata.write(h5ad_in)
-
-    node = ScanpyCluster()
-    out_dir = tmp_path / "clust_out"
-    out_h5ad, umap_png, img_tensor = node.run(str(h5ad_in), output_dir=str(out_dir), n_pcs=5, resolution=0.5)
-
-    assert Path(out_h5ad).exists()
-    assert Path(umap_png).exists()
-    assert img_tensor is not None
-    # ComfyUI IMAGE shape: [B, H, W, C] where B=1, C=3
-    assert len(img_tensor.shape) == 4
-    assert img_tensor.shape[0] == 1
-    assert img_tensor.shape[3] == 3
-    assert str(img_tensor.dtype).endswith("float32")
-    assert float(img_tensor.min()) >= 0.0
-    assert float(img_tensor.max()) <= 1.0
 

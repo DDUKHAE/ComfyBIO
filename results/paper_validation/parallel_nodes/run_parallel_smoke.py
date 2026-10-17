@@ -33,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from nodes.class_2 import common  # noqa: E402
+from nodes import common  # noqa: E402
 
 RUNS = ["SRR6357070", "SRR6357072", "SRR6357076", "SRR6357077"]
 THREADS = 2
@@ -149,7 +149,7 @@ def main():
     up = {}  # upstream outputs from the sequential STAR / bedtools runs
 
     def bwa_call(d, mp):
-        import nodes.class_2.bwa_mem2 as m
+        import nodes.bwa_mem2 as m
         orig = m._output_dir
         m._output_dir = lambda name, custom="": d  # the node takes no output directory
         try:
@@ -159,52 +159,52 @@ def main():
 
     # name, module, class, tools, call(out_dir, max_parallel) -> tuple, output indices to compare
     nodes = [
-        ("Cutadapt", "nodes.class_2.cutadapt", ["cutadapt"],
-         lambda d, mp: importlib.import_module("nodes.class_2.cutadapt").Cutadapt().run(
+        ("Cutadapt", "nodes.cutadapt", ["cutadapt"],
+         lambda d, mp: importlib.import_module("nodes.cutadapt").Cutadapt().run(
              r1, read2=r2, output_dir=str(d), quality_cutoff=20, minimum_length=25, cores=THREADS,
              max_parallel=mp), [0, 1]),
-        ("Fastp", "nodes.class_2.fastp", ["fastp"],
-         lambda d, mp: importlib.import_module("nodes.class_2.fastp").Fastp().run(
+        ("Fastp", "nodes.fastp", ["fastp"],
+         lambda d, mp: importlib.import_module("nodes.fastp").Fastp().run(
              r1, str(d), r2, threads=THREADS, max_parallel=mp), [0, 1]),
-        ("TrimGalore", "nodes.class_2.trim_galore", ["trim_galore", "cutadapt"],
-         lambda d, mp: importlib.import_module("nodes.class_2.trim_galore").TrimGalore().run(
+        ("TrimGalore", "nodes.trim_galore", ["trim_galore", "cutadapt"],
+         lambda d, mp: importlib.import_module("nodes.trim_galore").TrimGalore().run(
              r1, str(d), r2, cores=THREADS, max_parallel=mp), [0, 1]),
-        ("Trimmomatic", "nodes.class_2.trimmomatic", ["trimmomatic"],
-         lambda d, mp: importlib.import_module("nodes.class_2.trimmomatic").Trimmomatic().run(
+        ("Trimmomatic", "nodes.trimmomatic", ["trimmomatic"],
+         lambda d, mp: importlib.import_module("nodes.trimmomatic").Trimmomatic().run(
              r1, str(d), r2, threads=THREADS, max_parallel=mp), [0, 1]),
-        ("STARAlignReads", "nodes.class_2.star", ["STAR", "samtools"],
-         lambda d, mp: importlib.import_module("nodes.class_2.star").STARAlignReads().run(
+        ("STARAlignReads", "nodes.star", ["STAR", "samtools"],
+         lambda d, mp: importlib.import_module("nodes.star").STARAlignReads().run(
              str(idx["star"]), r1, str(d), r2, threads=THREADS, quant_mode="TranscriptomeSAM", twopass_mode="None",
              out_unmapped_fastx=False, max_parallel=mp), [0, 1]),
-        ("HISAT2Align", "nodes.class_2.hisat2", ["hisat2"],
-         lambda d, mp: importlib.import_module("nodes.class_2.hisat2").HISAT2Align().run(
+        ("HISAT2Align", "nodes.hisat2", ["hisat2"],
+         lambda d, mp: importlib.import_module("nodes.hisat2").HISAT2Align().run(
              str(idx["hisat2"]), r1, str(d), r2, strandedness="reverse", threads=THREADS, max_parallel=mp), [0]),
-        ("Bowtie2Align", "nodes.class_2.bowtie2", ["bowtie2"],
-         lambda d, mp: importlib.import_module("nodes.class_2.bowtie2").Bowtie2Align().run(
+        ("Bowtie2Align", "nodes.bowtie2", ["bowtie2"],
+         lambda d, mp: importlib.import_module("nodes.bowtie2").Bowtie2Align().run(
              str(idx["bowtie2"]), r1, str(d), r2, threads=THREADS, max_parallel=mp), [0]),
-        ("BwaMem2Align", "nodes.class_2.bwa_mem2", ["bwa-mem2"], bwa_call, [0]),
-        ("KallistoQuant", "nodes.class_2.kallisto", ["kallisto"],
-         lambda d, mp: importlib.import_module("nodes.class_2.kallisto").KallistoQuant().run(
+        ("BwaMem2Align", "nodes.bwa_mem2", ["bwa-mem2"], bwa_call, [0]),
+        ("KallistoQuant", "nodes.kallisto", ["kallisto"],
+         lambda d, mp: importlib.import_module("nodes.kallisto").KallistoQuant().run(
              str(idx["kallisto"]), r1, str(d), r2, threads=THREADS, max_parallel=mp), [0]),
-        ("RSEMCalculateExpression", "nodes.class_2.rsem", ["rsem-calculate-expression"],
-         lambda d, mp: importlib.import_module("nodes.class_2.rsem").RSEMCalculateExpression().run(
+        ("RSEMCalculateExpression", "nodes.rsem", ["rsem-calculate-expression"],
+         lambda d, mp: importlib.import_module("nodes.rsem").RSEMCalculateExpression().run(
              up["tx_bam"], str(idx["rsem"]), str(d), strandedness="reverse", paired_end=True, threads=THREADS,
              max_parallel=mp), [0, 1]),
-        ("StringTie", "nodes.class_2.stringtie", ["stringtie"],
-         lambda d, mp: importlib.import_module("nodes.class_2.stringtie").StringTie().run(
+        ("StringTie", "nodes.stringtie", ["stringtie"],
+         lambda d, mp: importlib.import_module("nodes.stringtie").StringTie().run(
              up["bam"], str(d), guide_gtf=gtf, strandedness="reverse", threads=THREADS, max_parallel=mp), [0, 1]),
-        ("SamtoolsSort", "nodes.class_2.samtools", ["samtools"],
-         lambda d, mp: importlib.import_module("nodes.class_2.samtools").SamtoolsSort().run(
+        ("SamtoolsSort", "nodes.samtools", ["samtools"],
+         lambda d, mp: importlib.import_module("nodes.samtools").SamtoolsSort().run(
              up["bam"], str(d), threads=THREADS, sort_order="name", max_parallel=mp), [0]),
-        ("SamtoolsView", "nodes.class_2.samtools", ["samtools"],
-         lambda d, mp: importlib.import_module("nodes.class_2.samtools").SamtoolsView().run(
+        ("SamtoolsView", "nodes.samtools", ["samtools"],
+         lambda d, mp: importlib.import_module("nodes.samtools").SamtoolsView().run(
              up["bam"], str(d), min_mapq=255, require_flags=3, exclude_flags=268, threads=THREADS,
              max_parallel=mp), [0]),
-        ("BedtoolsGenomeCoverage", "nodes.class_2.bedtools", ["bedtools"],
-         lambda d, mp: importlib.import_module("nodes.class_2.bedtools").BedtoolsGenomeCoverage().run(
+        ("BedtoolsGenomeCoverage", "nodes.bedtools", ["bedtools"],
+         lambda d, mp: importlib.import_module("nodes.bedtools").BedtoolsGenomeCoverage().run(
              up["bam"], str(d), split_strands=True, max_parallel=mp), [0, 1]),
-        ("BedGraphToBigWig", "nodes.class_2.ucsc_tools", ["bedGraphToBigWig"],
-         lambda d, mp: importlib.import_module("nodes.class_2.ucsc_tools").BedGraphToBigWig().run(
+        ("BedGraphToBigWig", "nodes.ucsc_tools", ["bedGraphToBigWig"],
+         lambda d, mp: importlib.import_module("nodes.ucsc_tools").BedGraphToBigWig().run(
              up["bedgraph"], str(idx["star"]), str(d), max_parallel=mp), [0]),
     ]
     needs = {"RSEMCalculateExpression": "tx_bam", "StringTie": "bam", "SamtoolsSort": "bam", "SamtoolsView": "bam",

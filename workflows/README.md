@@ -33,7 +33,7 @@ E1·E2에서 실행한 파일은 커밋 `7212227`의 버전입니다(SHA-256은 
 | 유전자 count 행렬 | `Tximport` | RSEM `expected_count`, `counts_from_abundance=no` |
 | DESeq2, padj ≤ 0.01 | `DESeq2` | `WT` 기준 `RAP1_IAA_30M`, `alpha=0.01` |
 | BamTools filter | `SamtoolsView` | `-q 255 -f 3 -F 268` |
-| genomeCoverageBed | `BedtoolsGenomeCoverage` | `-du`, 가닥 분리, `+`(antisense) 음수화, DESeq2 `coverage_scale_factors`(1/sizeFactor)를 샘플 이름으로 연결 |
+| genomeCoverageBed | `BedtoolsGenomeCoverage` | `-du`, 가닥 분리, `+`(antisense) 음수화, DESeq2 `coverage_scale_factors`(1/sizeFactor를 `<샘플>\t<값>` 줄로 쓴 파일의 경로)를 샘플 이름으로 연결 |
 | wigToBigWig | `BedGraphToBigWig` ×2 | 염색체 크기는 STAR 인덱스의 `chrNameLength.txt` |
 
 원 논문과의 차이는 JSON의 `extra.benchmark.deviations`에 기록했습니다.

@@ -24,10 +24,10 @@ sys.path.insert(0, str(ROOT / "engine" / "src"))
 
 from bioflow.runtime.command_runner import resolve_tool_environment, BioCommandRunner
 from bioflow.benchmark.comparator import compare_tables
-from nodes.class_2.fastp import Fastp
-from nodes.class_2.salmon import SalmonIndex, SalmonQuantReads
-from nodes.class_1.tximport import Tximport
-from nodes.class_2.deseq2 import DESeq2
+from nodes.fastp import Fastp
+from nodes.salmon import SalmonIndex, SalmonQuantReads
+from nodes.tximport import Tximport
+from nodes.deseq2 import DESeq2
 
 BASE_DIR = Path(__file__).resolve().parent
 RUNS_DIR = BASE_DIR / "runs"

@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/ucsc_tools.py").resolve()
+MODULE = Path("nodes/ucsc_tools.py").resolve()
 
 @pytest.fixture(scope="module")
 def ucsc_module():

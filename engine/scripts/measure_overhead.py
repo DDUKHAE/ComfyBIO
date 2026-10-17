@@ -23,7 +23,7 @@ if str(root_dir / "engine" / "src") not in sys.path:
     sys.path.insert(0, str(root_dir / "engine" / "src"))
 
 from bioflow.runtime.command_runner import BioCommandRunner, resolve_tool_environment
-from nodes.class_2.fastp import Fastp
+from nodes.fastp import Fastp
 
 
 def get_peak_rss_mb() -> float:

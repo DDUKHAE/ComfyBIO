@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/preseq.py").resolve()
+MODULE = Path("nodes/preseq.py").resolve()
 
 @pytest.fixture(scope="module")
 def preseq_module():

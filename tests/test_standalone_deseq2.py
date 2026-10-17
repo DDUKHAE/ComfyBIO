@@ -5,8 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-DESEQ2_MODULE = Path("nodes/class_2/deseq2.py").resolve()
-PLOTS_MODULE = Path("nodes/class_1/plots.py").resolve()
+DESEQ2_MODULE = Path("nodes/deseq2.py").resolve()
 
 
 def load_module(path: Path, name: str):
@@ -107,68 +106,12 @@ def test_deseq2_differential_expression_synthetic_dataset(tmp_path):
     assert gene_2_res["log2FoldChange"] < -3.0
     assert gene_2_res["padj"] < 0.05
 
-    summary = json.loads(summary_json)
+    summary = json.loads(Path(summary_json).read_text())
     assert summary["total_genes_tested"] == 20
     assert summary["significant_upregulated"] >= 1
     assert summary["significant_downregulated"] >= 1
     assert summary["total_significant_degs"] >= 2
 
-
-def test_deseq2_interoperability_with_volcano_and_ma_plots(tmp_path):
-    mod_deseq = load_module(DESEQ2_MODULE, "standalone_deseq2")
-    mod_plots = load_module(PLOTS_MODULE, "standalone_plots")
-
-    node_deseq = mod_deseq.DESeq2()
-    volcano_node = mod_plots.VolcanoPlot()
-    ma_node = mod_plots.MaPlot()
-
-    samples = ["C1", "C2", "T1", "T2"]
-    genes = [f"G_{i}" for i in range(10)]
-    rng = np.random.default_rng(1)
-    data = []
-    for g in genes:
-        if g == "G_0":
-            data.append([g, 10, 12, 500, 480])
-        elif g == "G_1":
-            data.append([g, 500, 520, 10, 11])
-        else:
-            data.append([g, *_nb_background(4, rng, mean=100)])
-
-    counts_file = tmp_path / "counts_small.csv"
-    pd.DataFrame(data, columns=["gene_id"] + samples).to_csv(counts_file, index=False)
-
-    meta_file = tmp_path / "meta_small.csv"
-    pd.DataFrame({
-        "sample": samples,
-        "group": ["ctrl", "ctrl", "treat", "treat"],
-    }).to_csv(meta_file, index=False)
-
-    res_csv, norm_csv, _, _ = node_deseq.run(
-        count_matrix_csv=str(counts_file),
-        sample_metadata_csv=str(meta_file),
-        output_dir=str(tmp_path / "deseq_res"),
-        condition_col="group",
-        contrast_reference="ctrl",
-        contrast_target="treat",
-    )
-
-    # Feed deseq2_results.csv directly into VolcanoPlot
-    volcano_png, volcano_json = volcano_node.run(
-        deg_table_path=res_csv,
-        output_dir=str(tmp_path / "plots"),
-        title="DESeq2 Volcano",
-    )
-    assert Path(volcano_png).is_file()
-    assert Path(volcano_png).stat().st_size > 1000
-
-    # Feed deseq2_results.csv directly into MaPlot
-    ma_png, ma_json = ma_node.run(
-        deg_table_path=res_csv,
-        output_dir=str(tmp_path / "plots"),
-        title="DESeq2 MA Plot",
-    )
-    assert Path(ma_png).is_file()
-    assert Path(ma_png).stat().st_size > 1000
 
 
 def test_deseq2_rejects_missing_file():

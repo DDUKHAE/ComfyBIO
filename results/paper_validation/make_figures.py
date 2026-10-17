@@ -5,8 +5,8 @@
   figures/figS1_node_workflow    A node skeleton, B workflow JSON structure
   figures/fig2_reproducibility   E2 reruns vs the original run (n/N per metric) + positive control
   figures/fig3_parallel          Salmon 2.8.0: wall time, peak memory, outputs vs max_parallel = 1
-  figures/figS3_gantt            per-sample Salmon intervals (Salmon 2.8.0, repeat 1)
-  figures/figS4_salmon251        Salmon 2.5.1 run-to-run differences
+  figures/figS2_gantt            per-sample Salmon intervals (Salmon 2.8.0, repeat 1)
+  figures/figS3_salmon251        Salmon 2.5.1 run-to-run differences
 Figure S2 is made by engine/scripts/generate_golden_workflow_tree.py.
 
 Usage:
@@ -207,7 +207,7 @@ def figS1_node_workflow():
     _save(fig, OUT / "figS1_node_workflow", dpi=300, tight=False)
 
 
-def fig2(zero_text=True):
+def fig2():
     """Reproducibility only (E2): metric x rerun heatmap, blank = identical to E1 path A.
     The positive-control column shows the comparison detects a real difference."""
     rows = METRICS + [("commands_argv", "Command argv (11 nodes)")]
@@ -225,9 +225,9 @@ def fig2(zero_text=True):
             if ci == len(cols) - 1 and k.startswith("deseq2"):  # NA in both runs excluded
                 s_ = pc[pc.metric == k]
                 n = int((~(s_.a.isna() & s_.b.isna())).sum())
-            fc, txt, tc = SURFACE, (f"0/{n}" if zero_text else ""), MUTED
+            fc, txt, tc = SURFACE, f"{n - bad}/{n}", MUTED
             if bad:
-                fc, txt = cmap(0.25 + 0.6 * bad / n), f"{bad}/{n}"
+                fc = cmap(0.25 + 0.6 * bad / n)
                 tc = "white" if bad / n > 0.6 else INK
             ax.add_patch(Rectangle((ci + 0.04, ri + 0.05), 0.92, 0.9, fc=fc, ec=GRID, lw=0.6))
             ax.text(ci + 0.5, ri + 0.5, txt, ha="center", va="center", fontsize=5 if "\n" in txt else 6, color=tc)
@@ -239,14 +239,12 @@ def fig2(zero_text=True):
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    note = ("n/N = items beyond the pre-set tolerance / items compared\n0/N cells: all differences exactly 0"
-            if zero_text else "blank = identical to the original run (E1 path A, max |Δ| = 0)\n"
-            "n/N = items beyond the pre-set tolerance / items compared")
+    note = "n/N = items within the pre-set tolerance / items compared\nN/N cells: all differences exactly 0"
     fig.text(0.02, 0.05, note, fontsize=5.5, color=INK2, va="center")
     _save(fig, OUT / "fig2_reproducibility")
 
 
-def figS3_gantt():
+def figS2_gantt():
     """Supplementary: per-sample Salmon intervals inside one SalmonQuantReads node (E3b, repeat 1 of each setting)."""
     fig, ax = plt.subplots(figsize=(7.2, 3.0))
     ytick, ylab, yi = [], [], 0
@@ -272,12 +270,12 @@ def figS3_gantt():
     ax.grid(axis="x", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     ax.spines["left"].set_visible(False)
-    _save(fig, OUT / "figS3_gantt")
+    _save(fig, OUT / "figS2_gantt")
 
 
 def fig3():
     """E3b only (Salmon 2.8.0, deterministic). A, B: Snakemake Fig 9-style lines; C: outputs vs max_parallel = 1
-    in the n/N style of Fig 2. Concurrency timeline -> figS3_gantt; E3 (Salmon 2.5.1) -> text/supplement."""
+    in the n/N style of Fig 2. Concurrency timeline -> figS2_gantt; E3 (Salmon 2.5.1) -> text/supplement."""
     ns = [1, 2, 4, 8]
     sub = BASE / "parallel_deterministic"
     t = pd.read_csv(sub / "timing.tsv", sep="\t")
@@ -309,7 +307,7 @@ def fig3():
         ax.text(-0.2, 1.06, letter, transform=ax.transAxes, fontsize=11, fontweight="bold", va="bottom")
 
     # C: every output vs max_parallel = 1, repeat 1
-    rows = [("salmon_quant_sf_identical", "quant.sf files differing in SHA-256 (samples)"),
+    rows = [("salmon_quant_sf_identical", "quant.sf files with identical SHA-256 (samples)"),
             ("salmon_numreads", "Salmon NumReads (transcript x sample)"),
             ("salmon_tpm", "Salmon TPM (transcript x sample)"),
             ("gene_counts", "gene count matrix (gene x sample)"),
@@ -322,11 +320,11 @@ def fig3():
     for ci, (n, reps) in enumerate(cols):
         ms = [json.loads((sub / f"n{n}_rep{r}/summary.json").read_text())["metrics"] for r in reps]
         for ri, (k, _) in enumerate(rows):
-            bad = sum(m[k]["items"] - m[k]["passed"] for m in ms)
+            passed = min(m[k]["passed"] for m in ms)  # worst run
             items = ms[0][k]["items"]
-            fc, tc = (SURFACE, MUTED) if bad == 0 else ("#fbd5c4", INK)
+            fc, tc = (SURFACE, MUTED) if passed == items else ("#fbd5c4", INK)
             ax.add_patch(Rectangle((ci + 0.04, ri + 0.07), 0.92, 0.86, fc=fc, ec=GRID, lw=0.6))
-            ax.text(ci + 0.5, ri + 0.5, f"{bad}/{items:,}", ha="center", va="center", fontsize=6, color=tc)
+            ax.text(ci + 0.5, ri + 0.5, f"{passed:,}/{items:,}", ha="center", va="center", fontsize=6, color=tc)
     ax.set(xlim=(0, len(cols)), ylim=(len(rows), 0))
     ax.set_xticks(np.arange(len(cols)) + 0.5,
                   [f"max_parallel = {n}\n({len(r)} runs{', repeats 2-3' if n == 1 else ''})" for n, r in cols],
@@ -336,13 +334,13 @@ def fig3():
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    fig.text(0.36, 0.015, "n/N per run = items beyond the pre-set tolerance / items compared, "
+    fig.text(0.36, 0.015, "n/N = items within the pre-set tolerance / items compared (lowest of the runs), "
              "vs max_parallel = 1, repeat 1; all differences exactly 0", fontsize=5.5, color=INK2)
     fig.text(0.005, 0.47, "C", fontsize=11, fontweight="bold", va="bottom")
     _save(fig, OUT / "fig3_parallel")
 
 
-def figS4_salmon251():
+def figS3_salmon251():
     """Supplementary: Salmon 2.5.1 differs between runs even without parallelism (grey band = sequential repeats)."""
     fig, ax = plt.subplots(figsize=(3.6, 2.8))
     pts = []
@@ -364,7 +362,7 @@ def figS4_salmon251():
     ax.set_title("Salmon 2.5.1, vs max_parallel = 1, repeat 1", fontsize=7, color=INK2, loc="left")
     ax.grid(axis="y", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
-    _save(fig, OUT / "figS4_salmon251")
+    _save(fig, OUT / "figS3_salmon251")
 
 
 if __name__ == "__main__":
@@ -372,5 +370,5 @@ if __name__ == "__main__":
     figS1_node_workflow()
     fig2()
     fig3()
-    figS3_gantt()
-    figS4_salmon251()
+    figS2_gantt()
+    figS3_salmon251()

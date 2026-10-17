@@ -82,8 +82,10 @@ def compare(a, b, spec):
         for metric, field in [("star_uniquely_mapped_reads", "Uniquely mapped reads number"),
                               ("star_multimapped_reads", "Number of reads mapped to multiple loci")]:
             add(metric, run, _star_field(a, run, field), _star_field(b, run, field), tol[metric])
-        ga, gb = (pd.read_csv(r / "RSEMCalculateExpression" / f"{run}_rsem.genes.results", sep="\t",
-                              index_col="gene_id") for r in (a, b))
+        # node runs write <run>.genes.results; the CLI reference script writes <run>_rsem.genes.results
+        ga, gb = (pd.read_csv(next(f for f in (r / "RSEMCalculateExpression" / f"{run}{x}.genes.results"
+                                               for x in ("", "_rsem")) if f.is_file()),
+                              sep="\t", index_col="gene_id") for r in (a, b))
         gb = gb.reindex(ga.index)
         for metric, col in [("rsem_expected_count", "expected_count"), ("rsem_tpm", "TPM")]:
             for gene, va, vb in zip(ga.index, ga[col], gb[col]):

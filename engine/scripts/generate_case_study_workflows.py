@@ -197,7 +197,7 @@ PAPER_GSE110004 = [
     {"id": 5, "type": "RSEMCalculateExpression", "title": "RSEM 1.3.0 (--forward-prob 0)",
      "w": {"strandedness": "reverse", "paired_end": True},
      "i": {"transcriptome_bam": (4, "transcriptome_bam"),
-           "rsem_reference_prefix": (3, "rsem_reference_prefix")}},
+           "rsem_reference_dir": (3, "rsem_reference_dir")}},
     {"id": 6, "type": "Tximport", "title": "RSEM expected_count matrix",
      "w": {"counts_from_abundance": "no"}, "i": {"quant_files": (5, "genes_results_tsv")}},
     {"id": 7, "type": "DESeq2", "title": "DESeq2 1.12 (padj <= 0.01)",

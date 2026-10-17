@@ -13,15 +13,11 @@ if str(_ENGINE_SRC) not in sys.path:
 from .registry import (
     NODE_CLASS_MAPPINGS,
     NODE_DISPLAY_NAME_MAPPINGS,
-    CLASS_1_NODE_MAPPINGS,
-    CLASS_2_NODE_MAPPINGS,
 )
 
 __all__ = [
     "NODE_CLASS_MAPPINGS",
     "NODE_DISPLAY_NAME_MAPPINGS",
-    "CLASS_1_NODE_MAPPINGS",
-    "CLASS_2_NODE_MAPPINGS",
 ]
 
 

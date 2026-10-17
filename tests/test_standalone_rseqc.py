@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/rseqc.py").resolve()
+MODULE = Path("nodes/rseqc.py").resolve()
 
 @pytest.fixture(scope="module")
 def rseqc_module():

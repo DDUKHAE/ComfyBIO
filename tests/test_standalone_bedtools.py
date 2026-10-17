@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/bedtools.py").resolve()
+MODULE = Path("nodes/bedtools.py").resolve()
 
 @pytest.fixture(scope="module")
 def bedtools_module():

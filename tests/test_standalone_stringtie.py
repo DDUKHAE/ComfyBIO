@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_2/stringtie.py").resolve()
+MODULE = Path("nodes/stringtie.py").resolve()
 
 @pytest.fixture(scope="module")
 def stringtie_module():

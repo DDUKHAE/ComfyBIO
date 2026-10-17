@@ -1,7 +1,7 @@
 import os
 import time
 
-from nodes.class_2.common import find_tool, run_tool
+from nodes.common import find_tool, run_tool
 from nodes.registry import NODE_CLASS_MAPPINGS
 
 

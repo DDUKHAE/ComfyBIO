@@ -1,14 +1,19 @@
-"""Registry containing only nodes with official-data E2E verification."""
+"""Registry of the nodes used in the paper experiments (one module per tool)."""
 
-from .class_1 import CLASS_1_DISPLAY_NAME_MAPPINGS, CLASS_1_NODE_MAPPINGS
-from .class_2 import CLASS_2_DISPLAY_NAME_MAPPINGS, CLASS_2_NODE_MAPPINGS
+from importlib import import_module
 
-NODE_CLASS_MAPPINGS = {**CLASS_1_NODE_MAPPINGS, **CLASS_2_NODE_MAPPINGS}
-NODE_DISPLAY_NAME_MAPPINGS = {
-    **CLASS_1_DISPLAY_NAME_MAPPINGS,
-    **CLASS_2_DISPLAY_NAME_MAPPINGS,
-}
+_MODULES = [
+    "fastp", "trim_galore", "trimmomatic", "cutadapt", "star", "hisat2", "bowtie2", "bwa_mem2",
+    "salmon", "kallisto", "rsem", "stringtie", "tximport", "deseq2", "samtools", "bedtools",
+    "ucsc_tools", "rseqc", "preseq",
+]
 
+NODE_CLASS_MAPPINGS = {}
+NODE_DISPLAY_NAME_MAPPINGS = {}
+for _name in _MODULES:
+    _mod = import_module(f".{_name}", __package__)
+    NODE_CLASS_MAPPINGS.update(_mod.NODE_CLASS_MAPPINGS)
+    NODE_DISPLAY_NAME_MAPPINGS.update(_mod.NODE_DISPLAY_NAME_MAPPINGS)
 
 def _input_fingerprint(cls, **kwargs):
     """Same inputs, parameters and input files (path, size, mtime) -> same value, so ComfyUI
@@ -39,7 +44,5 @@ __all__ = [
     "NODE_CLASS_MAPPINGS",
     "NODE_DISPLAY_NAME_MAPPINGS",
     "NODE_CLASS_ALIASES",
-    "CLASS_1_NODE_MAPPINGS",
-    "CLASS_2_NODE_MAPPINGS",
     "resolve_node_class",
 ]

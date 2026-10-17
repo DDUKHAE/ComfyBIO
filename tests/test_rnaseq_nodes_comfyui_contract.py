@@ -3,46 +3,37 @@ import inspect
 from pathlib import Path
 import pytest
 
-RNASEQ_CLASS_1_FILES = [
-    "nodes.class_1.tximport",
-    "nodes.class_1.rnaseq_pca",
+NODE_MODULES = [
+    "nodes.tximport",
+    "nodes.fastp",
+    "nodes.trim_galore",
+    "nodes.trimmomatic",
+    "nodes.cutadapt",
+    "nodes.star",
+    "nodes.hisat2",
+    "nodes.bowtie2",
+    "nodes.bwa_mem2",
+    "nodes.salmon",
+    "nodes.kallisto",
+    "nodes.rsem",
+    "nodes.stringtie",
+    "nodes.deseq2",
+    "nodes.samtools",
+    "nodes.bedtools",
+    "nodes.ucsc_tools",
+    "nodes.rseqc",
+    "nodes.preseq",
 ]
+CLI_MODULES = [m for m in NODE_MODULES if m != "nodes.tximport"]
 
-RNASEQ_CLASS_2_FILES = [
-    "nodes.class_2.trim_galore",
-    "nodes.class_2.trimmomatic",
-    "nodes.class_2.star",
-    "nodes.class_2.salmon",
-    "nodes.class_2.kallisto",
-    "nodes.class_2.multiqc",
-    "nodes.class_2.cat_fastq",
-    "nodes.class_2.strandedness",
-    "nodes.class_2.umi_tools",
-    "nodes.class_2.picard",
-    "nodes.class_2.sortmerna",
-    "nodes.class_2.bbtools",
-    "nodes.class_2.stringtie",
-    "nodes.class_2.bedtools",
-    "nodes.class_2.ucsc_tools",
-    "nodes.class_2.rseqc",
-    "nodes.class_2.qualimap",
-    "nodes.class_2.preseq",
-    "nodes.class_2.dupradar",
-    "nodes.class_2.kraken2",
-    "nodes.class_2.bracken",
-    "nodes.class_2.sylph",
-    "nodes.class_2.hisat2",
-    "nodes.class_2.rsem",
-]
-
-@pytest.mark.parametrize("mod_name", RNASEQ_CLASS_1_FILES + RNASEQ_CLASS_2_FILES)
+@pytest.mark.parametrize("mod_name", NODE_MODULES)
 def test_rnaseq_modules_export_mappings(mod_name):
     mod = importlib.import_module(mod_name)
     assert hasattr(mod, "NODE_CLASS_MAPPINGS"), f"{mod_name} missing NODE_CLASS_MAPPINGS"
     assert hasattr(mod, "NODE_DISPLAY_NAME_MAPPINGS"), f"{mod_name} missing NODE_DISPLAY_NAME_MAPPINGS"
     assert set(mod.NODE_CLASS_MAPPINGS) == set(mod.NODE_DISPLAY_NAME_MAPPINGS)
 
-@pytest.mark.parametrize("mod_name", RNASEQ_CLASS_1_FILES + RNASEQ_CLASS_2_FILES)
+@pytest.mark.parametrize("mod_name", NODE_MODULES)
 def test_rnaseq_nodes_comply_with_comfyui_spec(mod_name):
     mod = importlib.import_module(mod_name)
     for name, node_cls in mod.NODE_CLASS_MAPPINGS.items():
@@ -57,7 +48,7 @@ def test_rnaseq_nodes_comply_with_comfyui_spec(mod_name):
         assert hasattr(node_cls, "CATEGORY"), f"{name} missing CATEGORY"
         assert node_cls.CATEGORY.startswith("ComfyBIO/"), f"{name} invalid CATEGORY {node_cls.CATEGORY}"
 
-@pytest.mark.parametrize("mod_name", RNASEQ_CLASS_2_FILES)
+@pytest.mark.parametrize("mod_name", CLI_MODULES)
 def test_rnaseq_cli_nodes_have_extra_command_if_configurable(mod_name):
     mod = importlib.import_module(mod_name)
     for name, node_cls in mod.NODE_CLASS_MAPPINGS.items():

@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-MODULE = Path("nodes/class_1/tximport.py").resolve()
+MODULE = Path("nodes/tximport.py").resolve()
 
 @pytest.fixture(scope="module")
 def tximport_module():

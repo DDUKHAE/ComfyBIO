@@ -26,9 +26,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from nodes.class_2.preseq import Preseq  # noqa: E402
-from nodes.class_2.rseqc import RSeQCInferExperiment  # noqa: E402
-from nodes.class_2.samtools import SamtoolsMarkdup, SamtoolsSort  # noqa: E402
+from nodes.preseq import Preseq  # noqa: E402
+from nodes.rseqc import RSeQCInferExperiment  # noqa: E402
+from nodes.samtools import SamtoolsMarkdup, SamtoolsSort  # noqa: E402
 
 RUNS = ["SRR6357070", "SRR6357072", "SRR6357076", "SRR6357077"]
 

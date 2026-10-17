@@ -15,11 +15,7 @@ keywords = [
     "bioinformatics",
     "workflow-manager",
     "computational-biology",
-    "cadd",
     "rnaseq",
-    "epigenomics",
-    "single-cell",
-    "metagenomics",
 ]
 authors = [
     { name = "ComfyBIOWMS Team" }
@@ -70,9 +66,7 @@ python_files = [
     "test_comfyui_integration.py",
     "test_final_case_study_workflows.py",
     "test_standalone_batch_samples.py",
-    "test_standalone_biopython.py",
     "test_standalone_deseq2.py",
-    "test_standalone_plots.py",
     "test_no_absolute_paths.py",
     "test_cache_and_tool_env.py",
 ]

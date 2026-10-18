@@ -198,7 +198,7 @@
       ],
       "size": [
         340,
-        338
+        362
       ],
       "flags": {},
       "order": 3,
@@ -257,7 +257,8 @@
         "cell",
         "ratio",
         1,
-        ""
+        "",
+        false
       ],
       "title": "DESeq2 ~ cell + dex"
     },

@@ -75,7 +75,8 @@
       "covariate_cols": "cell",
       "sf_type": "ratio",
       "threads": 1,
-      "extra_command": ""
+      "extra_command": "",
+      "use_tximport": false
     },
     "_meta": {
       "title": "DESeq2 ~ cell + dex"

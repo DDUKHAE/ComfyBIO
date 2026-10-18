@@ -202,7 +202,8 @@ PAPER_GSE110004 = [
      "w": {"counts_from_abundance": "no"}, "i": {"quant_files": (5, "genes_results_tsv")}},
     {"id": 7, "type": "DESeq2", "title": "DESeq2 1.12 (padj <= 0.01)",
      "w": {"sample_metadata_csv": f"{RNA}/sample_metadata.csv", "condition_col": "condition",
-           "contrast_reference": "WT", "contrast_target": "RAP1_IAA_30M", "alpha": 0.01},
+           "contrast_reference": "WT", "contrast_target": "RAP1_IAA_30M", "alpha": 0.01,
+           "use_tximport": False},
      "i": {"count_matrix_csv": (6, "gene_counts_tsv")}},
     # BamTools -mapQuality 255 -isMapped -isMateMapped -isPaired -isProperPair -isPrimaryAlignment
     {"id": 8, "type": "SamtoolsView", "title": "BamTools-equivalent filter",
@@ -244,7 +245,7 @@ E3_AIRWAY_PARALLEL = [
      "w": {"tx2gene_tsv": f"{E3_DIR}/tx2gene.tsv", "counts_from_abundance": "lengthScaledTPM"}, "i": {"quant_files": (2, "quant_sf")}},
     {"id": 4, "type": "DESeq2", "title": "DESeq2 ~ cell + dex",
      "w": {"sample_metadata_csv": f"{E3_DIR}/sample_metadata.csv", "condition_col": "dex",
-           "contrast_reference": "untreated", "contrast_target": "dexamethasone", "covariate_cols": "cell", "alpha": 0.05},
+           "contrast_reference": "untreated", "contrast_target": "dexamethasone", "covariate_cols": "cell", "alpha": 0.05, "use_tximport": False},
      "i": {"count_matrix_csv": (3, "gene_counts_tsv")}},
     {"id": 5, "type": PREVIEW_ANY, "title": "DESeq2 DEG summary", "i": {"source": (4, "deg_summary_json")}},
     {"id": 6, "type": PREVIEW_ANY, "title": "Gene count matrix", "i": {"source": (3, "gene_counts_tsv")}},

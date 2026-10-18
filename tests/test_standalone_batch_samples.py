@@ -4,12 +4,31 @@ import importlib.util
 from pathlib import Path
 import pandas as pd
 import pytest
+from types import SimpleNamespace
 
 from nodes.common import discover_samples
 from nodes.tximport import Tximport
 from nodes.salmon import SalmonQuantReads
 from nodes.trim_galore import TrimGalore
 from nodes.fastp import Fastp
+from nodes.salmon import _INDEX_FILES as _SALMON_INDEX_FILES
+from nodes.star import _INDEX as _STAR_INDEX_FILES
+
+
+def _salmon_index(path):
+    """Stub directory holding every file the Salmon index completeness check requires."""
+    path.mkdir()
+    for name in _SALMON_INDEX_FILES:
+        (path / name).write_text("")
+    return path
+
+
+def _star_index(path):
+    """Stub directory holding every file the STAR index completeness check requires."""
+    path.mkdir()
+    for name in _STAR_INDEX_FILES:
+        (path / name).write_text("")
+    return path
 
 
 def test_discover_samples_single_file(tmp_path):
@@ -77,6 +96,8 @@ def test_tximport_directory_discovery(tmp_path):
     counts_tsv, tpm_tsv, summary_json = tximport_node.run(
         quant_files=str(salmon_base),
         output_dir=str(tmp_path / "tximport_out"),
+        tx_out=True,
+        extra_command="dropInfReps=TRUE",  # mock quant.sf has no inferential replicates
     )
 
     assert Path(counts_tsv).is_file()
@@ -98,23 +119,24 @@ def test_salmon_quant_reads_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "sample2_1.fq.gz").touch()
     (reads_dir / "sample2_2.fq.gz").touch()
 
-    fake_idx = tmp_path / "index"
-    fake_idx.mkdir()
-
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/salmon" if cmd == "salmon" else None)
+    fake_idx = _salmon_index(tmp_path / "index")
 
     import nodes.salmon as salmon_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
-        (out_p / "quant.sf").write_text("dummy quant.sf")
-    monkeypatch.setattr(salmon_mod, "_run", mock_run)
+    monkeypatch.setattr(salmon_mod, "find_tool", lambda cmd: "/usr/bin/salmon")
+
+    def mock_run(argv, **kwargs):
+        target = Path(argv[argv.index("-o") + 1])
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "quant.sf").write_text("dummy quant.sf")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(salmon_mod, "run_tool", mock_run)
 
     node = SalmonQuantReads()
     quant_sfs, base_out = node.run(
         salmon_index_dir=str(fake_idx),
         reads_fwd=str(reads_dir),
         output_dir=str(tmp_path / "salmon_results"),
+        strandedness="unstranded",
     )
 
     sfs = quant_sfs.split(",")
@@ -132,16 +154,18 @@ def test_trim_galore_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "sample2_1.fq.gz").touch()
     (reads_dir / "sample2_2.fq.gz").touch()
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/trim_galore" if cmd == "trim_galore" else None)
-
     import nodes.trim_galore as tg_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
-        (out_p / "sample_val_1.fq.gz").write_text("trimmed R1")
-        (out_p / "sample_val_2.fq.gz").write_text("trimmed R2")
-        (out_p / "sample_trimming_report.txt").write_text("report")
-    monkeypatch.setattr(tg_mod, "_run", mock_run)
+    monkeypatch.setattr(tg_mod, "find_tool", lambda cmd: "/usr/bin/trim_galore")
+
+    def mock_run(argv, **kwargs):
+        out_p = Path(argv[argv.index("--output_dir") + 1])
+        sid = argv[argv.index("--basename") + 1]
+        (out_p / f"{sid}_val_1.fq.gz").write_text("trimmed R1")
+        (out_p / f"{sid}_val_2.fq.gz").write_text("trimmed R2")
+        for mate in argv[-2:]:
+            (out_p / f"{Path(mate).name}_trimming_report.txt").write_text("report")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(tg_mod, "run_tool", mock_run)
 
     node = TrimGalore()
     fwd_out, rev_out, rep_out = node.run(
@@ -165,12 +189,10 @@ def test_fastp_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "s2_1.fq.gz").touch()
     (reads_dir / "s2_2.fq.gz").touch()
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/fastp" if cmd == "fastp" else None)
-
     import nodes.fastp as fastp_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
+    monkeypatch.setattr(fastp_mod, "find_tool", lambda cmd: "/usr/bin/fastp")
+
+    def mock_run(argv, **kwargs):
         for i, a in enumerate(argv):
             if a == "-o":
                 Path(argv[i+1]).write_text("r1")
@@ -180,7 +202,8 @@ def test_fastp_batch_directory(tmp_path, monkeypatch):
                 Path(argv[i+1]).write_text('{"summary": {}}')
             elif a == "-h":
                 Path(argv[i+1]).write_text("<html></html>")
-    monkeypatch.setattr(fastp_mod, "_run", mock_run)
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(fastp_mod, "run_tool", mock_run)
 
     node = fastp_mod.Fastp()
     r1, r2, js, ht = node.run(read1=str(reads_dir), output_dir=str(tmp_path / "fastp_out"))
@@ -235,21 +258,18 @@ def test_star_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "s2_1.fq.gz").touch()
     (reads_dir / "s2_2.fq.gz").touch()
 
-    fake_idx = tmp_path / "star_index"
-    fake_idx.mkdir()
-
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/STAR" if cmd == "STAR" else None)
+    fake_idx = _star_index(tmp_path / "star_index")
 
     import nodes.star as star_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
-        (out_p / "Aligned.sortedByCoord.out.bam").write_text("BAM")
-        (out_p / "Aligned.toTranscriptome.out.bam").write_text("TxBAM")
-        (out_p / "ReadsPerGene.out.tab").write_text("GENE")
-        (out_p / "SJ.out.tab").write_text("SJ")
-        (out_p / "Log.final.out").write_text("LOG")
-    monkeypatch.setattr(star_mod, "_run", mock_run)
+    monkeypatch.setattr(star_mod, "find_tool", lambda cmd: "/usr/bin/STAR")
+
+    def mock_run(argv, **kwargs):
+        prefix = argv[argv.index("--outFileNamePrefix") + 1]
+        for name, text in (("Aligned.sortedByCoord.out.bam", "BAM"), ("Aligned.toTranscriptome.out.bam", "TxBAM"),
+                           ("ReadsPerGene.out.tab", "GENE"), ("SJ.out.tab", "SJ"), ("Log.final.out", "LOG")):
+            Path(prefix + name).write_text(text)
+        return SimpleNamespace(returncode=0, stderr="", stdout="")
+    monkeypatch.setattr(star_mod, "run_tool", mock_run)
 
     node = star_mod.STARAlignReads()
     bams, tx_bams, counts, sjs, logs, unmapped = node.run(
@@ -424,19 +444,20 @@ def test_salmon_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch)
     for s in ("a", "b", "c", "d"):
         (reads / f"{s}_1.fq.gz").touch()
         (reads / f"{s}_2.fq.gz").touch()
-    idx = tmp_path / "idx"
-    idx.mkdir()
-    import shutil
+    idx = _salmon_index(tmp_path / "idx")
     import nodes.salmon as salmon_mod
-    monkeypatch.setattr(salmon_mod, "resolve_tool_environment", None)
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/salmon")
+    monkeypatch.setattr(salmon_mod, "find_tool", lambda cmd: "/usr/bin/salmon")
 
-    def fake_run(argv=None, cwd=None, **kw):
-        (Path(cwd) / "quant.sf").write_text(f"Name\n{Path(cwd).name}\n")
-    monkeypatch.setattr(salmon_mod, "_run", fake_run)
+    def fake_run(argv, **kw):
+        target = Path(argv[argv.index("-o") + 1])
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "quant.sf").write_text(f"Name\n{target.name}\n")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(salmon_mod, "run_tool", fake_run)
 
-    seq, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "seq"))
-    par, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "par"), max_parallel=4)
+    seq, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "seq"), strandedness="unstranded")
+    par, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "par"),
+                                               strandedness="unstranded", max_parallel=4)
     assert [Path(p).parent.name for p in seq.split(",")] == [Path(p).parent.name for p in par.split(",")]
     assert [Path(p).read_text() for p in par.split(",")] == [Path(p).read_text() for p in seq.split(",")]
 
@@ -459,16 +480,17 @@ def test_star_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch):
     for s in ("a", "b", "c", "d"):
         (reads / f"{s}_1.fq.gz").touch()
         (reads / f"{s}_2.fq.gz").touch()
-    idx = tmp_path / "idx"
-    idx.mkdir()
-    import shutil
+    idx = _star_index(tmp_path / "idx")
     import nodes.star as star_mod
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/STAR")
+    monkeypatch.setattr(star_mod, "find_tool", lambda cmd: "/usr/bin/STAR")
 
-    def fake_run(argv, cwd, *a, **kw):
-        (Path(cwd) / "Aligned.sortedByCoord.out.bam").write_text(Path(cwd).name)
-        (Path(cwd) / "Log.final.out").write_text(Path(cwd).name)
-    monkeypatch.setattr(star_mod, "_run", fake_run)
+    def fake_run(argv, **kw):
+        prefix = argv[argv.index("--outFileNamePrefix") + 1]
+        sid = Path(prefix).parent.name
+        for name in ("Aligned.sortedByCoord.out.bam", "SJ.out.tab", "Log.final.out"):
+            Path(prefix + name).write_text(sid)
+        return SimpleNamespace(returncode=0, stderr="", stdout="")
+    monkeypatch.setattr(star_mod, "run_tool", fake_run)
 
     seq = star_mod.STARAlignReads().run(str(idx), str(reads), str(tmp_path / "seq"))
     par = star_mod.STARAlignReads().run(str(idx), str(reads), str(tmp_path / "par"), max_parallel=4)

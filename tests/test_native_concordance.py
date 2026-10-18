@@ -97,14 +97,18 @@ def test_fastp_native_cli_concordance(tmp_path):
 def test_tximport_length_scaled_tpm_concordance(tmp_path):
     """Verify that Tximport matches the exact Soneson et al. 2015 lengthScaledTPM calculation."""
     # Create two mock Salmon quant.sf outputs with known numeric values
-    s1_dir = tmp_path / "sample_1"
-    s2_dir = tmp_path / "sample_2"
+    s1_dir = tmp_path / "S1"
+    s2_dir = tmp_path / "S2"
     s1_dir.mkdir()
     s2_dir.mkdir()
 
     # gene1: 2 transcripts (tx1, tx2), gene2: 1 transcript (tx3)
     tx2gene_file = tmp_path / "tx2gene.tsv"
     tx2gene_file.write_text("tx1\tgene1\ntx2\tgene1\ntx3\tgene2\n")
+
+    # sample_names is a one-id-per-line file that must match the ids inferred from the quant.sf folders
+    sample_names = tmp_path / "sample_names.txt"
+    sample_names.write_text("S1\nS2\n")
 
     header = "Name\tLength\tEffectiveLength\tTPM\tNumReads\n"
     # s1: tx1 (len=1000, tpm=20, reads=100), tx2 (len=2000, tpm=40, reads=400), tx3 (len=1500, tpm=60, reads=300)
@@ -127,8 +131,9 @@ def test_tximport_length_scaled_tpm_concordance(tmp_path):
         quant_files=f"{s1_dir / 'quant.sf'},{s2_dir / 'quant.sf'}",
         output_dir=str(tmp_path / "tximport_out"),
         tx2gene_tsv=str(tx2gene_file),
-        sample_names="S1,S2",
+        sample_names=str(sample_names),
         counts_from_abundance="lengthScaledTPM",
+        extra_command="dropInfReps=TRUE",  # mock quant.sf has no inferential replicates
     )
 
     counts_df = pd.read_csv(counts_tsv, sep="\t", index_col=0)

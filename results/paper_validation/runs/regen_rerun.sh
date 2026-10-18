@@ -54,8 +54,10 @@ node_smoke() {
     --e1 "$R/e1_comfy" --gtf data/nf_core_rnaseq/genes.gtf --work "$R/node_smoke" --report $O/node_smoke \
     > "$R/node_smoke.log" 2>&1; say "node smoke exit=$?"
 }
-parallel_smoke() {
-  ( latest; "$PY" results/paper_validation/parallel_nodes/run_parallel_smoke.py --data data/nf_core_rnaseq \
+parallel_smoke() {  # hisat2, bowtie2, bwa-mem2, kallisto, stringtie, trim_galore come from the parallel_smoke env
+  local P=$(conda env list | awk '$1=="parallel_smoke"{print $NF}')
+  [ -n "$P" ] || { say "STOP: no parallel_smoke env"; return 1; }
+  ( latest; export PATH="$UTILS_ENV/bin:$P/bin:$PATH"; "$PY" results/paper_validation/parallel_nodes/run_parallel_smoke.py --data data/nf_core_rnaseq \
       --work "$R/parallel_nodes" --report $O/parallel_nodes > "$R/parallel_smoke.log" 2>&1 ); say "parallel smoke exit=$?"
 }
 e3_series() {  # e3_series <tag> <eval_spec>: 12 runs, compare with n1 rep1, timelines, concurrency, timing

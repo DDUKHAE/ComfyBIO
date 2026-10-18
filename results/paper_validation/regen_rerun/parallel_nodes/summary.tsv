@@ -1,0 +1,16 @@
+node	status	peak_mp1	peak_mp4	wall_mp1	wall_mp4	outputs_equal	pass
+Cutadapt	ran	1	4	2.6	0.86	True	True
+Fastp	ran	1	4	6.05	1.74	True	True
+TrimGalore	ran	1	4	2.35	0.77	True	True
+Trimmomatic	ran	1	4	10.62	3.44	True	True
+STARAlignReads	ran	1	4	194.81	53.75	False	False
+HISAT2Align	ran	1	4	6.34	1.93	True	True
+Bowtie2Align	ran	1	4	21.83	7.29	True	True
+BwaMem2Align	ran	1	4	13.51	3.93	True	True
+KallistoQuant	ran	1	4	4.16	1.4	True	True
+RSEMCalculateExpression	ran	1	4	8.5	2.62	True	True
+StringTie	ran	1	4	0.95	0.29	True	True
+SamtoolsSort	ran	1	4	1.59	0.51	True	True
+SamtoolsView	ran	1	4	0.99	0.34	True	True
+BedtoolsGenomeCoverage	ran	1	4	2.26	0.73	True	True
+BedGraphToBigWig	ran	1	4	0.33	0.13	True	True

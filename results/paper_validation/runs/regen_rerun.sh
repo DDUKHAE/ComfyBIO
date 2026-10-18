@@ -58,7 +58,9 @@ node_smoke() {
 parallel_smoke() {  # hisat2, bowtie2, bwa-mem2, kallisto, stringtie, trim_galore come from the parallel_smoke env
   local P=$(conda env list | awk '$1=="parallel_smoke"{print $NF}')
   [ -n "$P" ] || { say "STOP: no parallel_smoke env"; return 1; }
-  ( latest; export PATH="$UTILS_ENV/bin:$P/bin:$PATH"; "$PY" results/paper_validation/parallel_nodes/run_parallel_smoke.py --data data/nf_core_rnaseq \
+  # COMFYBIO_TOOL_PATH = the same dirs as PATH: find_tool would otherwise scan other envs first and pick
+  # comfybio's trim_galore, which needs glibc >= 2.32 (host has 2.31).
+  ( latest; export PATH="$UTILS_ENV/bin:$P/bin:$PATH" COMFYBIO_TOOL_PATH="$UTILS_ENV/bin:$P/bin"; "$PY" results/paper_validation/parallel_nodes/run_parallel_smoke.py --data data/nf_core_rnaseq \
       --work "$R/parallel_nodes" --report $O/parallel_nodes > "$R/parallel_smoke.log" 2>&1 ); say "parallel smoke exit=$?"
 }
 e3_series() {  # e3_series <tag> <eval_spec>: 12 runs, compare with n1 rep1, timelines, concurrency, timing

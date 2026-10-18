@@ -211,7 +211,7 @@ PAPER_GSE110004 = [
      "i": {"input_bam": (4, "aligned_bam")}},
     # Reverse-stranded library: '-' is sense, '+' is antisense and is drawn negative.
     {"id": 9, "type": "BedtoolsGenomeCoverage", "title": "genomeCoverageBed -bg -split -du -scale",
-     "w": {"split_strands": True, "negate_strand": "+", "extra_command": "-du"},
+     "w": {"split_strands": True, "negate_strand": "+", "split_blocks": True, "extra_command": "-du"},
      "i": {"bam_file": (8, "filtered_bam"), "scale_factors": (7, "coverage_scale_factors")}},
     {"id": 10, "type": "BedGraphToBigWig", "title": "bigWig (antisense)",
      "i": {"bedgraph_file": (9, "fwd_bedgraph"), "chrom_sizes": (2, "star_index_dir")}},

@@ -188,7 +188,7 @@
       "max_parallel": 1,
       "output_dir": "",
       "strand": "",
-      "split_blocks": false,
+      "split_blocks": true,
       "include_zero": false,
       "paired_fragments": false,
       "scale": 1.0,

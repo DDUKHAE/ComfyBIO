@@ -17,6 +17,7 @@ PY=$WORK/comfy_venv/bin/python
 SPEC=results/paper_validation/stability/eval_spec.json
 submit() {  # submit <workflow> <out> [submit_prompt args]: one fresh server per run
   local wf=$1 out=$2; shift 2
+  rm -rf "$out" "$out.server.log" "$out.submit.log"  # several regenerated nodes refuse a non-empty output_dir
   start_comfy "$out" || { say "STOP: server start failed for $out"; return 1; }
   "$PY" results/paper_validation/submit_prompt.py --workflow "$wf" "$@" \
     --monitor-pid "$(pgrep -f "$WORK/ComfyUI/main.py" | head -1)" --save "$out/history.json" > "$out.submit.log" 2>&1

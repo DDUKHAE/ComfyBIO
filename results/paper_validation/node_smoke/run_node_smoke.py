@@ -18,6 +18,7 @@ Usage (repo root):
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import traceback
@@ -86,26 +87,29 @@ def main():
     args = ap.parse_args()
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
-    bams = [args.e1.resolve() / "STARAlignReads" / r / "Aligned.sortedByCoord.out.bam" for r in RUNS]
+    # regenerated STARAlignReads writes <run>/<run>.Aligned...; earlier runs wrote <run>/Aligned...
+    bams = [args.e1.resolve() / "STARAlignReads" / r / f"{r}.Aligned.sortedByCoord.out.bam" for r in RUNS]
+    bams = [b if b.exists() else b.with_name("Aligned.sortedByCoord.out.bam") for b in bams]
     bed = work / "genes.bed12"
     n_tx = gtf_to_bed12(args.gtf, bed)
     results = []
 
     for run, bam in zip(RUNS, bams):
         sorted_dir = work / "SamtoolsSort" / run
-        sorted_dir.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(sorted_dir, ignore_errors=True)  # the node refuses to overwrite an existing output
 
         def do_sort():
-            (out,) = SamtoolsSort().run(str(bam), str(sorted_dir), threads=2, sort_order="coordinate")
+            (out,) = SamtoolsSort().run(str(bam), str(sorted_dir), threads=2, sort_by="coordinate")
             n_in, n_out = count(bam), count(out)
             return {"sample": run, "output": out, "records_in": n_in, "records_out": n_out,
                     "header_SO": header_so(out), "pass": n_in == n_out and header_so(out) == "coordinate"}
         results.append(check("SamtoolsSort", do_sort))
 
         def do_markdup():
-            out_bam = work / "SamtoolsMarkdup" / f"{run}.markdup.bam"
-            out_bam.parent.mkdir(parents=True, exist_ok=True)
-            (out,) = SamtoolsMarkdup().run(str(bam), str(out_bam), threads=2)
+            out_dir = work / "SamtoolsMarkdup" / run
+            shutil.rmtree(out_dir, ignore_errors=True)
+            # prepare_mates: name sort + fixmate -m + coordinate sort first (STAR BAMs lack MC/ms tags)
+            (out,) = SamtoolsMarkdup().run(str(bam), str(out_dir), threads=2, prepare_mates=True)
             n_in, n_out, dup = count(bam), count(out), flag_count(out, 1024)
             return {"sample": run, "output": out, "records_in": n_in, "records_out": n_out,
                     "duplicates_flagged": dup, "pass": n_in == n_out and 0 < dup < n_out}
@@ -113,7 +117,7 @@ def main():
 
         def do_preseq():
             # STAR allows introns/mate gaps up to 1 Mb; nf-core/rnaseq uses the same -seg_len for preseq
-            (out,) = Preseq().run(str(bam), str(work / "Preseq" / run), paired_end=True, seg_len=100_000_000)
+            (out,) = Preseq().run(str(bam), str(work / "Preseq" / run), paired_end="paired", seg_len=100_000_000)
             lines = [line for line in Path(out).read_text().splitlines() if line.strip()]
             header_ok = lines[0].split()[:2] == ["TOTAL_READS", "EXPECTED_DISTINCT"]
             return {"sample": run, "output": out, "rows": len(lines) - 1, "header": lines[0],

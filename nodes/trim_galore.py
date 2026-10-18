@@ -1,186 +1,139 @@
-"""Trim Galore! quality and adapter trimming node.
-
-Supports single FASTQ file inputs as well as directory inputs (or comma-separated paths)
-to automatically discover and process multiple sample pairs/singles iteratively in a single node.
+"""Trim adapters and low-quality bases from single-end or paired-end FASTQ reads.
 
 Python packages: none
-External binaries: trim_galore, cutadapt, (optional: fastqc)
-Galaxy wrapper: galaxyproject/tools-iuc tools/trim_galore/trim_galore.xml
+External binary: trim-galore
 """
 
 import shlex
 import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 try:
-    from .common import run_per_sample
+    from .common import find_tool, record_command, run_per_sample, run_tool
+    from .fastp import _samples
 except ImportError:
-    from nodes.common import run_per_sample
-
-try:
-    from .common import discover_samples
-except Exception:
-    try:
-        from nodes.common import discover_samples
-    except Exception:
-        import re
-        def discover_samples(fwd_input: str, rev_input: str = ""):
-            p = Path(fwd_input).expanduser().resolve()
-            return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
-
-
-try:
-    from .common import find_tool, run_tool
-except ImportError:
-    from nodes.common import find_tool, run_tool
-
-
-def _file(value: str, label: str) -> Path:
-    path = Path(value).expanduser().resolve()
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} is not a file: {path}")
-    return path
-
-
-def _output_dir(node_name: str, custom_dir: str = "") -> Path:
-    if custom_dir and str(custom_dir).strip():
-        out = Path(custom_dir).expanduser().resolve()
-    else:
-        try:
-            folder_paths = __import__("folder_paths")
-            base = Path(folder_paths.get_output_directory())
-        except Exception:
-            base = Path.cwd() / "ComfyUI" / "output"
-        out = base / node_name
-    return out
-
-
-def _run(argv: list[str], cwd: Path) -> None:
-    try:
-        run_tool(argv, cwd=str(cwd), check=True)
-    except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"Trim Galore! exited with code {e.returncode}: {shlex.join(argv)}") from e
+    from nodes.common import find_tool, record_command, run_per_sample, run_tool
+    from nodes.fastp import _samples
 
 
 class TrimGalore:
     OUTPUT_NODE = True
-    OUPUT_NODE = True
-    CATEGORY = "ComfyBIO/Preprocessing"
+    CATEGORY = "ComfyBIO/Read Preprocessing"
     FUNCTION = "run"
     RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("trimmed_reads_fwd", "trimmed_reads_rev", "trimming_report")
+    RETURN_NAMES = ("read1", "read2", "report")
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
-            "required": {
-                "reads_fwd": ("STRING", {"default": ""}),
-            },
+            "required": {"reads_fwd": ("STRING", {"default": ""})},
             "optional": {
+                "output_dir": ("STRING", {"default": ""}),
                 "reads_rev": ("STRING", {"default": ""}),
-                "quality": ("INT", {"default": 20, "min": 0, "max": 50}),
+                "quality": ("INT", {"default": 20, "min": 0, "max": 93}),
+                "length": ("INT", {"default": 20, "min": 0, "max": 1000000}),
                 "adapter": ("STRING", {"default": ""}),
                 "adapter2": ("STRING", {"default": ""}),
-                "stringency": ("INT", {"default": 1, "min": 1, "max": 15}),
-                "min_length": ("INT", {"default": 20, "min": 0, "max": 1000}),
-                "cores": ("INT", {"default": 2, "min": 1, "max": 128}),
+                "stringency": ("INT", {"default": 1, "min": 1, "max": 1000000}),
+                "error_rate": ("FLOAT", {"default": 0.1, "min": 0.0, "max": 1.0}),
+                "rrbs": ("BOOLEAN", {"default": False}),
+                "rrbs_library": (["unspecified", "directional", "non_directional"], {"default": "unspecified"}),
+                "threads": ("INT", {"default": 1, "min": 1, "max": 256}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
             },
         }
 
-    def run(
-        self,
-        reads_fwd: str,
-        output_dir: str = "",
-        reads_rev: str = "",
-        quality: int = 20,
-        adapter: str = "",
-        adapter2: str = "",
-        stringency: int = 1,
-        min_length: int = 20,
-        cores: int = 2,
-        max_parallel: int = 1,
-        extra_command: str = "",
-    ):
-        samples = discover_samples(reads_fwd, reads_rev)
-
+    def run(self, reads_fwd, output_dir="", reads_rev="", quality=20, length=20,
+            adapter="", adapter2="", stringency=1, error_rate=0.1, rrbs=False,
+            rrbs_library="unspecified", threads=1, extra_command="", max_parallel=1):
+        try:
+            samples = _samples(reads_fwd, reads_rev)
+        except ValueError as error:
+            raise ValueError(str(error).replace("read1:", "reads_fwd:").replace("read2:", "reads_rev:")) from error
         executable = find_tool("trim_galore")
-        if not executable:
-            raise RuntimeError(
-                "Trim Galore! executable not found on PATH; install bioconda package trim-galore"
-            )
-
-        base_out = _output_dir("TrimGalore", output_dir)
-        base_out.mkdir(parents=True, exist_ok=True)
-
-        is_single = len(samples) == 1 and Path(reads_fwd.strip()).is_file()
+        if executable is None:
+            raise RuntimeError("Trim Galore! executable not found; install bioconda package trim-galore")
+        extra = shlex.split(extra_command)
+        flags = {token.split("=", 1)[0] for token in extra}
+        reserved = {"--output_dir", "--basename", "--paired", "--no_report_file", "--output-format",
+                    "--hardtrim5", "--hardtrim3", "--clock", "--implicon", "--demux", "--passthrough",
+                    "--help", "--version"}
+        for token in extra:
+            if token.split("=", 1)[0] in reserved or (
+                    token.startswith("-") and not token.startswith("--") and len(token) > 1
+                    and token[1] in "ohV"):
+                raise ValueError(f"extra_command: {token!r} changes managed paths, output layout, or bypasses trimming; use reads_fwd/reads_rev/output_dir")
+        rrbs = rrbs or "--rrbs" in flags
+        if rrbs and rrbs_library not in ("directional", "non_directional"):
+            raise ValueError("rrbs_library: choose directional or non_directional from the library preparation protocol when --rrbs is enabled")
+        if "--non_directional" in flags and (not rrbs or rrbs_library != "non_directional"):
+            raise ValueError("rrbs_library: --non_directional requires rrbs=True and rrbs_library=non_directional")
+        if adapter2 and any(rev is None for _, _, rev in samples):
+            raise ValueError(f"reads_rev: {reads_rev!r}: adapter2 requires a mate for every sample")
+        if "--nextseq" in flags and quality != 20:
+            raise ValueError("quality: leave at default when using --nextseq, which supplies its own quality cutoff")
+        if output_dir:
+            out = Path(output_dir).expanduser().resolve()
+        else:
+            try:
+                import folder_paths
+            except ImportError:
+                out = Path("output/TrimGalore").resolve()
+            else:
+                out = Path(folder_paths.get_output_directory()).resolve() / "TrimGalore"
+        out.mkdir(parents=True, exist_ok=True)
 
         def one(sample):
-            sample_id, fwd_path, rev_path = sample
-            sample_out = base_out if is_single else (base_out / sample_id)
-            sample_out.mkdir(parents=True, exist_ok=True)
+            sid, fwd, rev = sample
+            work = out / sid
+            work.mkdir(parents=True, exist_ok=True)
+            argv = [executable, "--cores", str(threads), "--stringency", str(stringency),
+                    "--error_rate", str(error_rate), "--basename", sid, "--output_dir", str(work)]
+            if "--nextseq" not in flags:
+                argv += ["--quality", str(quality)]
+            # Omission preserves the tool's conditional default (18 with --small_rna).
+            if length != 20 or "--small_rna" not in flags:
+                argv += ["--length", str(length)]
+            for flag, value in (("--adapter", adapter), ("--adapter2", adapter2)):
+                if value:
+                    argv += [flag, value]
+            if rev:
+                argv.append("--paired")
+            if rrbs and "--rrbs" not in flags:
+                argv.append("--rrbs")
+            if rrbs and rrbs_library == "non_directional" and "--non_directional" not in flags:
+                argv.append("--non_directional")
+            argv += extra + [str(fwd)] + ([str(rev)] if rev else [])
+            record_command(out, argv)
+            # Remove only the expected native outputs so old files cannot mask a failed run.
+            compressed = fwd.name.endswith(".gz") and "--dont_gzip" not in flags
+            suffix = ".fq.gz" if compressed else ".fq"
+            native = [work / (sid + ("_val_1" if rev else "_trimmed") + suffix)]
+            if rev:
+                native.append(work / (sid + "_val_2" + suffix))
+            reports = [work / (p.name + "_trimming_report.txt") for p in (fwd, rev) if p]
+            for path in native + reports:
+                path.unlink(missing_ok=True)
+            proc = run_tool(argv, cwd=str(work), capture_output=True, text=True)
+            if proc.returncode != 0:
+                raise RuntimeError(f"trim_galore failed (exit {proc.returncode}) for {sid}: {proc.stderr}; check extra_command and library settings")
+            for path in native + reports:
+                if not path.is_file():
+                    raise RuntimeError(f"trim_galore: expected output missing for {sid}: {path}; check extra_command")
+            outputs = [work / f"{sid}.trimmed.R{i+1}{suffix}" for i in range(len(native))]
+            for source, target in zip(native, outputs):
+                source.replace(target)
+            report = work / f"{sid}.trimgalore.txt"
+            with report.open("wb") as stream:
+                for path in reports:
+                    with path.open("rb") as source:
+                        shutil.copyfileobj(source, stream)
+            return str(outputs[0]), str(outputs[1]) if rev else "", str(report)
 
-            argv = [
-                executable,
-                "--output_dir", str(sample_out),
-                "--quality", str(quality),
-                "--stringency", str(stringency),
-                "--length", str(min_length),
-                "--cores", str(cores),
-            ]
-            if adapter.strip():
-                argv.extend(["--adapter", adapter.strip()])
-            if adapter2.strip():
-                argv.extend(["--adapter2", adapter2.strip()])
-
-            if rev_path:
-                argv.extend(["--paired", str(fwd_path), str(rev_path)])
-            else:
-                argv.append(str(fwd_path))
-
-            if extra_command.strip():
-                argv.extend(shlex.split(extra_command))
-            _run(argv, sample_out)
-
-            report = next(sample_out.glob("*trimming_report.txt"), None)
-            report_file = str(report) if report else ""
-
-            def _get_output(*patterns: str, err_msg: str) -> str:
-                matched = [p for pat in patterns for p in sample_out.glob(pat)]
-                if not matched:
-                    raise RuntimeError(err_msg)
-                if matched[0].stat().st_size == 0:
-                    raise RuntimeError("Trim Galore! produced empty trimmed fastq output")
-                return str(matched[0])
-
-            if rev_path:
-                err = f"Trim Galore! did not generate paired output fastq files for {sample_id}"
-                fwd = _get_output("*_val_1.fq*", "*_val_1.fastq*", err_msg=err)
-                rev = _get_output("*_val_2.fq*", "*_val_2.fastq*", err_msg=err)
-            else:
-                err = f"Trim Galore! did not generate trimmed fastq output for {sample_id}"
-                fwd = _get_output("*_trimmed.fq*", "*_trimmed.fastq*", "*_val_1.fq*", err_msg=err)
-                rev = ""
-            return fwd, rev, report_file
-
-        fwd_results, rev_results, report_results = zip(*run_per_sample(one, samples, max_parallel))
-        rev_results = [p for p in rev_results if p]
-        report_results = [p for p in report_results if p]
-
-        if is_single:
-            return fwd_results[0], (rev_results[0] if rev_results else ""), (report_results[0] if report_results else "")
-        return ",".join(fwd_results), ",".join(rev_results), ",".join(report_results)
+        results = run_per_sample(one, samples, max_parallel)
+        return tuple(",".join(row[i] for row in results) for i in range(3))
 
 
 NODE_CLASS_MAPPINGS = {"TrimGalore": TrimGalore}
-NODE_DISPLAY_NAME_MAPPINGS = {"TrimGalore": "Trim Galore!: Quality & Adapter Trimming"}
-
-
-# Backward compatibility aliases
-TrimGaloreNode = TrimGalore
-
-__all__ = ["TrimGalore",
-    "TrimGaloreNode", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
+NODE_DISPLAY_NAME_MAPPINGS = {"TrimGalore": "Trim Galore: Trim Adapters and Quality"}

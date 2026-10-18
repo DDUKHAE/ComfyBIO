@@ -1,159 +1,233 @@
-"""Bowtie2 (Fast and sensitive read alignment) node.
-
-Supports single FASTQ file inputs as well as directory inputs (or comma-separated paths)
-to automatically discover and process multiple sample pairs/singles iteratively in a single node.
+"""Build Bowtie2 indexes and align single-end or paired-end FASTQ reads.
 
 Python packages: none
-External binaries: bowtie2, bowtie2-build
-Galaxy wrapper: galaxyproject/tools-iuc tools/bowtie2/bowtie2.xml
+External binary: bowtie2
 """
 
 import shlex
-import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 try:
-    from .common import run_per_sample
+    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import run_per_sample
-
-try:
-    from .common import discover_samples
-except Exception:
-    try:
-        from nodes.common import discover_samples
-    except Exception:
-        def discover_samples(fwd_input: str, rev_input: str = ""):
-            p = Path(fwd_input).expanduser().resolve()
-            return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
+    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
-try:
-    from .common import find_tool, run_tool
-except ImportError:
-    from nodes.common import find_tool, run_tool
+_FASTQ = ('.fq', '.fastq', '.fq.gz', '.fastq.gz')
 
 
-def _file(value: str, label: str) -> Path:
-    path = Path(value).expanduser().resolve()
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} is not a file: {path}")
-    return path
+def _files(value, port, extensions):
+    paths = []
+    for raw in value.split(','):
+        p = Path(raw.strip()).expanduser().resolve()
+        if not raw.strip() or not p.exists():
+            raise ValueError(f'{port}: file or directory not found: {raw!r}')
+        found = sorted(x for x in p.rglob('*') if x.is_file() and x.name.lower().endswith(extensions)) if p.is_dir() else [p]
+        if not found or any(not x.name.lower().endswith(extensions) for x in found):
+            raise ValueError(f'{port}: no supported {extensions} files: {p}')
+        paths.extend(found)
+    return paths
 
 
-def _output_dir(node_name: str, custom_dir: str = "") -> Path:
-    if custom_dir and str(custom_dir).strip():
-        out = Path(custom_dir).expanduser().resolve()
+def _samples(fwd, rev):
+    fwds = _files(fwd, 'reads_fwd', _FASTQ)
+    if rev.strip(' ,'):
+        revs = []
+        for raw in rev.split(','):
+            revs.extend(_files(raw, 'reads_rev', _FASTQ) if raw.strip() else [None])
+        if len(fwds) != len(revs):
+            raise ValueError(f'reads_rev: {rev!r}: expected {len(fwds)} mate paths')
+        samples = [discover_samples(str(f), str(r) if r else '')[0] for f, r in zip(fwds, revs)]
+    else:
+        samples = []
+        for raw in fwd.split(','):
+            samples.extend(s for s in discover_samples(raw) if s[1].name.lower().endswith(_FASTQ))
+        if {p for _, f, r in samples for p in (f, r) if p} != set(fwds):
+            raise ValueError(f'reads_fwd: ambiguous sample names: {fwd!r}')
+    samples = [(sid.split('.')[0], f, r) for sid, f, r in samples]
+    if len({s[0] for s in samples}) != len(samples):
+        raise ValueError(f'reads_fwd: duplicate sample ids: {fwd!r}')
+    return samples
+
+
+def _out(value, name):
+    if value:
+        out = Path(value).expanduser().resolve()
     else:
         try:
-            folder_paths = __import__("folder_paths")
-            base = Path(folder_paths.get_output_directory())
-        except Exception:
-            base = Path.cwd() / "ComfyUI" / "output"
-        out = base / node_name
+            import folder_paths
+        except ImportError:
+            out = Path('output').resolve() / name
+        else:
+            out = Path(folder_paths.get_output_directory()).resolve() / name
+    out.mkdir(parents=True, exist_ok=True)
     return out
 
 
-def _run(argv: list[str], cwd: Path) -> None:
-    try:
-        run_tool(argv, cwd=str(cwd), check=True)
-    except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"Bowtie2 exited with code {e.returncode}: {shlex.join(argv)}") from e
+def _executable(name):
+    exe = find_tool(name)
+    if exe is None:
+        raise RuntimeError(f'{name} executable not found; install bioconda package bowtie2')
+    return exe
+
+
+_PARTS = ('1', '2', '3', '4', 'rev.1', 'rev.2')
+
+
+def _index(raw):
+    p = Path(raw.strip()).expanduser().resolve()
+    candidates = []
+    if raw.strip():
+        if p.is_dir():
+            candidates = sorted({Path(str(x)[:-len('.1' + ext)])
+                                 for ext in ('.bt2', '.bt2l') for x in p.rglob('*' + '.1' + ext)
+                                 if not x.name.endswith('.rev.1' + ext)})
+        else:
+            candidate = str(p)
+            for ext in ('.bt2', '.bt2l'):
+                for part in sorted(_PARTS, key=len, reverse=True):
+                    suffix = f'.{part}{ext}'
+                    if candidate.endswith(suffix):
+                        candidate = candidate[:-len(suffix)]
+                        break
+            candidates = [Path(candidate)]
+    candidates = [c for c in candidates if any(all(Path(f'{c}.{i}{ext}').is_file() for i in _PARTS)
+                                             for ext in ('.bt2', '.bt2l'))]
+    if len(candidates) != 1:
+        raise ValueError(f'bowtie2_index: expected one complete six-file index: {raw!r}')
+    return candidates[0]
+
+
+def _extra(value, build=False):
+    tokens = shlex.split(value)
+    reserved = {'--help', '--h', '--version', '--threads'}
+    if build:
+        reserved |= {'--noref', '--justref'}
+        shorts = 'cr3h'
+    else:
+        reserved |= {'--no-head', '--no-sq', '--interleaved', '--tab5', '--tab6', '--qseq',
+                     '--local', '--end-to-end', '--fr', '--rf', '--ff', '--minins', '--maxins'}
+        shorts = 'x12USpbqfrFchIX'
+    for token in tokens:
+        flag = token.split('=', 1)[0]
+        if flag in reserved or (not build and flag in {base + suffix for base in ('--un', '--al', '--un-conc', '--al-conc') for suffix in ('', '-gz', '-bz2', '-lz4')}) or (
+                token.startswith('-') and not token.startswith('--') and len(token) > 1 and token[1] in shorts):
+            raise ValueError(f'extra_command: {token!r} conflicts with managed paths, widgets or file output')
+    return tokens
+
+
+def _run(argv, out, label, summary=None):
+    record_command(out, argv)
+    if summary:
+        with summary.open('w') as stream:
+            proc = run_tool(argv, cwd=str(out), stdout=stream, stderr=stream, text=True)
+        error = summary.read_text() if proc.returncode else ''
+    else:
+        proc = run_tool(argv, cwd=str(out), capture_output=True, text=True)
+        error = proc.stderr
+    if proc.returncode:
+        raise RuntimeError(f'Bowtie2 failed (exit {proc.returncode}) for {label}: {error}; check the reported option and extra_command')
+
+
+def _check(paths):
+    for p in paths:
+        if p is not None and not p.is_file():
+            raise RuntimeError(f'Bowtie2: expected output missing: {p}; check extra_command output options')
+
+
+class Bowtie2Build:
+    OUTPUT_NODE = True
+    CATEGORY = 'ComfyBIO/DNA Alignment'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING',)
+    RETURN_NAMES = ('bowtie2_index',)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {'required': {'genome_fasta': ('STRING', {'default': ''})}, 'optional': {
+            'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True}),
+            'output_dir': ('STRING', {'default': ''})}}
+
+    def run(self, genome_fasta, output_dir='', threads=1, extra_command=''):
+        fasta = _files(genome_fasta, 'genome_fasta', ('.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz', '.fna.gz'))
+        extra = _extra(extra_command, build=True)
+        exe = _executable('bowtie2-build')
+        out = _out(output_dir, 'Bowtie2Build')
+        index = out / 'bowtie2_index'
+        index.mkdir(exist_ok=True)
+        if any(index.iterdir()):
+            raise ValueError(f'output_dir: index already exists: {index}; choose an empty output_dir')
+        prefix = index / 'genome'
+        _run([exe, '--threads', str(threads), *extra, ','.join(map(str, fasta)), str(prefix)], out, 'genome_fasta')
+        ext = '.bt2l' if Path(f'{prefix}.1.bt2l').is_file() else '.bt2'
+        _check([Path(f'{prefix}.{i}{ext}') for i in _PARTS])
+        return (str(index),)
 
 
 class Bowtie2Align:
     OUTPUT_NODE = True
-    OUPUT_NODE = True
-    CATEGORY = "ComfyBIO/Alignment"
-    FUNCTION = "run"
-    RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("aligned_sam",)
+    CATEGORY = 'ComfyBIO/DNA Alignment'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING',) * 4
+    RETURN_NAMES = ('sam', 'summary', 'unmapped_reads_fwd', 'unmapped_reads_rev')
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "bowtie2_index_prefix": ("STRING", {"default": ""}),
-                "reads_fwd": ("STRING", {"default": ""}),
-            },
-            "optional": {
-                "reads_rev": ("STRING", {"default": ""}),
-                "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
-                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
-            },
-        }
+        return {'required': {'bowtie2_index': ('STRING', {'default': ''}),
+                             'reads_fwd': ('STRING', {'default': ''})}, 'optional': {
+            'reads_rev': ('STRING', {'default': ''}),
+            'mode': (['end-to-end', 'local'],),
+            'preset': (['sensitive', 'very-sensitive', 'fast', 'very-fast'],),
+            'pair_orientation': (['select', 'fr', 'rf', 'ff'],),
+            'minins': ('INT', {'default': 0, 'min': 0, 'max': 10000000}),
+            'maxins': ('INT', {'default': 500, 'min': 0, 'max': 10000000}),
+            'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
+            'out_unmapped_fastq': ('BOOLEAN', {'default': False}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True}),
+            'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
+            'output_dir': ('STRING', {'default': ''})}}
 
-    def run(
-        self,
-        bowtie2_index_prefix: str,
-        reads_fwd: str,
-        output_dir: str = "",
-        reads_rev: str = "",
-        threads: int = 4,
-        max_parallel: int = 1,
-        extra_command: str = "",
-    ):
-        samples = discover_samples(reads_fwd, reads_rev)
+    def run(self, bowtie2_index, reads_fwd, output_dir='', reads_rev='', mode='end-to-end',
+            preset='sensitive', pair_orientation='select', minins=0, maxins=500, threads=1,
+            out_unmapped_fastq=False, extra_command='', max_parallel=1):
+        samples = _samples(reads_fwd, reads_rev)
+        if any(r for _, _, r in samples) and pair_orientation not in ('fr', 'rf', 'ff'):
+            raise ValueError('pair_orientation: choose fr, rf or ff according to the paired-end library protocol')
+        if mode not in ('end-to-end', 'local') or preset not in ('sensitive', 'very-sensitive', 'fast', 'very-fast'):
+            raise ValueError('mode/preset: choose a supported Bowtie2 alignment mode and preset')
+        if minins > maxins:
+            raise ValueError('minins must not exceed maxins')
+        indexes = [_index(raw) for raw in bowtie2_index.split(',')]
+        if len(indexes) not in (1, len(samples)):
+            raise ValueError(f'bowtie2_index: {bowtie2_index!r}: expected one index or {len(samples)} indexes')
+        extra = _extra(extra_command)
+        exe = _executable('bowtie2')
+        out = _out(output_dir, 'Bowtie2Align')
 
-        executable = find_tool("bowtie2")
-        if not executable:
-            raise RuntimeError("bowtie2 executable not found on PATH; install bioconda package bowtie2")
+        def one(item):
+            i, (sid, fwd, rev) = item
+            paths = [out / f'{sid}.aligned.sam', out / f'{sid}.bowtie2.summary.txt',
+                     out / f'{sid}.unmapped.R1.fastq' if out_unmapped_fastq else None,
+                     out / f'{sid}.unmapped.R2.fastq' if out_unmapped_fastq and rev else None]
+            if any(p.exists() for p in paths if p is not None):
+                raise ValueError(f'output_dir: sample output already exists for {sid}: {out}; choose an empty output_dir')
+            argv = [exe, '-x', str(indexes[0 if len(indexes) == 1 else i])]
+            argv += ['-1', str(fwd), '-2', str(rev)] if rev else ['-U', str(fwd)]
+            argv += ['-S', str(paths[0]), '-p', str(threads), '--' + mode,
+                     '--' + preset + ('-local' if mode == 'local' else '')]
+            if rev:
+                argv += ['--' + pair_orientation, '-I', str(minins), '-X', str(maxins)]
+            if out_unmapped_fastq:
+                argv += ['--un-conc', str(out / f'{sid}.unmapped.R%.fastq')] if rev else ['--un', str(paths[2])]
+            _run(argv + extra, out, sid, paths[1])
+            _check(paths)
+            return tuple(str(p) if p is not None else '' for p in paths)
 
-        base_out = _output_dir("Bowtie2Align", output_dir)
-        base_out.mkdir(parents=True, exist_ok=True)
-
-        is_single = len(samples) == 1 and Path(str(reads_fwd).strip()).is_file()
-
-        def one(sample):
-            sample_id, fwd_path, rev_path = sample
-            sample_out = base_out if is_single else (base_out / sample_id)
-            sample_out.mkdir(parents=True, exist_ok=True)
-            out_sam = sample_out / f"{sample_id}.bowtie2.sam"
-
-            argv = [
-                executable,
-                "-x", bowtie2_index_prefix,
-                "-p", str(threads),
-                "-S", str(out_sam),
-            ]
-            if rev_path:
-                argv += ["-1", str(fwd_path), "-2", str(rev_path)]
-            else:
-                argv += ["-U", str(fwd_path)]
-
-            if extra_command.strip():
-                argv.extend(shlex.split(extra_command))
-            _run(argv, sample_out)
-
-            if not out_sam.is_file() or out_sam.stat().st_size == 0:
-                raise RuntimeError(f"Bowtie2 failed to generate SAM output for {sample_id} at {out_sam}")
-
-            return str(out_sam)
-
-        sams = run_per_sample(one, samples, max_parallel)
-
-        if is_single:
-            return (sams[0],)
-        return (",".join(sams),)
+        results = run_per_sample(one, enumerate(samples), max_parallel)
+        return tuple(','.join(row[i] for row in results) for i in range(4))
 
 
-NODE_CLASS_MAPPINGS = {
-    "Bowtie2Align": Bowtie2Align,
-}
-NODE_DISPLAY_NAME_MAPPINGS = {
-    "Bowtie2Align": "Bowtie2: Read Alignment",
-}
-
-
-# Backward compatibility aliases
-Bowtie2AlignNode = Bowtie2Align
-
-__all__ = [
-    "Bowtie2Align",
-    "Bowtie2AlignNode",
-    "NODE_CLASS_MAPPINGS",
-    "NODE_DISPLAY_NAME_MAPPINGS",
-]
+NODE_CLASS_MAPPINGS = {'Bowtie2Build': Bowtie2Build, 'Bowtie2Align': Bowtie2Align}
+NODE_DISPLAY_NAME_MAPPINGS = {'Bowtie2Build': 'Bowtie2: Build Reference Index',
+                              'Bowtie2Align': 'Bowtie2: Align Reads'}

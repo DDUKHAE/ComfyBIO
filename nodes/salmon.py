@@ -1,363 +1,218 @@
-"""Salmon (Accurate, fast, and bias-aware transcript expression quantification) node.
-
-Supports single FASTQ/BAM inputs as well as directory inputs (or comma-separated paths)
-to automatically discover and process multiple sample pairs/singles iteratively in a single node.
+"""Build Salmon transcriptome indexes and quantify FASTQ reads.
 
 Python packages: none
-External binaries: salmon
-Galaxy wrapper: galaxyproject/tools-iuc tools/salmon/salmon.xml
+External binary: salmon
 """
 
 import shlex
-import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 try:
-    from .common import discover_samples
-except Exception:
-    try:
-        from nodes.common import discover_samples
-    except Exception:
-        import re
-        def discover_samples(fwd_input: str, rev_input: str = ""):
-            p = Path(fwd_input).expanduser().resolve()
-            return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
-
-
-try:
-    from .common import run_per_sample
+    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import run_per_sample
-
-try:
-    from bioflow.runtime.command_runner import BioCommandRunner, resolve_tool_environment, validate_extra_command_conflicts
-    from bioflow.runtime.artifacts import compute_input_fingerprint, get_run_output_dir
-except Exception:
-    try:
-        import sys
-        sys.path.append(str(Path(__file__).resolve().parents[2] / "engine" / "src"))
-        from bioflow.runtime.command_runner import BioCommandRunner, resolve_tool_environment, validate_extra_command_conflicts
-        from bioflow.runtime.artifacts import compute_input_fingerprint, get_run_output_dir
-    except Exception:
-        BioCommandRunner = None
-        resolve_tool_environment = None
-        compute_input_fingerprint = None
+    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
-try:
-    from .common import find_tool, run_tool
-except ImportError:
-    from nodes.common import find_tool, run_tool
+_FASTA = ('.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz', '.fna.gz')
+_FASTQ = ('.fq', '.fastq', '.fq.gz', '.fastq.gz')
+_INDEX_FILES = ('info.json', 'index.ssi', 'index.ctab', 'index.refinfo',
+                'index.ssi.mphf', 'index.ectab', 'index.tct', 'index.tdct',
+                'refseq.bin', 'refseq_offsets.json')
 
 
-def _file(value: str, label: str) -> Path:
-    path = Path(value).expanduser().resolve()
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} is not a file: {path}")
-    return path
+def _files(value, port, extensions):
+    result = []
+    for raw in value.split(','):
+        path = Path(raw.strip()).expanduser().resolve()
+        if not raw.strip() or not path.exists():
+            raise ValueError(f'{port}: empty or missing path {raw!r}')
+        found = sorted(p for p in path.rglob('*') if p.is_file() and p.name.lower().endswith(extensions)) if path.is_dir() else [path]
+        if not found or any(not p.is_file() or not p.name.lower().endswith(extensions) for p in found):
+            raise ValueError(f'{port}: no supported {extensions} files at {path}')
+        result.extend(found)
+    return result
 
 
-def _output_dir(node_name: str, custom_dir: str = "") -> Path:
-    if custom_dir and str(custom_dir).strip():
-        out = Path(custom_dir).expanduser().resolve()
+def _unique(samples, port):
+    ids = [s[0] for s in samples]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f'{port}: duplicate sample ids in paths: {ids}; use distinct names before the first dot')
+    return samples
+
+
+def _reads(reads_fwd, reads_rev):
+    fwds = _files(reads_fwd, 'reads_fwd', _FASTQ)
+    if reads_rev.strip(' ,'):
+        revs = []
+        for raw in reads_rev.split(','):
+            revs.extend(_files(raw, 'reads_rev', _FASTQ) if raw.strip() else [None])
+        if len(fwds) != len(revs):
+            raise ValueError(f'reads_rev: {reads_rev!r}: expected {len(fwds)} mate paths, got {len(revs)}')
+        samples = [discover_samples(str(f), str(r) if r else '')[0] for f, r in zip(fwds, revs)]
+    else:
+        samples = []
+        for raw in reads_fwd.split(','):
+            samples.extend(s for s in discover_samples(raw) if s[1].name.lower().endswith(_FASTQ))
+        if {p for _, f, r in samples for p in (f, r) if p} != set(fwds):
+            raise ValueError(f'reads_fwd: ambiguous sample names at {reads_fwd!r}')
+    return _unique([(sid.split('.', 1)[0], f, r) for sid, f, r in samples], 'reads_fwd')
+
+
+def _indexes(value):
+    result = []
+    for raw in value.split(','):
+        path = Path(raw.strip()).expanduser().resolve()
+        if not raw.strip() or not path.is_dir():
+            raise ValueError(f'salmon_index_dir: empty or missing directory {raw!r}')
+        candidates = [path] if (path / 'info.json').is_file() else sorted(p.parent for p in path.rglob('info.json'))
+        if not candidates or any(not all((p / name).is_file() for name in _INDEX_FILES) for p in candidates):
+            raise ValueError(f'salmon_index_dir: incomplete Salmon 2 index at {path}; rebuild with SalmonIndex')
+        result.extend(candidates)
+    return result
+
+
+def _extra(value, quant=False):
+    args = shlex.split(value)
+    reserved = {'--index', '--transcripts', '--decoys', '--output', '--mates1', '--mates2',
+                '--unmatedReads', '--alignments', '--targets', '--rad', '--eqclasses',
+                '--help', '--version', '--skipQuant', '--libType'}
+    short = 'itdo12ratlhV' if quant else 'itdhV'
+    for token in args:
+        if token.split('=', 1)[0] in reserved or (token.startswith('-') and not token.startswith('--') and len(token) > 1 and token[1] in short):
+            raise ValueError(f'extra_command: {token!r} replaces managed paths, library type or required output; use the input widgets')
+    return args
+
+
+def _out(value, name):
+    if value:
+        out = Path(value).expanduser().resolve()
     else:
         try:
-            folder_paths = __import__("folder_paths")
-            base = Path(folder_paths.get_output_directory())
-        except Exception:
-            base = Path.cwd() / "ComfyUI" / "output"
-        out = base / node_name
+            import folder_paths
+        except ImportError:
+            out = Path('output').resolve() / name
+        else:
+            out = Path(folder_paths.get_output_directory()).resolve() / name
+    out.mkdir(parents=True, exist_ok=True)
     return out
 
 
-def _dir(value: str, label: str) -> Path:
-    path = Path(value).expanduser().resolve()
-    if not path.is_dir():
-        raise FileNotFoundError(f"{label} is not a directory: {path}")
-    return path
+def _executable():
+    executable = find_tool('salmon')
+    if executable is None:
+        raise RuntimeError('Salmon executable not found; install bioconda package salmon')
+    return executable
 
 
-def _run(argv: list[str], cwd: Path, inputs=None, outputs=None, extra_command="", managed_flags=None) -> None:
-    if BioCommandRunner is not None:
-        BioCommandRunner.run(
-            argv=argv,
-            cwd=cwd,
-            node_type="Salmon",
-            inputs=inputs,
-            outputs=outputs,
-            extra_command=extra_command,
-            managed_flags=managed_flags,
-        )
-    else:
-        try:
-            run_tool(argv, cwd=str(cwd), check=True)
-        except subprocess.CalledProcessError as e:
-            raise RuntimeError(f"Salmon exited with code {e.returncode}: {shlex.join(argv)}") from e
-
-
-
-def _map_strandedness_to_salmon(strandedness: str, paired: bool) -> str:
-    s = strandedness.strip().lower()
-    if s in ("a", "auto", "automatic"):
-        return "A"
-    if paired:
-        if s in ("reverse", "stranded_reverse", "rf", "isr"):
-            return "ISR"
-        if s in ("forward", "stranded_forward", "fr", "isf"):
-            return "ISF"
-        return "IU"
-    else:
-        if s in ("reverse", "stranded_reverse", "sr"):
-            return "SR"
-        if s in ("forward", "stranded_forward", "sf"):
-            return "SF"
-        return "U"
+def _run(argv, out, sid, expected):
+    record_command(out, argv)
+    proc = run_tool(argv, cwd=str(out), capture_output=True, text=True)
+    if proc.returncode:
+        raise RuntimeError(f'Salmon failed (exit {proc.returncode}) for {sid}: {proc.stderr}')
+    for path in expected:
+        if not path.is_file():
+            raise RuntimeError(f'Salmon: expected output missing for {sid}: {path}')
 
 
 class SalmonIndex:
     OUTPUT_NODE = True
-    OUPUT_NODE = True
-    CATEGORY = "ComfyBIO/Quantification"
-    FUNCTION = "run"
-    RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("salmon_index_dir",)
-
-    @classmethod
-    def IS_CHANGED(cls, **kwargs):
-        if compute_input_fingerprint is not None:
-            return compute_input_fingerprint(**kwargs)
-        return float("NaN")
+    CATEGORY = 'ComfyBIO/RNA-seq'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING',)
+    RETURN_NAMES = ('salmon_index_dir',)
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "transcripts_fasta": ("STRING", {"default": ""}),
-            },
-            "optional": {
-                "decoys_file": ("STRING", {"default": ""}),
-                "kmer_len": ("INT", {"default": 31, "min": 11, "max": 31}),
-                "threads": ("INT", {"default": 4, "min": 1, "max": 256}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
-            },
-        }
+        return {'required': {'transcripts_fasta': ('STRING', {'default': ''})},
+                'optional': {
+                    'output_dir': ('STRING', {'default': ''}),
+                    'decoys_file': ('STRING', {'default': ''}),
+                    'kmer_len': ('INT', {'default': 31, 'min': 1, 'max': 31}),
+                    'threads': ('INT', {'default': 0, 'min': 0, 'max': 256}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
 
-    def run(
-        self,
-        transcripts_fasta: str,
-        index_dir: str = "",
-        decoys_file: str = "",
-        kmer_len: int = 31,
-        threads: int = 4,
-        extra_command: str = "",
-    ):
-        tx_path = _file(transcripts_fasta, "Transcripts FASTA")
-        decoy_path = _file(decoys_file, "Decoy File") if decoys_file.strip() else None
+    def run(self, transcripts_fasta, output_dir='', decoys_file='', kmer_len=31,
+            threads=0, extra_command='', max_parallel=1):
+        refs = _files(transcripts_fasta, 'transcripts_fasta', _FASTA)
+        samples = _unique([(discover_samples(str(p))[0][0].split('.', 1)[0], p) for p in refs], 'transcripts_fasta')
+        decoys = _files(decoys_file, 'decoys_file', ('.txt', '.tsv', '.list')) if decoys_file else []
+        if decoys and len(decoys) not in (1, len(samples)):
+            raise ValueError(f'decoys_file: {decoys_file!r}: provide one file or one per reference')
+        extra = _extra(extra_command)
+        executable = _executable()
+        out = _out(output_dir, 'SalmonIndex')
 
-        executable = None
-        if resolve_tool_environment is not None:
-            try:
-                _, executable = resolve_tool_environment("salmon")
-            except Exception:
-                executable = find_tool("salmon")
-        else:
-            executable = find_tool("salmon")
+        def one(item):
+            i, (sid, fasta) = item
+            target = out / sid
+            argv = [executable, 'index', '-t', str(fasta), '-i', str(target), '-k', str(kmer_len), '-p', str(threads)]
+            if decoys:
+                argv += ['-d', str(decoys[0] if len(decoys) == 1 else decoys[i])]
+            _run(argv + extra, out, sid, [target / name for name in _INDEX_FILES])
+            return str(target)
 
-        if not executable:
-            raise RuntimeError("Salmon executable not found in any conda environment or PATH; install bioconda package salmon")
-
-        out = _output_dir("SalmonIndex", index_dir)
-        out.mkdir(parents=True, exist_ok=True)
-
-        managed_flags = {"-t", "-i", "-k", "-p", "-d"}
-
-        argv = [
-            executable,
-            "index",
-            "-t", str(tx_path),
-            "-i", str(out),
-            "-k", str(kmer_len),
-            "-p", str(threads),
-        ]
-        if decoy_path:
-            argv += ["-d", str(decoy_path)]
-
-        inputs = [tx_path]
-        if decoy_path:
-            inputs.append(decoy_path)
-
-        try:
-            _run(
-                argv=argv,
-                cwd=out,
-                inputs=inputs,
-                outputs=[out / "info.json"],
-                extra_command=extra_command,
-                managed_flags=managed_flags,
-            )
-        except TypeError:
-            if extra_command.strip():
-                argv.extend(shlex.split(extra_command))
-            _run(argv, out)
-
-        info_file = out / "info.json"
-        if not info_file.is_file() or info_file.stat().st_size == 0:
-            raise RuntimeError(f"Salmon failed to generate valid index in {out}")
-
-        return (str(out),)
+        return (','.join(run_per_sample(one, enumerate(samples), max_parallel)),)
 
 
 class SalmonQuantReads:
     OUTPUT_NODE = True
-    OUPUT_NODE = True
-    CATEGORY = "ComfyBIO/Quantification"
-    FUNCTION = "run"
-    RETURN_TYPES = ("STRING", "STRING")
-    RETURN_NAMES = ("quant_sf", "salmon_out_dir")
-
-    @classmethod
-    def IS_CHANGED(cls, **kwargs):
-        if compute_input_fingerprint is not None:
-            return compute_input_fingerprint(**kwargs)
-        return float("NaN")
+    CATEGORY = 'ComfyBIO/RNA-seq'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING', 'STRING')
+    RETURN_NAMES = ('quant_sf', 'salmon_out_dir')
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "salmon_index_dir": ("STRING", {"default": ""}),
-                "reads_fwd": ("STRING", {"default": ""}),
-            },
-            "optional": {
-                "reads_rev": ("STRING", {"default": ""}),
-                "strandedness": ("STRING", {"default": "auto"}),
-                "validate_mappings": ("BOOLEAN", {"default": True}),
-                "gc_bias": ("BOOLEAN", {"default": True}),
-                "seq_bias": ("BOOLEAN", {"default": True}),
-                "threads": ("INT", {"default": 4, "min": 1, "max": 256}),
-                # samples quantified at once; total CPU use is max_parallel x threads
-                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
-            },
-        }
+        return {'required': {'salmon_index_dir': ('STRING', {'default': ''}),
+                             'reads_fwd': ('STRING', {'default': ''})},
+                'optional': {
+                    'output_dir': ('STRING', {'default': ''}),
+                    'reads_rev': ('STRING', {'default': ''}),
+                    'strandedness': (['', 'auto', 'unstranded', 'forward', 'reverse', 'A', 'U', 'SF', 'SR', 'IU', 'ISF', 'ISR', 'OU', 'OSF', 'OSR', 'MU', 'MSF', 'MSR'], {'default': ''}),
+                    'validate_mappings': ('BOOLEAN', {'default': False, 'tooltip': 'Compatibility flag --validateMappings; Salmon 2.8 uses selective alignment by default. Use --sketch in extra_command for sketch mapping.'}),
+                    'gc_bias': ('BOOLEAN', {'default': False}),
+                    'seq_bias': ('BOOLEAN', {'default': False}),
+                    'threads': ('INT', {'default': 0, 'min': 0, 'max': 256}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
 
-    def run(
-        self,
-        salmon_index_dir: str,
-        reads_fwd: str,
-        output_dir: str = "",
-        reads_rev: str = "",
-        strandedness: str = "auto",
-        validate_mappings: bool = True,
-        gc_bias: bool = True,
-        seq_bias: bool = True,
-        threads: int = 4,
-        max_parallel: int = 1,
-        extra_command: str = "",
-    ):
-        idx_dir = _dir(salmon_index_dir, "Salmon Index Directory")
-        samples = discover_samples(reads_fwd, reads_rev)
+    def run(self, salmon_index_dir, reads_fwd, output_dir='', reads_rev='', strandedness='',
+            validate_mappings=False, gc_bias=False, seq_bias=False, threads=0,
+            extra_command='', max_parallel=1):
+        samples = _reads(reads_fwd, reads_rev)
+        indexes = _indexes(salmon_index_dir)
+        if len(indexes) not in (1, len(samples)):
+            raise ValueError(f'salmon_index_dir: {salmon_index_dir!r}: provide one index or one per sample')
+        if not strandedness:
+            raise ValueError('strandedness: select unstranded, forward, reverse, auto (explicit inference), or a Salmon library code for your library preparation')
+        allowed = self.INPUT_TYPES()['optional']['strandedness'][0]
+        if strandedness not in allowed:
+            raise ValueError(f'strandedness: unknown library type {strandedness!r}; choose a listed library code')
+        extra = _extra(extra_command, quant=True)
+        executable = _executable()
+        out = _out(output_dir, 'SalmonQuantReads')
 
-        executable = None
-        if resolve_tool_environment is not None:
-            try:
-                _, executable = resolve_tool_environment("salmon")
-            except Exception:
-                executable = find_tool("salmon")
-        else:
-            executable = find_tool("salmon")
-
-        if not executable:
-            raise RuntimeError("Salmon executable not found in any conda environment or PATH; install bioconda package salmon")
-
-        base_out = _output_dir("SalmonQuantReads", output_dir)
-        base_out.mkdir(parents=True, exist_ok=True)
-
-        is_single = len(samples) == 1 and Path(reads_fwd.strip()).is_file()
-        managed_flags = {
-            "-i", "-l", "-o", "-p", "-1", "-2", "-r",
-            "--validateMappings", "--gcBias", "--seqBias"
-        }
-
-        def quant_one(sample):
-            sample_id, fwd_path, rev_path = sample
-            sample_out = base_out if is_single else (base_out / sample_id)
-            sample_out.mkdir(parents=True, exist_ok=True)
-
-            lib_type = _map_strandedness_to_salmon(strandedness, paired=bool(rev_path))
-            argv = [
-                executable,
-                "quant",
-                "-i", str(idx_dir),
-                "-l", lib_type,
-                "-o", str(sample_out),
-                "-p", str(threads),
-            ]
-            if rev_path:
-                argv += ["-1", str(fwd_path), "-2", str(rev_path)]
-            else:
-                argv += ["-r", str(fwd_path)]
-
+        def one(item):
+            i, (sid, fwd, rev) = item
+            lib = {'auto': 'A', 'unstranded': 'IU' if rev else 'U',
+                   'forward': 'ISF' if rev else 'SF', 'reverse': 'ISR' if rev else 'SR'}.get(strandedness, strandedness)
+            target = out / sid
+            argv = [executable, 'quant', '-i', str(indexes[0] if len(indexes) == 1 else indexes[i]),
+                    '-l', lib, '-p', str(threads), '-o', str(target)]
+            argv += ['-1', str(fwd), '-2', str(rev)] if rev else ['-r', str(fwd)]
             if validate_mappings:
-                argv.append("--validateMappings")
-            if gc_bias:
-                argv.append("--gcBias")
-            if seq_bias:
-                argv.append("--seqBias")
+                argv += ['--validateMappings']
+            for flag, enabled in (('--gcBias', gc_bias), ('--seqBias', seq_bias)):
+                if enabled:
+                    argv.append(flag)
+            _run(argv + extra, out, sid, [target / 'quant.sf'])
+            return str(target / 'quant.sf'), str(target)
 
-            inputs = [fwd_path, idx_dir]
-            if rev_path:
-                inputs.append(rev_path)
-            quant_file = sample_out / "quant.sf"
-            outputs = [quant_file]
-
-            try:
-                _run(
-                    argv=argv,
-                    cwd=sample_out,
-                    inputs=inputs,
-                    outputs=outputs,
-                    extra_command=extra_command,
-                    managed_flags=managed_flags,
-                )
-            except TypeError:
-                if extra_command.strip():
-                    argv.extend(shlex.split(extra_command))
-                _run(argv, sample_out)
-
-            if not quant_file.is_file() or quant_file.stat().st_size == 0:
-                raise RuntimeError(f"Salmon failed to produce quant.sf for {sample_id} in {sample_out}")
-
-            return str(quant_file)
-
-        quant_files = run_per_sample(quant_one, samples, max_parallel)
-
-        if is_single:
-            return quant_files[0], str(base_out)
-        return ",".join(quant_files), str(base_out)
+        results = run_per_sample(one, enumerate(samples), max_parallel)
+        return tuple(','.join(row[i] for row in results) for i in range(2))
 
 
-NODE_CLASS_MAPPINGS = {
-    "SalmonIndex": SalmonIndex,
-    "SalmonQuantReads": SalmonQuantReads,
-}
-NODE_DISPLAY_NAME_MAPPINGS = {
-    "SalmonIndex": "Salmon: Transcriptome Index",
-    "SalmonQuantReads": "Salmon: FastQ Quasi-mapping Quant",
-}
-
-
-# Backward compatibility aliases
-SalmonIndexNode = SalmonIndex
-SalmonQuantReadsNode = SalmonQuantReads
-
-__all__ = [
-    "SalmonIndex",
-    "SalmonIndexNode",
-    "SalmonQuantReads",
-    "SalmonQuantReadsNode",
-    "NODE_CLASS_MAPPINGS",
-    "NODE_DISPLAY_NAME_MAPPINGS",
-]
+NODE_CLASS_MAPPINGS = {'SalmonIndex': SalmonIndex, 'SalmonQuantReads': SalmonQuantReads}
+NODE_DISPLAY_NAME_MAPPINGS = {'SalmonIndex': 'Salmon: Build Transcriptome Index',
+                              'SalmonQuantReads': 'Salmon: Quantify Reads'}

@@ -1,154 +1,224 @@
-"""Kallisto pseudoalignment and quantification node.
-
-Supports single FASTQ file inputs as well as directory inputs (or comma-separated paths)
-to automatically discover and process multiple sample pairs/singles iteratively in a single node.
+"""Build transcriptome indexes, quantify reads and convert kallisto HDF5 results.
 
 Python packages: none
-External binaries: kallisto
+External binary: kallisto
 """
 
 import shlex
-import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 try:
-    from .common import run_per_sample
+    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .fastp import _samples
 except ImportError:
-    from nodes.common import run_per_sample
-
-try:
-    from .common import discover_samples
-except Exception:
-    try:
-        from nodes.common import discover_samples
-    except Exception:
-        def discover_samples(fwd_input: str, rev_input: str = ""):
-            p = Path(fwd_input).expanduser().resolve()
-            return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
+    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.fastp import _samples
 
 
-try:
-    from .common import find_tool, run_tool
-except ImportError:
-    from nodes.common import find_tool, run_tool
+def _files(value, port, extensions):
+    paths = []
+    for raw in value.split(','):
+        path = Path(raw.strip()).expanduser().resolve()
+        if not raw.strip() or not path.exists():
+            raise ValueError(f'{port}: empty or missing path {raw!r}')
+        found = sorted(p for p in path.rglob('*') if p.is_file() and p.name.lower().endswith(extensions)) if path.is_dir() else [path]
+        if not found or any(not p.is_file() or not p.name.lower().endswith(extensions) for p in found):
+            raise ValueError(f'{port}: no supported {extensions} files at {path}')
+        paths.extend(found)
+    return paths
 
 
-def _file(value: str, label: str) -> Path:
-    path = Path(value).expanduser().resolve()
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} is not a file: {path}")
-    return path
+def _unique(samples, port):
+    ids = [s[0] for s in samples]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f'{port}: duplicate sample ids: {ids}; use distinct names before the first dot')
+    return samples
 
 
-def _output_dir(node_name: str, custom_dir: str = "") -> Path:
-    if custom_dir and str(custom_dir).strip():
-        out = Path(custom_dir).expanduser().resolve()
+def _extra(value, command):
+    args = shlex.split(value)
+    reserved = {'--index', '--output-dir', '--help', '--version'}
+    short = 'ioh' if command != 'h5dump' else 'oh'
+    if command == 'quant':
+        reserved |= {'--single', '--fr-stranded', '--rf-stranded', '--plaintext',
+                     '--threads', '--bootstrap-samples', '--seed', '--fragment-length', '--sd'}
+        short += 'tbls'
+    if command == 'index':
+        reserved |= {'--threads', '--kmer-size', '--tmp'}
+        short += 'tkT'
+    for token in args:
+        if token.split('=', 1)[0] in reserved or (token.startswith('-') and not token.startswith('--') and len(token) > 1 and token[1] in short):
+            raise ValueError(f'extra_command: {token!r} replaces managed paths, library settings or required output; use widgets')
+    return args
+
+
+def _out(value, name):
+    if value:
+        out = Path(value).expanduser().resolve()
     else:
         try:
-            folder_paths = __import__("folder_paths")
-            base = Path(folder_paths.get_output_directory())
-        except Exception:
-            base = Path.cwd() / "ComfyUI" / "output"
-        out = base / node_name
+            import folder_paths
+        except ImportError:
+            out = Path('output').resolve() / name
+        else:
+            out = Path(folder_paths.get_output_directory()).resolve() / name
+    out.mkdir(parents=True, exist_ok=True)
     return out
+
+
+def _executable():
+    exe = find_tool('kallisto')
+    if exe is None:
+        raise RuntimeError('kallisto executable not found; install bioconda package kallisto')
+    return exe
+
+
+def _run(argv, out, sid, expected):
+    record_command(out, argv)
+    proc = run_tool(argv, cwd=str(out), capture_output=True, text=True)
+    if proc.returncode:
+        raise RuntimeError(f'kallisto failed (exit {proc.returncode}) for {sid}: {proc.stderr}')
+    for path in expected:
+        if not path.is_file():
+            raise RuntimeError(f'kallisto: expected output missing for {sid}: {path}')
+
+
+class KallistoIndex:
+    OUTPUT_NODE = True
+    CATEGORY = 'ComfyBIO/RNA-seq'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING',)
+    RETURN_NAMES = ('kallisto_index',)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {'required': {'transcripts_fasta': ('STRING', {'default': ''})},
+                'optional': {
+                    'output_dir': ('STRING', {'default': ''}),
+                    'kmer_len': ('INT', {'default': 31, 'min': 1, 'max': 63}),
+                    'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+
+    def run(self, transcripts_fasta, output_dir='', kmer_len=31, threads=1,
+            extra_command='', max_parallel=1):
+        files = _files(transcripts_fasta, 'transcripts_fasta', ('.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz', '.fna.gz'))
+        samples = _unique([(discover_samples(str(p))[0][0].split('.', 1)[0], p) for p in files], 'transcripts_fasta')
+        if not 1 <= kmer_len <= 63 or kmer_len % 2 == 0:
+            raise ValueError('kmer_len: select an odd integer between 1 and 63')
+        extra = _extra(extra_command, 'index')
+        exe = _executable()
+        out = _out(output_dir, 'KallistoIndex')
+
+        def one(sample):
+            sid, fasta = sample
+            target = out / f'{sid}.kallisto.idx'
+            temp = out / f'{sid}.tmp'
+            argv = [exe, 'index', '-i', str(target), '-k', str(kmer_len), '-t', str(threads), '-T', str(temp)] + extra + [str(fasta)]
+            _run(argv, out, sid, [target])
+            return str(target)
+
+        return (','.join(run_per_sample(one, samples, max_parallel)),)
 
 
 class KallistoQuant:
     OUTPUT_NODE = True
-    OUPUT_NODE = True
-    CATEGORY = "ComfyBIO/Quantification"
-    FUNCTION = "run"
-    RETURN_TYPES = ("STRING", "STRING")
-    RETURN_NAMES = ("abundance_tsv", "abundance_h5")
+    CATEGORY = 'ComfyBIO/RNA-seq'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING', 'STRING')
+    RETURN_NAMES = ('abundance_tsv', 'abundance_h5')
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "kallisto_index": ("STRING", {"default": ""}),
-                "reads_fwd": ("STRING", {"default": ""}),
-            },
-            "optional": {
-                "reads_rev": ("STRING", {"default": ""}),
-                "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
-                "fragment_length": ("FLOAT", {"default": 200.0, "min": 1.0, "max": 10000.0}),
-                "sd": ("FLOAT", {"default": 20.0, "min": 0.1, "max": 1000.0}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
-                "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
-            },
-        }
+        return {'required': {'kallisto_index': ('STRING', {'default': ''}),
+                             'reads_fwd': ('STRING', {'default': ''})},
+                'optional': {
+                    'reads_rev': ('STRING', {'default': ''}),
+                    'output_dir': ('STRING', {'default': ''}),
+                    'strandedness': (['', 'unstranded', 'forward', 'reverse'], {'default': ''}),
+                    'fragment_length': ('FLOAT', {'default': 0.0, 'min': 0.0, 'max': 1000000.0, 'tooltip': '0: estimate from paired reads; required positive value for single-end'}),
+                    'fragment_sd': ('FLOAT', {'default': 0.0, 'min': 0.0, 'max': 1000000.0, 'tooltip': '0: estimate from paired reads; required positive value for single-end'}),
+                    'bootstrap_samples': ('INT', {'default': 0, 'min': 0, 'max': 1000000}),
+                    'seed': ('INT', {'default': 42, 'min': 0, 'max': 2147483647}),
+                    'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
 
-    def run(
-        self,
-        kallisto_index: str,
-        reads_fwd: str,
-        output_dir: str = "",
-        reads_rev: str = "",
-        threads: int = 4,
-        fragment_length: float = 200.0,
-        sd: float = 20.0,
-        max_parallel: int = 1,
-        extra_command: str = "",
-    ):
-        idx_path = _file(kallisto_index, "Kallisto Index")
-        samples = discover_samples(reads_fwd, reads_rev)
+    def run(self, kallisto_index, reads_fwd, reads_rev='', output_dir='', strandedness='',
+            fragment_length=0.0, fragment_sd=0.0, bootstrap_samples=0, seed=42,
+            threads=1, extra_command='', max_parallel=1):
+        # fastp's discovery preserves empty mate slots and the upstream sample ids.
+        try:
+            samples = _samples(reads_fwd, reads_rev)
+        except ValueError as exc:
+            raise ValueError(str(exc).replace('read1', 'reads_fwd').replace('read2', 'reads_rev')) from exc
+        indexes = _files(kallisto_index, 'kallisto_index', ('.idx', '.kidx', '.index'))
+        if len(indexes) not in (1, len(samples)):
+            raise ValueError(f'kallisto_index: {kallisto_index!r}: provide one index or one per sample')
+        if strandedness not in ('unstranded', 'forward', 'reverse'):
+            raise ValueError('strandedness: select unstranded, forward (first read forward), or reverse (first read reverse) for your library preparation')
+        if any(r is None for _, _, r in samples) and (fragment_length <= 0 or fragment_sd <= 0):
+            raise ValueError('fragment_length and fragment_sd: single-end reads require positive estimates for your library')
+        if (fragment_length > 0) != (fragment_sd > 0):
+            raise ValueError('fragment_length and fragment_sd: specify both positive values, or leave both 0 for paired-end estimation')
+        extra = _extra(extra_command, 'quant')
+        exe = _executable()
+        out = _out(output_dir, 'KallistoQuant')
 
-        executable = find_tool("kallisto")
-        if not executable:
-            raise RuntimeError("kallisto executable not found on PATH; install bioconda package kallisto")
+        def one(item):
+            i, (sid, fwd, rev) = item
+            target = out / sid
+            target.mkdir(parents=True, exist_ok=True)
+            expected = [target / 'abundance.tsv', target / 'abundance.h5', target / 'run_info.json']
+            argv = [exe, 'quant', '-i', str(indexes[0] if len(indexes) == 1 else indexes[i]),
+                    '-o', str(target), '-t', str(threads), '-b', str(bootstrap_samples), '--seed', str(seed)]
+            if strandedness != 'unstranded':
+                argv.append('--fr-stranded' if strandedness == 'forward' else '--rf-stranded')
+            if rev is None:
+                argv.append('--single')
+            if fragment_length > 0:
+                argv += ['-l', str(fragment_length), '-s', str(fragment_sd)]
+            argv += extra + [str(fwd)] + ([str(rev)] if rev else [])
+            _run(argv, out, sid, expected)
+            return str(expected[0]), str(expected[1])
 
-        base_out = _output_dir("KallistoQuant", output_dir)
-        base_out.mkdir(parents=True, exist_ok=True)
+        results = run_per_sample(one, enumerate(samples), max_parallel)
+        return tuple(','.join(row[i] for row in results) for i in range(2))
 
-        is_single = len(samples) == 1 and Path(str(reads_fwd).strip()).is_file()
+
+class KallistoH5Dump:
+    OUTPUT_NODE = True
+    CATEGORY = 'ComfyBIO/RNA-seq'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING',)
+    RETURN_NAMES = ('abundance_tsv',)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {'required': {'abundance_h5': ('STRING', {'default': ''})},
+                'optional': {'output_dir': ('STRING', {'default': ''}),
+                             'extra_command': ('STRING', {'default': '', 'multiline': True}),
+                             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+
+    def run(self, abundance_h5, output_dir='', extra_command='', max_parallel=1):
+        files = _files(abundance_h5, 'abundance_h5', ('.h5',))
+        samples = _unique([(p.parent.name if p.name == 'abundance.h5' else p.name.split('.', 1)[0], p) for p in files], 'abundance_h5')
+        extra = _extra(extra_command, 'h5dump')
+        exe = _executable()
+        out = _out(output_dir, 'KallistoH5Dump')
 
         def one(sample):
-            sample_id, fwd_path, rev_path = sample
-            sample_out = base_out if is_single else (base_out / sample_id)
-            sample_out.mkdir(parents=True, exist_ok=True)
+            sid, source = sample
+            target = out / sid
+            target.mkdir(parents=True, exist_ok=True)
+            result = target / 'abundance.tsv'
+            _run([exe, 'h5dump', '-o', str(target)] + extra + [str(source)], out, sid, [result])
+            return str(result)
 
-            argv = [
-                executable,
-                "quant",
-                "-i", str(idx_path),
-                "-o", str(sample_out),
-                "-t", str(threads),
-            ]
-            if rev_path:
-                argv += [str(fwd_path), str(rev_path)]
-            else:
-                argv += ["--single", "-l", str(fragment_length), "-s", str(sd), str(fwd_path)]
-
-            if extra_command.strip():
-                argv += shlex.split(extra_command.strip())
-
-            proc = run_tool(argv, capture_output=True, text=True)
-            if proc.returncode != 0:
-                raise RuntimeError(f"kallisto quant failed for {sample_id} ({proc.returncode}): {proc.stderr}")
-
-            tsv_out = sample_out / "abundance.tsv"
-            h5_out = sample_out / "abundance.h5"
-
-            if not tsv_out.is_file() or tsv_out.stat().st_size == 0:
-                raise RuntimeError(f"kallisto failed to produce abundance.tsv in {sample_out}")
-
-            return str(tsv_out), (str(h5_out) if h5_out.is_file() else "")
-
-        tsv_list, h5_list = zip(*run_per_sample(one, samples, max_parallel))
-
-        if is_single:
-            return tsv_list[0], h5_list[0]
-        return ",".join(tsv_list), ",".join(h5_list)
+        return (','.join(run_per_sample(one, samples, max_parallel)),)
 
 
-NODE_CLASS_MAPPINGS = {"KallistoQuant": KallistoQuant}
-NODE_DISPLAY_NAME_MAPPINGS = {"KallistoQuant": "Kallisto: Pseudoalignment & Quant"}
-
-
-# Backward compatibility aliases
-KallistoQuantNode = KallistoQuant
-
-__all__ = ["KallistoQuant",
-    "KallistoQuantNode", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
+NODE_CLASS_MAPPINGS = {'KallistoIndex': KallistoIndex, 'KallistoQuant': KallistoQuant, 'KallistoH5Dump': KallistoH5Dump}
+NODE_DISPLAY_NAME_MAPPINGS = {'KallistoIndex': 'kallisto: Build Transcriptome Index',
+                              'KallistoQuant': 'kallisto: Quantify Reads',
+                              'KallistoH5Dump': 'kallisto: Convert HDF5 to TSV'}

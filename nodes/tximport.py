@@ -1,287 +1,152 @@
-"""Tximport transcript-to-gene quantification matrix aggregator node.
+"""Import quantifier estimates with Bioconductor tximport into count and TPM matrices.
 
-Implements transcript-to-gene aggregation matching Bioconductor tximport specifications
-(Soneson, Love, and Robinson, F1000Research 2015).
-Supports length-scaled count generation (countsFromAbundance='lengthScaledTPM'),
-ensuring accurate gene-level count and TPM matrices for downstream DESeq2 analysis.
-Accepts Salmon quant.sf and RSEM *.genes.results / *.isoforms.results (tximport type="rsem").
-
-Python packages: numpy, pandas
-External binaries: none (native exact lengthScaledTPM implementation, Bioconductor-equivalent)
+Python packages: none
+External binary: bioconductor-tximport (Rscript)
 """
 
-import csv
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+
+try:
+    from .common import discover_samples, find_tool, record_command, run_tool
+    from .salmon import _out
+except ImportError:
+    from nodes.common import discover_samples, find_tool, record_command, run_tool
+    from nodes.salmon import _out
 
 
-def _file(value: str, label: str) -> Path:
-    if not value or not str(value).strip():
-        raise ValueError(f"{label} path is required and cannot be empty.")
+_EXTENSIONS = ('.sf', '.sf.gz', '.tsv', '.tsv.gz', '.h5', '.genes.results',
+               '.genes.results.gz', '.isoforms.results', '.isoforms.results.gz', '.ctab')
+_FIXED = {'quant.sf', 'quant.sf.gz', 'abundance.tsv', 'abundance.tsv.gz', 'abundance.h5', 't_data.ctab'}
+
+_R_SCRIPT = r'''
+a <- commandArgs(TRUE)
+suppressPackageStartupMessages(library(tximport))
+manifest <- read.delim(a[1], check.names=FALSE, stringsAsFactors=FALSE)
+files <- setNames(manifest$path, manifest$sample)
+opts <- list(files=files, type=a[3], countsFromAbundance=a[4],
+             txOut=as.logical(a[6]), txIn=as.logical(a[7]),
+             ignoreTxVersion=as.logical(a[8]), ignoreAfterBar=as.logical(a[9]))
+if (nzchar(a[5])) {
+    mapping <- read.delim(a[5], header=FALSE, stringsAsFactors=FALSE)
+    if (ncol(mapping) != 2) stop("tx2gene_tsv: expected two columns: transcript, gene (no header)")
+    opts$tx2gene <- mapping
+}
+# extra_command uses native R named arguments, e.g. dropInfReps=TRUE, readLength=100.
+extra <- eval(parse(text=paste0("list(", a[10], ")")), envir=baseenv())
+if (length(extra) && (is.null(names(extra)) || any(!nzchar(names(extra))) || anyDuplicated(names(extra))))
+    stop("extra_command: use unique named R arguments")
+reserved <- c(names(opts), "tx2gene", "sparse", "existenceOptional")
+if (any(names(extra) %in% reserved)) stop("extra_command: managed argument; use the corresponding widget")
+if (any(!names(extra) %in% names(formals(tximport)))) stop("extra_command: unknown tximport argument")
+txi <- do.call(tximport, c(opts, extra))
+for (key in c("counts", "abundance", "length")) {
+    if (is.null(txi[[key]])) stop(paste("tximport did not produce", key))
+    tab <- data.frame(gene_id=rownames(txi[[key]]), txi[[key]], check.names=FALSE)
+    write.table(tab, file=file.path(a[2], paste0("gene_", key, ".tsv")),
+                sep="\t", quote=FALSE, row.names=FALSE)
+}
+saveRDS(txi, file.path(a[2], "tximport.rds"))
+'''
+
+
+def _quant_files(value):
+    files = []
+    for raw in value.split(','):
+        path = Path(raw.strip()).expanduser().resolve()
+        if not raw.strip() or not path.exists():
+            raise ValueError(f'quant_files: empty or missing path {raw!r}')
+        found = sorted(p for p in path.rglob('*') if p.is_file() and p.name.endswith(_EXTENSIONS)) if path.is_dir() else [path]
+        if not found or any(not p.is_file() or not p.name.endswith(_EXTENSIONS) for p in found):
+            raise ValueError(f'quant_files: no supported quantification files at {path}')
+        files.extend(found)
+    ids = [(p.parent.name if p.name in _FIXED else discover_samples(str(p))[0][0]).split('.', 1)[0] for p in files]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f'quant_files: duplicate sample ids {ids}; provide one quantification file per sample')
+    return files, ids
+
+
+def _input_file(value, port):
     path = Path(value).expanduser().resolve()
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} is not a file: {path}")
+    if path.is_dir():
+        found = sorted(p for p in path.iterdir() if p.is_file() and p.suffix in ('.tsv', '.txt', '.csv'))
+        if len(found) != 1:
+            raise ValueError(f'{port}: expected exactly one metadata file at {path}')
+        path = found[0]
+    if not value.strip() or not path.is_file():
+        raise ValueError(f'{port}: empty or missing file {value!r}')
     return path
-
-
-def _output_dir(node_name: str, custom_dir: str = "") -> Path:
-    if custom_dir and str(custom_dir).strip():
-        out = Path(custom_dir).expanduser().resolve()
-    else:
-        try:
-            folder_paths = __import__("folder_paths")
-            base = Path(folder_paths.get_output_directory())
-        except Exception:
-            base = Path.cwd() / "ComfyUI" / "output"
-        out = base / node_name
-    return out
-
-
-def _rsem_sample_name(filename: str) -> str:
-    if filename.endswith((".genes.results", ".isoforms.results")):
-        return filename.split(".", 1)[0]
-    return ""
 
 
 class Tximport:
     OUTPUT_NODE = True
-    OUPUT_NODE = True
-    CATEGORY = "ComfyBIO/Quantification"
-    FUNCTION = "run"
-    RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("gene_counts_tsv", "gene_tpm_tsv", "summary_json")
-
-    @classmethod
-    def IS_CHANGED(cls, **kwargs):
-        try:
-            from bioflow.runtime.artifacts import compute_input_fingerprint
-            return compute_input_fingerprint(**kwargs)
-        except Exception:
-            return float("NaN")
+    CATEGORY = 'ComfyBIO/RNA-seq'
+    FUNCTION = 'run'
+    RETURN_TYPES = ('STRING', 'STRING', 'STRING')
+    RETURN_NAMES = ('gene_counts_tsv', 'gene_tpm_tsv', 'summary_json')
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "quant_files": ("STRING", {"default": ""}),
-            },
-            "optional": {
-                "tx2gene_tsv": ("STRING", {"default": ""}),
-                "sample_names": ("STRING", {"default": ""}),
-                "counts_from_abundance": (
-                    ["lengthScaledTPM", "scaledTPM", "no"],
-                    {"default": "lengthScaledTPM"},
-                ),
-            },
-        }
+        return {'required': {'quant_files': ('STRING', {'default': ''})}, 'optional': {
+            'output_dir': ('STRING', {'default': ''}),
+            'tx2gene_tsv': ('STRING', {'default': '', 'tooltip': 'Two-column transcript/gene TSV without header; required for gene-level transcript imports.'}),
+            'sample_names': ('STRING', {'default': '', 'tooltip': 'Optional file containing one sample id per line, in input order. Names must match inferred sample ids.'}),
+            'counts_from_abundance': (['no', 'scaledTPM', 'lengthScaledTPM', 'dtuScaledTPM'], {'default': 'no'}),
+            'quant_type': (['auto', 'salmon', 'sailfish', 'kallisto', 'rsem', 'stringtie', 'none', 'piscem', 'oarfish'], {'default': 'auto'}),
+            'tx_out': ('BOOLEAN', {'default': False}),
+            'ignore_tx_version': ('BOOLEAN', {'default': False}),
+            'ignore_after_bar': ('BOOLEAN', {'default': False}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True, 'tooltip': 'Native R named arguments, e.g. dropInfReps=TRUE, readLength=100'})}}
 
-    def run(
-        self,
-        quant_files: str,
-        output_dir: str = "",
-        tx2gene_tsv: str = "",
-        sample_names: str = "",
-        counts_from_abundance: str = "lengthScaledTPM",
-        **kwargs,
-    ) -> Tuple[str, str, str]:
-        file_paths = []
-        for raw in quant_files.split(","):
-            token = raw.strip()
-            if not token:
-                continue
-            p = Path(token).expanduser().resolve()
-            if p.is_dir():
-                found = sorted(p.rglob("quant.sf"))
-                if found:
-                    file_paths.extend(found)
-                else:
-                    raise FileNotFoundError(f"No quant.sf files found in directory: {p}")
-            elif p.is_file():
-                if not p.name.endswith(".sf") and not p.name.endswith(".tsv") and not p.name.endswith(".txt"):
-                    pass
-                file_paths.append(p)
-            else:
-                raise FileNotFoundError(f"Salmon quant.sf is not a file or directory: {p}")
-
-        if not file_paths:
-            raise ValueError("No valid quant.sf files provided to Tximport")
-
-        # Parse sample names
-        samples = []
-        if sample_names.strip():
-            samples = [s.strip() for s in sample_names.split(",") if s.strip()]
-
-        if len(samples) != len(file_paths):
-            samples = []
-            for idx, p in enumerate(file_paths):
-                parent_name = p.parent.name
-                rsem_sample = _rsem_sample_name(p.name)
-                if rsem_sample:
-                    samples.append(rsem_sample)
-                elif parent_name and parent_name not in ("quant", "SalmonQuantReads", "SalmonQuantAlignment", "output", ".", ""):
-                    samples.append(parent_name)
-                else:
-                    samples.append(f"sample_{idx + 1:02d}")
-
-        # Load tx2gene mapping if provided
-        tx2gene = {}
-        if tx2gene_tsv.strip():
-            map_path = _file(tx2gene_tsv, "tx2gene TSV")
-            with open(map_path, "r", encoding="utf-8") as f:
-                reader = csv.reader(f, delimiter="\t" if "\t" in f.readline() else ",")
-                f.seek(0)
-                for row in reader:
-                    if len(row) >= 2 and row[0].strip() and not row[0].startswith("#"):
-                        tx_key = row[0].strip()
-                        # Clean transcript version suffix if present (e.g. ENST00000123.4 -> ENST00000123)
-                        gene_val = row[1].strip()
-                        tx2gene[tx_key] = gene_val
-                        if "." in tx_key and not tx_key.startswith("chr"):
-                            base_tx = tx_key.split(".")[0]
-                            if base_tx not in tx2gene:
-                                tx2gene[base_tx] = gene_val
-
-        # Per-sample parsing of quant.sf
-        # Columns: Name, Length, EffectiveLength, TPM, NumReads
-        counts_by_sample = {}
-        tpm_by_sample = {}
-        gene_lengths_by_sample = {}
-        all_genes = set()
-
-        for s_name, path in zip(samples, file_paths):
-            sample_counts = {}
-            sample_tpm = {}
-            sample_len_weighted = {}
-            sample_len_simple = {}
-
-            with open(path, "r", encoding="utf-8") as f:
-                reader = csv.DictReader(f, delimiter="\t")
-                for row in reader:
-                    if "Name" in row:  # Salmon quant.sf
-                        tx_id = row["Name"]
-                    elif path.name.endswith(".genes.results"):  # RSEM gene level
-                        tx_id = row.get("gene_id", "")
-                    else:  # RSEM isoform level
-                        tx_id = row.get("transcript_id", "")
-                    tx_id = (tx_id or "").strip()
-                    feature_id = tx2gene.get(tx_id) or (tx2gene.get(tx_id.split(".")[0]) if "." in tx_id else None) or tx_id
-
-                    try:
-                        read_count = float(row.get("NumReads", row.get("expected_count", 0.0)))
-                        tpm_val = float(row.get("TPM", 0.0))
-                        eff_len = float(row.get("EffectiveLength") or row.get("Length")
-                                        or row.get("effective_length") or row.get("length") or 1000.0)
-                    except (ValueError, TypeError):
-                        continue
-
-                    # RSEM reports effective_length 0 for features shorter than the fragment;
-                    # tximport keeps them as zero-count rows, so only negatives are rejected.
-                    if read_count < 0 or tpm_val < 0 or eff_len < 0:
-                        continue
-
-                    sample_counts[feature_id] = sample_counts.get(feature_id, 0.0) + read_count
-                    sample_tpm[feature_id] = sample_tpm.get(feature_id, 0.0) + tpm_val
-                    sample_len_weighted[feature_id] = sample_len_weighted.get(feature_id, 0.0) + (tpm_val * eff_len)
-                    sample_len_simple.setdefault(feature_id, []).append(eff_len)
-                    all_genes.add(feature_id)
-
-            # Compute gene-level average transcript length
-            gene_lengths = {}
-            for g in all_genes:
-                tot_tpm = sample_tpm.get(g, 0.0)
-                if tot_tpm > 0:
-                    gene_lengths[g] = sample_len_weighted.get(g, 0.0) / tot_tpm
-                else:
-                    lens = sample_len_simple.get(g, [1000.0])
-                    gene_lengths[g] = sum(lens) / len(lens)
-
-            counts_by_sample[s_name] = sample_counts
-            tpm_by_sample[s_name] = sample_tpm
-            gene_lengths_by_sample[s_name] = gene_lengths
-
-        sorted_genes = sorted(all_genes)
-
-        # Compute rowMeans(lengthMat) across samples for Bioconductor tximport equivalence
-        mean_gene_lengths = {}
-        for g in sorted_genes:
-            lens = [gene_lengths_by_sample[s].get(g, 1000.0) for s in samples]
-            mean_gene_lengths[g] = sum(lens) / len(lens) if lens else 1000.0
-
-        # Apply countsFromAbundance method (lengthScaledTPM / scaledTPM / no)
-        final_counts = {}
-        for s_name in samples:
-            s_counts = counts_by_sample[s_name]
-            s_tpm = tpm_by_sample[s_name]
-            s_lens = gene_lengths_by_sample[s_name]
-
-            if counts_from_abundance == "lengthScaledTPM":
-                # Bioconductor tximport: scale TPM * mean_length by library total counts
-                total_counts = sum(s_counts.get(g, 0.0) for g in sorted_genes)
-                sum_tpm_len = sum(s_tpm.get(g, 0.0) * mean_gene_lengths[g] for g in sorted_genes) or 1.0
-                scale_factor = total_counts / sum_tpm_len
-                scaled = {}
-                for g in sorted_genes:
-                    scaled[g] = s_tpm.get(g, 0.0) * mean_gene_lengths[g] * scale_factor
-                final_counts[s_name] = scaled
-            elif counts_from_abundance == "scaledTPM":
-                # scaledTPM: scale TPM by median transcript length
-                all_lens = [s_lens.get(g, 1000.0) for g in sorted_genes]
-                med_len = sorted(all_lens)[len(all_lens) // 2] if all_lens else 1000.0
-                total_counts = sum(s_counts.get(g, 0.0) for g in sorted_genes)
-                sum_tpm = sum(s_tpm.get(g, 0.0) for g in sorted_genes) or 1.0
-                scaled = {g: (s_tpm.get(g, 0.0) / sum_tpm) * total_counts for g in sorted_genes}
-                final_counts[s_name] = scaled
-            else:
-                # "no": raw summation of estimated NumReads
-                final_counts[s_name] = {g: s_counts.get(g, 0.0) for g in sorted_genes}
-
-        out = _output_dir("Tximport", output_dir)
-        out.mkdir(parents=True, exist_ok=True)
-
-        counts_tsv = out / "gene_counts.tsv"
-        tpm_tsv = out / "gene_tpm.tsv"
-
-        # Write counts TSV
-        with open(counts_tsv, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f, delimiter="\t")
-            writer.writerow(["gene_id"] + samples)
-            for feat in sorted_genes:
-                row = [feat] + [
-                    f"{final_counts[s].get(feat, 0.0):.4f}" for s in samples
-                ]
-                writer.writerow(row)
-
-        # Write TPM TSV
-        with open(tpm_tsv, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f, delimiter="\t")
-            writer.writerow(["gene_id"] + samples)
-            for feat in sorted_genes:
-                row = [feat] + [
-                    f"{tpm_by_sample[s].get(feat, 0.0):.4f}" for s in samples
-                ]
-                writer.writerow(row)
-
-        summary = {
-            "num_samples": len(samples),
-            "samples": samples,
-            "num_features": len(sorted_genes),
-            "mapped_with_tx2gene": bool(tx2gene),
-            "counts_from_abundance": counts_from_abundance,
-            "standard_specification": "Bioconductor tximport (Soneson et al., F1000Research 2015)",
-        }
-
-        return str(counts_tsv), str(tpm_tsv), json.dumps(summary, indent=2)
+    def run(self, quant_files, output_dir='', tx2gene_tsv='', sample_names='',
+            counts_from_abundance='no', quant_type='auto', tx_out=False,
+            ignore_tx_version=False, ignore_after_bar=False, extra_command=''):
+        files, ids = _quant_files(quant_files)
+        if sample_names:
+            names = _input_file(sample_names, 'sample_names').read_text().splitlines()
+            if names != ids:
+                raise ValueError(f'sample_names: {sample_names!r}: expected inferred sample ids in order: {ids}')
+        mapping = str(_input_file(tx2gene_tsv, 'tx2gene_tsv')) if tx2gene_tsv else ''
+        kinds = []
+        for path in files:
+            name = path.name
+            kinds.append('rsem' if '.results' in name else 'kallisto' if name.startswith('abundance.') else 'stringtie' if name.endswith('.ctab') else 'salmon')
+        if quant_type == 'auto':
+            if len(set(kinds)) != 1:
+                raise ValueError(f'quant_files: mixed quantifier types at {quant_files!r}; import separately')
+            quant_type = kinds[0]
+        tx_in = not (quant_type == 'rsem' and all('.genes.results' in p.name for p in files))
+        if tx_in and not tx_out and not mapping:
+            raise ValueError(f'tx2gene_tsv: empty path {tx2gene_tsv!r}; provide transcript-to-gene mapping or select tx_out=True for transcript-level output')
+        if quant_type == 'rsem' and len({'.genes.results' in p.name for p in files}) != 1:
+            raise ValueError(f'quant_files: mixed RSEM gene/transcript files at {quant_files!r}')
+        executable = find_tool('Rscript')
+        if executable is None:
+            raise RuntimeError('Rscript executable not found; install bioconda package bioconductor-tximport and r-base')
+        out = _out(output_dir, 'Tximport')
+        manifest = out / 'samples.tsv'
+        manifest.write_text('sample\tpath\n' + ''.join(f'{sid}\t{path}\n' for sid, path in zip(ids, files)))
+        script = out / 'tximport.R'
+        script.write_text(_R_SCRIPT)
+        argv = [executable, '--vanilla', str(script), str(manifest), str(out), quant_type,
+                counts_from_abundance, mapping, str(tx_out).upper(), str(tx_in).upper(),
+                str(ignore_tx_version).upper(), str(ignore_after_bar).upper(), extra_command]
+        expected = [out / 'gene_counts.tsv', out / 'gene_abundance.tsv', out / 'gene_length.tsv', out / 'tximport.rds']
+        for path in expected:
+            path.unlink(missing_ok=True)
+        record_command(out, argv)
+        proc = run_tool(argv, capture_output=True, text=True)
+        if proc.returncode:
+            raise RuntimeError(f'tximport failed (exit {proc.returncode}) for {ids}: {proc.stderr}\nCheck tx2gene_tsv, quant_type and extra_command; install bioconda bioconductor-tximport if the R package is missing.')
+        for path in expected:
+            if not path.is_file():
+                raise RuntimeError(f'tximport: expected output missing: {path}')
+        summary = out / 'summary.json'
+        summary.write_text(json.dumps({'samples': ids, 'quant_files': [str(p) for p in files],
+            'quant_type': quant_type, 'counts_from_abundance': counts_from_abundance,
+            'tx_out': tx_out, 'length_tsv': str(expected[2]), 'tximport_rds': str(expected[3])}, indent=2))
+        return str(expected[0]), str(expected[1]), str(summary)
 
 
-NODE_CLASS_MAPPINGS = {"Tximport": Tximport}
-NODE_DISPLAY_NAME_MAPPINGS = {"Tximport": "tximport: Transcript to Gene Count Matrix"}
-
-TximportNode = Tximport
-
-__all__ = [
-    "Tximport",
-    "TximportNode",
-    "NODE_CLASS_MAPPINGS",
-    "NODE_DISPLAY_NAME_MAPPINGS",
-]
+NODE_CLASS_MAPPINGS = {'Tximport': Tximport}
+NODE_DISPLAY_NAME_MAPPINGS = {'Tximport': 'tximport: Import Count and TPM Matrices'}

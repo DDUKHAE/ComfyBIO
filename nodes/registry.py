@@ -2,11 +2,7 @@
 
 from importlib import import_module
 
-_MODULES = [
-    "fastp", "trim_galore", "trimmomatic", "cutadapt", "star", "hisat2", "bowtie2", "bwa_mem2",
-    "salmon", "kallisto", "rsem", "stringtie", "tximport", "deseq2", "samtools", "bedtools",
-    "ucsc_tools", "rseqc", "preseq",
-]
+_MODULES = ["fastp", "cutadapt", "trim_galore", "trimmomatic", "star", "hisat2", "bowtie2", "bwa_mem2", "samtools", "salmon", "rsem", "kallisto", "tximport", "deseq2", "stringtie", "bedtools", "ucsc_tools", "rseqc", "preseq"]
 
 NODE_CLASS_MAPPINGS = {}
 NODE_DISPLAY_NAME_MAPPINGS = {}

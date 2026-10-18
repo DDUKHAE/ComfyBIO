@@ -200,24 +200,24 @@ def test_kallisto_batch_directory(tmp_path, monkeypatch):
     fake_idx = tmp_path / "index.idx"
     fake_idx.touch()
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/kallisto" if cmd == "kallisto" else None)
+    import nodes.kallisto as kal_mod
+    monkeypatch.setattr(kal_mod, "find_tool", lambda _: "/usr/bin/kallisto")
 
-    import subprocess
     def mock_subp_run(argv, **kwargs):
         out_dir = Path(argv[argv.index("-o") + 1])
         (out_dir / "abundance.tsv").write_text("target_id\tlength\teff_length\test_counts\ttpm\n")
         (out_dir / "abundance.h5").write_text("h5")
+        (out_dir / "run_info.json").write_text("{}")
         class Result:
             returncode = 0
             stderr = ""
         return Result()
-    monkeypatch.setattr(subprocess, "run", mock_subp_run)
+    monkeypatch.setattr(kal_mod, "run_tool", mock_subp_run)
 
-    import nodes.kallisto as kal_mod
     node = kal_mod.KallistoQuant()
     tsv_out, h5_out = node.run(
         kallisto_index=str(fake_idx),
+        strandedness="unstranded",
         reads_fwd=str(reads_dir),
         output_dir=str(tmp_path / "kallisto_out"),
     )
@@ -285,18 +285,21 @@ def test_rsem_and_samtools_sort_keep_star_batch_samples_apart(tmp_path, monkeypa
 
     ref_dir = tmp_path / "ref"
     ref_dir.mkdir()
-    (ref_dir / "rsem_ref.grp").write_text("")
+    for suffix in rsem_mod._REFERENCE_SUFFIXES:
+        (ref_dir / f"rsem_ref{suffix}").write_text("")
+    monkeypatch.setattr(rsem_mod, "find_tool", lambda cmd: f"/usr/bin/{cmd}")
     seen = []
     def mock_rsem(argv, cwd):
         seen.append(argv)
         Path(f"{argv[-1]}.genes.results").write_text("gene_id\n")
+        Path(f"{argv[-1]}.isoforms.results").write_text("transcript_id\n")
     monkeypatch.setattr(rsem_mod, "_run", mock_rsem)
     genes, _ = rsem_mod.RSEMCalculateExpression().run(
         tx_bams, str(ref_dir), output_dir=str(tmp_path / "rsem"), strandedness="reverse")
     assert [Path(g).name for g in genes.split(",")] == ["s1.genes.results", "s2.genes.results"]
     assert all(a[a.index("--strandedness") + 1] == "reverse" for a in seen)
 
-    def mock_samtools(argv, cwd, partial=None):
+    def mock_samtools(argv, cwd, sid, target):
         if argv[1] == "sort":
             Path(argv[argv.index("-o") + 1]).write_text("BAM")
     monkeypatch.setattr(samtools_mod, "_run", mock_samtools)
@@ -315,17 +318,23 @@ def test_rsem_rejects_implicit_strandedness():
 def test_bedtools_scale_factors_must_match_bam_count(tmp_path):
     from nodes.bedtools import BedtoolsGenomeCoverage
     _, genome_bams = _star_like_outputs(tmp_path)
-    with pytest.raises(ValueError, match="2 BAM files"):
-        BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), scale_factors="1.0")
+    factors = tmp_path / "factors.txt"
+    factors.write_text("1.0\n")
+    with pytest.raises(ValueError, match="expected 2 values"):
+        BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), scale_factors=str(factors))
 
 
 def test_bedtools_negates_only_the_requested_strand(tmp_path, monkeypatch):
-    import shutil
+    from types import SimpleNamespace
     import nodes.bedtools as bt
     _, genome_bams = _star_like_outputs(tmp_path)
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/bedtools")
-    monkeypatch.setattr(bt, "_run_to_file", lambda argv, out: Path(out).write_text("I\t0\t10\t2.5\nI\t10\t20\t0\n"))
-    fwd, rev = bt.BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), negate_strand="+")
+    monkeypatch.setattr(bt, "find_tool", lambda _: "/unused/bedtools")
+    def fake(argv, **kwargs):
+        factor = float(argv[argv.index("-scale") + 1])
+        kwargs["stdout"].write(f"I\t0\t10\t{2.5 * factor}\nI\t10\t20\t0\n")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(bt, "run_tool", fake)
+    fwd, rev = bt.BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), split_strands=True, negate_strand="+")
     assert Path(fwd.split(",")[0]).read_text() == "I\t0\t10\t-2.5\nI\t10\t20\t0\n"
     assert Path(rev.split(",")[0]).read_text() == "I\t0\t10\t2.5\nI\t10\t20\t0\n"
 
@@ -344,27 +353,27 @@ def test_tximport_reads_rsem_genes_results_as_raw_counts(tmp_path):
 
 
 def test_bedtools_scale_factors_by_sample_name(tmp_path, monkeypatch):
-    import shutil
+    from types import SimpleNamespace
     import nodes.bedtools as bt
     bams = []
-    for sid in ("s2", "s1"):  # BAM order differs from the DESeq2 order below
+    for sid in ("s2", "s1"):
         p = tmp_path / f"{sid}.filtered.bam"
         p.write_text("BAM")
         bams.append(str(p))
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/bedtools")
+    monkeypatch.setattr(bt, "find_tool", lambda _: "/unused/bedtools")
     seen = []
-    monkeypatch.setattr(bt, "_run_to_file", lambda argv, out: (seen.append(argv), Path(out).write_text("I\t0\t1\t1\n")))
-    bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), split_strands=False,
-                                    scale_factors="s1=0.5,s2=2.0")
-    assert [a[a.index("-scale") + 1] for a in seen] == ["2.0", "0.5"]
-    scale_file = tmp_path / "scales.tsv"  # what DESeq2 coverage_scale_factors points to
+    def fake(argv, **kwargs):
+        seen.append(argv)
+        kwargs["stdout"].write("I\t0\t1\t1\n")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(bt, "run_tool", fake)
+    scale_file = tmp_path / "scales.tsv"
     scale_file.write_text("s1\t0.25\ns2\t4.0\n")
-    seen.clear()
-    bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov2"), split_strands=False,
-                                    scale_factors=str(scale_file))
+    bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), strand="unstranded", scale_factors=str(scale_file))
     assert [a[a.index("-scale") + 1] for a in seen] == ["4.0", "0.25"]
+    scale_file.write_text("s1\t0.5\n")
     with pytest.raises(ValueError, match="no value for samples"):
-        bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), scale_factors="s1=0.5")
+        bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov2"), scale_factors=str(scale_file))
 
 
 def test_deseq2_failure_suggests_fix_instead_of_switching_method():
@@ -501,27 +510,26 @@ def test_deseq2_covariate_design_and_missing_condition(tmp_path):
 
 
 def test_preseq_passes_seg_len_and_puts_options_before_the_bam(tmp_path, monkeypatch):
-    import shutil
     import subprocess
     import nodes.preseq as preseq_mod
     bam = tmp_path / "s.bam"
     bam.write_text("BAM")
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/preseq")
+    monkeypatch.setattr(preseq_mod, "find_tool", lambda cmd: "/usr/bin/preseq")
     seen = []
 
     def fake_run(argv, **kw):
         seen.append(argv)
         Path(argv[argv.index("-o") + 1]).write_text("TOTAL_READS\tEXPECTED_DISTINCT\n1\t1\n")
         return subprocess.CompletedProcess(argv, 0, "", "")
-    monkeypatch.setattr(preseq_mod.subprocess, "run", fake_run)
-    preseq_mod.Preseq().run(str(bam), str(tmp_path / "out"), seg_len=100_000_000, extra_command="-seed 1")
+    monkeypatch.setattr(preseq_mod, "run_tool", fake_run)
+    preseq_mod.Preseq().run(str(bam), str(tmp_path / "out"), paired_end="single", seg_len=100_000_000, extra_command="-seed 1")
     argv = seen[0]
     assert argv[argv.index("-seg_len") + 1] == "100000000"
     assert argv[-1] == str(bam) and argv.index("-seed") < len(argv) - 1
 
 
 def test_stringtie_star_bams_get_separate_outputs(tmp_path, monkeypatch):
-    import shutil
+    import subprocess
     import nodes.stringtie as st
     bams = []
     for run in ("r1", "r2"):
@@ -529,11 +537,15 @@ def test_stringtie_star_bams_get_separate_outputs(tmp_path, monkeypatch):
         d.mkdir(parents=True)
         (d / "Aligned.sortedByCoord.out.bam").write_text(run)
         bams.append(str(d / "Aligned.sortedByCoord.out.bam"))
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/stringtie")
+    monkeypatch.setattr(st, "find_tool", lambda cmd: "/unused/stringtie")
 
-    def fake_run(argv, cwd, *a, **kw):
-        Path(argv[argv.index("-o") + 1]).write_text(Path(argv[1]).read_text())
-    monkeypatch.setattr(st, "_run", fake_run)
+    def fake_run(argv, **kwargs):
+        for flag in ("-o", "-A"):
+            Path(argv[argv.index(flag) + 1]).write_text(Path(argv[1]).read_text())
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    monkeypatch.setattr(st, "run_tool", fake_run)
 
-    gtfs, _ = st.StringTie().run(",".join(bams), str(tmp_path / "out"), max_parallel=2)
-    assert [Path(p).read_text() for p in gtfs.split(",")] == ["r1", "r2"]
+    gtfs, abundances = st.StringTie().run(",".join(bams), str(tmp_path / "out"),
+                                          strandedness="unstranded", max_parallel=2)
+    for port in (gtfs, abundances):
+        assert [Path(p).read_text() for p in port.split(",")] == ["r1", "r2"]

@@ -1,154 +1,116 @@
-"""Trimmomatic read trimming node.
-
-Supports single FASTQ file inputs as well as directory inputs (or comma-separated paths)
-to automatically discover and process multiple sample pairs/singles iteratively in a single node.
+"""Trim single-end or paired-end FASTQ reads with ordered Trimmomatic steps.
 
 Python packages: none
-External binaries: trimmomatic
+External binary: trimmomatic
 """
 
 import shlex
-import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 try:
-    from .common import run_per_sample
+    from .common import find_tool, record_command, run_per_sample, run_tool
+    from .fastp import _samples
 except ImportError:
-    from nodes.common import run_per_sample
-
-try:
-    from .common import discover_samples
-except Exception:
-    try:
-        from nodes.common import discover_samples
-    except Exception:
-        def discover_samples(fwd_input: str, rev_input: str = ""):
-            p = Path(fwd_input).expanduser().resolve()
-            return [(p.stem, p, Path(rev_input).expanduser().resolve() if rev_input.strip() else None)]
-
-
-try:
-    from .common import find_tool, run_tool
-except ImportError:
-    from nodes.common import find_tool, run_tool
-
-
-def _file(value: str, label: str) -> Path:
-    path = Path(value).expanduser().resolve()
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} is not a file: {path}")
-    return path
-
-
-def _output_dir(node_name: str, custom_dir: str = "") -> Path:
-    if custom_dir and str(custom_dir).strip():
-        out = Path(custom_dir).expanduser().resolve()
-    else:
-        try:
-            folder_paths = __import__("folder_paths")
-            base = Path(folder_paths.get_output_directory())
-        except Exception:
-            base = Path.cwd() / "ComfyUI" / "output"
-        out = base / node_name
-    return out
+    from nodes.common import find_tool, record_command, run_per_sample, run_tool
+    from nodes.fastp import _samples
 
 
 class Trimmomatic:
     OUTPUT_NODE = True
-    OUPUT_NODE = True
     CATEGORY = "ComfyBIO/Read Preprocessing"
     FUNCTION = "run"
-    RETURN_TYPES = ("STRING", "STRING")
-    RETURN_NAMES = ("trimmed_reads_fwd", "trimmed_reads_rev")
+    RETURN_TYPES = ("STRING",) * 5
+    RETURN_NAMES = ("read1", "read2", "unpaired_read1", "unpaired_read2", "report")
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
-            "required": {
-                "reads_fwd": ("STRING", {"default": ""}),
-            },
+            "required": {"read1": ("STRING", {"default": ""})},
             "optional": {
-                "reads_rev": ("STRING", {"default": ""}),
-                "threads": ("INT", {"default": 4, "min": 1, "max": 128}),
-                "leading": ("INT", {"default": 3, "min": 0, "max": 40}),
-                "trailing": ("INT", {"default": 3, "min": 0, "max": 40}),
-                "minlen": ("INT", {"default": 36, "min": 1, "max": 1000}),
+                "read2": ("STRING", {"default": ""}),
+                "trimming_steps": ("STRING", {"default": "", "multiline": True,
+                    "tooltip": "Explicit SE/PE mode requires ordered steps, e.g. SLIDINGWINDOW:4:20 MINLEN:36. Quote steps containing spaces. No implicit adapter selection."}),
+                "phred": (["auto", "33", "64"], {"default": "auto"}),
+                "validate_pairs": ("BOOLEAN", {"default": False}),
+                "threads": ("INT", {"default": 0, "min": 0, "max": 256,
+                                     "tooltip": "0 uses Trimmomatic's automatic thread count."}),
                 "extra_command": ("STRING", {"default": "", "multiline": True}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
+                "output_dir": ("STRING", {"default": ""}),
             },
         }
 
-    def run(
-        self,
-        reads_fwd: str,
-        output_dir: str = "",
-        reads_rev: str = "",
-        threads: int = 4,
-        leading: int = 3,
-        trailing: int = 3,
-        minlen: int = 36,
-        max_parallel: int = 1,
-        extra_command: str = "",
-    ):
-        samples = discover_samples(reads_fwd, reads_rev)
-
+    def run(self, read1, read2="", trimming_steps="", phred="auto", validate_pairs=False,
+            threads=0, extra_command="", max_parallel=1, output_dir=""):
+        samples = _samples(read1, read2)
         executable = find_tool("trimmomatic")
-        if not executable:
-            raise RuntimeError("trimmomatic executable not found on PATH; install bioconda package trimmomatic")
+        if executable is None:
+            raise RuntimeError("trimmomatic executable not found; install bioconda package trimmomatic")
+        if phred not in ("auto", "33", "64"):
+            raise ValueError("phred: select auto, 33 or 64 matching the input FASTQ quality encoding")
+        if validate_pairs and any(rev is None for _, _, rev in samples):
+            raise ValueError("validate_pairs: requires read2 for every sample")
+        if not 0 <= threads <= 256 or not 1 <= max_parallel <= 64:
+            raise ValueError("threads must be 0..256; max_parallel must be 1..64")
+        steps = shlex.split(trimming_steps)
+        extra = shlex.split(extra_command)
+        for token in steps + extra:
+            if token.split("=", 1)[0] in {
+                    "-basein", "-baseout", "-summary", "-version", "--version", "-help", "--help"}:
+                raise ValueError(f"extra_command/trimming_steps: {token!r} replaces managed paths or bypasses execution; use path ports")
+        if any(step.startswith('-') for step in steps):
+            raise ValueError("trimming_steps: use ordered STEP:parameters tokens; put CLI options in extra_command")
+        # Options may occur among positional arguments in Trimmomatic. Appending extra
+        # preserves both CLI option parsing and the order of additional trimming steps.
+        if not steps and not any(not token.startswith('-') and ':' in token for token in extra):
+            raise ValueError("trimming_steps: explicit SE/PE mode requires steps; choose e.g. SLIDINGWINDOW:4:20 MINLEN:36 for your reads, or supply steps in extra_command")
+        if output_dir:
+            out = Path(output_dir).expanduser().resolve()
+        else:
+            try:
+                import folder_paths
+            except ImportError:
+                out = Path("output/Trimmomatic").resolve()
+            else:
+                out = Path(folder_paths.get_output_directory()).resolve() / "Trimmomatic"
+        out.mkdir(parents=True, exist_ok=True)
 
-        base_out = _output_dir("Trimmomatic", output_dir)
-        base_out.mkdir(parents=True, exist_ok=True)
-
-        is_single = len(samples) == 1 and Path(str(reads_fwd).strip()).is_file()
+        input_paths = {p for _, fwd, rev in samples for p in (fwd, rev) if p is not None}
 
         def one(sample):
-            sample_id, fwd_path, rev_path = sample
-            sample_out = base_out if is_single else (base_out / sample_id)
-            sample_out.mkdir(parents=True, exist_ok=True)
-
-            paired = bool(rev_path)
-            mode = "PE" if paired else "SE"
-
-            out_fwd = sample_out / f"{sample_id}.1.fq.gz"
-            out_fwd_unpaired = sample_out / f"{sample_id}.unpaired.1.fq.gz"
-            out_rev = sample_out / f"{sample_id}.2.fq.gz" if paired else None
-            out_rev_unpaired = sample_out / f"{sample_id}.unpaired.2.fq.gz" if paired else None
-
-            argv = [executable, mode, "-threads", str(threads)]
-            if paired:
-                argv += [str(fwd_path), str(rev_path), str(out_fwd), str(out_fwd_unpaired), str(out_rev), str(out_rev_unpaired)]
-            else:
-                argv += [str(fwd_path), str(out_fwd)]
-
-            argv += [f"LEADING:{leading}", f"TRAILING:{trailing}", f"MINLEN:{minlen}"]
-            if extra_command.strip():
-                argv += shlex.split(extra_command.strip())
-
-            proc = run_tool(argv, capture_output=True, text=True)
+            sid, fwd, rev = sample
+            paths = [out / f"{sid}.trimmed.R1.fastq.gz",
+                     out / f"{sid}.trimmed.R2.fastq.gz" if rev else None,
+                     out / f"{sid}.unpaired.R1.fastq.gz" if rev else None,
+                     out / f"{sid}.unpaired.R2.fastq.gz" if rev else None,
+                     out / f"{sid}.trimmomatic.txt"]
+            argv = [executable, "PE" if rev else "SE", "-threads", str(threads),
+                    "-summary", str(paths[4])]
+            if phred != "auto":
+                argv.append("-phred" + phred)
+            if validate_pairs:
+                argv.append("-validatePairs")
+            argv += [str(fwd)] + ([str(rev)] if rev else [])
+            argv += [str(paths[i]) for i in ((0, 2, 1, 3) if rev else (0,))]
+            argv += steps + extra
+            for path in paths:
+                if path in input_paths:
+                    raise ValueError(f"output_dir: output would overwrite input {path}; choose another directory")
+            for path in paths:
+                if path is not None:
+                    path.unlink(missing_ok=True)
+            record_command(out, argv)
+            proc = run_tool(argv, cwd=str(out), capture_output=True, text=True)
             if proc.returncode != 0:
-                raise RuntimeError(f"Trimmomatic failed for {sample_id} ({proc.returncode}): {proc.stderr}")
+                raise RuntimeError(f"trimmomatic failed (exit {proc.returncode}) for {sid}: {proc.stderr}; check phred, trimming_steps and extra_command")
+            for path in paths:
+                if path is not None and not path.is_file():
+                    raise RuntimeError(f"trimmomatic: expected output missing for {sid}: {path}; check trimming_steps and extra_command")
+            return tuple(str(p) if p else "" for p in paths)
 
-            if not out_fwd.is_file() or out_fwd.stat().st_size == 0:
-                raise RuntimeError(f"Trimmomatic failed to produce output for {sample_id} at {out_fwd}")
-
-            return str(out_fwd), (str(out_rev) if out_rev and out_rev.is_file() else "")
-
-        fwd_list, rev_list = zip(*run_per_sample(one, samples, max_parallel))
-        rev_list = [p for p in rev_list if p]
-
-        if is_single:
-            return str(fwd_list[0]), (str(rev_list[0]) if rev_list else "")
-        return ",".join(fwd_list), ",".join(rev_list)
+        results = run_per_sample(one, samples, max_parallel)
+        return tuple(",".join(row[i] for row in results) for i in range(5))
 
 
 NODE_CLASS_MAPPINGS = {"Trimmomatic": Trimmomatic}
-NODE_DISPLAY_NAME_MAPPINGS = {"Trimmomatic": "Trimmomatic: Read Trimming"}
-
-
-# Backward compatibility aliases
-TrimmomaticNode = Trimmomatic
-
-__all__ = ["Trimmomatic",
-    "TrimmomaticNode", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
+NODE_DISPLAY_NAME_MAPPINGS = {"Trimmomatic": "Trimmomatic: Trim Reads (SE/PE)"}

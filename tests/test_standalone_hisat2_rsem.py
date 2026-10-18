@@ -22,13 +22,13 @@ def rsem_module():
 def test_hisat2_reports_missing_binary(hisat2_module, tmp_path, monkeypatch):
     fa = tmp_path / "ref.fa"
     fa.write_text(">chr1\nACGT\n")
-    monkeypatch.setenv("PATH", "")
+    monkeypatch.setattr(hisat2_module, "find_tool", lambda _: None)
     with pytest.raises(RuntimeError, match="hisat2-build executable not found"):
         hisat2_module.HISAT2Build().run(str(fa), str(tmp_path / "out"))
 
 def test_rsem_reports_missing_binary(rsem_module, tmp_path, monkeypatch):
     bam = tmp_path / "tx.bam"
     bam.write_bytes(b"BAM")
-    monkeypatch.setenv("PATH", "")
+    monkeypatch.setattr(rsem_module, "find_tool", lambda _: None)
     with pytest.raises(RuntimeError, match="rsem-calculate-expression executable not found"):
         rsem_module.RSEMCalculateExpression().run(str(bam), "ref_prefix", str(tmp_path / "out"))

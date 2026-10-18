@@ -168,7 +168,7 @@ RNA = "data/nf_core_rnaseq"
 # --------------------------------------------------------------------------
 # Wu et al. 2018 Mol Cell (GSE110004) published Methods, GEO GSM2879618
 # cutadapt -> STAR/RSEM -> DESeq2 ; STAR BAM -> BamTools-equivalent filter -> strand bedGraph -> bigWig
-# Nodes keep generic defaults; every paper parameter is set here, in the workflow.
+# Nodes keep generic defaults; every paper parameter (and thread count) is set here, in the workflow.
 # --------------------------------------------------------------------------
 GSE_RUNS = ["SRR6357070", "SRR6357072", "SRR6357076", "SRR6357077"]
 # The STAR call rsem-calculate-expression --star makes (RSEM 1.3.0, ENCODE3 parameters).
@@ -187,15 +187,15 @@ PAPER_GSE110004 = [
     # chrI is 230 kb: SAindexNbases = min(14, log2(230218)/2 - 1) = 8. Affects index size only.
     {"id": 2, "type": "STARGenomeGenerate", "title": "STAR index (R64-1-1 chrI)",
      "w": {"genome_fasta": f"{RNA}/genome.fasta", "gtf_file": f"{RNA}/genes.gtf",
-           "sjdb_overhang": 100, "genome_sa_index_nbases": 8}},
+           "sjdb_overhang": 100, "genome_sa_index_nbases": 8, "threads": 4}},
     {"id": 3, "type": "RSEMPrepareReference", "title": "RSEM reference",
-     "w": {"genome_fasta": f"{RNA}/genome.fasta", "gtf_file": f"{RNA}/genes.gtf"}},
+     "w": {"genome_fasta": f"{RNA}/genome.fasta", "gtf_file": f"{RNA}/genes.gtf", "threads": 4}},
     {"id": 4, "type": "STARAlignReads", "title": "STAR 2.5.2a (RSEM --star parameters)",
      "w": {"quant_mode": "TranscriptomeSAM", "twopass_mode": "None",
-           "out_unmapped_fastx": False, "extra_command": RSEM_STAR_PARAMS},
+           "out_unmapped_fastx": False, "extra_command": RSEM_STAR_PARAMS, "threads": 4},
      "i": {"star_index_dir": (2, "star_index_dir"), "reads_fwd": (1, "read1"), "reads_rev": (1, "read2")}},
     {"id": 5, "type": "RSEMCalculateExpression", "title": "RSEM 1.3.0 (--forward-prob 0)",
-     "w": {"strandedness": "reverse", "paired_end": True},
+     "w": {"strandedness": "reverse", "paired_end": True, "threads": 4},
      "i": {"transcriptome_bam": (4, "transcriptome_bam"),
            "rsem_reference_dir": (3, "rsem_reference_dir")}},
     {"id": 6, "type": "Tximport", "title": "RSEM expected_count matrix",
@@ -206,7 +206,7 @@ PAPER_GSE110004 = [
      "i": {"count_matrix_csv": (6, "gene_counts_tsv")}},
     # BamTools -mapQuality 255 -isMapped -isMateMapped -isPaired -isProperPair -isPrimaryAlignment
     {"id": 8, "type": "SamtoolsView", "title": "BamTools-equivalent filter",
-     "w": {"min_mapq": 255, "require_flags": 3, "exclude_flags": 268},
+     "w": {"min_mapq": 255, "require_flags": 3, "exclude_flags": 268, "threads": 1},
      "i": {"input_bam": (4, "aligned_bam")}},
     # Reverse-stranded library: '-' is sense, '+' is antisense and is drawn negative.
     {"id": 9, "type": "BedtoolsGenomeCoverage", "title": "genomeCoverageBed -bg -split -du -scale",
@@ -233,17 +233,18 @@ E3_RUNS = ["SRR1039508", "SRR1039509", "SRR1039512", "SRR1039513",
            "SRR1039516", "SRR1039517", "SRR1039520", "SRR1039521"]
 E3_AIRWAY_PARALLEL = [
     {"id": 1, "type": "SalmonIndex", "title": "Salmon index (GENCODE v19 protein coding)",
-     "w": {"transcripts_fasta": f"{E3_DIR}/transcriptome.fasta.gz", "extra_command": "--gencode"}},
+     "w": {"transcripts_fasta": f"{E3_DIR}/transcriptome.fasta.gz", "extra_command": "--gencode", "threads": 4}},
     {"id": 2, "type": "SalmonQuantReads", "title": "Salmon quant, 8 samples (max_parallel set per run)",
      "w": {"reads_fwd": ",".join(f"{E3_DIR}/{r}_1.fastq.gz" for r in E3_RUNS),
            "reads_rev": ",".join(f"{E3_DIR}/{r}_2.fastq.gz" for r in E3_RUNS),
-           "strandedness": "unstranded", "threads": 2, "max_parallel": 1},
+           "strandedness": "unstranded", "threads": 2, "max_parallel": 1,
+           "gc_bias": True, "seq_bias": True, "validate_mappings": True},
      "i": {"salmon_index_dir": (1, "salmon_index_dir")}},
     {"id": 3, "type": "Tximport", "title": "tximport gene matrix",
-     "w": {"tx2gene_tsv": f"{E3_DIR}/tx2gene.tsv"}, "i": {"quant_files": (2, "quant_sf")}},
+     "w": {"tx2gene_tsv": f"{E3_DIR}/tx2gene.tsv", "counts_from_abundance": "lengthScaledTPM"}, "i": {"quant_files": (2, "quant_sf")}},
     {"id": 4, "type": "DESeq2", "title": "DESeq2 ~ cell + dex",
      "w": {"sample_metadata_csv": f"{E3_DIR}/sample_metadata.csv", "condition_col": "dex",
-           "contrast_reference": "untreated", "contrast_target": "dexamethasone", "covariate_cols": "cell"},
+           "contrast_reference": "untreated", "contrast_target": "dexamethasone", "covariate_cols": "cell", "alpha": 0.05},
      "i": {"count_matrix_csv": (3, "gene_counts_tsv")}},
     {"id": 5, "type": PREVIEW_ANY, "title": "DESeq2 DEG summary", "i": {"source": (4, "deg_summary_json")}},
     {"id": 6, "type": PREVIEW_ANY, "title": "Gene count matrix", "i": {"source": (3, "gene_counts_tsv")}},

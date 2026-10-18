@@ -6,7 +6,8 @@
 # results/paper_validation/regen_rerun/; the earlier results are left as they are for comparison.
 # Salmon 2.5.1 comes from its own env (salmon_2.5.1, same build as E3) put first via COMFYBIO_TOOL_PATH.
 # Usage (repo root, server): bash results/paper_validation/runs/regen_rerun.sh [step ...]
-# Steps: e1 e2 smoke node_smoke parallel_smoke e3b e3 (default: all, in that order).
+# Steps: e1 e2 smoke node_smoke parallel_smoke e3b e3 (default: all, in that order);
+# e3b_summary / e3_summary_e3 redo only the timelines, concurrency and timing of a finished series.
 set -uo pipefail
 REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 . "$REPO/results/paper_validation/runs/paper_env/session_env.sh"   # WORK, UTILS_ENV, paper_bin, start/stop_comfy; cd REPO
@@ -71,8 +72,13 @@ e3_series() {  # e3_series <tag> <eval_spec>: 12 runs, compare with n1 rep1, tim
       --spec "$spec" --out "$P/n${n}_rep${rep}" > "$R/${tag}_compare_n${n}_rep${rep}.log" 2>&1
     say "$tag compare n=$n rep=$rep exit=$?"
   done; done
-  # The regenerated Salmon node writes no run_manifest.json; per-sample start/end come from the first and
-  # last timestamp in salmon's own log (logs/salmon_quant.log, millisecond resolution).
+  e3_summary "$tag"
+}
+e3_summary() {  # e3_summary <tag>: timelines, concurrency.tsv, timing.tsv from the finished runs
+  local tag=$1 P=$O/$1
+  # The regenerated Salmon node writes no run_manifest.json; per-sample start/end come from the
+  # "start:"/"end:" lines salmon writes to logs/salmon_quant.log (1 s resolution).
+  rm -rf "$P/timelines"
   "$PY" - "$R" "$tag" "$P/timelines" <<'PY'
 import json, re, sys
 from datetime import datetime
@@ -83,8 +89,9 @@ for d in sorted(R.glob(f"{tag}_n*_rep*")):
         continue
     t = out / d.name[len(tag) + 1:]; t.mkdir(parents=True, exist_ok=True)
     for log in sorted(d.glob("SalmonQuantReads/*/logs/salmon_quant.log")):
-        ts = re.findall(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)\]", log.read_text(), re.M)
-        start, end = (datetime.strptime(x, "%Y-%m-%d %H:%M:%S.%f").isoformat() for x in (ts[0], ts[-1]))
+        text = log.read_text()
+        start, end = (datetime.strptime(re.search(rf"^{k}:\s+(.+)$", text, re.M).group(1).strip(),
+                                        "%a %b %d %H:%M:%S %Y").isoformat() for k in ("start", "end"))
         (t / f"{log.parents[1].name}.json").write_text(json.dumps({"start_time": start, "end_time": end,
                                                                    "source": str(log.relative_to(R))}) + "\n")
 PY
@@ -101,6 +108,8 @@ open(out, "w").write("max_parallel\trepeat\twall_seconds\tmean_cpu_percent\tpeak
 PY
   say "$tag concurrency.tsv and timing.tsv written"
 }
+e3b_summary() { e3_summary e3b; }
+e3_summary_e3() { e3_summary e3; }
 e3b() { ( latest; say "salmon: $(salmon --version 2>&1)"
           e3_series e3b results/paper_validation/parallel_deterministic/eval_spec.json ); }
 e3() {

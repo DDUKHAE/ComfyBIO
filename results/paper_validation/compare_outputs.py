@@ -2,7 +2,8 @@
 """Compare two GSE110004 paper-path output roots against the pre-registered tolerances.
 
 Both roots use the ComfyUI output layout (Cutadapt/, STARAlignReads/<run>/, RSEMCalculateExpression/,
-DESeq2/, BedtoolsGenomeCoverage/, STARGenomeGenerate/chrNameLength.txt).
+DESeq2/, BedtoolsGenomeCoverage/, STARGenomeGenerate/). File names differ between the native reference,
+the nodes before and the nodes after regeneration (Supp. File S2); _pick takes whichever exists.
 E1: --a <ComfyUI output dir> --b <native output dir>
 E2: --a <E1 ComfyUI output dir> --b <round-trip output dir>   (also diffs commands.jsonl argv)
 
@@ -23,13 +24,18 @@ RUNS = ["SRR6357070", "SRR6357072", "SRR6357076", "SRR6357077"]
 BIN = 1000
 
 
+def _pick(*paths):
+    return next((f for f in paths if f.is_file()), paths[0])
+
+
 def _cutadapt_pairs(root, run):
-    log = (root / "Cutadapt" / f"{run}_cutadapt.log").read_text()
+    log = _pick(root / "Cutadapt" / f"{run}_cutadapt.log", root / "Cutadapt" / f"{run}.cutadapt.txt").read_text()
     return int(re.search(r"Pairs written \(passing filters\):\s+([\d,]+)", log).group(1).replace(",", ""))
 
 
 def _star_field(root, run, field):
-    for line in (root / "STARAlignReads" / run / "Log.final.out").read_text().splitlines():
+    d = root / "STARAlignReads" / run
+    for line in _pick(d / "Log.final.out", d / f"{run}.Log.final.out").read_text().splitlines():
         if line.strip().startswith(field):
             return int(line.split("|")[1])
     raise KeyError(field)
@@ -83,8 +89,7 @@ def compare(a, b, spec):
                               ("star_multimapped_reads", "Number of reads mapped to multiple loci")]:
             add(metric, run, _star_field(a, run, field), _star_field(b, run, field), tol[metric])
         # node runs write <run>.genes.results; the CLI reference script writes <run>_rsem.genes.results
-        ga, gb = (pd.read_csv(next(f for f in (r / "RSEMCalculateExpression" / f"{run}{x}.genes.results"
-                                               for x in ("", "_rsem")) if f.is_file()),
+        ga, gb = (pd.read_csv(_pick(*(r / "RSEMCalculateExpression" / f"{run}{x}.genes.results" for x in ("", "_rsem"))),
                               sep="\t", index_col="gene_id") for r in (a, b))
         gb = gb.reindex(ga.index)
         for metric, col in [("rsem_expected_count", "expected_count"), ("rsem_tpm", "TPM")]:
@@ -97,13 +102,15 @@ def compare(a, b, spec):
         for gene, va, vb in zip(da.index, da[col], db[col]):
             add(f"deseq2_{col}", gene, va, vb, tol[f"deseq2_{col}"])
 
-    sizes = dict(line.split()[:2] for line in (a / "STARGenomeGenerate" / "chrNameLength.txt").read_text().splitlines())
+    g = a / "STARGenomeGenerate"
+    sizes = dict(line.split()[:2] for line in _pick(g / "chrNameLength.txt", g / "star_index" / "chrNameLength.txt").read_text().splitlines())
     sizes = {c: int(n) for c, n in sizes.items()}
     cov_rule = tol["coverage_1kb_bins"]
     for run in RUNS:
-        for strand in ("forward", "reverse"):
+        for strand, short in (("forward", "fwd"), ("reverse", "rev")):
             name = f"{run}_{strand}.bedgraph"
-            xa, xb = (_bins(r / "BedtoolsGenomeCoverage" / name, sizes) for r in (a, b))
+            xa, xb = (_bins(_pick(r / "BedtoolsGenomeCoverage" / name, r / "BedtoolsGenomeCoverage" / f"{run}.{short}.bedgraph"), sizes)
+                      for r in (a, b))
             r = 1.0 if np.array_equal(xa, xb) else float(np.corrcoef(xa, xb)[0, 1])
             maxabs = float(np.max(np.abs(xa - xb)))
             rows.append({"metric": "coverage_1kb_bins", "item": name, "a": r, "b": maxabs, "abs_diff": maxabs,

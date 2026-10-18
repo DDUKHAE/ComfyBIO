@@ -67,11 +67,23 @@ e3_series() {  # e3_series <tag> <eval_spec>: 12 runs, compare with n1 rep1, tim
       --spec "$spec" --out "$P/n${n}_rep${rep}" > "$R/${tag}_compare_n${n}_rep${rep}.log" 2>&1
     say "$tag compare n=$n rep=$rep exit=$?"
   done; done
-  for d in "$R/${tag}"_n*_rep*; do
-    [ -d "$d" ] || continue
-    t="$P/timelines/${d##*/${tag}_}"; mkdir -p "$t"
-    for m in "$d"/SalmonQuantReads/*/run_manifest.json; do cp "$m" "$t/$(basename "$(dirname "$m")").json"; done
-  done
+  # The regenerated Salmon node writes no run_manifest.json; per-sample start/end come from the first and
+  # last timestamp in salmon's own log (logs/salmon_quant.log, millisecond resolution).
+  "$PY" - "$R" "$tag" "$P/timelines" <<'PY'
+import json, re, sys
+from datetime import datetime
+from pathlib import Path
+R, tag, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+for d in sorted(R.glob(f"{tag}_n*_rep*")):
+    if not d.is_dir():
+        continue
+    t = out / d.name[len(tag) + 1:]; t.mkdir(parents=True, exist_ok=True)
+    for log in sorted(d.glob("SalmonQuantReads/*/logs/salmon_quant.log")):
+        ts = re.findall(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)\]", log.read_text(), re.M)
+        start, end = (datetime.strptime(x, "%Y-%m-%d %H:%M:%S.%f").isoformat() for x in (ts[0], ts[-1]))
+        (t / f"{log.parents[1].name}.json").write_text(json.dumps({"start_time": start, "end_time": end,
+                                                                   "source": str(log.relative_to(R))}) + "\n")
+PY
   "$PY" results/paper_validation/parallel/concurrency.py "$P/timelines" "$P/concurrency.tsv" > "$R/${tag}_concurrency.log" 2>&1
   "$PY" - "$R" "$tag" "$P/timing.tsv" <<'PY'
 import json, glob, re, sys

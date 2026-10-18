@@ -55,13 +55,24 @@ cts <- round(cts)
 design <- reformulate(variables)
 rds <- file.path(dirname(manifest$counts), "tximport.rds")
 from_txi <- basename(manifest$counts) == "gene_counts.tsv" & file.exists(rds)
-if (any(from_txi) && !all(from_txi)) stop("count_matrix_csv: do not mix tximport matrices and standalone matrices")
-if (all(from_txi)) {
+if (a[13] == "TRUE" && any(from_txi) && !all(from_txi)) stop("count_matrix_csv: do not mix tximport matrices and standalone matrices; select use_tximport=False to use counts only")
+if (a[13] == "TRUE" && all(from_txi)) {
     tx <- lapply(rds, readRDS)
     kinds <- vapply(tx, function(x) x$countsFromAbundance, character(1))
     if (length(unique(kinds)) != 1) stop("count_matrix_csv: tximport matrices must use the same countsFromAbundance")
     lens <- do.call(cbind, lapply(tx, function(x) x$length))
     if (!identical(dimnames(lens), dimnames(cts))) stop("count_matrix_csv: tximport.rds gene/sample ids disagree with matrix")
+    if (kinds[1] == "no") {
+        bad <- !is.finite(lens) | lens <= 0
+        if (any(bad)) {
+            examples <- which(bad, arr.ind=TRUE)
+            examples <- head(examples, 5)
+            stop(paste0("tximport length correction requires finite positive lengths: ",
+                sum(rowSums(bad) > 0), " genes affected; examples (gene/sample): ",
+                paste(paste(rownames(lens)[examples[,1]], colnames(lens)[examples[,2]], sep="/"), collapse=", "),
+                ". Select use_tximport=False to analyze rounded counts without length correction, or correct the upstream lengths."))
+        }
+    }
     dds <- DESeqDataSetFromTximport(list(counts=cts, abundance=cts, length=lens,
         countsFromAbundance=kinds[1]), meta, design)
 } else dds <- DESeqDataSetFromMatrix(cts, meta, design)
@@ -143,11 +154,12 @@ class DESeq2:
             'covariate_cols': ('STRING', {'default': ''}),
             'sf_type': (['ratio', 'poscounts', 'iterate'], {'default': 'ratio'}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True, 'tooltip': 'Native R arguments: deseq=list(test="LRT", reduced=~1), results=list(independentFiltering=FALSE)'})}}
+            'extra_command': ('STRING', {'default': '', 'multiline': True, 'tooltip': 'Native R arguments: deseq=list(test="LRT", reduced=~1), results=list(independentFiltering=FALSE)'}),
+            'use_tximport': ('BOOLEAN', {'default': True, 'tooltip': 'Use adjacent tximport.rds and length correction for unscaled counts. Disable to use only the rounded count matrix (DESeqDataSetFromMatrix).'})}}
 
     def run(self, count_matrix_csv, sample_metadata_csv, output_dir='', condition_col='condition',
             contrast_reference='', contrast_target='', alpha=0.1, lfc_threshold=0.0,
-            fit_type='parametric', covariate_cols='', sf_type='ratio', threads=1, extra_command=''):
+            fit_type='parametric', covariate_cols='', sf_type='ratio', threads=1, extra_command='', use_tximport=True):
         if fit_type not in ('parametric', 'local', 'mean', 'glmGamPoi'):
             raise ValueError('fit_type must be parametric, local, mean or glmGamPoi')
         counts = _files(count_matrix_csv, 'count_matrix_csv')
@@ -185,7 +197,7 @@ class DESeq2:
             p.unlink(missing_ok=True)
         argv = [executable, '--vanilla', str(script), str(manifest), str(out), condition_col,
                 contrast_reference, contrast_target, str(alpha), str(lfc_threshold), fit_type,
-                ','.join(variables[:-1]), sf_type, str(threads), extra_command]
+                ','.join(variables[:-1]), sf_type, str(threads), extra_command, str(use_tximport).upper()]
         record_command(out, argv)
         proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode:
@@ -201,7 +213,8 @@ class DESeq2:
             'version': (out / 'version.txt').read_text().strip(), 'total_genes_tested': int(stats['total']),
             'significant_upregulated': int(stats['up']), 'significant_downregulated': int(stats['down']),
             'total_significant_degs': int(stats['significant']), 'alpha': alpha, 'lfc_threshold': lfc_threshold,
-            'contrast_reference': contrast_reference, 'contrast_target': contrast_target}, indent=2))
+            'contrast_reference': contrast_reference, 'contrast_target': contrast_target,
+            'use_tximport': use_tximport}, indent=2))
         return tuple(str(p) for p in expected)
 
 

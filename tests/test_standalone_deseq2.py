@@ -240,7 +240,8 @@ def _prompt(graph, root, name):
 
 @pytest.mark.skipif(not os.environ.get('COMFYBIO_TEST_API'),reason='Set COMFYBIO_TEST_API to a running ComfyUI API')
 @pytest.mark.parametrize('counts_from_abundance', ['lengthScaledTPM', 'no'])
-def test_official_comfyui_single_and_chain(official_pasilla, counts_from_abundance):
+@pytest.mark.parametrize('use_tximport', [True, False])
+def test_official_comfyui_single_and_chain(official_pasilla, counts_from_abundance, use_tximport):
     root,counts,meta=official_pasilla
     single = root/'api_single'
     inputs = {'count_matrix_csv':str(counts),'sample_metadata_csv':str(meta),'contrast_reference':'untreated','contrast_target':'treated','output_dir':str(single)}
@@ -264,11 +265,11 @@ def test_official_comfyui_single_and_chain(official_pasilla, counts_from_abundan
             writer=csv.writer(f,delimiter='\t');writer.writerow(['Name','Length','EffectiveLength','TPM','NumReads'])
             writer.writerows((g,1000,1000,1e6*v/count_df[sid].sum(),v) for g,v in count_df[sid].items())
         quant_files.append(str(p))
-    txout=root/f'api_tximport_{counts_from_abundance}'; deout=root/f'api_chain_{counts_from_abundance}'
+    txout=root/f'api_tximport_{counts_from_abundance}_{use_tximport}'; deout=root/f'api_chain_{counts_from_abundance}_{use_tximport}'
     chain={'1':{'class_type':'Tximport','inputs':{'quant_files':','.join(quant_files),'tx2gene_tsv':str(mapping),'counts_from_abundance':counts_from_abundance,'output_dir':str(txout)}},
-           '2':{'class_type':'DESeq2','inputs':dict(inputs,count_matrix_csv=['1',0],output_dir=str(deout))},
+           '2':{'class_type':'DESeq2','inputs':dict(inputs,count_matrix_csv=['1',0],output_dir=str(deout),use_tximport=use_tximport)},
            '3':{'class_type':'PreviewAny','inputs':{'source':['2',2]}}}
-    result=_prompt(chain,root,f'chain_{counts_from_abundance}')
+    result=_prompt(chain,root,f'chain_{counts_from_abundance}_{use_tximport}')
     assert '3' in result['outputs']
     assert (txout/'gene_counts.tsv').is_file()
     assert list(pd.read_csv(txout/'gene_counts.tsv',sep='\t').columns[1:])==ids
@@ -297,3 +298,101 @@ def test_official_matrix_list_and_metadata_directory(official_pasilla):
     assert list(pd.read_csv(result[1]).columns[1:]) == expected
     assert json.loads(Path(result[2]).read_text())['samples'] == expected
     assert all(Path(p).is_file() for p in result)
+
+
+@pytest.fixture
+def rsem_counts(tmp_path):
+    from nodes.tximport import Tximport
+
+    samples = ['ctrl_1', 'ctrl_2', 'ctrl_3', 'trt_1', 'trt_2', 'trt_3']
+    rng = np.random.default_rng(42)
+    counts = rng.negative_binomial(10, 0.05, (120, 6)) + 0.25
+    files = []
+    for j, sample in enumerate(samples):
+        p = tmp_path / f'{sample}.genes.results'
+        with p.open('w') as f:
+            writer = csv.writer(f, delimiter='\t')
+            writer.writerow(['gene_id', 'transcript_id(s)', 'length', 'effective_length', 'expected_count', 'TPM', 'FPKM'])
+            for i, row in enumerate(counts):
+                length = 500 + (i % 7) * 100 + (j % 3) * (i % 5) * 50
+                writer.writerow([f'Gene_{i:03d}', f'Tx_{i:03d}', length + 100, length, row[j], row[j], row[j]])
+        files.append(str(p))
+    paths = Tximport().run(','.join(files), output_dir=str(tmp_path / 'tximport'),
+                          quant_type='rsem', counts_from_abundance='no')
+    meta = tmp_path / 'metadata.csv'
+    pd.DataFrame({'sample_id': samples, 'condition': ['untreated'] * 3 + ['treated'] * 3}).to_csv(meta, index=False)
+    return Path(paths[0]), meta
+
+
+def test_tximport_counts_only_matches_native_matrix(rsem_counts, tmp_path):
+    counts, meta = rsem_counts
+    native = tmp_path / 'native'
+    native.mkdir()
+    script = tmp_path / 'native.R'
+    script.write_text(_NATIVE.replace('DESeqDataSetFromMatrix(cts,meta', 'DESeqDataSetFromMatrix(round(cts),meta'))
+    proc = run_tool([_find_rscript(), '--vanilla', str(script), str(counts), str(meta), str(native)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    paths = DESeq2().run(str(counts), str(meta), str(tmp_path / 'matrix'),
+                        contrast_reference='untreated', contrast_target='treated', use_tximport=False)
+    for name, idx in zip(('deseq2_results.csv', 'normalized_counts.csv', 'coverage_scale_factors.tsv'), (0, 1, 3)):
+        _compare_tables(_numeric_table(native / name), _numeric_table(Path(paths[idx])), 0)
+    # Omitted option preserves length correction, which matters for variable lengths.
+    corrected = DESeq2().run(str(counts), str(meta), str(tmp_path / 'corrected'),
+                            contrast_reference='untreated', contrast_target='treated')
+    assert not np.allclose(pd.read_csv(paths[1]).iloc[:, 1:], pd.read_csv(corrected[1]).iloc[:, 1:])
+    assert json.loads(Path(paths[2]).read_text())['use_tximport'] is False
+    # Counts-only mode must not read even an unusable adjacent RDS.
+    counts.with_name('tximport.rds').write_text('unreadable RDS')
+    bypass = DESeq2().run(str(counts), str(meta), str(tmp_path / 'bypass'),
+                         contrast_reference='untreated', contrast_target='treated', use_tximport=False)
+    _compare_tables(_numeric_table(Path(paths[0])), _numeric_table(Path(bypass[0])), 0)
+
+
+@pytest.mark.parametrize('bad_length', ['0', '-1', 'NA_real_', 'Inf'])
+def test_tximport_invalid_length_actionable_error(rsem_counts, tmp_path, bad_length):
+    counts, meta = rsem_counts
+    rds = counts.with_name('tximport.rds')
+    proc = run_tool([_find_rscript(), '--vanilla', '-e',
+                     f'p <- commandArgs(TRUE)[1]; x <- readRDS(p); x$length[1,1] <- {bad_length}; saveRDS(x,p)', str(rds)],
+                    capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    with pytest.raises(RuntimeError, match='finite positive lengths: 1 genes affected; examples .*Gene_000/ctrl_1.*use_tximport=False'):
+        DESeq2().run(str(counts), str(meta), str(tmp_path / 'invalid'),
+                     contrast_reference='untreated', contrast_target='treated')
+    result = DESeq2().run(str(counts), str(meta), str(tmp_path / 'counts_only'),
+                         contrast_reference='untreated', contrast_target='treated', use_tximport=False)
+    assert all(Path(p).is_file() for p in result)
+    assert len(pd.read_csv(result[0])) == 120
+
+
+def test_paper_workflow_uses_expected_counts_without_length_correction():
+    graph = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
+    assert graph['6']['inputs']['counts_from_abundance'] == 'no'
+    assert graph['7']['inputs']['use_tximport'] is False
+    ui = json.loads(Path('workflows/paper_gse110004_methods.json').read_text())
+    node = next(n for n in ui['nodes'] if n['id'] == 7)
+    assert node['widgets_values'][-1] is False
+    assert list(DESeq2.INPUT_TYPES()['optional'])[-1] == 'use_tximport'
+
+
+@pytest.mark.skipif(not os.environ.get('COMFYBIO_TEST_API'), reason='Set COMFYBIO_TEST_API to a running ComfyUI API')
+def test_comfyui_rsem_zero_length_counts_only(rsem_counts, tmp_path):
+    counts, meta = rsem_counts
+    quant_files = sorted(tmp_path.glob('*.genes.results'))
+    for path in quant_files:
+        frame = pd.read_csv(path, sep='\t')
+        frame.loc[0, ['effective_length', 'expected_count', 'TPM', 'FPKM']] = 0
+        frame.to_csv(path, sep='\t', index=False)
+    paper = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
+    graph = {k: paper[k] for k in ('6', '7', '12')}
+    graph['6']['inputs'].update(quant_files=','.join(map(str, quant_files)), output_dir=str(tmp_path / 'api_tximport'))
+    graph['7']['inputs'].update(sample_metadata_csv=str(meta), contrast_reference='untreated',
+                                contrast_target='treated', output_dir=str(tmp_path / 'api_deseq2'))
+    _prompt(graph, tmp_path, 'paper_rsem_fixture')
+    lengths = pd.read_csv(tmp_path / 'api_tximport/gene_length.tsv', sep='\t', index_col=0)
+    assert (lengths.iloc[0] == 0).all()
+    result = pd.read_csv(tmp_path / 'api_deseq2/deseq2_results.csv')
+    assert len(result) == 120
+    assert result.iloc[0]['baseMean'] == 0
+    assert pd.isna(result.iloc[0]['padj'])
+    assert json.loads((tmp_path / 'api_deseq2/summary.json').read_text())['use_tximport'] is False

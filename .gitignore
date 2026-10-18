@@ -139,6 +139,8 @@ results/paper_validation/parallel_nodes/*
 !results/paper_validation/parallel_nodes/*.py
 !results/paper_validation/parallel_nodes/*.json
 !results/paper_validation/parallel_nodes/*.tsv
+!results/paper_validation/regen_rerun/
+results/paper_validation/regen_rerun/**/mismatches.tsv
 !results/paper_validation/*.py
 !results/overhead_benchmark/
 results/overhead_benchmark/*

@@ -78,10 +78,8 @@ def main():
         cls = NODE_CLASS_MAPPINGS[name]
         t, note = tier(name)
         counts[t] += 1
-        kind = ("In-Process Python/Bio Library" if cls.__module__.endswith(".tximport")
-                else "Subprocess CLI Execution Wrapper")
         rows.append(f"| `{name}` | {NODE_DISPLAY_NAME_MAPPINGS.get(name, name)} | `{getattr(cls, 'CATEGORY', '')}` "
-                    f"| {kind} | {TIER_NAMES[t]} | {note} |")
+                    f"| Subprocess CLI Execution Wrapper | {TIER_NAMES[t]} | {note} |")
     n = len(names)
     header = [
         f"# Supplementary Table S1: Catalog of ComfyBIOWMS Custom Nodes ({n} Active Registered Nodes)",

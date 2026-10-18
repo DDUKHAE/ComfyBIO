@@ -10,6 +10,7 @@
 set -uo pipefail
 REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 . "$REPO/results/paper_validation/runs/paper_env/session_env.sh"   # WORK, UTILS_ENV, paper_bin, start/stop_comfy; cd REPO
+export COMFYBIO_TOOL_PATH="$WORK/paper_bin"   # handoff §1.2: paper versions first (E1/E2); latest() unsets it
 R=$WORK/regen; O=results/paper_validation/regen_rerun; mkdir -p "$R" "$O"
 PG=$R/progress.log
 say() { echo "$(date '+%F %T') PROGRESS $*" | tee -a "$PG"; }

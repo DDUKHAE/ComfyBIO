@@ -1,5 +1,57 @@
 # tximport validation
 
+## Paper-tool compatibility validation (2026-10-18)
+
+The paper's R 3.3.1 runtime has no tximport package. When the package is
+absent, the node can import gene-level RSEM results with
+`counts_from_abundance=no` and default import options using base R. It directly
+forms matrices from `expected_count`, `TPM` and `effective_length`, preserving
+fractional counts, zero lengths, gene order and sample order. It writes the same
+TSV files and tximport-compatible RDS list. It checks matching unique gene IDs
+and numeric finite nonnegative values. Other import modes still require the
+package and fail explicitly; no parameters are silently discarded. With the
+package installed, the existing tximport call remains in use. Public inputs,
+outputs and widgets are unchanged.
+
+Regression tests compare all three TSVs byte-for-byte and the saved R objects
+with `identical()` against installed tximport on fractional/zero-count RSEM
+fixtures. They also cover unsupported options and mismatched gene order.
+Validation artifacts are under `_runs/paper_versions/`:
+
+- `paper_history.json`: unchanged 17-node API graph succeeded in 276.47 s,
+  with no cached nodes; four input samples, 124 genes and eight bigWig files.
+- `modern_history.json`: the same unchanged graph succeeded in 283.77 s,
+  with no cached nodes and all 17 nodes required by the six previews.
+- `verification.json`: both submitted graphs equal the source JSON; each run
+  produced 36 recorded tool commands, four samples, 124 genes and eight bigWigs.
+- `paper_versions.json`, `modern_versions.json`: executable paths and versions.
+  Paper tools: Cutadapt 1.9.1, STAR 2.5.2a, RSEM 1.3.0, R 3.3.1/DESeq2 1.12.4.
+  Default tools: Cutadapt 5.2, STAR 2.7.11b, RSEM 1.3.1,
+  R 4.5.3/DESeq2 1.50.2, tximport 1.38.2.
+- `paper_quant_import_comparison.json`: all three matrices imported from the
+  actual paper RSEM outputs match installed modern tximport byte-for-byte.
+- `old_tests.log`: **9 passed**, 52 deselected (paper tools; synthetic DESeq2,
+  independent native ratio comparison, fallback import and option tests,
+  and Cutadapt capability tests). `old_gene_order.log` adds **1 passed**
+  for the mismatched-gene-order regression under paper R.
+- `modern_tests.log`: **42 passed, 20 skipped** across the three changed node
+  suites; skips are API cases without a configured API URL.
+- `api_tests_final.log`: **19 passed**, 43 deselected with the live server.
+  This covers Cutadapt CLI/API concordance and chains, the full paper graph,
+  five tximport numerical modes, Salmon-to-Tximport and five DESeq2 API cases.
+  The unrelated airway workflow case was excluded because its data link points
+  outside the authorized tree; those inputs were not read.
+- `contracts.log`: **61 passed** for RNA-seq node contracts, tool environment
+  selection, absolute-path checks and case-study workflow parameters.
+
+Both servers use ComfyUI 0.37.0 on CPU at port 8190, with the repository root
+as their working directory. Workflow JSON parameters, input data, installed
+tools, Conda environments and environment YAML files were not changed.
+Both validation servers were stopped after testing.
+
+The older notes below describe earlier revisions. Their missing-node and
+input-boundary blockers are superseded by the successful full runs above.
+
 ## Implementation and environment
 
 - Added `nodes/tximport.py`; registered `Tximport` in `nodes/registry.py`.

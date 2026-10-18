@@ -396,3 +396,26 @@ def test_comfyui_rsem_zero_length_counts_only(rsem_counts, tmp_path):
     assert result.iloc[0]['baseMean'] == 0
     assert pd.isna(result.iloc[0]['padj'])
     assert json.loads((tmp_path / 'api_deseq2/summary.json').read_text())['use_tximport'] is False
+
+
+def test_ratio_without_sf_type_matches_native(tmp_path):
+    # Runs unchanged on DESeq2 1.12.4 and current DESeq2. Native ratio is the default.
+    rng = np.random.default_rng(37)
+    samples = ['c1', 'c2', 'c3', 't1', 't2', 't3']
+    frame = pd.DataFrame(rng.negative_binomial(10, 0.05, (120, 6)),
+                         index=[f'g{i}' for i in range(120)], columns=samples)
+    counts = tmp_path / 'counts.tsv'
+    frame.to_csv(counts, sep='\t')
+    meta = tmp_path / 'metadata.csv'
+    pd.DataFrame({'sample': samples, 'condition': ['untreated']*3 + ['treated']*3}).to_csv(meta, index=False)
+    native = tmp_path / 'native'
+    native.mkdir()
+    script = tmp_path / 'native.R'
+    script.write_text(_NATIVE.replace(',sfType="ratio"', ''))
+    proc = run_tool([_find_rscript(), '--vanilla', str(script), str(counts), str(meta), str(native)],
+                    capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    paths = DESeq2().run(str(counts), str(meta), str(tmp_path / 'node'),
+                        contrast_reference='untreated', contrast_target='treated', use_tximport=False)
+    for name, idx in zip(('deseq2_results.csv', 'normalized_counts.csv', 'coverage_scale_factors.tsv'), (0, 1, 3)):
+        _compare_tables(_numeric_table(native / name), _numeric_table(Path(paths[idx])), 0)

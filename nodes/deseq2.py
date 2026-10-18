@@ -89,6 +89,11 @@ validate <- function(opts, fun, reserved) {
 threads <- as.integer(a[11])
 bp <- if (threads == 1) BiocParallel::SerialParam() else BiocParallel::SnowParam(threads, type="SOCK", RNGseed=1)
 dopts <- list(object=dds, fitType=a[8], sfType=a[10], parallel=threads>1, BPPARAM=bp)
+if (!"sfType" %in% names(formals(DESeq))) {
+    # DESeq2 1.12.4 estimates ratio size factors internally without sfType.
+    if (a[10] != "ratio") stop("sf_type: this DESeq2 version supports only ratio; use a newer DESeq2 for other methods")
+    dopts$sfType <- NULL
+}
 dds <- do.call(DESeq, c(dopts, validate(extra$deseq, DESeq, names(dopts))))
 ropts <- list(object=dds, contrast=c(condition,a[5],a[4]), alpha=as.numeric(a[6]),
               lfcThreshold=as.numeric(a[7]), parallel=threads>1, BPPARAM=bp)

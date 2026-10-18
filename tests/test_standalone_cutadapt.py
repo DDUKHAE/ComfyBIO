@@ -56,6 +56,8 @@ def test_managed_outputs(reads, extra):
 def test_failure_no_retry(reads, tmp_path, monkeypatch, code, message):
     calls = []
     def run(argv, **kwargs):
+        if argv[-1] == "--help":
+            return SimpleNamespace(returncode=0, stdout="--cores CORES", stderr="")
         calls.append(argv)
         return SimpleNamespace(returncode=code, stderr="bad adapter")
     monkeypatch.setattr(cutadapt, "run_tool", run)
@@ -177,7 +179,9 @@ def test_live_fastp_cutadapt_fastp_chain(reads, tmp_path, mode):
                   "output_dir": str(tmp_path / f"stage{i}"), "max_parallel": 2}
         inputs.update({"cores": 2} if cls == "Cutadapt" else {"threads": 2, "length_required": 0})
         graph[str(i)] = {"class_type": cls, "inputs": inputs}
-    _execute(base, graph, tmp_path / "evidence")
+    result = _execute(base, graph, tmp_path / "evidence", timeout=1800)
+    previews = {nid for nid, node in graph.items() if node['class_type'] == 'PreviewAny'}
+    assert set(result['outputs']) == previews
     for i in (1, 2, 3):
         out = tmp_path / f"stage{i}"
         commands = [json.loads(line)["argv"] for line in (out / "commands.jsonl").read_text().splitlines()]
@@ -251,3 +255,42 @@ def test_live_official_expected_outputs(reads, tmp_path):
         "maximum_repeat_difference": 0, "tolerance": 0, "node_difference": 0,
         "excluded_report_lines": [r[1] for r in reports] + [_report(actual[2])[1]],
         "excluded_binary_metadata": "gzip headers; compare decompressed FASTQ records"}, indent=2))
+
+
+@pytest.mark.parametrize('help_text,threaded', [('-q QUALITY -o FILE', False), ('-j CORES, --cores CORES', True)])
+def test_cores_only_when_supported(tmp_path, monkeypatch, help_text, threaded):
+    read = tmp_path / 'sample.fastq'
+    read.write_text('@r\nACGT\n+\nIIII\n')
+    calls = []
+    monkeypatch.setattr(cutadapt, 'find_tool', lambda _: 'cutadapt')
+    def run(argv, **kwargs):
+        calls.append(argv)
+        if argv[-1] == '--help':
+            return SimpleNamespace(returncode=0, stdout=help_text, stderr='')
+        Path(argv[argv.index('-o') + 1]).write_bytes(b'output')
+        kwargs['stdout'].write('report\n')
+        return SimpleNamespace(returncode=0, stderr='')
+    monkeypatch.setattr(cutadapt, 'run_tool', run)
+    cutadapt.Cutadapt().run(str(read), cores=4, quality_cutoff=20, minimum_length=25,
+                            adapter_r1='AGATCGGAAGAGC', output_dir=str(tmp_path / 'out'))
+    assert calls[0] == ['cutadapt', '--help']
+    argv = calls[1]
+    assert ('-j' in argv) is threaded
+    if threaded:
+        assert argv[argv.index('-j') + 1] == '4'
+    for flag, value in [('-q', '20'), ('-m', '25'), ('-a', 'AGATCGGAAGAGC')]:
+        assert argv[argv.index(flag) + 1] == value
+
+
+def test_help_failure_does_not_trim(tmp_path, monkeypatch):
+    read = tmp_path / 'sample.fastq'
+    read.touch()
+    monkeypatch.setattr(cutadapt, 'find_tool', lambda _: 'cutadapt')
+    calls = []
+    def run(argv, **kwargs):
+        calls.append(argv)
+        return SimpleNamespace(returncode=1, stderr='broken installation')
+    monkeypatch.setattr(cutadapt, 'run_tool', run)
+    with pytest.raises(RuntimeError, match='cutadapt --help failed.*broken installation'):
+        cutadapt.Cutadapt().run(str(read), output_dir=str(tmp_path / 'out'))
+    assert calls == [['cutadapt', '--help']]

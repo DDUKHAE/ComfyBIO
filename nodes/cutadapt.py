@@ -57,6 +57,11 @@ class Cutadapt:
                     token.startswith("-") and not token.startswith("--") and len(token) > 1
                     and token[1] in "oph"):
                 raise ValueError(f"extra_command: {token!r} replaces managed FASTQ outputs or bypasses execution; use read1/read2/output_dir")
+        help_proc = run_tool([executable, "--help"], capture_output=True, text=True)
+        if help_proc.returncode:
+            raise RuntimeError(f"cutadapt --help failed: {help_proc.stderr}")
+        # Cutadapt 1.9.1 has no multicore option; retain -j on versions that support it.
+        core_args = ["-j", str(cores)] if "--cores" in help_proc.stdout else []
         if output_dir:
             out = Path(output_dir).expanduser().resolve()
         else:
@@ -73,7 +78,7 @@ class Cutadapt:
             first = out / f"{sid}.trimmed.R1.fastq.gz"
             second = out / f"{sid}.trimmed.R2.fastq.gz" if rev else None
             report = out / f"{sid}.cutadapt.txt"
-            argv = [executable, "-j", str(cores), "-q", str(quality_cutoff),
+            argv = [executable] + core_args + ["-q", str(quality_cutoff),
                     "-m", str(minimum_length), "-e", str(error_rate), "-O", str(overlap),
                     "-o", str(first)]
             if adapter_r1:

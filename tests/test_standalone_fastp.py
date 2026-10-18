@@ -138,14 +138,14 @@ def _api(base, route, payload=None):
         return json.load(response)
 
 
-def _execute(base, graph, evidence):
+def _execute(base, graph, evidence, timeout=180):
     evidence.mkdir(parents=True, exist_ok=True)
     (evidence / "prompt.json").write_text(json.dumps(graph, indent=2))
     submitted = _api(base, "/prompt", {"prompt": graph})
     (evidence / "submission.json").write_text(json.dumps(submitted, indent=2))
     assert submitted.get("node_errors") == {}, submitted
     prompt_id = submitted["prompt_id"]
-    deadline = time.monotonic() + 180
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         history = _api(base, "/history/" + prompt_id)
         if prompt_id in history:

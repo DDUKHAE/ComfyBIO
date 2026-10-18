@@ -21,7 +21,8 @@ _FIXED = {'quant.sf', 'quant.sf.gz', 'abundance.tsv', 'abundance.tsv.gz', 'abund
 
 _R_SCRIPT = r'''
 a <- commandArgs(TRUE)
-suppressPackageStartupMessages(library(tximport))
+has_tximport <- requireNamespace("tximport", quietly=TRUE)
+if (has_tximport) suppressPackageStartupMessages(library(tximport))
 manifest <- read.delim(a[1], check.names=FALSE, stringsAsFactors=FALSE)
 files <- setNames(manifest$path, manifest$sample)
 opts <- list(files=files, type=a[3], countsFromAbundance=a[4],
@@ -38,8 +39,32 @@ if (length(extra) && (is.null(names(extra)) || any(!nzchar(names(extra))) || any
     stop("extra_command: use unique named R arguments")
 reserved <- c(names(opts), "tx2gene", "sparse", "existenceOptional")
 if (any(names(extra) %in% reserved)) stop("extra_command: managed argument; use the corresponding widget")
-if (any(!names(extra) %in% names(formals(tximport)))) stop("extra_command: unknown tximport argument")
-txi <- do.call(tximport, c(opts, extra))
+if (has_tximport) {
+    if (any(!names(extra) %in% names(formals(tximport)))) stop("extra_command: unknown tximport argument")
+    txi <- do.call(tximport, c(opts, extra))
+} else {
+    # The paper's R 3.3.1 environment has no tximport. Gene-level RSEM
+    # expected counts, TPM and effective lengths require no aggregation.
+    if (a[3] != "rsem" || a[4] != "no" || nzchar(a[5]) ||
+        any(as.logical(a[6:9])) || length(extra))
+        stop("tximport package is required except for gene-level RSEM with counts_from_abundance=no and default import options")
+    tabs <- lapply(files, function(p) read.delim(p, check.names=FALSE, stringsAsFactors=FALSE))
+    if (any(!vapply(tabs, function(x) all(c("gene_id", "expected_count", "TPM", "effective_length") %in% names(x)), logical(1))))
+        stop("RSEM gene results: missing required columns")
+    ids <- tabs[[1]]$gene_id
+    if (anyDuplicated(ids) || any(!nzchar(ids)) ||
+        any(!vapply(tabs, function(x) identical(x$gene_id, ids), logical(1))))
+        stop("RSEM gene results: gene ids/order must match across samples and be unique")
+    matrix_for <- function(column) {
+        mat <- do.call(cbind, lapply(tabs, function(x) x[[column]]))
+        if (!is.numeric(mat) || anyNA(mat) || any(!is.finite(mat)) || any(mat < 0))
+            stop(paste("RSEM gene results: invalid", column))
+        dimnames(mat) <- list(ids, names(files))
+        mat
+    }
+    txi <- list(abundance=matrix_for("TPM"), counts=matrix_for("expected_count"),
+                length=matrix_for("effective_length"), countsFromAbundance="no")
+}
 for (key in c("counts", "abundance", "length")) {
     if (is.null(txi[[key]])) stop(paste("tximport did not produce", key))
     tab <- data.frame(gene_id=rownames(txi[[key]]), txi[[key]], check.names=FALSE)

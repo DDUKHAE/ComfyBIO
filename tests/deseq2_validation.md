@@ -1,5 +1,55 @@
 # DESeq2 validation
 
+## Paper-tool compatibility validation (2026-10-18)
+
+DESeq2 inspects `formals(DESeq)` in the selected R runtime. DESeq2 1.12.4
+has no `sfType` argument: for `sf_type=ratio`, the node omits that argument
+and uses the native ratio default. Other size-factor methods produce an
+explicit version-support error. DESeq2 1.50.2 retains its previous call.
+No counts, dispersions, beta-prior defaults or result thresholds are substituted.
+Public inputs, outputs and widgets are unchanged.
+
+A new independent native comparison calls `DESeq` without `sfType` and compares
+results, normalized counts and reciprocal size factors with zero tolerance.
+It passes with both DESeq2 1.12.4/R 3.3.1 and DESeq2 1.50.2/R 4.5.3.
+The earlier input-link boundary below is superseded by the user's explicit
+read authorization for `data/nf_core_rnaseq` in this revision.
+Validation artifacts are under `_runs/paper_versions/`:
+
+- `paper_history.json`: unchanged 17-node API graph succeeded in 276.47 s,
+  with no cached nodes; four input samples, 124 genes and eight bigWig files.
+- `modern_history.json`: the same unchanged graph succeeded in 283.77 s,
+  with no cached nodes and all 17 nodes required by the six previews.
+- `verification.json`: both submitted graphs equal the source JSON; each run
+  produced 36 recorded tool commands, four samples, 124 genes and eight bigWigs.
+- `paper_versions.json`, `modern_versions.json`: executable paths and versions.
+  Paper tools: Cutadapt 1.9.1, STAR 2.5.2a, RSEM 1.3.0, R 3.3.1/DESeq2 1.12.4.
+  Default tools: Cutadapt 5.2, STAR 2.7.11b, RSEM 1.3.1,
+  R 4.5.3/DESeq2 1.50.2, tximport 1.38.2.
+- `paper_quant_import_comparison.json`: all three matrices imported from the
+  actual paper RSEM outputs match installed modern tximport byte-for-byte.
+- `old_tests.log`: **9 passed**, 52 deselected (paper tools; synthetic DESeq2,
+  independent native ratio comparison, fallback import and option tests,
+  and Cutadapt capability tests). `old_gene_order.log` adds **1 passed**
+  for the mismatched-gene-order regression under paper R.
+- `modern_tests.log`: **42 passed, 20 skipped** across the three changed node
+  suites; skips are API cases without a configured API URL.
+- `api_tests_final.log`: **19 passed**, 43 deselected with the live server.
+  This covers Cutadapt CLI/API concordance and chains, the full paper graph,
+  five tximport numerical modes, Salmon-to-Tximport and five DESeq2 API cases.
+  The unrelated airway workflow case was excluded because its data link points
+  outside the authorized tree; those inputs were not read.
+- `contracts.log`: **61 passed** for RNA-seq node contracts, tool environment
+  selection, absolute-path checks and case-study workflow parameters.
+
+Both servers use ComfyUI 0.37.0 on CPU at port 8190, with the repository root
+as their working directory. Workflow JSON parameters, input data, installed
+tools, Conda environments and environment YAML files were not changed.
+Both validation servers were stopped after testing.
+
+The older notes below describe earlier revisions. Their missing-node and
+input-boundary blockers are superseded by the successful full runs above.
+
 ## Implementation and environment
 
 - `nodes/deseq2.py` implements the existing `DESeq2` workflow interface, including four STRING output paths in the original order: `deseq2_results_csv`, `normalized_counts_csv`, `deg_summary_json`, `coverage_scale_factors`.

@@ -206,3 +206,50 @@ def test_live_salmon_connection(base, tmp_path):
     for sid in ('z', 'a'):
         assert (tmp_path / f'quant/{sid}/quant.sf').is_file()
     assert (tmp_path / 'index/transcripts/info.json').is_file()
+
+
+@pytest.fixture
+def gene_results(tmp_path):
+    paths = []
+    for sid, counts in [('z', [0, 1.25, 25.5]), ('a', [0, 3.75, 8.5])]:
+        path = tmp_path / (sid + '.genes.results')
+        path.write_text('gene_id\ttranscript_id(s)\tlength\teffective_length\texpected_count\tTPM\tFPKM\n' +
+                        ''.join(f'g{i}\tt{i}\t100\t{length}\t{count}\t{count*2}\t0\n'
+                                for i, (length, count) in enumerate(zip([0, 50, 75], counts))))
+        paths.append(str(path))
+    return ','.join(paths)
+
+
+def test_rsem_without_tximport_matches_package(gene_results, tmp_path, monkeypatch):
+    native = tx.Tximport().run(gene_results, output_dir=str(tmp_path / 'package'))
+    monkeypatch.setattr(tx, '_R_SCRIPT', tx._R_SCRIPT.replace(
+        'has_tximport <- requireNamespace("tximport", quietly=TRUE)', 'has_tximport <- FALSE'))
+    fallback = tx.Tximport().run(gene_results, output_dir=str(tmp_path / 'fallback'))
+    for filename in ('gene_counts.tsv', 'gene_abundance.tsv', 'gene_length.tsv'):
+        assert (tmp_path / 'package' / filename).read_bytes() == (tmp_path / 'fallback' / filename).read_bytes()
+    # The saved object must also work for downstream DESeq2 length-aware import.
+    proc = tx.run_tool([tx.find_tool('Rscript'), '--vanilla', '-e',
+        'a<-commandArgs(TRUE);stopifnot(identical(readRDS(a[1]),readRDS(a[2])))',
+        str(tmp_path / 'package/tximport.rds'), str(tmp_path / 'fallback/tximport.rds')],
+        capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    assert json.loads(Path(fallback[2]).read_text())['samples'] == ['z', 'a']
+
+
+@pytest.mark.parametrize('options', [dict(counts_from_abundance='scaledTPM'),
+                                     dict(ignore_after_bar=True), dict(extra_command='dropInfReps=TRUE')])
+def test_rsem_without_package_rejects_unsupported_options(gene_results, tmp_path, monkeypatch, options):
+    monkeypatch.setattr(tx, '_R_SCRIPT', tx._R_SCRIPT.replace(
+        'has_tximport <- requireNamespace("tximport", quietly=TRUE)', 'has_tximport <- FALSE'))
+    with pytest.raises(RuntimeError, match='tximport package is required'):
+        tx.Tximport().run(gene_results, output_dir=str(tmp_path / 'out'), **options)
+
+
+def test_rsem_without_package_rejects_gene_order(gene_results, tmp_path, monkeypatch):
+    monkeypatch.setattr(tx, '_R_SCRIPT', tx._R_SCRIPT.replace(
+        'has_tximport <- requireNamespace("tximport", quietly=TRUE)', 'has_tximport <- FALSE'))
+    path = Path(gene_results.split(',')[1])
+    lines = path.read_text().splitlines()
+    path.write_text('\n'.join([lines[0], *reversed(lines[1:])]) + '\n')
+    with pytest.raises(RuntimeError, match='gene ids/order must match'):
+        tx.Tximport().run(gene_results, output_dir=str(tmp_path / 'out'))

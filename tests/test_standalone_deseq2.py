@@ -371,7 +371,7 @@ def test_paper_workflow_uses_expected_counts_without_length_correction():
     assert graph['7']['inputs']['use_tximport'] is False
     ui = json.loads(Path('workflows/paper_gse110004_methods.json').read_text())
     node = next(n for n in ui['nodes'] if n['id'] == 7)
-    assert node['widgets_values'][-1] is False
+    assert node['widgets_values'][-2] is False  # use_tximport, just before extra_command
     assert list(DESeq2.INPUT_TYPES()['optional'])[-1] == 'extra_command'
 
 

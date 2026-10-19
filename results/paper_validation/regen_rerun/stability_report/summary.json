@@ -1,6 +1,6 @@
 {
-  "a": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/e1_comfy",
-  "b": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/e1_native",
+  "a": "<REPO>/_runs/regen/e1_comfy",
+  "b": "<REPO>/_runs/e1_native",
   "spec": "results/paper_validation/stability/eval_spec.json",
   "metrics": {
     "coverage_1kb_bins": {

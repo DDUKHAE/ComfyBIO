@@ -1,6 +1,6 @@
 {
-  "a": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/e3b_n1_rep1",
-  "b": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/e3b_n4_rep1",
+  "a": "<REPO>/_runs/regen/e3b_n1_rep1",
+  "b": "<REPO>/_runs/regen/e3b_n4_rep1",
   "metrics": {
     "deseq2_log2FoldChange": {
       "items": 20643,

@@ -24,7 +24,7 @@
       "node": "SamtoolsSort",
       "ran": true,
       "sample": "SRR6357070",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsSort/SRR6357070/SRR6357070.sorted.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsSort/SRR6357070/SRR6357070.sorted.bam",
       "records_in": 102030,
       "records_out": 102030,
       "header_SO": "coordinate",
@@ -34,7 +34,7 @@
       "node": "SamtoolsMarkdup",
       "ran": true,
       "sample": "SRR6357070",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357070/SRR6357070.marked.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357070/SRR6357070.marked.bam",
       "records_in": 102030,
       "records_out": 102030,
       "duplicates_flagged": 12785,
@@ -44,7 +44,7 @@
       "node": "Preseq",
       "ran": true,
       "sample": "SRR6357070",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/Preseq/SRR6357070/SRR6357070.lc_extrap.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/Preseq/SRR6357070/SRR6357070.lc_extrap.txt",
       "rows": 10000,
       "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
       "pass": true
@@ -53,7 +53,7 @@
       "node": "RSeQCInferExperiment",
       "ran": true,
       "sample": "SRR6357070",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/RSeQC/SRR6357070/SRR6357070.infer_experiment.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/RSeQC/SRR6357070/SRR6357070.infer_experiment.txt",
       "fractions": {
         "1++,1--,2+-,2-+": 0.0067,
         "1+-,1-+,2++,2--": 0.8589
@@ -65,7 +65,7 @@
       "node": "SamtoolsSort",
       "ran": true,
       "sample": "SRR6357072",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsSort/SRR6357072/SRR6357072.sorted.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsSort/SRR6357072/SRR6357072.sorted.bam",
       "records_in": 101982,
       "records_out": 101982,
       "header_SO": "coordinate",
@@ -75,7 +75,7 @@
       "node": "SamtoolsMarkdup",
       "ran": true,
       "sample": "SRR6357072",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357072/SRR6357072.marked.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357072/SRR6357072.marked.bam",
       "records_in": 101982,
       "records_out": 101982,
       "duplicates_flagged": 11494,
@@ -85,7 +85,7 @@
       "node": "Preseq",
       "ran": true,
       "sample": "SRR6357072",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/Preseq/SRR6357072/SRR6357072.lc_extrap.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/Preseq/SRR6357072/SRR6357072.lc_extrap.txt",
       "rows": 10000,
       "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
       "pass": true
@@ -94,7 +94,7 @@
       "node": "RSeQCInferExperiment",
       "ran": true,
       "sample": "SRR6357072",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/RSeQC/SRR6357072/SRR6357072.infer_experiment.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/RSeQC/SRR6357072/SRR6357072.infer_experiment.txt",
       "fractions": {
         "1++,1--,2+-,2-+": 0.0078,
         "1+-,1-+,2++,2--": 0.841
@@ -106,7 +106,7 @@
       "node": "SamtoolsSort",
       "ran": true,
       "sample": "SRR6357076",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsSort/SRR6357076/SRR6357076.sorted.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsSort/SRR6357076/SRR6357076.sorted.bam",
       "records_in": 101764,
       "records_out": 101764,
       "header_SO": "coordinate",
@@ -116,7 +116,7 @@
       "node": "SamtoolsMarkdup",
       "ran": true,
       "sample": "SRR6357076",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357076/SRR6357076.marked.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357076/SRR6357076.marked.bam",
       "records_in": 101764,
       "records_out": 101764,
       "duplicates_flagged": 11065,
@@ -126,7 +126,7 @@
       "node": "Preseq",
       "ran": true,
       "sample": "SRR6357076",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/Preseq/SRR6357076/SRR6357076.lc_extrap.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/Preseq/SRR6357076/SRR6357076.lc_extrap.txt",
       "rows": 10000,
       "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
       "pass": true
@@ -135,7 +135,7 @@
       "node": "RSeQCInferExperiment",
       "ran": true,
       "sample": "SRR6357076",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/RSeQC/SRR6357076/SRR6357076.infer_experiment.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/RSeQC/SRR6357076/SRR6357076.infer_experiment.txt",
       "fractions": {
         "1++,1--,2+-,2-+": 0.0066,
         "1+-,1-+,2++,2--": 0.8365
@@ -147,7 +147,7 @@
       "node": "SamtoolsSort",
       "ran": true,
       "sample": "SRR6357077",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsSort/SRR6357077/SRR6357077.sorted.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsSort/SRR6357077/SRR6357077.sorted.bam",
       "records_in": 101772,
       "records_out": 101772,
       "header_SO": "coordinate",
@@ -157,7 +157,7 @@
       "node": "SamtoolsMarkdup",
       "ran": true,
       "sample": "SRR6357077",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357077/SRR6357077.marked.bam",
+      "output": "<REPO>/_runs/regen/node_smoke/SamtoolsMarkdup/SRR6357077/SRR6357077.marked.bam",
       "records_in": 101772,
       "records_out": 101772,
       "duplicates_flagged": 10683,
@@ -167,7 +167,7 @@
       "node": "Preseq",
       "ran": true,
       "sample": "SRR6357077",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/Preseq/SRR6357077/SRR6357077.lc_extrap.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/Preseq/SRR6357077/SRR6357077.lc_extrap.txt",
       "rows": 10000,
       "header": "TOTAL_READS\tEXPECTED_DISTINCT\tLOWER_0.95CI\tUPPER_0.95CI",
       "pass": true
@@ -176,7 +176,7 @@
       "node": "RSeQCInferExperiment",
       "ran": true,
       "sample": "SRR6357077",
-      "output": "/home/ydj/main/ComfyUI/custom_nodes/ComfyBioWMS/_runs/regen/node_smoke/RSeQC/SRR6357077/SRR6357077.infer_experiment.txt",
+      "output": "<REPO>/_runs/regen/node_smoke/RSeQC/SRR6357077/SRR6357077.infer_experiment.txt",
       "fractions": {
         "1++,1--,2+-,2-+": 0.0075,
         "1+-,1-+,2++,2--": 0.8366

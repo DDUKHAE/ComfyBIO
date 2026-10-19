@@ -87,7 +87,7 @@ def _arch(fig, rect):
             color=INK2, va="center")
     _arrow(ax, 5, 2.0, 1.8)
     _rbox(ax, 0.1, 0.8, 9.8, 1.0, "#f7f9fc", ec=BLUE)
-    ax.text(0.3, 1.6, "ComfyBIOWMS · 101 nodes", fontsize=7.5, fontweight="bold", color=BLUE, va="center")
+    ax.text(0.3, 1.6, "ComfyBIOWMS · 24 nodes", fontsize=7.5, fontweight="bold", color=BLUE, va="center")
     ax.text(0.3, 1.2, "Python node classes (inputs, outputs, run function) registered in ComfyUI\n"
             "external tools run as subprocesses in per-domain Conda envs: STAR · RSEM · cutadapt · SAMtools · "
             "BEDTools · Salmon · DESeq2\n"
@@ -173,13 +173,13 @@ def fig1():
     fig = plt.figure(figsize=(7.2, 4.6))
     _arch(fig, [0.03, 0.60, 0.94, 0.37])
     _letter(fig, 0.005, 0.985, "A")
-    # English-locale, light-theme canvas of workflows/paper_gse110004_methods.json rendered headless in
-    # ComfyUI 0.22.0 (columns re-stacked vertically so the larger current widgets do not overlap)
+    # English-locale canvas of workflows/paper_gse110004_methods.json, captured from the experiment ComfyUI
+    # (0.37.0) after the E2 UI-format run
     img = plt.imread(ROOT / "figures/source/fig1d_canvas_en.png")
     _letter(fig, 0.005, 0.53, "B")
     fig.text(0.04, 0.53, "Example workflow in the ComfyUI canvas: GSE110004 published Methods, 17 nodes",
              fontsize=7.5, va="top")
-    ax = fig.add_axes([0.03, 0.02, 0.94, 0.50])
+    ax = fig.add_axes([0.03, 0.02, 0.94, 0.48])
     ax.imshow(img)
     ax.set_xticks([])
     ax.set_yticks([])

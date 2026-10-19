@@ -1,4 +1,4 @@
-# Deviations from docs/linux-handoff.md (E1/E2/smoke run, 2026-09-23)
+# Experiment log and deviations (E1/E2/smoke run, 2026-09-23)
 
 Host: Linux 5.4.0-144-generic x86_64, 64 cores, 1.5 TB RAM, itself a Docker container (see host.txt).
 Repo commit 7212227; ComfyUI commit b5cc883.

@@ -65,7 +65,7 @@ for r in ("round1", "round2", "round3", "ui"):
     m = json.load(open(G/f"reproducibility/{r}/summary.json"))["metrics"]
     num = {k: v for k, v in m.items() if k != "commands_argv"}
     chk(f"E2 {r}: 1,384 items diff 0, argv", (sum(v["items"] for v in num.values()), all(v["items"] == v["passed"] for v in num.values()), (m["commands_argv"]["passed"], m["commands_argv"]["items"])),
-        (1384, True, (9 if r == "round1" else 10, 10)))  # round1: bigWig record order (§3.3); ui: set after the browser step
+        (1384, True, (9 if r == "round1" else 10, 10)))  # round1: bigWig record order (§3.3)
 sha = dict(reversed(l.split()) for l in open(G/"workflow_sha256.txt"))
 chk("SHA prefixes 74ec51ef / 663e2bc7", (sha["workflows/paper_gse110004_methods.api.json"][:8], sha["workflows/paper_gse110004_methods.json"][:8]), ("74ec51ef", "663e2bc7"))
 pr = json.load(open(G/"reproducibility/png_restore.json")) if (G/"reproducibility/png_restore.json").exists() else None
@@ -128,7 +128,7 @@ chk("STAR 1 thread all equal", all(r["all_equal"] == "True" for r in t1), True)
 # ---------- cited strings still in the manuscript ----------
 TEXT = ["1,384", "49,740–49,785", "99.48–99.57%", "41,555–43,104", "83.54–86.60%", "635–720", "1.28–1.45%",
         "152개 항목은 0", "검정된 유전자 96개, NA 28개", "96개(최대 차이 3.46)", "p-value 60개(최대 차이 0.052)",
-        "padj 2개(최대 차이 0.014)", "268.0초", "268.1–280.1초", "754,920개",
+        "padj 2개(최대 차이 0.014)", "268.0초", "268.1–280.1초", "257.2초", "노드 17개", "링크 20개", "754,920개",
         "6.8–7.9%", "6.7–7.2%", "107.7–123.1", "59.3–153.7", "5.0 GiB", "1,698.4 ± 18.9초", "884.8 ± 1.6초", "506.6 ± 3.4초", "325.5 ± 4.8초", "5.2배",
         "165,144개", "20,643개", "88개 샘플", "533개(증가 345개)", "| DUSP1 | 2.89 | 1.3e-30 |",
         "| FKBP5 | 3.77 | 2.8e-31 |", "| KLF15 | 4.26 | 7.7e-8 |", "| TSC22D3 | 3.35 | 3.9e-22 |", "| PER1 | 2.56 | 3.8e-6 |",

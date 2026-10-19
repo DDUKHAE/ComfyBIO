@@ -63,6 +63,31 @@ parallel_smoke() {  # hisat2, bowtie2, bwa-mem2, kallisto, stringtie, trim_galor
   ( latest; export PATH="$UTILS_ENV/bin:$P/bin:$PATH" COMFYBIO_TOOL_PATH="$UTILS_ENV/bin:$P/bin"; "$PY" results/paper_validation/parallel_nodes/run_parallel_smoke.py --data data/nf_core_rnaseq \
       --work "$R/parallel_nodes" --report $O/parallel_nodes > "$R/parallel_smoke.log" 2>&1 ); say "parallel smoke exit=$?"
 }
+star_threads1() {  # STAR at 1 thread per sample, twice: max_parallel 1 vs 4 and run 1 vs run 2 (old: star_threads1_check.tsv)
+  local P=$(conda env list | awk '$1=="parallel_smoke"{print $NF}') D=$O/parallel_nodes/star_threads1
+  ( latest; export PATH="$UTILS_ENV/bin:$P/bin:$PATH" COMFYBIO_TOOL_PATH="$UTILS_ENV/bin:$P/bin"
+    for i in 1 2; do
+      "$PY" results/paper_validation/parallel_nodes/run_parallel_smoke.py --data data/nf_core_rnaseq --only STARAlignReads \
+        --threads 1 --work "$R/star_threads1_run$i" --report "$D/run$i" > "$R/star_threads1_run$i.log" 2>&1 || return 1
+    done
+    "$PY" - "$R" "$D/check.tsv" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, "results/paper_validation/parallel_nodes")
+from run_parallel_smoke import digest
+R, out = Path(sys.argv[1]), sys.argv[2]
+cols = [(i, mp) for i in (1, 2) for mp in (1, 4)]
+dirs = {c: R / f"star_threads1_run{c[0]}/STARAlignReads/max_parallel_{c[1]}" for c in cols}
+rows = ["sample\tfile\t" + "\t".join(f"run{i}_mp{mp}" for i, mp in cols) + "\tall_equal"]
+for bam in sorted(dirs[cols[0]].rglob("*.bam")):
+    rel = bam.relative_to(dirs[cols[0]])
+    h = [digest(dirs[c] / rel, dirs[c])[:12] for c in cols]
+    rows.append(f"{rel.parts[0]}\t{bam.name}\t" + "\t".join(h) + f"\t{len(set(h)) == 1}")
+open(out, "w").write("\n".join(rows) + "\n")
+print("\n".join(rows))
+PY
+  ); say "star threads1 exit=$?"
+}
 e3_series() {  # e3_series <tag> <eval_spec>: 12 runs, compare with n1 rep1, timelines, concurrency, timing
   local tag=$1 spec=$2 P=$O/$1
   for rep in 1 2 3; do for n in 1 2 4 8; do

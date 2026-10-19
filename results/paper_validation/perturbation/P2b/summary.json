@@ -1,0 +1,58 @@
+{
+  "a": "<REPO>/_runs/regen/e1_comfy",
+  "b": "<REPO>/_runs/perturb/P2b",
+  "spec": "results/paper_validation/stability/eval_spec.json",
+  "metrics": {
+    "commands_argv": {
+      "items": 10,
+      "passed": 0,
+      "max_abs_diff": null
+    },
+    "coverage_1kb_bins": {
+      "items": 8,
+      "passed": 0,
+      "max_abs_diff": 233.0186628000023
+    },
+    "cutadapt_pairs_written": {
+      "items": 4,
+      "passed": 4,
+      "max_abs_diff": 0.0
+    },
+    "deseq2_log2FoldChange": {
+      "items": 124,
+      "passed": 28,
+      "max_abs_diff": 0.0699765923663031
+    },
+    "deseq2_padj": {
+      "items": 124,
+      "passed": 34,
+      "max_abs_diff": 0.271495927879674
+    },
+    "deseq2_pvalue": {
+      "items": 124,
+      "passed": 32,
+      "max_abs_diff": 0.27625403349086
+    },
+    "rsem_expected_count": {
+      "items": 496,
+      "passed": 306,
+      "max_abs_diff": 3670.0
+    },
+    "rsem_tpm": {
+      "items": 496,
+      "passed": 153,
+      "max_abs_diff": 34344.06000000003
+    },
+    "star_multimapped_reads": {
+      "items": 4,
+      "passed": 0,
+      "max_abs_diff": 62.0
+    },
+    "star_uniquely_mapped_reads": {
+      "items": 4,
+      "passed": 0,
+      "max_abs_diff": 4346.0
+    }
+  },
+  "all_passed": false
+}

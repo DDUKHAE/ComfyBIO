@@ -1,0 +1,8 @@
+id	node	input	target	not_downstream_outside	reported	detected	no_false_difference	pass
+P1	Cutadapt	minimum_length	cutadapt_pairs_written=4/4	0	coverage_1kb_bins=6/8;deseq2_log2FoldChange=1/124;deseq2_padj=0/124;deseq2_pvalue=0/124;rsem_expected_count=4/496;rsem_tpm=230/496;star_multimapped_reads=3/4;star_uniquely_mapped_reads=4/4	True	True	True
+P2	STARAlignReads	extra_command	star_multimapped_reads=4/4	0	coverage_1kb_bins=8/8;deseq2_log2FoldChange=85/124;deseq2_padj=92/124;deseq2_pvalue=91/124;rsem_expected_count=30/496;rsem_tpm=343/496;star_uniquely_mapped_reads=4/4	True	True	True
+P2b	STARAlignReads	extra_command	star_uniquely_mapped_reads=4/4	0	coverage_1kb_bins=8/8;deseq2_log2FoldChange=96/124;deseq2_padj=90/124;deseq2_pvalue=92/124;rsem_expected_count=190/496;rsem_tpm=343/496;star_multimapped_reads=4/4	True	True	True
+P3	RSEMCalculateExpression	strandedness	rsem_expected_count=144/496;rsem_tpm=383/496	0	coverage_1kb_bins=8/8;deseq2_log2FoldChange=107/124;deseq2_padj=107/124;deseq2_pvalue=105/124	True	True	True
+P4	BedtoolsGenomeCoverage	split_blocks	coverage_1kb_bins=8/8	0		True	True	True
+P5	DESeq2	fit_type	deseq2_log2FoldChange=95/124;deseq2_pvalue=96/124;deseq2_padj=96/124	0	coverage_1kb_bins=0/8	True	True	True
+P6	SamtoolsView	min_mapq	coverage_1kb_bins=8/8	0		True	True	True

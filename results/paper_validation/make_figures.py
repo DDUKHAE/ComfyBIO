@@ -252,7 +252,7 @@ def figS2_gantt():
     ytick, ylab, yi = [], [], 0
     for n in [1, 2, 4, 8]:
         spans = []
-        for f in sorted((BASE / f"parallel_deterministic/timelines/n{n}_rep1").glob("*.json")):
+        for f in sorted((BASE / f"regen_rerun/e3b/timelines/n{n}_rep1").glob("*.json")):
             m = json.loads(f.read_text())
             spans.append((datetime.fromisoformat(m["start_time"]), datetime.fromisoformat(m["end_time"])))
         t0 = min(a for a, _ in spans)
@@ -279,7 +279,7 @@ def fig3():
     """E3b only (Salmon 2.8.0, deterministic). A, B: Snakemake Fig 9-style lines; C: outputs vs max_parallel = 1
     in the n/N style of Fig 2. Concurrency timeline -> figS2_gantt; E3 (Salmon 2.5.1) -> text/supplement."""
     ns = [1, 2, 4, 8]
-    sub = BASE / "parallel_deterministic"
+    sub = BASE / "regen_rerun/e3b"
     t = pd.read_csv(sub / "timing.tsv", sep="\t")
     fig = plt.figure(figsize=(7.2, 5.2))
     gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.05], hspace=0.6, wspace=0.32, left=0.09, right=0.98,
@@ -346,7 +346,7 @@ def figS3_salmon251():
     """Supplementary: Salmon 2.5.1 differs between runs even without parallelism (grey band = sequential repeats)."""
     fig, ax = plt.subplots(figsize=(3.6, 2.8))
     pts = []
-    for d in sorted((BASE / "parallel").glob("n*_rep*")):
+    for d in sorted((BASE / "regen_rerun/e3").glob("n*_rep*")):
         n, rep = map(int, d.name[1:].split("_rep"))
         v = json.loads((d / "summary.json").read_text())["metrics"]["salmon_numreads"]
         pts.append((n, rep, 100 * (v["items"] - v["passed"]) / v["items"]))

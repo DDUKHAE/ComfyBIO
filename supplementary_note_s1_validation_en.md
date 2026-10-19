@@ -20,6 +20,8 @@ The same input was run in two ways. Path A ran the graph through the ComfyUI job
 
 Comparison items and tolerances were fixed before execution (Table S1.1). A DESeq2 missing value (NA) counted as a match only when both paths gave NA. BAM, bigWig and gzip files can differ byte-wise for identical content because of headers and compression, so file hashes were not used as criteria. To check that the comparison detects real differences, we ran the same graph with the latest tools of the distributed environment (cutadapt 5.2, STAR 2.7.11b, RSEM 1.3.3, DESeq2 1.50.2) and compared it with path A in the same way, as a positive control. The criteria were committed to the repository before each experiment was run (E1 and E2, `f2107f9`; E3, `7212227` and `4da5d55`; Salmon 2.8.0 repeat, `b385f22`).
 
+To check the sensitivity of the comparison step by step, we added a single-parameter perturbation experiment after seeing the positive control. Under the conditions of E1 path A (original tool versions, a new ComfyUI process and an empty output directory per run), we ran seven workflows that each changed one input of one node, and compared each with E1 path A using the tolerances of Table S1.1 (Table S1.2). A perturbation passed if at least one item of a metric of the changed step exceeded the tolerance (detection) and every item of every metric independent of the changed node stayed within the tolerance (no false difference). These criteria were committed to the repository before the runs (`5e7a56d`). In addition, the bigWig files, which were not among the E1 comparison items, were converted back to bedGraph with UCSC bigWigToBedGraph 482 and compared interval by interval between the two paths.
+
 ## S1.4 Workflow reproducibility (E2)
 
 The graph was saved as ComfyUI API-format (Supplementary Fig. S1B) and UI-format JSON, and their SHA-256 checksums were recorded. The API-format JSON was run three times, each time in a new ComfyUI process with an empty output directory; the UI-format JSON was loaded in the browser of a new process and run once. The outputs of each run were compared with E1 path A using the tolerances in Table S1.1, and the per-node command arguments were compared after replacing output paths with a common placeholder. In a supplementary test, the graph was restored from a PNG exported from the canvas with the workflow embedded and compared with the original JSON node by node, link by link and widget value by widget value; links were compared by source node, output name, target node and input name rather than by slot index.
@@ -57,6 +59,20 @@ The graph ran to completion with the original tool versions (268.0 s). Across th
 | coverage | strand-specific 1 kb bins | Pearson r ≥ 0.9999, max. difference ≤ 1e-6 | 8 | 0 | r = 1.0 per file |
 
 In the positive control, 96 of 124 DESeq2 log2 fold changes (maximum difference 3.46), 60 p-values (0.052) and 2 padj values (0.014) exceeded the tolerances, and all 10 per-node command records differed (Fig. S1.1, positive control). cutadapt, STAR, RSEM and coverage values were unchanged across tool versions, and the latest tools also found four genes with padj ≤ 0.01.
+
+All seven perturbations passed (Table S1.2). Every changed step showed items outside the tolerance, and every metric independent of the changed node differed by zero in all seven runs. The eight bigWig files had the same intervals (8,595–13,268 per file) and identical values in every interval in the two paths.
+
+**Table S1.2. Sensitivity of the comparison to single-parameter perturbations**
+
+| Perturbation | Node | Changed input (E1 → perturbed) | Items outside tolerance (metrics of the changed step) | Items outside tolerance (independent metrics) |
+| :--- | :--- | :--- | :--- | ---: |
+| P1 | Cutadapt | `minimum_length` 25 → 30 | read pairs written 4/4 | 0 |
+| P2 | STARAlignReads | `--outFilterMultimapNmax` 20 → 1 | multi-mapped reads 4/4 | 0 |
+| P2b | STARAlignReads | `--outFilterMismatchNoverLmax` 0.04 → 0.01 | uniquely mapped reads 4/4 | 0 |
+| P3 | RSEMCalculateExpression | `strandedness` reverse → none | expected_count 144/496, TPM 383/496 | 0 |
+| P4 | BedtoolsGenomeCoverage | `split_blocks` True → False | coverage 8/8 | 0 |
+| P5 | DESeq2 | `fit_type` parametric → mean | log2 fold change 95/124, p-value 96/124, padj 96/124 | 0 |
+| P6 | SamtoolsView | `min_mapq` 255 → 0 | coverage 8/8 | 0 |
 
 ## S1.8 Workflow reproducibility (E2)
 

@@ -126,6 +126,19 @@ chk("parallel_nodes: 15 ran, peak 1/4 all, 14 equal", (len(pn), all(r["peak_mp1"
 t1 = list(csv.DictReader(open(G/"parallel_nodes/star_threads1/check.tsv"), delimiter="\t"))
 chk("STAR 1 thread all equal", all(r["all_equal"] == "True" for r in t1), True)
 
+# ---------- perturbation (Table S1.2) and E1 bigWig ----------
+Q = R / "perturbation"
+vd = {r["id"]: r for r in csv.DictReader(open(Q/"verdict.tsv"), delimiter="\t")}
+chk("perturbation: 7 pass", (len(vd), all(r["pass"] == "True" for r in vd.values())), (7, True))
+chk("perturbation target items", {k: r["target"] for k, r in vd.items()},
+    {"P1": "cutadapt_pairs_written=4/4", "P2": "star_multimapped_reads=4/4", "P2b": "star_uniquely_mapped_reads=4/4",
+     "P3": "rsem_expected_count=144/496;rsem_tpm=383/496", "P4": "coverage_1kb_bins=8/8",
+     "P5": "deseq2_log2FoldChange=95/124;deseq2_pvalue=96/124;deseq2_padj=96/124", "P6": "coverage_1kb_bins=8/8"})
+bw = list(csv.DictReader(open(Q/"bigwig_check.tsv"), delimiter="\t"))
+iv = [int(r["intervals_a"]) for r in bw]
+chk("bigWig 8 files identical, 8,595–13,268 intervals",
+    (len(bw), all(r["same_intervals"] == "True" and float(r["max_abs_diff"]) == 0 for r in bw), min(iv), max(iv)), (8, True, 8595, 13268))
+
 # ---------- cited strings still in the manuscript ----------
 TEXT = ["1,384", "49,740–49,785", "99.48–99.57%", "41,555–43,104", "83.54–86.60%", "635–720", "1.28–1.45%",
         "152개 항목은 0", "검정된 유전자 96개, NA 28개", "96개(최대 차이 3.46)", "p-value 60개(최대 차이 0.052)",
@@ -133,7 +146,7 @@ TEXT = ["1,384", "49,740–49,785", "99.48–99.57%", "41,555–43,104", "83.54�
         "6.8–7.9%", "6.7–7.2%", "107.7–123.1", "59.3–153.7", "5.0 GiB", "1,698.4 ± 18.9초", "884.8 ± 1.6초", "506.6 ± 3.4초", "325.5 ± 4.8초", "5.2배",
         "165,144개", "20,643개", "88개 샘플", "533개(증가 345개)", "| DUSP1 | 2.89 | 1.3e-30 |",
         "| FKBP5 | 3.77 | 2.8e-31 |", "| KLF15 | 4.26 | 7.7e-8 |", "| TSC22D3 | 3.35 | 3.9e-22 |", "| PER1 | 2.56 | 3.8e-6 |",
-        "| ZBTB16 | 5.97 | 3.5e-6 |"]
+        "| ZBTB16 | 5.97 | 3.5e-6 |", "8,595–13,268개", "144/496, TPM 383/496", "95/124, p-value 96/124, padj 96/124"]
 ms = "".join(Path(f).read_text() for f in ("manuscript_bioinformatics.md", "supplementary_note_s1_validation.md", "supplementary_table_s4_dex_genes.md"))
 for t in TEXT:
     chk(f"manuscript cites {t}", t in ms, True)

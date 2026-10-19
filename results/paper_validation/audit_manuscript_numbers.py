@@ -147,9 +147,11 @@ TEXT = ["1,384", "49,740–49,785", "99.48–99.57%", "41,555–43,104", "83.54�
         "165,144개", "20,643개", "88개 샘플", "533개(증가 345개)", "| DUSP1 | 2.89 | 1.3e-30 |",
         "| FKBP5 | 3.77 | 2.8e-31 |", "| KLF15 | 4.26 | 7.7e-8 |", "| TSC22D3 | 3.35 | 3.9e-22 |", "| PER1 | 2.56 | 3.8e-6 |",
         "| ZBTB16 | 5.97 | 3.5e-6 |", "8,595–13,268개", "144/496, TPM 383/496", "95/124, p-value 96/124, padj 96/124"]
-ms = "".join(Path(f).read_text() for f in ("manuscript_bioinformatics.md", "supplementary_note_s1_validation.md", "supplementary_table_s4_dex_genes.md"))
-for t in TEXT:
-    chk(f"manuscript cites {t}", t in ms, True)
+# The manuscript is not distributed with the repository; without it only the result files are checked.
+if Path("manuscript_bioinformatics.md").exists():
+    ms = "".join(Path(f).read_text() for f in ("manuscript_bioinformatics.md", "supplementary_note_s1_validation.md", "supplementary_table_s4_dex_genes.md"))
+    for t in TEXT:
+        chk(f"manuscript cites {t}", t in ms, True)
 
 for o in out:
     print("\t".join(o))

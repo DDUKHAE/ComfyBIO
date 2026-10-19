@@ -170,3 +170,10 @@ docs/
 
 # Linux experiment working dir (docs/linux-handoff.md)
 _runs/
+
+# Internal documents: kept locally, not in the remote repository
+docs/
+reviews/
+cover_letter_bioinformatics.md
+manuscript_bioinformatics*.md
+manuscript*.docx

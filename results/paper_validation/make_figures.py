@@ -87,7 +87,7 @@ def _arch(fig, rect):
             color=INK2, va="center")
     _arrow(ax, 5, 2.0, 1.8)
     _rbox(ax, 0.1, 0.8, 9.8, 1.0, "#f7f9fc", ec=BLUE)
-    ax.text(0.3, 1.6, "ComfyBIOWMS · 24 nodes", fontsize=7.5, fontweight="bold", color=BLUE, va="center")
+    ax.text(0.3, 1.6, "ComfyBIO · 24 nodes", fontsize=7.5, fontweight="bold", color=BLUE, va="center")
     ax.text(0.3, 1.2, "Python node classes (inputs, outputs, run function) registered in ComfyUI\n"
             "external tools run as subprocesses in per-domain Conda envs: STAR · RSEM · cutadapt · SAMtools · "
             "BEDTools · Salmon · DESeq2\n"

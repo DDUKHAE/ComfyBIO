@@ -2,7 +2,7 @@
 
 인용은 본문의 참고문헌을 따른다.
 
-| 비교 항목 | Nextflow (Di Tommaso et al., 2017) | Galaxy (Galaxy Community, 2024) | Toil (Vivian et al., 2017) | Snakemake (Köster and Rahmann, 2012) | Bpipe (Sadedin et al., 2012) | **ComfyBIOWMS (본 연구)** |
+| 비교 항목 | Nextflow (Di Tommaso et al., 2017) | Galaxy (Galaxy Community, 2024) | Toil (Vivian et al., 2017) | Snakemake (Köster and Rahmann, 2012) | Bpipe (Sadedin et al., 2012) | **ComfyBIO (본 연구)** |
 | --- | --- | --- | --- | --- | --- | --- |
 | **플랫폼 및 기반 언어 [a]** | Groovy / JVM | Python | Python | Python | Groovy / JVM | **Python (ComfyUI 기반)** |
 | **워크플로우 기술 방식 [b]** | DSL 스크립트 | 웹 폼 / 그래픽 파이프라인 | Python 스크립트 / CWL | Python 확장 문법 (Snakefile) | Groovy 기반 DSL | **노드 그래프 (Visual DAG)** |

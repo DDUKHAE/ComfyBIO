@@ -1,6 +1,6 @@
-# 보충표 S2. GSE110004 원 논문 절차와 ComfyBIOWMS 노드 대응
+# 보충표 S2. GSE110004 원 논문 절차와 ComfyBIO 노드 대응
 
-| 원 논문 단계 | 원 논문 명령과 파라미터 | ComfyBIOWMS 노드 | 워크플로우에 지정한 값 |
+| 원 논문 단계 | 원 논문 명령과 파라미터 | ComfyBIO 노드 | 워크플로우에 지정한 값 |
 | :--- | :--- | :--- | :--- |
 | 어댑터·품질 트리밍 | cutadapt 1.9.1 `--minimum-length=25 --quality-cutoff=20 -a/-A AGATCGGAAGAGC` | `Cutadapt` | 원 논문 값과 동일 |
 | 참조 준비 | `rsem-prepare-reference` (STAR 인덱스 포함) | `STARGenomeGenerate`, `RSEMPrepareReference` | 같은 FASTA·GTF, `sjdbOverhang 100` |

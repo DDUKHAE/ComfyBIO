@@ -1,13 +1,30 @@
-"""Registry containing only nodes with official-data E2E verification."""
+"""Registry of the nodes used in the paper experiments (one module per tool)."""
 
-from .class_1 import CLASS_1_DISPLAY_NAME_MAPPINGS, CLASS_1_NODE_MAPPINGS
-from .class_2 import CLASS_2_DISPLAY_NAME_MAPPINGS, CLASS_2_NODE_MAPPINGS
+from importlib import import_module
 
-NODE_CLASS_MAPPINGS = {**CLASS_1_NODE_MAPPINGS, **CLASS_2_NODE_MAPPINGS}
-NODE_DISPLAY_NAME_MAPPINGS = {
-    **CLASS_1_DISPLAY_NAME_MAPPINGS,
-    **CLASS_2_DISPLAY_NAME_MAPPINGS,
-}
+_MODULES = ["fastp", "cutadapt", "trim_galore", "trimmomatic", "star", "hisat2", "bowtie2", "bwa_mem2", "samtools", "salmon", "rsem", "kallisto", "tximport", "deseq2", "stringtie", "bedtools", "ucsc_tools", "rseqc", "preseq"]
+
+NODE_CLASS_MAPPINGS = {}
+NODE_DISPLAY_NAME_MAPPINGS = {}
+for _name in _MODULES:
+    _mod = import_module(f".{_name}", __package__)
+    NODE_CLASS_MAPPINGS.update(_mod.NODE_CLASS_MAPPINGS)
+    NODE_DISPLAY_NAME_MAPPINGS.update(_mod.NODE_DISPLAY_NAME_MAPPINGS)
+
+def _input_fingerprint(cls, **kwargs):
+    """Same inputs, parameters and input files (path, size, mtime) -> same value, so ComfyUI
+    reuses the previous result; any change re-runs the node and everything downstream."""
+    try:
+        from bioflow.runtime.artifacts import compute_input_fingerprint
+        return compute_input_fingerprint(**kwargs)
+    except Exception:
+        return float("NaN")  # NaN != NaN: cannot fingerprint, so always re-run
+
+
+# ponytail: in-memory ComfyUI cache only; it is empty after a server restart
+for _cls in NODE_CLASS_MAPPINGS.values():
+    if not hasattr(_cls, "IS_CHANGED"):
+        _cls.IS_CHANGED = classmethod(_input_fingerprint)
 NODE_CLASS_ALIASES = {f"{k}Node": v for k, v in NODE_CLASS_MAPPINGS.items()}
 
 
@@ -23,7 +40,5 @@ __all__ = [
     "NODE_CLASS_MAPPINGS",
     "NODE_DISPLAY_NAME_MAPPINGS",
     "NODE_CLASS_ALIASES",
-    "CLASS_1_NODE_MAPPINGS",
-    "CLASS_2_NODE_MAPPINGS",
     "resolve_node_class",
 ]

@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -90,10 +91,16 @@ _AIRWAY8 = {
 }
 E3_PAIRS = 1_000_000
 E3_SEED = 100
+
+
+def _sra_url(srr):
+    """NCBI SRA open-data mirror on AWS; one resumable .sra object per run."""
+    return f"https://sra-pub-run-odp.s3.amazonaws.com/sra/{srr}/{srr}"
+
 _E3_FILES = [
     ("https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_19/"
      "gencode.v19.pc_transcripts.fa.gz", "transcriptome.fasta.gz"),
-] + [(_ena(srr, 1), f"{srr}_1.fastq.gz", "seqtk_pair", _ena(srr, 2), f"{srr}_2.fastq.gz") for srr in _AIRWAY8]
+] + [(_sra_url(srr), f"{srr}_1.fastq.gz", "sra_pair", _sra_url(srr), f"{srr}_2.fastq.gz") for srr in _AIRWAY8]
 
 
 MANIFEST = {
@@ -187,7 +194,9 @@ MANIFEST = {
     # Same file either way — the paper data *is* the test data.
     # ---------------------------------------------------------------- E3
     # GSE52778 airway, all 4 donors x untreated/Dex (the airway / DESeq2-vignette set).
-    # Full runs are downloaded, then seqtk-sampled with one seed per mate so pairs stay matched.
+    # Full .sra runs come from the NCBI SRA mirror on AWS (ENA FTP truncated), are converted with
+    # fasterq-dump --split-3 and seqtk-sampled with the same seed per mate so pairs stay matched.
+    # Needs sra-tools (vdb-validate, fasterq-dump) and seqtk on PATH.
     "e3": {
         "dir": "airway_gse52778_e3",
         "nfcore": _E3_FILES,
@@ -250,8 +259,14 @@ def _count_reads(fastq_gz):
 def _ena_read_count(url):
     run = url.rsplit("/", 1)[1].split("_")[0]
     api = f"https://www.ebi.ac.uk/ena/portal/api/filereport?accession={run}&result=read_run&fields=read_count"
-    with urllib.request.urlopen(api, timeout=60) as resp:
-        return int(resp.read().decode().splitlines()[1].split("\t")[-1])
+    for attempt in range(5):  # the ENA portal answers HTTP 500 now and then
+        try:
+            with urllib.request.urlopen(api, timeout=60) as resp:
+                return int(resp.read().decode().splitlines()[1].split("\t")[-1])
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(15 * (attempt + 1))
 
 
 def _pairs_match(dest1, dest2):
@@ -268,38 +283,69 @@ def _pairs_match(dest1, dest2):
     return n
 
 
-def _seqtk_pair(url1, dest1, url2, dest2):
-    """Download both full mates, check they hold the same number of reads, sample both with one seed.
+def _fetch_resumable(url, dest, tries=20):
+    """Download url to dest, resuming with Range requests until size == Content-Length."""
+    head = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "ComfyBIOWMS/case-study"})
+    with urllib.request.urlopen(head, timeout=60) as resp:
+        expected = int(resp.headers["Content-Length"])
+    for _ in range(tries):
+        have = dest.stat().st_size if dest.exists() else 0
+        if have == expected:
+            return
+        if have > expected:
+            dest.unlink()
+            have = 0
+        req = urllib.request.Request(url, headers={"User-Agent": "ComfyBIOWMS/case-study",
+                                                   "Range": f"bytes={have}-"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp, \
+                    open(dest, "ab" if resp.status == 206 else "wb") as out:
+                shutil.copyfileobj(resp, out, 1 << 20)
+        except OSError:
+            continue  # connection dropped: retry from the bytes already on disk
+    raise IOError(f"{url}: {dest.stat().st_size if dest.exists() else 0:,} of {expected:,} bytes after {tries} tries")
 
-    seqtk keeps pairs only when both inputs have identical records, so any mismatch here stops
-    before sampling, and the sampled pair is checked record by record afterwards. ENA's read_count
-    counts spots, and some runs (SRR1039513/516/520/521) also hold single-mate spots that ENA serves
-    as a third file, so the paired files may hold fewer reads than read_count but never more.
+
+def _count_fastq(path):
+    wc = subprocess.run(["wc", "-l", str(path)], capture_output=True, check=True, text=True)
+    return int(wc.stdout.split()[0]) // 4
+
+
+def _sra_pair(url, dest1, dest2):
+    """SRA run -> paired FASTQ -> E3_PAIRS pairs sampled with one seed per mate.
+
+    The .sra size must equal Content-Length and pass vdb-validate. fasterq-dump --split-3 writes the
+    paired mates to _1/_2 and spots with only one mate to a third file, so R1 == R2 and
+    pairs + single-mate spots == ENA read_count must hold. The sampled pair is checked record by record.
     """
-    spots = _ena_read_count(url1)
-    fulls, counts = [], []
-    for url, dest in ((url1, dest1), (url2, dest2)):
-        full = dest.with_name(dest.name + ".full")
-        _fetch(url, full, 0)
-        fulls.append(full)
-        counts.append(_count_reads(full))
-    if counts[0] != counts[1] or counts[0] > spots or counts[0] < E3_PAIRS:
-        for full in fulls:
-            full.unlink()
-        raise IOError(f"{dest1.name}/{dest2.name}: {counts[0]:,}/{counts[1]:,} reads, ENA reports {spots:,} spots")
-    for full, dest in zip(fulls, (dest1, dest2)):
+    run = url.rsplit("/", 1)[1]
+    work = dest1.parent / f".{run}.tmp"
+    work.mkdir(parents=True, exist_ok=True)
+    sra = work / f"{run}.sra"
+    _fetch_resumable(url, sra)
+    subprocess.run(["vdb-validate", str(sra)], check=True, capture_output=True)
+    subprocess.run(["fasterq-dump", "--split-3", "--threads", "8", "--temp", str(work), "-O", str(work), str(sra)],
+                   check=True, capture_output=True)
+    mates = [work / f"{run}_{m}.fastq" for m in (1, 2)]
+    single = work / f"{run}.fastq"
+    n1, n2 = (_count_fastq(m) for m in mates)
+    ns = _count_fastq(single) if single.exists() else 0
+    spots = _ena_read_count(url)
+    if n1 != n2 or n1 + ns != spots or n1 < E3_PAIRS:
+        shutil.rmtree(work)
+        raise IOError(f"{run}: pairs R1 {n1:,} R2 {n2:,} + single {ns:,}, ENA reports {spots:,} spots")
+    for fastq, dest in zip(mates, (dest1, dest2)):
         with open(dest, "wb") as out:
-            seqtk = subprocess.Popen(["seqtk", "sample", f"-s{E3_SEED}", str(full), str(E3_PAIRS)],
+            seqtk = subprocess.Popen(["seqtk", "sample", f"-s{E3_SEED}", str(fastq), str(E3_PAIRS)],
                                      stdout=subprocess.PIPE)
             subprocess.run(["gzip", "-c"], stdin=seqtk.stdout, stdout=out, check=True)
             if seqtk.wait() != 0:
-                raise RuntimeError(f"seqtk failed on {full}")
+                raise RuntimeError(f"seqtk failed on {fastq}")
+    shutil.rmtree(work)
     if _pairs_match(dest1, dest2) != E3_PAIRS:
         dest1.unlink()
         dest2.unlink()
         raise RuntimeError(f"sampled mates {dest1.name}/{dest2.name} are not {E3_PAIRS:,} matched pairs")
-    for full in fulls:
-        full.unlink()
     return E3_PAIRS
 
 
@@ -360,14 +406,14 @@ def main():
             url, name = item[0], item[1]
             mode = item[2] if len(item) > 2 else None
             dest = out_dir / name
-            if mode == "seqtk_pair":
+            if mode == "sra_pair":
                 dest2 = out_dir / item[4]
                 if dest.exists() and dest2.exists() and not args.force:
                     if _pairs_match(dest, dest2) == E3_PAIRS:
                         print(f"    skip {name} + {item[4]} (exist, {E3_PAIRS:,} matched pairs)")
                         continue
                     print(f"    redo {name} + {item[4]} (mates do not pair)")
-                reads = _seqtk_pair(url, dest, item[3], dest2)
+                reads = _sra_pair(url, dest, dest2)
                 for u, d in ((url, dest), (item[3], dest2)):
                     lock[str(d.relative_to(DATA_DIR))] = {"url": u, "sha256": _sha256(d), "bytes": d.stat().st_size}
                     print(f"    got  {d.name}  ({d.stat().st_size:,} B, {reads:,} pairs, seed {E3_SEED})")

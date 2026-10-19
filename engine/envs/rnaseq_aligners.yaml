@@ -1,0 +1,13 @@
+# Extra aligners/quantifiers for the batch nodes; versions are those of the server env
+# `parallel_smoke` used for the max_parallel 1 vs 4 check (results/paper_validation/parallel_nodes/tool_versions.tsv).
+name: rnaseq_aligners
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - hisat2=2.2.3
+  - bowtie2=2.5.5
+  - bwa-mem2=2.3
+  - kallisto=0.52.0
+  - stringtie=3.0.3
+  - trim-galore=2.3.0

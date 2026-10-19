@@ -37,7 +37,7 @@
       ],
       "size": [
         340,
-        146
+        194
       ],
       "flags": {},
       "order": 0,
@@ -59,8 +59,10 @@
       "widgets_values": [
         "data/airway_gse52778_e3/transcriptome.fasta.gz",
         "",
+        "",
         31,
         4,
+        1,
         "--gencode"
       ],
       "title": "Salmon index (GENCODE v19 protein coding)"
@@ -74,7 +76,7 @@
       ],
       "size": [
         340,
-        266
+        290
       ],
       "flags": {},
       "order": 1,
@@ -111,6 +113,7 @@
       "widgets_values": [
         "",
         "data/airway_gse52778_e3/SRR1039508_1.fastq.gz,data/airway_gse52778_e3/SRR1039509_1.fastq.gz,data/airway_gse52778_e3/SRR1039512_1.fastq.gz,data/airway_gse52778_e3/SRR1039513_1.fastq.gz,data/airway_gse52778_e3/SRR1039516_1.fastq.gz,data/airway_gse52778_e3/SRR1039517_1.fastq.gz,data/airway_gse52778_e3/SRR1039520_1.fastq.gz,data/airway_gse52778_e3/SRR1039521_1.fastq.gz",
+        "",
         "data/airway_gse52778_e3/SRR1039508_2.fastq.gz,data/airway_gse52778_e3/SRR1039509_2.fastq.gz,data/airway_gse52778_e3/SRR1039512_2.fastq.gz,data/airway_gse52778_e3/SRR1039513_2.fastq.gz,data/airway_gse52778_e3/SRR1039516_2.fastq.gz,data/airway_gse52778_e3/SRR1039517_2.fastq.gz,data/airway_gse52778_e3/SRR1039520_2.fastq.gz,data/airway_gse52778_e3/SRR1039521_2.fastq.gz",
         "unstranded",
         true,
@@ -131,7 +134,7 @@
       ],
       "size": [
         340,
-        122
+        266
       ],
       "flags": {},
       "order": 2,
@@ -174,9 +177,15 @@
       },
       "widgets_values": [
         "",
+        "",
         "data/airway_gse52778_e3/tx2gene.tsv",
         "",
-        "lengthScaledTPM"
+        "lengthScaledTPM",
+        "auto",
+        false,
+        false,
+        false,
+        ""
       ],
       "title": "tximport gene matrix"
     },
@@ -189,7 +198,7 @@
       ],
       "size": [
         340,
-        266
+        362
       ],
       "flags": {},
       "order": 3,
@@ -238,6 +247,7 @@
       "widgets_values": [
         "",
         "data/airway_gse52778_e3/sample_metadata.csv",
+        "",
         "dex",
         "untreated",
         "dexamethasone",
@@ -245,6 +255,9 @@
         0.0,
         "parametric",
         "cell",
+        "ratio",
+        1,
+        false,
         ""
       ],
       "title": "DESeq2 ~ cell + dex"

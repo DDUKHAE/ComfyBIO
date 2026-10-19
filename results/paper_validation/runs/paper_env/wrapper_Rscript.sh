@@ -6,4 +6,6 @@ REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}"
 R331_HOME="${R331_HOME:-$REPO/_runs/opt/R-3.3.1}"
 unset R_LIBS R_LIBS_USER R_LIBS_SITE
 export LC_ALL=C HOME=/tmp
+# Rscript has the build-time R_HOME compiled in; RHOME points it at this tree wherever it now lives.
+export RHOME="$R331_HOME/lib64/R"
 exec "$R331_HOME/bin/Rscript" "$@"

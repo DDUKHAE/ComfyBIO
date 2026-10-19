@@ -47,7 +47,7 @@
       ],
       "size": [
         340,
-        242
+        314
       ],
       "flags": {},
       "order": 0,
@@ -90,8 +90,11 @@
         20,
         25,
         1,
+        1,
+        0.1,
+        3,
         "",
-        1
+        ""
       ],
       "title": "cutadapt 1.9.1 (paper parameters)"
     },
@@ -104,7 +107,7 @@
       ],
       "size": [
         340,
-        170
+        194
       ],
       "flags": {},
       "order": 1,
@@ -131,6 +134,7 @@
         100,
         8,
         4,
+        "",
         ""
       ],
       "title": "STAR index (R64-1-1 chrI)"
@@ -144,7 +148,7 @@
       ],
       "size": [
         340,
-        146
+        266
       ],
       "flags": {},
       "order": 2,
@@ -152,7 +156,7 @@
       "inputs": [],
       "outputs": [
         {
-          "name": "rsem_reference_prefix",
+          "name": "rsem_reference_dir",
           "type": "STRING",
           "slot_index": 0,
           "links": [
@@ -168,6 +172,11 @@
         "data/nf_core_rnaseq/genes.gtf",
         "rsem_ref",
         4,
+        "",
+        "none",
+        100,
+        false,
+        125,
         ""
       ],
       "title": "RSEM reference"
@@ -181,7 +190,7 @@
       ],
       "size": [
         340,
-        242
+        266
       ],
       "flags": {},
       "order": 3,
@@ -267,8 +276,9 @@
         "TranscriptomeSAM",
         "None",
         false,
-        "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory",
-        1
+        1,
+        "",
+        "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory"
       ],
       "title": "STAR 2.5.2a (RSEM --star parameters)"
     },
@@ -281,7 +291,7 @@
       ],
       "size": [
         340,
-        194
+        314
       ],
       "flags": {},
       "order": 4,
@@ -296,11 +306,11 @@
           }
         },
         {
-          "name": "rsem_reference_prefix",
+          "name": "rsem_reference_dir",
           "type": "STRING",
           "link": 5,
           "widget": {
-            "name": "rsem_reference_prefix"
+            "name": "rsem_reference_dir"
           }
         }
       ],
@@ -329,8 +339,13 @@
         "reverse",
         true,
         4,
+        1,
         "",
-        1
+        false,
+        false,
+        false,
+        false,
+        ""
       ],
       "title": "RSEM 1.3.0 (--forward-prob 0)"
     },
@@ -343,7 +358,7 @@
       ],
       "size": [
         340,
-        122
+        266
       ],
       "flags": {},
       "order": 5,
@@ -388,7 +403,13 @@
         "",
         "",
         "",
-        "no"
+        "",
+        "no",
+        "auto",
+        false,
+        false,
+        false,
+        ""
       ],
       "title": "RSEM expected_count matrix"
     },
@@ -401,7 +422,7 @@
       ],
       "size": [
         340,
-        266
+        362
       ],
       "flags": {},
       "order": 6,
@@ -452,6 +473,7 @@
       "widgets_values": [
         "",
         "data/nf_core_rnaseq/sample_metadata.csv",
+        "",
         "condition",
         "WT",
         "RAP1_IAA_30M",
@@ -459,6 +481,9 @@
         0.0,
         "parametric",
         "",
+        "ratio",
+        1,
+        false,
         ""
       ],
       "title": "DESeq2 1.12 (padj <= 0.01)"
@@ -472,7 +497,7 @@
       ],
       "size": [
         340,
-        194
+        242
       ],
       "flags": {},
       "order": 7,
@@ -506,8 +531,10 @@
         3,
         268,
         1,
+        1,
         "",
-        1
+        "BAM",
+        ""
       ],
       "title": "BamTools-equivalent filter"
     },
@@ -520,7 +547,7 @@
       ],
       "size": [
         340,
-        170
+        338
       ],
       "flags": {},
       "order": 8,
@@ -569,8 +596,15 @@
         true,
         "",
         "+",
-        "-du",
-        1
+        1,
+        "",
+        "",
+        true,
+        false,
+        false,
+        1.0,
+        "",
+        "-du"
       ],
       "title": "genomeCoverageBed -bg -split -du -scale"
     },
@@ -583,7 +617,7 @@
       ],
       "size": [
         340,
-        122
+        146
       ],
       "flags": {},
       "order": 9,
@@ -622,8 +656,9 @@
       "widgets_values": [
         "",
         "",
+        1,
         "",
-        1
+        ""
       ],
       "title": "bigWig (antisense)"
     },
@@ -636,7 +671,7 @@
       ],
       "size": [
         340,
-        122
+        146
       ],
       "flags": {},
       "order": 10,
@@ -675,8 +710,9 @@
       "widgets_values": [
         "",
         "",
+        1,
         "",
-        1
+        ""
       ],
       "title": "bigWig (sense)"
     },

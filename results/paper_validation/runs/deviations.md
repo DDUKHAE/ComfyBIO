@@ -1,4 +1,4 @@
-# Deviations from docs/linux-handoff.md (E1/E2/smoke run, 2026-09-23)
+# Experiment log and deviations (E1/E2/smoke run, 2026-09-23)
 
 Host: Linux 5.4.0-144-generic x86_64, 64 cores, 1.5 TB RAM, itself a Docker container (see host.txt).
 Repo commit 7212227; ComfyUI commit b5cc883.
@@ -280,3 +280,25 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   `python_files` in `pyproject.toml` — not in the instruction, but that list names test files explicitly and
   the new test would otherwise not be collected.
 - **History:** git history still contains the old absolute paths; it was not rewritten.
+
+## 15. Rerun with the regenerated nodes (2026-10-19)
+
+- **Driver:** `runs/regen_rerun.sh` (E1, E2 x3, smoke + positive control, node smoke, parallel smoke, E3b, E3,
+  STAR 1-thread check); reports in `regen_rerun/`, run log `regen_rerun/progress.log`. E1 path B (`_runs/e1_native`)
+  runs no node and was reused.
+- **Parallel smoke tools:** the first run stopped at setup (base `kallisto` lacks `libhdf5.so.10`). The tools come from
+  the `parallel_smoke` env as in §11, and `COMFYBIO_TOOL_PATH` is set to the same dirs as `PATH`: `find_tool`
+  otherwise scans other envs before `PATH` and picked `comfybio`'s `trim_galore`, built for glibc >= 2.32 (host 2.31).
+- **E3 timelines:** the regenerated Salmon node writes no `run_manifest.json`; per-sample start/end are the
+  `start:`/`end:` lines of salmon's own log (1 s resolution).
+- **STAR at 1 thread:** rerun with the regenerated node (`regen_rerun/parallel_nodes/star_threads1/check.tsv`);
+  the sequential-repeat comparison at 2 threads (§11) was not rerun.
+- **Widget order:** `extra_command` was moved to the last widget of every node after the experiments had run. The workflows were regenerated: both API JSONs have the same inputs
+  as the ones the experiments ran (key order and SHA-256 differ: 74ec51ef -> 5f919ad2); the UI JSON changed
+  663e2bc7 -> 72323a25 (widget order). `regen_rerun/workflow_sha256.txt` keeps the hashes of the files the API runs used.
+- **E2 UI step:** the regenerated UI JSON (72323a25) was loaded and queued in the browser on the experiment server
+  (port 8188, paper versions, output `_runs/regen/e2_ui`, 257.2 s). A first attempt went to the host's main ComfyUI
+  (port 8888, latest tools, input paths edited to absolute) and was discarded.
+- **PNG:** the experiment ComfyUI has no ComfyUI-Custom-Scripts, so the PNG was exported from the host's main
+  ComfyUI after loading the same UI JSON unchanged and without running it. The check compares only the embedded
+  workflow with the JSON (`regen_rerun/reproducibility/png_restore.json`).

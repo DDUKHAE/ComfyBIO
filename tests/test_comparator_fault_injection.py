@@ -1,6 +1,6 @@
 """
 Unit and Fault-Injection Tests for Benchmark Comparator.
-Verifies all 10 fault-injection test scenarios mandated by Section 5 of docs/review-remediation-guideline.md.
+Verifies 10 fault-injection scenarios.
 """
 
 from pathlib import Path

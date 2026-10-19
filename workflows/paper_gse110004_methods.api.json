@@ -9,8 +9,11 @@
       "quality_cutoff": 20,
       "minimum_length": 25,
       "cores": 1,
-      "extra_command": "",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "error_rate": 0.1,
+      "overlap": 3,
+      "output_dir": "",
+      "extra_command": ""
     },
     "_meta": {
       "title": "cutadapt 1.9.1 (paper parameters)"
@@ -24,6 +27,7 @@
       "sjdb_overhang": 100,
       "genome_sa_index_nbases": 8,
       "threads": 4,
+      "output_dir": "",
       "extra_command": ""
     },
     "_meta": {
@@ -37,6 +41,11 @@
       "gtf_file": "data/nf_core_rnaseq/genes.gtf",
       "reference_name": "rsem_ref",
       "threads": 4,
+      "output_dir": "",
+      "aligner": "none",
+      "star_sjdboverhang": 100,
+      "poly_a": false,
+      "poly_a_length": 125,
       "extra_command": ""
     },
     "_meta": {
@@ -62,8 +71,9 @@
       "quant_mode": "TranscriptomeSAM",
       "twopass_mode": "None",
       "out_unmapped_fastx": false,
-      "extra_command": "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "output_dir": "",
+      "extra_command": "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory"
     },
     "_meta": {
       "title": "STAR 2.5.2a (RSEM --star parameters)"
@@ -76,15 +86,20 @@
         "4",
         1
       ],
-      "rsem_reference_prefix": [
+      "rsem_reference_dir": [
         "3",
         0
       ],
       "strandedness": "reverse",
       "paired_end": true,
       "threads": 4,
-      "extra_command": "",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "output_dir": "",
+      "estimate_rspd": false,
+      "append_names": false,
+      "calc_pme": false,
+      "calc_ci": false,
+      "extra_command": ""
     },
     "_meta": {
       "title": "RSEM 1.3.0 (--forward-prob 0)"
@@ -97,9 +112,15 @@
         "5",
         0
       ],
+      "output_dir": "",
       "tx2gene_tsv": "",
       "sample_names": "",
-      "counts_from_abundance": "no"
+      "counts_from_abundance": "no",
+      "quant_type": "auto",
+      "tx_out": false,
+      "ignore_tx_version": false,
+      "ignore_after_bar": false,
+      "extra_command": ""
     },
     "_meta": {
       "title": "RSEM expected_count matrix"
@@ -113,6 +134,7 @@
         0
       ],
       "sample_metadata_csv": "data/nf_core_rnaseq/sample_metadata.csv",
+      "output_dir": "",
       "condition_col": "condition",
       "contrast_reference": "WT",
       "contrast_target": "RAP1_IAA_30M",
@@ -120,6 +142,9 @@
       "lfc_threshold": 0.0,
       "fit_type": "parametric",
       "covariate_cols": "",
+      "sf_type": "ratio",
+      "threads": 1,
+      "use_tximport": false,
       "extra_command": ""
     },
     "_meta": {
@@ -137,8 +162,10 @@
       "require_flags": 3,
       "exclude_flags": 268,
       "threads": 1,
-      "extra_command": "",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "output_dir": "",
+      "output_format": "BAM",
+      "extra_command": ""
     },
     "_meta": {
       "title": "BamTools-equivalent filter"
@@ -157,8 +184,15 @@
         3
       ],
       "negate_strand": "+",
-      "extra_command": "-du",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "output_dir": "",
+      "strand": "",
+      "split_blocks": true,
+      "include_zero": false,
+      "paired_fragments": false,
+      "scale": 1.0,
+      "genome_file": "",
+      "extra_command": "-du"
     },
     "_meta": {
       "title": "genomeCoverageBed -bg -split -du -scale"
@@ -175,8 +209,9 @@
         "2",
         0
       ],
-      "extra_command": "",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "output_dir": "",
+      "extra_command": ""
     },
     "_meta": {
       "title": "bigWig (antisense)"
@@ -193,8 +228,9 @@
         "2",
         0
       ],
-      "extra_command": "",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "output_dir": "",
+      "extra_command": ""
     },
     "_meta": {
       "title": "bigWig (sense)"

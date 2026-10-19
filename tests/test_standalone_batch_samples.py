@@ -4,13 +4,31 @@ import importlib.util
 from pathlib import Path
 import pandas as pd
 import pytest
+from types import SimpleNamespace
 
-from nodes.class_2.common import discover_samples
-from nodes.class_1.tximport import Tximport
-from nodes.class_2.salmon import SalmonQuantReads
-from nodes.class_2.trim_galore import TrimGalore
-from nodes.class_2.fastqc import FastQC
-from nodes.class_2.fastp import Fastp
+from nodes.common import discover_samples
+from nodes.tximport import Tximport
+from nodes.salmon import SalmonQuantReads
+from nodes.trim_galore import TrimGalore
+from nodes.fastp import Fastp
+from nodes.salmon import _INDEX_FILES as _SALMON_INDEX_FILES
+from nodes.star import _INDEX as _STAR_INDEX_FILES
+
+
+def _salmon_index(path):
+    """Stub directory holding every file the Salmon index completeness check requires."""
+    path.mkdir()
+    for name in _SALMON_INDEX_FILES:
+        (path / name).write_text("")
+    return path
+
+
+def _star_index(path):
+    """Stub directory holding every file the STAR index completeness check requires."""
+    path.mkdir()
+    for name in _STAR_INDEX_FILES:
+        (path / name).write_text("")
+    return path
 
 
 def test_discover_samples_single_file(tmp_path):
@@ -78,6 +96,8 @@ def test_tximport_directory_discovery(tmp_path):
     counts_tsv, tpm_tsv, summary_json = tximport_node.run(
         quant_files=str(salmon_base),
         output_dir=str(tmp_path / "tximport_out"),
+        tx_out=True,
+        extra_command="dropInfReps=TRUE",  # mock quant.sf has no inferential replicates
     )
 
     assert Path(counts_tsv).is_file()
@@ -99,23 +119,24 @@ def test_salmon_quant_reads_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "sample2_1.fq.gz").touch()
     (reads_dir / "sample2_2.fq.gz").touch()
 
-    fake_idx = tmp_path / "index"
-    fake_idx.mkdir()
+    fake_idx = _salmon_index(tmp_path / "index")
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/salmon" if cmd == "salmon" else None)
+    import nodes.salmon as salmon_mod
+    monkeypatch.setattr(salmon_mod, "find_tool", lambda cmd: "/usr/bin/salmon")
 
-    import nodes.class_2.salmon as salmon_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
-        (out_p / "quant.sf").write_text("dummy quant.sf")
-    monkeypatch.setattr(salmon_mod, "_run", mock_run)
+    def mock_run(argv, **kwargs):
+        target = Path(argv[argv.index("-o") + 1])
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "quant.sf").write_text("dummy quant.sf")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(salmon_mod, "run_tool", mock_run)
 
     node = SalmonQuantReads()
     quant_sfs, base_out = node.run(
         salmon_index_dir=str(fake_idx),
         reads_fwd=str(reads_dir),
         output_dir=str(tmp_path / "salmon_results"),
+        strandedness="unstranded",
     )
 
     sfs = quant_sfs.split(",")
@@ -133,16 +154,18 @@ def test_trim_galore_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "sample2_1.fq.gz").touch()
     (reads_dir / "sample2_2.fq.gz").touch()
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/trim_galore" if cmd == "trim_galore" else None)
+    import nodes.trim_galore as tg_mod
+    monkeypatch.setattr(tg_mod, "find_tool", lambda cmd: "/usr/bin/trim_galore")
 
-    import nodes.class_2.trim_galore as tg_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
-        (out_p / "sample_val_1.fq.gz").write_text("trimmed R1")
-        (out_p / "sample_val_2.fq.gz").write_text("trimmed R2")
-        (out_p / "sample_trimming_report.txt").write_text("report")
-    monkeypatch.setattr(tg_mod, "_run", mock_run)
+    def mock_run(argv, **kwargs):
+        out_p = Path(argv[argv.index("--output_dir") + 1])
+        sid = argv[argv.index("--basename") + 1]
+        (out_p / f"{sid}_val_1.fq.gz").write_text("trimmed R1")
+        (out_p / f"{sid}_val_2.fq.gz").write_text("trimmed R2")
+        for mate in argv[-2:]:
+            (out_p / f"{Path(mate).name}_trimming_report.txt").write_text("report")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(tg_mod, "run_tool", mock_run)
 
     node = TrimGalore()
     fwd_out, rev_out, rep_out = node.run(
@@ -158,38 +181,6 @@ def test_trim_galore_batch_directory(tmp_path, monkeypatch):
     assert all(Path(r).is_file() for r in revs)
 
 
-def test_fastqc_batch_directory(tmp_path, monkeypatch):
-    reads_dir = tmp_path / "reads"
-    reads_dir.mkdir()
-    (reads_dir / "s1.fastq.gz").touch()
-    (reads_dir / "s2.fastq.gz").touch()
-
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/fastqc" if cmd == "fastqc" else None)
-
-    import nodes.class_2.fastqc as fqc_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
-        for target in argv:
-            if "s1" in target:
-                (out_p / "s1_fastqc.html").write_text("<html>s1</html>")
-                (out_p / "s1_fastqc.zip").write_text("dummy")
-            elif "s2" in target:
-                (out_p / "s2_fastqc.html").write_text("<html>s2</html>")
-                (out_p / "s2_fastqc.zip").write_text("dummy")
-    monkeypatch.setattr(fqc_mod, "_run", mock_run)
-
-    node = FastQC()
-    htmls, zips = node.run(
-        input_file=str(reads_dir),
-        output_dir=str(tmp_path / "fastqc_results"),
-    )
-
-    html_list = htmls.split(",")
-    assert len(html_list) == 2
-    assert all(Path(h).is_file() for h in html_list)
-
-
 def test_fastp_batch_directory(tmp_path, monkeypatch):
     reads_dir = tmp_path / "reads"
     reads_dir.mkdir()
@@ -198,12 +189,10 @@ def test_fastp_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "s2_1.fq.gz").touch()
     (reads_dir / "s2_2.fq.gz").touch()
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/fastp" if cmd == "fastp" else None)
+    import nodes.fastp as fastp_mod
+    monkeypatch.setattr(fastp_mod, "find_tool", lambda cmd: "/usr/bin/fastp")
 
-    import nodes.class_2.fastp as fastp_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
+    def mock_run(argv, **kwargs):
         for i, a in enumerate(argv):
             if a == "-o":
                 Path(argv[i+1]).write_text("r1")
@@ -213,7 +202,8 @@ def test_fastp_batch_directory(tmp_path, monkeypatch):
                 Path(argv[i+1]).write_text('{"summary": {}}')
             elif a == "-h":
                 Path(argv[i+1]).write_text("<html></html>")
-    monkeypatch.setattr(fastp_mod, "_run", mock_run)
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(fastp_mod, "run_tool", mock_run)
 
     node = fastp_mod.Fastp()
     r1, r2, js, ht = node.run(read1=str(reads_dir), output_dir=str(tmp_path / "fastp_out"))
@@ -233,24 +223,24 @@ def test_kallisto_batch_directory(tmp_path, monkeypatch):
     fake_idx = tmp_path / "index.idx"
     fake_idx.touch()
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/kallisto" if cmd == "kallisto" else None)
+    import nodes.kallisto as kal_mod
+    monkeypatch.setattr(kal_mod, "find_tool", lambda _: "/usr/bin/kallisto")
 
-    import subprocess
-    def mock_subp_run(argv, capture_output=True, text=True):
+    def mock_subp_run(argv, **kwargs):
         out_dir = Path(argv[argv.index("-o") + 1])
         (out_dir / "abundance.tsv").write_text("target_id\tlength\teff_length\test_counts\ttpm\n")
         (out_dir / "abundance.h5").write_text("h5")
+        (out_dir / "run_info.json").write_text("{}")
         class Result:
             returncode = 0
             stderr = ""
         return Result()
-    monkeypatch.setattr(subprocess, "run", mock_subp_run)
+    monkeypatch.setattr(kal_mod, "run_tool", mock_subp_run)
 
-    import nodes.class_2.kallisto as kal_mod
     node = kal_mod.KallistoQuant()
     tsv_out, h5_out = node.run(
         kallisto_index=str(fake_idx),
+        strandedness="unstranded",
         reads_fwd=str(reads_dir),
         output_dir=str(tmp_path / "kallisto_out"),
     )
@@ -268,21 +258,18 @@ def test_star_batch_directory(tmp_path, monkeypatch):
     (reads_dir / "s2_1.fq.gz").touch()
     (reads_dir / "s2_2.fq.gz").touch()
 
-    fake_idx = tmp_path / "star_index"
-    fake_idx.mkdir()
+    fake_idx = _star_index(tmp_path / "star_index")
 
-    import shutil
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/STAR" if cmd == "STAR" else None)
+    import nodes.star as star_mod
+    monkeypatch.setattr(star_mod, "find_tool", lambda cmd: "/usr/bin/STAR")
 
-    import nodes.class_2.star as star_mod
-    def mock_run(argv, cwd):
-        out_p = Path(cwd)
-        (out_p / "Aligned.sortedByCoord.out.bam").write_text("BAM")
-        (out_p / "Aligned.toTranscriptome.out.bam").write_text("TxBAM")
-        (out_p / "ReadsPerGene.out.tab").write_text("GENE")
-        (out_p / "SJ.out.tab").write_text("SJ")
-        (out_p / "Log.final.out").write_text("LOG")
-    monkeypatch.setattr(star_mod, "_run", mock_run)
+    def mock_run(argv, **kwargs):
+        prefix = argv[argv.index("--outFileNamePrefix") + 1]
+        for name, text in (("Aligned.sortedByCoord.out.bam", "BAM"), ("Aligned.toTranscriptome.out.bam", "TxBAM"),
+                           ("ReadsPerGene.out.tab", "GENE"), ("SJ.out.tab", "SJ"), ("Log.final.out", "LOG")):
+            Path(prefix + name).write_text(text)
+        return SimpleNamespace(returncode=0, stderr="", stdout="")
+    monkeypatch.setattr(star_mod, "run_tool", mock_run)
 
     node = star_mod.STARAlignReads()
     bams, tx_bams, counts, sjs, logs, unmapped = node.run(
@@ -312,21 +299,27 @@ def _star_like_outputs(tmp_path):
 def test_rsem_and_samtools_sort_keep_star_batch_samples_apart(tmp_path, monkeypatch):
     tx_bams, genome_bams = _star_like_outputs(tmp_path)
     import shutil
-    import nodes.class_2.rsem as rsem_mod
-    import nodes.class_2.samtools as samtools_mod
+    import nodes.rsem as rsem_mod
+    import nodes.samtools as samtools_mod
     monkeypatch.setattr(shutil, "which", lambda cmd: f"/usr/bin/{cmd}")
 
+    ref_dir = tmp_path / "ref"
+    ref_dir.mkdir()
+    for suffix in rsem_mod._REFERENCE_SUFFIXES:
+        (ref_dir / f"rsem_ref{suffix}").write_text("")
+    monkeypatch.setattr(rsem_mod, "find_tool", lambda cmd: f"/usr/bin/{cmd}")
     seen = []
     def mock_rsem(argv, cwd):
         seen.append(argv)
         Path(f"{argv[-1]}.genes.results").write_text("gene_id\n")
+        Path(f"{argv[-1]}.isoforms.results").write_text("transcript_id\n")
     monkeypatch.setattr(rsem_mod, "_run", mock_rsem)
     genes, _ = rsem_mod.RSEMCalculateExpression().run(
-        tx_bams, "ref", output_dir=str(tmp_path / "rsem"), strandedness="reverse")
-    assert [Path(g).name for g in genes.split(",")] == ["s1_rsem.genes.results", "s2_rsem.genes.results"]
+        tx_bams, str(ref_dir), output_dir=str(tmp_path / "rsem"), strandedness="reverse")
+    assert [Path(g).name for g in genes.split(",")] == ["s1.genes.results", "s2.genes.results"]
     assert all(a[a.index("--strandedness") + 1] == "reverse" for a in seen)
 
-    def mock_samtools(argv, cwd, partial=None):
+    def mock_samtools(argv, cwd, sid, target):
         if argv[1] == "sort":
             Path(argv[argv.index("-o") + 1]).write_text("BAM")
     monkeypatch.setattr(samtools_mod, "_run", mock_samtools)
@@ -335,7 +328,7 @@ def test_rsem_and_samtools_sort_keep_star_batch_samples_apart(tmp_path, monkeypa
 
 
 def test_rsem_rejects_implicit_strandedness():
-    from nodes.class_2.rsem import _rsem_strandedness
+    from nodes.rsem import _rsem_strandedness
     assert _rsem_strandedness("ISR") == "reverse"
     assert _rsem_strandedness("unstranded") == "none"
     with pytest.raises(ValueError, match="must be explicit"):
@@ -343,19 +336,25 @@ def test_rsem_rejects_implicit_strandedness():
 
 
 def test_bedtools_scale_factors_must_match_bam_count(tmp_path):
-    from nodes.class_2.bedtools import BedtoolsGenomeCoverage
+    from nodes.bedtools import BedtoolsGenomeCoverage
     _, genome_bams = _star_like_outputs(tmp_path)
-    with pytest.raises(ValueError, match="2 BAM files"):
-        BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), scale_factors="1.0")
+    factors = tmp_path / "factors.txt"
+    factors.write_text("1.0\n")
+    with pytest.raises(ValueError, match="expected 2 values"):
+        BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), scale_factors=str(factors))
 
 
 def test_bedtools_negates_only_the_requested_strand(tmp_path, monkeypatch):
-    import shutil
-    import nodes.class_2.bedtools as bt
+    from types import SimpleNamespace
+    import nodes.bedtools as bt
     _, genome_bams = _star_like_outputs(tmp_path)
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/bedtools")
-    monkeypatch.setattr(bt, "_run_to_file", lambda argv, out: Path(out).write_text("I\t0\t10\t2.5\nI\t10\t20\t0\n"))
-    fwd, rev = bt.BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), negate_strand="+")
+    monkeypatch.setattr(bt, "find_tool", lambda _: "/unused/bedtools")
+    def fake(argv, **kwargs):
+        factor = float(argv[argv.index("-scale") + 1])
+        kwargs["stdout"].write(f"I\t0\t10\t{2.5 * factor}\nI\t10\t20\t0\n")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(bt, "run_tool", fake)
+    fwd, rev = bt.BedtoolsGenomeCoverage().run(genome_bams, str(tmp_path / "cov"), split_strands=True, negate_strand="+")
     assert Path(fwd.split(",")[0]).read_text() == "I\t0\t10\t-2.5\nI\t10\t20\t0\n"
     assert Path(rev.split(",")[0]).read_text() == "I\t0\t10\t2.5\nI\t10\t20\t0\n"
 
@@ -363,9 +362,9 @@ def test_bedtools_negates_only_the_requested_strand(tmp_path, monkeypatch):
 def test_tximport_reads_rsem_genes_results_as_raw_counts(tmp_path):
     header = "gene_id\ttranscript_id(s)\tlength\teffective_length\texpected_count\tTPM\tFPKM\n"
     for sid, (a, b) in {"s1": ("10.00", "0.00"), "s2": ("3.50", "0.00")}.items():
-        (tmp_path / f"{sid}_rsem.genes.results").write_text(
+        (tmp_path / f"{sid}.genes.results").write_text(
             header + f"YAL001C\tT1\t300\t200\t{a}\t5.0\t5.0\nYAL_TINY\tT2\t50\t0.00\t{b}\t0.0\t0.0\n")
-    files = ",".join(str(tmp_path / f"{s}_rsem.genes.results") for s in ("s1", "s2"))
+    files = ",".join(str(tmp_path / f"{s}.genes.results") for s in ("s1", "s2"))
     counts, _, _ = Tximport().run(files, str(tmp_path / "tx"), counts_from_abundance="no")
     df = pd.read_csv(counts, sep="\t", index_col=0)
     assert list(df.columns) == ["s1", "s2"]
@@ -374,25 +373,31 @@ def test_tximport_reads_rsem_genes_results_as_raw_counts(tmp_path):
 
 
 def test_bedtools_scale_factors_by_sample_name(tmp_path, monkeypatch):
-    import shutil
-    import nodes.class_2.bedtools as bt
+    from types import SimpleNamespace
+    import nodes.bedtools as bt
     bams = []
-    for sid in ("s2", "s1"):  # BAM order differs from the DESeq2 order below
+    for sid in ("s2", "s1"):
         p = tmp_path / f"{sid}.filtered.bam"
         p.write_text("BAM")
         bams.append(str(p))
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/bedtools")
+    monkeypatch.setattr(bt, "find_tool", lambda _: "/unused/bedtools")
     seen = []
-    monkeypatch.setattr(bt, "_run_to_file", lambda argv, out: (seen.append(argv), Path(out).write_text("I\t0\t1\t1\n")))
-    bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), split_strands=False,
-                                    scale_factors="s1=0.5,s2=2.0")
-    assert [a[a.index("-scale") + 1] for a in seen] == ["2.0", "0.5"]
+    def fake(argv, **kwargs):
+        seen.append(argv)
+        kwargs["stdout"].write("I\t0\t1\t1\n")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(bt, "run_tool", fake)
+    scale_file = tmp_path / "scales.tsv"
+    scale_file.write_text("s1\t0.25\ns2\t4.0\n")
+    bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), strand="unstranded", scale_factors=str(scale_file))
+    assert [a[a.index("-scale") + 1] for a in seen] == ["4.0", "0.25"]
+    scale_file.write_text("s1\t0.5\n")
     with pytest.raises(ValueError, match="no value for samples"):
-        bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov"), scale_factors="s1=0.5")
+        bt.BedtoolsGenomeCoverage().run(",".join(bams), str(tmp_path / "cov2"), scale_factors=str(scale_file))
 
 
 def test_deseq2_failure_suggests_fix_instead_of_switching_method():
-    from nodes.class_2.deseq2 import DESeq2, _failure_hint
+    from nodes.deseq2 import DESeq2, _failure_hint
     hint = _failure_hint("Error: all gene-wise dispersion estimates are within 2 orders of magnitude", "parametric")
     assert "No fit_type avoids this check" in hint
     with pytest.raises(ValueError, match="fit_type must be"):
@@ -402,7 +407,7 @@ def test_deseq2_failure_suggests_fix_instead_of_switching_method():
 def test_run_per_sample_overlaps_keeps_order_and_stops_after_failure():
     import threading
     import time
-    from nodes.class_2.common import run_per_sample
+    from nodes.common import run_per_sample
 
     running, peak, lock = [0], [0], threading.Lock()
 
@@ -439,19 +444,20 @@ def test_salmon_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch)
     for s in ("a", "b", "c", "d"):
         (reads / f"{s}_1.fq.gz").touch()
         (reads / f"{s}_2.fq.gz").touch()
-    idx = tmp_path / "idx"
-    idx.mkdir()
-    import shutil
-    import nodes.class_2.salmon as salmon_mod
-    monkeypatch.setattr(salmon_mod, "resolve_tool_environment", None)
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/salmon")
+    idx = _salmon_index(tmp_path / "idx")
+    import nodes.salmon as salmon_mod
+    monkeypatch.setattr(salmon_mod, "find_tool", lambda cmd: "/usr/bin/salmon")
 
-    def fake_run(argv=None, cwd=None, **kw):
-        (Path(cwd) / "quant.sf").write_text(f"Name\n{Path(cwd).name}\n")
-    monkeypatch.setattr(salmon_mod, "_run", fake_run)
+    def fake_run(argv, **kw):
+        target = Path(argv[argv.index("-o") + 1])
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "quant.sf").write_text(f"Name\n{target.name}\n")
+        return SimpleNamespace(returncode=0, stderr="")
+    monkeypatch.setattr(salmon_mod, "run_tool", fake_run)
 
-    seq, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "seq"))
-    par, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "par"), max_parallel=4)
+    seq, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "seq"), strandedness="unstranded")
+    par, _ = salmon_mod.SalmonQuantReads().run(str(idx), str(reads), str(tmp_path / "par"),
+                                               strandedness="unstranded", max_parallel=4)
     assert [Path(p).parent.name for p in seq.split(",")] == [Path(p).parent.name for p in par.split(",")]
     assert [Path(p).read_text() for p in par.split(",")] == [Path(p).read_text() for p in seq.split(",")]
 
@@ -474,16 +480,17 @@ def test_star_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch):
     for s in ("a", "b", "c", "d"):
         (reads / f"{s}_1.fq.gz").touch()
         (reads / f"{s}_2.fq.gz").touch()
-    idx = tmp_path / "idx"
-    idx.mkdir()
-    import shutil
-    import nodes.class_2.star as star_mod
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/STAR")
+    idx = _star_index(tmp_path / "idx")
+    import nodes.star as star_mod
+    monkeypatch.setattr(star_mod, "find_tool", lambda cmd: "/usr/bin/STAR")
 
-    def fake_run(argv, cwd, *a, **kw):
-        (Path(cwd) / "Aligned.sortedByCoord.out.bam").write_text(Path(cwd).name)
-        (Path(cwd) / "Log.final.out").write_text(Path(cwd).name)
-    monkeypatch.setattr(star_mod, "_run", fake_run)
+    def fake_run(argv, **kw):
+        prefix = argv[argv.index("--outFileNamePrefix") + 1]
+        sid = Path(prefix).parent.name
+        for name in ("Aligned.sortedByCoord.out.bam", "SJ.out.tab", "Log.final.out"):
+            Path(prefix + name).write_text(sid)
+        return SimpleNamespace(returncode=0, stderr="", stdout="")
+    monkeypatch.setattr(star_mod, "run_tool", fake_run)
 
     seq = star_mod.STARAlignReads().run(str(idx), str(reads), str(tmp_path / "seq"))
     par = star_mod.STARAlignReads().run(str(idx), str(reads), str(tmp_path / "par"), max_parallel=4)
@@ -493,7 +500,7 @@ def test_star_parallel_batch_matches_sequential_outputs(tmp_path, monkeypatch):
 
 
 def test_deseq2_covariate_design_and_missing_condition(tmp_path):
-    from nodes.class_2.deseq2 import DESeq2, _find_rscript
+    from nodes.deseq2 import DESeq2, _find_rscript
     if not _find_rscript():
         pytest.skip("Rscript with DESeq2 not available")
     rng = np.random.default_rng(3)
@@ -515,49 +522,52 @@ def test_deseq2_covariate_design_and_missing_condition(tmp_path):
     res_csv, _, summary, scales = DESeq2().run(str(counts), str(meta), str(tmp_path / "out"),
                                                condition_col="dex", contrast_reference="untrt",
                                                contrast_target="trt", covariate_cols="cell")
-    assert json.loads(summary)["design"] == "~ cell + dex"
+    assert json.loads(Path(summary).read_text())["design"] == "~ cell + dex"
     res = pd.read_csv(res_csv, index_col="gene_id")
     assert (res.loc[[f"G{g}" for g in range(10)], "log2FoldChange"] > 1).all()
-    assert len(scales.split(",")) == 8
+    assert len(Path(scales).read_text().splitlines()) == 8  # one "sample<TAB>scale" line each
 
     with pytest.raises(ValueError, match="condition_col 'treatment' not in metadata"):
         DESeq2().run(str(counts), str(meta), str(tmp_path / "out2"), condition_col="treatment")
 
 
 def test_preseq_passes_seg_len_and_puts_options_before_the_bam(tmp_path, monkeypatch):
-    import shutil
     import subprocess
-    import nodes.class_2.preseq as preseq_mod
+    import nodes.preseq as preseq_mod
     bam = tmp_path / "s.bam"
     bam.write_text("BAM")
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/preseq")
+    monkeypatch.setattr(preseq_mod, "find_tool", lambda cmd: "/usr/bin/preseq")
     seen = []
 
     def fake_run(argv, **kw):
         seen.append(argv)
         Path(argv[argv.index("-o") + 1]).write_text("TOTAL_READS\tEXPECTED_DISTINCT\n1\t1\n")
         return subprocess.CompletedProcess(argv, 0, "", "")
-    monkeypatch.setattr(preseq_mod.subprocess, "run", fake_run)
-    preseq_mod.Preseq().run(str(bam), str(tmp_path / "out"), seg_len=100_000_000, extra_command="-seed 1")
+    monkeypatch.setattr(preseq_mod, "run_tool", fake_run)
+    preseq_mod.Preseq().run(str(bam), str(tmp_path / "out"), paired_end="single", seg_len=100_000_000, extra_command="-seed 1")
     argv = seen[0]
     assert argv[argv.index("-seg_len") + 1] == "100000000"
     assert argv[-1] == str(bam) and argv.index("-seed") < len(argv) - 1
 
 
 def test_stringtie_star_bams_get_separate_outputs(tmp_path, monkeypatch):
-    import shutil
-    import nodes.class_2.stringtie as st
+    import subprocess
+    import nodes.stringtie as st
     bams = []
     for run in ("r1", "r2"):
         d = tmp_path / "STARAlignReads" / run
         d.mkdir(parents=True)
         (d / "Aligned.sortedByCoord.out.bam").write_text(run)
         bams.append(str(d / "Aligned.sortedByCoord.out.bam"))
-    monkeypatch.setattr(shutil, "which", lambda cmd: "/usr/bin/stringtie")
+    monkeypatch.setattr(st, "find_tool", lambda cmd: "/unused/stringtie")
 
-    def fake_run(argv, cwd, *a, **kw):
-        Path(argv[argv.index("-o") + 1]).write_text(Path(argv[1]).read_text())
-    monkeypatch.setattr(st, "_run", fake_run)
+    def fake_run(argv, **kwargs):
+        for flag in ("-o", "-A"):
+            Path(argv[argv.index(flag) + 1]).write_text(Path(argv[1]).read_text())
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    monkeypatch.setattr(st, "run_tool", fake_run)
 
-    gtfs, _ = st.StringTie().run(",".join(bams), str(tmp_path / "out"), max_parallel=2)
-    assert [Path(p).read_text() for p in gtfs.split(",")] == ["r1", "r2"]
+    gtfs, abundances = st.StringTie().run(",".join(bams), str(tmp_path / "out"),
+                                          strandedness="unstranded", max_parallel=2)
+    for port in (gtfs, abundances):
+        assert [Path(p).read_text() for p in port.split(",")] == ["r1", "r2"]

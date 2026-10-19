@@ -1,0 +1,42 @@
+{
+  "a": "<REPO>/_runs/regen/e3_n1_rep1",
+  "b": "<REPO>/_runs/regen/e3_n2_rep1",
+  "metrics": {
+    "deseq2_log2FoldChange": {
+      "items": 20643,
+      "passed": 6436,
+      "max_abs_diff": 0.580116498069104
+    },
+    "deseq2_padj": {
+      "items": 20643,
+      "passed": 12810,
+      "max_abs_diff": 0.25539383703387697
+    },
+    "deseq2_pvalue": {
+      "items": 20643,
+      "passed": 11088,
+      "max_abs_diff": 0.324760466436153
+    },
+    "gene_counts": {
+      "items": 165144,
+      "passed": 100993,
+      "max_abs_diff": 32.11474478549698
+    },
+    "salmon_numreads": {
+      "items": 754920,
+      "passed": 703047,
+      "max_abs_diff": 107.21499999999992
+    },
+    "salmon_quant_sf_identical": {
+      "items": 8,
+      "passed": 0,
+      "max_abs_diff": null
+    },
+    "salmon_tpm": {
+      "items": 754920,
+      "passed": 619536,
+      "max_abs_diff": 123.657402
+    }
+  },
+  "all_passed": false
+}

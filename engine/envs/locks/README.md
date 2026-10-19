@@ -1,19 +1,16 @@
-# Conda Explicit Lock Files for ComfyBIOWMS (osx-arm64)
+# Conda lock files of the paper environments (linux-64)
 
-This directory contains deterministic, explicit package lock files (`conda list --explicit`) generated on macOS 14 (Apple Silicon, osx-arm64).
+Exported with `conda list -n <env> --explicit --md5` (conda 26.1.1) on the experiment server
+(Ubuntu 20.04) on 2026-10-19, after the rerun with the regenerated nodes. Recreate an environment
+with `conda create -n <name> --file <file>`. These files are for reproducing the paper; normal
+installation uses `engine/envs/*.yaml` through `install.py`.
 
-## Included Environments (Core Benchmark Suite)
-The 7 environments required to execute the 5 golden benchmark pipelines and visualizers are fully pinned and deterministic:
-1. `bulk_rna_seq_explicit_osx-arm64.txt` (Salmon, Fastp, DESeq2, tximport)
-2. `variant_analysis_explicit_osx-arm64.txt` (BWA-MEM2, Samtools, BCFtools)
-3. `epigenomics_explicit_osx-arm64.txt` (MACS3, Samtools, DeepTools, BWA-MEM2)
-4. `genome_assembly_explicit_osx-arm64.txt` (SPAdes, QUAST, Fastp)
-5. `metagenome_explicit_osx-arm64.txt` (Kraken2, Bracken, Fastp)
-6. `comfybio_biopython_sequence_ops_explicit_osx-arm64.txt` (Biopython, BLAST, Primer3)
-7. `comfybio_publication_visualizer_explicit_osx-arm64.txt` (Matplotlib, Seaborn, PyTorch, Visualizers)
-
-## Extended Domain Environments
-The remaining 5 extended domain environments (`cadd_structural`, `longread_genomics`, `microbiome_virome`, `proteomics_metabolomics`, `spatial_single_cell`) have their major dependency versions pinned in `engine/envs/*.yaml` and can be built deterministically across platforms using:
-```bash
-conda env create -f engine/envs/<env_name>.yaml
-```
+| File | Server env | Used for |
+| :--- | :--- | :--- |
+| `bulk_rna_seq_linux-64.txt` | `bulk_rna_seq` | E3b (Salmon 2.8.0), E1 positive control (latest tools), smoke checks |
+| `salmon_2.5.1_linux-64.txt` | `salmon_2.5.1` | Salmon 2.5.1 of E3. E3 ran in `bulk_rna_seq` before Salmon was upgraded to 2.8.0 (only Salmon changed; Supplementary File S1 §8) |
+| `parallel_smoke_linux-64.txt` | `parallel_smoke` | Parallel smoke check of the 15 nodes; source of `rnaseq_aligners.yaml` |
+| `preseq_linux-64.txt` | `preseq` | Preseq node |
+| `gse110004_paper_linux-64.txt` | `gse110004_paper` | STAR 2.5.2a and cutadapt 1.9.1 for E1/E2 |
+| `rsem_1.3.0_linux-64.txt` | `rsem_1.3.0` | RSEM 1.3.0 for E1/E2 |
+| `r331_build_linux-64.txt` | `r331_build` | Build toolchain for R 3.3.1; DESeq2 1.12.4 was installed from Bioconductor 3.3 sources (`results/paper_validation/runs/paper_env/`) |

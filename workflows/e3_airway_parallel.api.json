@@ -3,9 +3,11 @@
     "class_type": "SalmonIndex",
     "inputs": {
       "transcripts_fasta": "data/airway_gse52778_e3/transcriptome.fasta.gz",
+      "output_dir": "",
       "decoys_file": "",
       "kmer_len": 31,
       "threads": 4,
+      "max_parallel": 1,
       "extra_command": "--gencode"
     },
     "_meta": {
@@ -20,6 +22,7 @@
         0
       ],
       "reads_fwd": "data/airway_gse52778_e3/SRR1039508_1.fastq.gz,data/airway_gse52778_e3/SRR1039509_1.fastq.gz,data/airway_gse52778_e3/SRR1039512_1.fastq.gz,data/airway_gse52778_e3/SRR1039513_1.fastq.gz,data/airway_gse52778_e3/SRR1039516_1.fastq.gz,data/airway_gse52778_e3/SRR1039517_1.fastq.gz,data/airway_gse52778_e3/SRR1039520_1.fastq.gz,data/airway_gse52778_e3/SRR1039521_1.fastq.gz",
+      "output_dir": "",
       "reads_rev": "data/airway_gse52778_e3/SRR1039508_2.fastq.gz,data/airway_gse52778_e3/SRR1039509_2.fastq.gz,data/airway_gse52778_e3/SRR1039512_2.fastq.gz,data/airway_gse52778_e3/SRR1039513_2.fastq.gz,data/airway_gse52778_e3/SRR1039516_2.fastq.gz,data/airway_gse52778_e3/SRR1039517_2.fastq.gz,data/airway_gse52778_e3/SRR1039520_2.fastq.gz,data/airway_gse52778_e3/SRR1039521_2.fastq.gz",
       "strandedness": "unstranded",
       "validate_mappings": true,
@@ -40,9 +43,15 @@
         "2",
         0
       ],
+      "output_dir": "",
       "tx2gene_tsv": "data/airway_gse52778_e3/tx2gene.tsv",
       "sample_names": "",
-      "counts_from_abundance": "lengthScaledTPM"
+      "counts_from_abundance": "lengthScaledTPM",
+      "quant_type": "auto",
+      "tx_out": false,
+      "ignore_tx_version": false,
+      "ignore_after_bar": false,
+      "extra_command": ""
     },
     "_meta": {
       "title": "tximport gene matrix"
@@ -56,6 +65,7 @@
         0
       ],
       "sample_metadata_csv": "data/airway_gse52778_e3/sample_metadata.csv",
+      "output_dir": "",
       "condition_col": "dex",
       "contrast_reference": "untreated",
       "contrast_target": "dexamethasone",
@@ -63,6 +73,9 @@
       "lfc_threshold": 0.0,
       "fit_type": "parametric",
       "covariate_cols": "cell",
+      "sf_type": "ratio",
+      "threads": 1,
+      "use_tximport": false,
       "extra_command": ""
     },
     "_meta": {

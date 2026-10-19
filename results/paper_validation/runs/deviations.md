@@ -293,8 +293,7 @@ SRR1039521 23,487,860 + 17,664,215 = 41,152,075; the other four have no single-m
   `start:`/`end:` lines of salmon's own log (1 s resolution).
 - **STAR at 1 thread:** rerun with the regenerated node (`regen_rerun/parallel_nodes/star_threads1/check.tsv`);
   the sequential-repeat comparison at 2 threads (§11) was not rerun.
-- **Widget order:** a third follow-up session (`widget_order.feedback1`) moved `extra_command` to the last widget of
-  every node after the experiments had run. The workflows were regenerated: both API JSONs have the same inputs
+- **Widget order:** `extra_command` was moved to the last widget of every node after the experiments had run. The workflows were regenerated: both API JSONs have the same inputs
   as the ones the experiments ran (key order and SHA-256 differ: 74ec51ef -> 5f919ad2); the UI JSON changed
   663e2bc7 -> 72323a25 (widget order). `regen_rerun/workflow_sha256.txt` keeps the hashes of the files the API runs used.
 - **E2 UI step:** the regenerated UI JSON (72323a25) was loaded and queued in the browser on the experiment server

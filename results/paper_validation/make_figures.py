@@ -210,10 +210,12 @@ def figS1_node_workflow():
 def fig2():
     """Reproducibility only (E2): metric x rerun heatmap, blank = identical to E1 path A.
     The positive-control column shows the comparison detects a real difference."""
-    rows = METRICS + [("commands_argv", "Command argv (11 nodes)")]
-    cols = [(f"Rerun {i}", BASE / f"reproducibility/round{i}/summary.json") for i in (1, 2, 3)] + \
-           [("Positive\ncontrol", BASE / "stability/positive_control/summary.json")]
-    pc = pd.read_csv(BASE / "stability/positive_control/concordance.tsv", sep="\t")
+    r = BASE / "regen_rerun"  # rerun with the regenerated nodes
+    cols = [(f"Rerun {i}", r / f"reproducibility/round{i}/summary.json") for i in (1, 2, 3)] + \
+           [("Positive\ncontrol", r / "positive_control/summary.json")]
+    n_cmd = json.loads(cols[0][1].read_text())["metrics"]["commands_argv"]["items"]
+    rows = METRICS + [("commands_argv", f"Command argv ({n_cmd} records)")]
+    pc = pd.read_csv(r / "positive_control/concordance.tsv", sep="\t")
     cmap = plt.get_cmap("Reds")
     fig = plt.figure(figsize=(3.3, 3.5))
     ax = fig.add_axes([0.44, 0.12, 0.53, 0.76])

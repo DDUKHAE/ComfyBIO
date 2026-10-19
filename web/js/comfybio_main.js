@@ -44,6 +44,6 @@ app.registerExtension({
         }
     },
     async setup() {
-        console.log("%c[ComfyBIOWMS]%c High-throughput Bioinformatics WMS Extension Loaded", "color: #2b9348; font-weight: bold;", "color: inherit;");
+        console.log("%c[ComfyBIO]%c High-throughput Bioinformatics WMS Extension Loaded", "color: #2b9348; font-weight: bold;", "color: inherit;");
     }
 });

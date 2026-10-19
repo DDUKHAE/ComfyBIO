@@ -1,8 +1,8 @@
-# ComfyBIOWMS
+# ComfyBIO
 
 ComfyUI 기반 고신뢰도 생물정보학 워크플로우 관리 확장 시스템 (Bioinformatics Workflow Management System Extension for ComfyUI).
 
-ComfyBIOWMS는 검증된 오픈소스 비순환 방향 그래프(DAG) 인터페이스인 ComfyUI를 생물정보학 파이프라인 제어 엔진으로 확장하여, 대용량 멀티오믹스 데이터의 전처리, 정렬, 정량, 유전체 변이 분석, 차등 발현(DEG), 메타게놈 분류 및 출판급 시각화를 시각적 캔버스 상에서 직관적으로 구성하고 재현 가능하게 실행합니다.
+ComfyBIO는 검증된 오픈소스 비순환 방향 그래프(DAG) 인터페이스인 ComfyUI를 생물정보학 파이프라인 제어 엔진으로 확장하여, 대용량 멀티오믹스 데이터의 전처리, 정렬, 정량, 유전체 변이 분석, 차등 발현(DEG), 메타게놈 분류 및 출판급 시각화를 시각적 캔버스 상에서 직관적으로 구성하고 재현 가능하게 실행합니다.
 
 ---
 
@@ -35,7 +35,7 @@ Results 실험에 쓰는 워크플로우는 `workflows/` 디렉터리에 JSON으
 - Conda (Miniconda 또는 Anaconda)
 
 ### 3.2 Conda 환경 활성화
-ComfyBIOWMS는 도메인별 의존성 충돌을 원천 차단하기 위해 독립된 전용 Conda 환경을 자동으로 감지하고 호출합니다:
+ComfyBIO는 도메인별 의존성 충돌을 원천 차단하기 위해 독립된 전용 Conda 환경을 자동으로 감지하고 호출합니다:
 - `bulk_rna_seq`: fastp, trimmomatic, cutadapt, STAR, RSEM, Salmon 2.8.0, SAMtools, BEDTools, bedGraphToBigWig, RSeQC, DESeq2, tximport
 - `rnaseq_aligners`: HISAT2, Bowtie2, BWA-MEM2, kallisto, StringTie, Trim Galore
 - `preseq`: preseq (zlib conflict with SAMtools 1.24)
@@ -73,7 +73,7 @@ pytest -v
 
 ## 5. 런타임 오버헤드 벤치마크 실행
 
-네이티브 CLI와 ComfyBIOWMS 노드 및 캐시 적중 속도를 직접 측정하려면 다음 스크립트를 실행합니다:
+네이티브 CLI와 ComfyBIO 노드 및 캐시 적중 속도를 직접 측정하려면 다음 스크립트를 실행합니다:
 
 ```bash
 python3 engine/scripts/measure_overhead.py

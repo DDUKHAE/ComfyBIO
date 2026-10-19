@@ -36,7 +36,7 @@ def selected(specs: dict[str, Path], choice: str) -> list[str]:
     names = [n.strip() for n in choice.split(",") if n.strip()]
     unknown = [n for n in names if n not in specs]
     if unknown:
-        raise SystemExit(f"[ComfyBIOWMS] Unknown environment(s) in COMFYBIO_ENVS: {', '.join(unknown)}. "
+        raise SystemExit(f"[ComfyBIO] Unknown environment(s) in COMFYBIO_ENVS: {', '.join(unknown)}. "
                          f"Available: {', '.join(sorted(specs))}")
     return names
 
@@ -49,7 +49,7 @@ def main() -> int:
 
     conda = shutil.which("mamba") or shutil.which("conda")
     if not conda:
-        print("[ComfyBIOWMS] conda/mamba not found; install Miniconda and rerun `python install.py`.")
+        print("[ComfyBIO] conda/mamba not found; install Miniconda and rerun `python install.py`.")
         return 1
     base = Path(subprocess.run([conda, "info", "--base"], capture_output=True, text=True, check=True).stdout.strip())
 
@@ -57,14 +57,14 @@ def main() -> int:
     for name in names:
         prefix = base / "envs" / name
         if prefix.exists():
-            print(f"[ComfyBIOWMS] {name}: exists, skipped")
+            print(f"[ComfyBIO] {name}: exists, skipped")
             continue
-        print(f"[ComfyBIOWMS] {name}: creating from {specs[name].name}")
+        print(f"[ComfyBIO] {name}: creating from {specs[name].name}")
         if subprocess.run([conda, "env", "create", "-f", str(specs[name]), "-p", str(prefix)]).returncode:
             failed.append(name)
 
     if failed:
-        print(f"[ComfyBIOWMS] Failed: {', '.join(failed)}. Nodes needing these tools will report them as missing.")
+        print(f"[ComfyBIO] Failed: {', '.join(failed)}. Nodes needing these tools will report them as missing.")
         return 1
     return 0
 

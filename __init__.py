@@ -1,4 +1,4 @@
-"""ComfyBIOWMS: High-Throughput Bioinformatics Workflow Management System for ComfyUI.
+"""ComfyBIO: High-Throughput Bioinformatics Workflow Management System for ComfyUI.
 
 This module exposes the root entry point for ComfyUI custom nodes discovery,
 including node class mappings, display names, and web frontend directory.
@@ -26,7 +26,7 @@ except Exception:
     except Exception:
         pass
 
-logger = logging.getLogger("ComfyBIOWMS")
+logger = logging.getLogger("ComfyBIO")
 
 # Import all registered node classes and display names from the registry
 try:
@@ -52,6 +52,6 @@ __all__ = [
 # Log initialization banner
 try:
     total_nodes = len(NODE_CLASS_MAPPINGS)
-    print(f"\033[32m[ComfyBIOWMS]\033[0m Successfully loaded {total_nodes} bioinformatics & CADD custom nodes.")
+    print(f"\033[32m[ComfyBIO]\033[0m Successfully loaded {total_nodes} bioinformatics & CADD custom nodes.")
 except Exception as e:
-    logger.warning("ComfyBIOWMS node count logging error: %s", e)
+    logger.warning("ComfyBIO node count logging error: %s", e)

@@ -18,7 +18,7 @@ keywords = [
     "rnaseq",
 ]
 authors = [
-    { name = "ComfyBIOWMS Team" }
+    { name = "ComfyBIO Team" }
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -47,12 +47,12 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/DDUKHAE/ComfyBioWMS"
-Repository = "https://github.com/DDUKHAE/ComfyBioWMS"
+Homepage = "https://github.com/DDUKHAE/ComfyBIO"
+Repository = "https://github.com/DDUKHAE/ComfyBIO"
 
 [tool.comfy]
 PublisherId = "ddukhae"
-DisplayName = "ComfyBioWMS"
+DisplayName = "ComfyBIO"
 Icon = ""
 
 [tool.pytest.ini_options]

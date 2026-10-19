@@ -8,7 +8,7 @@
 
 1. **도구 확인과 설치.** bioconda에서 도구의 패키지 이름과 최신 버전을 확인합니다. 도구가 맞는 도메인 Conda 환경(`engine/envs/*.yaml`)을 고르고, 그 yaml에 버전을 고정해 추가한 뒤 설치합니다(`conda install -n <env> -c conda-forge -c bioconda <pkg>=<version>`). 기존 도구와 의존성이 충돌하면 `engine/envs/<tool>.yaml`로 새 환경을 만들고 `python install.py`로 설치합니다. `engine/src/bioflow/runtime/command_runner.py`의 `DEFAULT_TOOL_ENV_MAPPINGS`에 실행 파일 이름과 환경 이름을 추가합니다.
 2. **명령어 확인.** `<tool> --help`와 하위 명령의 도움말을 실행해 도구의 전체 명령어를 확인하고, 노드로 감쌀 명령을 정합니다. 하위 명령이 여럿이면 자주 쓰는 명령마다 노드를 하나씩 만듭니다.
-3. **위젯 선택.** 도구의 명령어 중 파라미터 설정을 많이 진행하는 명령어는 위젯으로 추가하며, 그 외의 명령어는 `extra_command`를 통하여 기존 cli환경에서 사용하는 명령어와 동일하게 사용할 수 있게 합니다. 위젯의 기본값은 도구 자체의 기본값을 따르며, 특정 논문의 설정을 기본값으로 넣지 않습니다. 가닥 방향처럼 자료에 따라 결과가 달라지는 옵션은 기본값을 두지 않고, 값을 지정하지 않으면 어떤 값을 골라야 하는지 알려주는 오류를 냅니다. 도구의 기본 출력 형식을 다음 노드가 읽을 수 없으면(예: `samtools view`의 헤더 없는 SAM) 출력 형식 기본값은 다음 노드가 읽는 형식(예: BAM)으로 둡니다.
+3. **위젯 선택.** 도구의 명령어 중 파라미터 설정을 많이 진행하는 명령어는 위젯으로 추가하며, 그 외의 명령어는 `extra_command`를 통하여 기존 cli환경에서 사용하는 명령어와 동일하게 사용할 수 있게 합니다. `extra_command`는 노드의 마지막 입력으로 두어 화면에서 가장 아래에 오게 합니다. 위젯의 기본값은 도구 자체의 기본값을 따르며, 특정 논문의 설정을 기본값으로 넣지 않습니다. 가닥 방향처럼 자료에 따라 결과가 달라지는 옵션은 기본값을 두지 않고, 값을 지정하지 않으면 어떤 값을 골라야 하는지 알려주는 오류를 냅니다. 도구의 기본 출력 형식을 다음 노드가 읽을 수 없으면(예: `samtools view`의 헤더 없는 SAM) 출력 형식 기본값은 다음 노드가 읽는 형식(예: BAM)으로 둡니다.
 4. **노드 작성.** 아래 "입출력 규칙"과 "노드 규격"에 따라 `nodes/<tool>.py` 파일 하나를 작성합니다. 같은 폴더의 기존 노드(예: `fastp.py`, `salmon.py`)를 참고해 형식을 맞춥니다. 먼저 `workflows/*.json`과 `tests/`에서 이 도구의 노드 클래스 이름을 찾습니다. 있으면 그 클래스 이름, 입력 키, 출력 포트 이름과 순서를 그대로 쓰고, 앞뒤 노드가 이 노드에 넘기는 값과 이 노드에서 받는 값의 형태를 확인합니다.
 5. **등록.** `nodes/registry.py`의 `_MODULES` 목록에 새 파일 이름(`<tool>`, 확장자 제외)을 추가합니다. `pytest tests/test_comfyui_integration.py`가 통과해야 합니다.
 6. **검증.** 아래 "성공 기준"에 따라 노드를 검증하고, 검증 코드를 `tests/test_standalone_<tool>.py`로 남깁니다. 테스트 데이터는 `tests/official_data.json`에 커밋이 고정된 주소와 sha256으로 등록하고 `tests/official_data.py`의 `fetch_official_data`로 받습니다.
@@ -62,8 +62,8 @@ class ToolName:
                 # 자주 쓰는 파라미터 위젯(INT/FLOAT는 min, max 지정), read_2처럼 선택적으로 입력되는 파일
                 "<option>": ("<type>", {"default": "<도구 기본값>"}),
                 "threads": ("INT", {"default": 1, "min": 1, "max": 256}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),  # 샘플마다 실행하는 도구만
+                "extra_command": ("STRING", {"default": "", "multiline": True}),  # 항상 마지막 입력
             },
         }
 

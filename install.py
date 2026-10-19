@@ -60,7 +60,9 @@ def main() -> int:
             print(f"[ComfyBIO] {name}: exists, skipped")
             continue
         print(f"[ComfyBIO] {name}: creating from {specs[name].name}")
-        if subprocess.run([conda, "env", "create", "-f", str(specs[name]), "-p", str(prefix)]).returncode:
+        rc = subprocess.run([conda, "env", "create", "-f", str(specs[name]), "-p", str(prefix)]).returncode
+        # A zero exit code alone is not trusted: a declined or interrupted solve can leave no env behind.
+        if rc or not (prefix / "conda-meta").is_dir():
             failed.append(name)
 
     if failed:

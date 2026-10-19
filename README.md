@@ -30,18 +30,32 @@ Results 실험에 쓰는 워크플로우는 `workflows/` 디렉터리에 JSON으
 ## 3. 설치 및 환경 구성
 
 ### 3.1 기본 요구조건
-- macOS (Apple Silicon / Intel) 또는 Linux (x86_64)
-- Python 3.10+ 및 PyTorch
-- Conda (Miniconda 또는 Anaconda)
+- Linux x86_64 (검증 환경: Ubuntu 20.04)
+- ComfyUI (검증 버전 0.37.0)
+- Conda 또는 Mamba (Miniforge 권장)
 
-### 3.2 Conda 환경 활성화
-ComfyBIO는 도메인별 의존성 충돌을 원천 차단하기 위해 독립된 전용 Conda 환경을 자동으로 감지하고 호출합니다:
+### 3.2 설치
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/DDUKHAE/ComfyBIO.git
+cd ComfyBIO
+python install.py        # engine/envs/*.yaml로 Conda 환경 생성 (ComfyUI-Manager로 설치하면 자동 실행)
+```
+이후 ComfyUI를 다시 시작하면 `ComfyBIO/...` 분류에 노드가 나타납니다. 특정 환경만 만들려면 `COMFYBIO_ENVS=bulk_rna_seq,preseq python install.py`처럼 지정합니다.
+
+### 3.3 Conda 환경
+노드는 도구를 `COMFYBIO_TOOL_PATH` → 도구별 도메인 환경 → 나머지 Conda 환경 → 시스템 `PATH` 순서로 찾으므로, 사용자가 만든 환경에 도구를 추가하거나 버전을 바꿔도 그대로 쓸 수 있습니다.
 - `bulk_rna_seq`: fastp, trimmomatic, cutadapt, STAR, RSEM, Salmon 2.8.0, SAMtools, BEDTools, bedGraphToBigWig, RSeQC, DESeq2, tximport
 - `rnaseq_aligners`: HISAT2, Bowtie2, BWA-MEM2, kallisto, StringTie, Trim Galore
-- `preseq`: preseq (zlib conflict with SAMtools 1.24)
-- `gse110004_paper`: original-paper tool versions for E1/E2 (created only when named explicitly)
+- `preseq`: preseq (SAMtools 1.24와 zlib 충돌로 분리)
+- `gse110004_paper`: E1/E2의 원 논문 도구 버전 (이름을 지정할 때만 생성)
 
-Versions are pinned in `engine/envs/*.yaml`.
+### 3.4 논문 환경 재현 (선택)
+`engine/envs/locks/`에는 논문 실험에 쓴 환경의 linux-64 잠금 파일이 있습니다. 같은 패키지 빌드로 환경을 다시 만들 때만 사용합니다:
+```bash
+conda create -n bulk_rna_seq --file engine/envs/locks/bulk_rna_seq_linux-64.txt
+```
+각 파일의 용도는 [`engine/envs/locks/README.md`](engine/envs/locks/README.md)를 참고하세요.
 
 ---
 

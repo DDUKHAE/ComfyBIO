@@ -1,0 +1,9 @@
+sample	file	run1_mp1	run1_mp4	run2_mp1	run2_mp4	all_equal
+SRR6357070	SRR6357070.Aligned.sortedByCoord.out.bam	20a68c56e4d8	20a68c56e4d8	20a68c56e4d8	20a68c56e4d8	True
+SRR6357070	SRR6357070.Aligned.toTranscriptome.out.bam	1c75d64a5835	1c75d64a5835	1c75d64a5835	1c75d64a5835	True
+SRR6357072	SRR6357072.Aligned.sortedByCoord.out.bam	e2fc59265f03	e2fc59265f03	e2fc59265f03	e2fc59265f03	True
+SRR6357072	SRR6357072.Aligned.toTranscriptome.out.bam	2579c7c56310	2579c7c56310	2579c7c56310	2579c7c56310	True
+SRR6357076	SRR6357076.Aligned.sortedByCoord.out.bam	6733c079a577	6733c079a577	6733c079a577	6733c079a577	True
+SRR6357076	SRR6357076.Aligned.toTranscriptome.out.bam	9cd5ef7ef0c7	9cd5ef7ef0c7	9cd5ef7ef0c7	9cd5ef7ef0c7	True
+SRR6357077	SRR6357077.Aligned.sortedByCoord.out.bam	9a3b219c19e2	9a3b219c19e2	9a3b219c19e2	9a3b219c19e2	True
+SRR6357077	SRR6357077.Aligned.toTranscriptome.out.bam	5fe4d09018d1	5fe4d09018d1	5fe4d09018d1	5fe4d09018d1	True

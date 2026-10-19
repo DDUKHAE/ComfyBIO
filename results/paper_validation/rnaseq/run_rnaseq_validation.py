@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 Bulk RNA-seq Validation Suite (R-01 to R-07)
-Following docs/results-validation-guideline.md
 """
 
 import os

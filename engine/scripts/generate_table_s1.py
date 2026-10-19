@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Generate supplementary_table_s1_node_catalog.md and docs/node-verification-matrix.md.
+"""Generate supplementary_table_s1_node_catalog.md.
 
 Node names, display names and categories come from the live registry. Verification tiers and
 their evidence are written here by hand, because a tier states evidence that was actually
@@ -103,9 +103,6 @@ def main():
     ]
     text = "\n".join(header + rows) + "\n"
     (ROOT / "supplementary_table_s1_node_catalog.md").write_text(text, encoding="utf-8")
-    (ROOT / "docs" / "node-verification-matrix.md").write_text(
-        text.replace("# Supplementary Table S1: Catalog of", "# Supplementary File S4: Node Verification Matrix for"),
-        encoding="utf-8")
     print(f"{n} nodes: " + ", ".join(f"{k} {v}" for k, v in counts.items()) + f"; helpers {len(helpers)}")
 
 

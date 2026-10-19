@@ -1,6 +1,6 @@
 """
 ComfyUI Runtime Graph Execution, Caching, and Fault-Propagation Test Suite.
-Verifies the execution matrix and cache invalidation boundaries mandated by Section 6 (T3) of docs/review-remediation-guideline.md.
+Verifies the execution matrix and cache invalidation boundaries.
 """
 
 import copy

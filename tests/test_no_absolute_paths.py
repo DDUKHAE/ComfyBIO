@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PATTERN = re.compile(r"/home/[A-Za-z]|/Users/[A-Za-z]")
-ALLOWED = ("docs/review-remediation-guideline.md",)  # prose that quotes such paths on purpose
+ALLOWED = ()
 ALLOWED_DIRS = ("tests/",)  # tests contain literal example paths
 
 

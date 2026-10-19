@@ -51,9 +51,9 @@ class Preseq:
             'boots': ('INT', {'default': 100, 'min': 1, 'max': 1000000}),
             'cval': ('FLOAT', {'default': 0.95, 'min': 0.000001, 'max': 0.999999}),
             'seg_len': ('INT', {'default': 5000, 'min': 1, 'max': 2147483647}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, input_bam, output_dir='', input_format='bam', paired_end='choose',
             extrap=10000000000.0, step=1000000.0, boots=100, cval=0.95,

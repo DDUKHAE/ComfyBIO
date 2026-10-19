@@ -62,8 +62,8 @@
         "",
         31,
         4,
-        "--gencode",
-        1
+        1,
+        "--gencode"
       ],
       "title": "Salmon index (GENCODE v19 protein coding)"
     },
@@ -120,8 +120,8 @@
         true,
         true,
         2,
-        "",
-        1
+        1,
+        ""
       ],
       "title": "Salmon quant, 8 samples (max_parallel set per run)"
     },
@@ -257,8 +257,8 @@
         "cell",
         "ratio",
         1,
-        "",
-        false
+        false,
+        ""
       ],
       "title": "DESeq2 ~ cell + dex"
     },

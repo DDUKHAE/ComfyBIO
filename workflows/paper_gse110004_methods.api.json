@@ -9,11 +9,11 @@
       "quality_cutoff": 20,
       "minimum_length": 25,
       "cores": 1,
-      "extra_command": "",
       "max_parallel": 1,
       "error_rate": 0.1,
       "overlap": 3,
-      "output_dir": ""
+      "output_dir": "",
+      "extra_command": ""
     },
     "_meta": {
       "title": "cutadapt 1.9.1 (paper parameters)"
@@ -27,8 +27,8 @@
       "sjdb_overhang": 100,
       "genome_sa_index_nbases": 8,
       "threads": 4,
-      "extra_command": "",
-      "output_dir": ""
+      "output_dir": "",
+      "extra_command": ""
     },
     "_meta": {
       "title": "STAR index (R64-1-1 chrI)"
@@ -41,12 +41,12 @@
       "gtf_file": "data/nf_core_rnaseq/genes.gtf",
       "reference_name": "rsem_ref",
       "threads": 4,
-      "extra_command": "",
       "output_dir": "",
       "aligner": "none",
       "star_sjdboverhang": 100,
       "poly_a": false,
-      "poly_a_length": 125
+      "poly_a_length": 125,
+      "extra_command": ""
     },
     "_meta": {
       "title": "RSEM reference"
@@ -71,9 +71,9 @@
       "quant_mode": "TranscriptomeSAM",
       "twopass_mode": "None",
       "out_unmapped_fastx": false,
-      "extra_command": "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory",
       "max_parallel": 1,
-      "output_dir": ""
+      "output_dir": "",
+      "extra_command": "--outSAMunmapped Within --outFilterType BySJout --outSAMattributes NH HI AS NM MD --outFilterMultimapNmax 20 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --sjdbScore 1 --genomeLoad NoSharedMemory"
     },
     "_meta": {
       "title": "STAR 2.5.2a (RSEM --star parameters)"
@@ -93,13 +93,13 @@
       "strandedness": "reverse",
       "paired_end": true,
       "threads": 4,
-      "extra_command": "",
       "max_parallel": 1,
       "output_dir": "",
       "estimate_rspd": false,
       "append_names": false,
       "calc_pme": false,
-      "calc_ci": false
+      "calc_ci": false,
+      "extra_command": ""
     },
     "_meta": {
       "title": "RSEM 1.3.0 (--forward-prob 0)"
@@ -144,8 +144,8 @@
       "covariate_cols": "",
       "sf_type": "ratio",
       "threads": 1,
-      "extra_command": "",
-      "use_tximport": false
+      "use_tximport": false,
+      "extra_command": ""
     },
     "_meta": {
       "title": "DESeq2 1.12 (padj <= 0.01)"
@@ -162,10 +162,10 @@
       "require_flags": 3,
       "exclude_flags": 268,
       "threads": 1,
-      "extra_command": "",
       "max_parallel": 1,
       "output_dir": "",
-      "output_format": "BAM"
+      "output_format": "BAM",
+      "extra_command": ""
     },
     "_meta": {
       "title": "BamTools-equivalent filter"
@@ -184,7 +184,6 @@
         3
       ],
       "negate_strand": "+",
-      "extra_command": "-du",
       "max_parallel": 1,
       "output_dir": "",
       "strand": "",
@@ -192,7 +191,8 @@
       "include_zero": false,
       "paired_fragments": false,
       "scale": 1.0,
-      "genome_file": ""
+      "genome_file": "",
+      "extra_command": "-du"
     },
     "_meta": {
       "title": "genomeCoverageBed -bg -split -du -scale"
@@ -209,9 +209,9 @@
         "2",
         0
       ],
-      "extra_command": "",
       "max_parallel": 1,
-      "output_dir": ""
+      "output_dir": "",
+      "extra_command": ""
     },
     "_meta": {
       "title": "bigWig (antisense)"
@@ -228,9 +228,9 @@
         "2",
         0
       ],
-      "extra_command": "",
       "max_parallel": 1,
-      "output_dir": ""
+      "output_dir": "",
+      "extra_command": ""
     },
     "_meta": {
       "title": "bigWig (sense)"

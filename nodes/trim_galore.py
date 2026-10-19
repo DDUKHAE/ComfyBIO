@@ -39,8 +39,8 @@ class TrimGalore:
                 "rrbs": ("BOOLEAN", {"default": False}),
                 "rrbs_library": (["unspecified", "directional", "non_directional"], {"default": "unspecified"}),
                 "threads": ("INT", {"default": 1, "min": 1, "max": 256}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
+                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 

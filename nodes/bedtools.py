@@ -106,7 +106,6 @@ class BedtoolsGenomeCoverage:
             'split_strands': ('BOOLEAN', {'default': False}),
             'scale_factors': ('STRING', {'default': '', 'tooltip': 'Path to sample_id<TAB>factor rows, or one factor per line in input order.'}),
             'negate_strand': (['none', '+', '-'], {'default': 'none'}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
             'output_dir': ('STRING', {'default': ''}),
             'strand': (['', 'unstranded', '+', '-'], {'default': '', 'tooltip': 'Select explicitly, or enable split_strands to produce both strands.'}),
@@ -115,6 +114,7 @@ class BedtoolsGenomeCoverage:
             'paired_fragments': ('BOOLEAN', {'default': False}),
             'scale': ('FLOAT', {'default': 1.0, 'min': 0.0, 'max': 1e12}),
             'genome_file': ('STRING', {'default': '', 'tooltip': 'Chromosome lengths (.genome/.sizes/.fai/.txt), required for BED/GFF/VCF input.'}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True}),
         }}
 
     def run(self, bam_file, output_dir='', split_strands=False, scale_factors='',

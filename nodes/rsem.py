@@ -94,12 +94,12 @@ class RSEMPrepareReference:
             'gtf_file': ('STRING', {'default': ''}),
             'reference_name': ('STRING', {'default': 'rsem_ref'}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'output_dir': ('STRING', {'default': ''}),
             'aligner': (['none', 'bowtie', 'bowtie2', 'star', 'hisat2-hca'], {'default': 'none'}),
             'star_sjdboverhang': ('INT', {'default': 100, 'min': 1, 'max': 10000}),
             'poly_a': ('BOOLEAN', {'default': False}),
-            'poly_a_length': ('INT', {'default': 125, 'min': 0, 'max': 100000})}}
+            'poly_a_length': ('INT', {'default': 125, 'min': 0, 'max': 100000}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, genome_fasta, output_dir='', gtf_file='', reference_name='rsem_ref', threads=1,
             extra_command='', aligner='none', star_sjdboverhang=100, poly_a=False, poly_a_length=125):
@@ -148,13 +148,13 @@ class RSEMCalculateExpression:
             'strandedness': (['', 'none', 'unstranded', 'forward', 'reverse', 'U', 'IU', 'SF', 'ISF', 'SR', 'ISR'], {'default': ''}),
             'paired_end': ('BOOLEAN', {'default': False}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
             'output_dir': ('STRING', {'default': ''}),
             'estimate_rspd': ('BOOLEAN', {'default': False}),
             'append_names': ('BOOLEAN', {'default': False}),
             'calc_pme': ('BOOLEAN', {'default': False}),
-            'calc_ci': ('BOOLEAN', {'default': False})}}
+            'calc_ci': ('BOOLEAN', {'default': False}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, transcriptome_bam, rsem_reference_dir, output_dir='', strandedness='', paired_end=False,
             threads=1, extra_command='', max_parallel=1, estimate_rspd=False, append_names=False,

@@ -58,9 +58,9 @@ class BedGraphToBigWig:
             'bedgraph_file': ('STRING', {'default': ''}),
             'chrom_sizes': ('STRING', {'default': ''}),
         }, 'optional': {
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
             'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True}),
         }}
 
     def run(self, bedgraph_file, chrom_sizes, output_dir='', extra_command='', max_parallel=1):

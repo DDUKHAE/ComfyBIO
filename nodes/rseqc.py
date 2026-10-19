@@ -49,9 +49,9 @@ class RSeQCInferExperiment:
             'refgene_bed': ('STRING', {'default': ''})}, 'optional': {
             'sample_size': ('INT', {'default': 200000, 'min': 1, 'max': 2147483647}),
             'mapq': ('INT', {'default': 30, 'min': 0, 'max': 255}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, input_bam, refgene_bed, output_dir='', sample_size=200000,
             mapq=30, extra_command='', max_parallel=1):

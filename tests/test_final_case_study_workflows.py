@@ -2,6 +2,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from nodes.registry import NODE_CLASS_MAPPINGS
+
 
 MODULE = Path("engine/scripts/generate_case_study_workflows.py").resolve()
 
@@ -18,9 +20,11 @@ def _node(graph, title):
 
 
 def _widget(node_type, graph_node, name):
-    from nodes.registry import NODE_CLASS_MAPPINGS
-    spec = NODE_CLASS_MAPPINGS[node_type].INPUT_TYPES()
-    names = [*spec.get("required", {}), *spec.get("optional", {})]
+    api = json.loads(Path("workflows/paper_gse110004_methods.api.json").read_text())
+    saved_node = api[str(graph_node["id"])]
+    assert saved_node["class_type"] == node_type
+    # The API export retains the input order used to serialize the saved UI widgets.
+    names = list(saved_node["inputs"])
     return graph_node["widgets_values"][names.index(name)]
 
 
@@ -32,8 +36,19 @@ def test_committed_workflows_match_generator():
         mod.validate(graph)
         assert "/Users/" not in str(graph)
         committed = json.loads(Path(f"workflows/{name}.json").read_text())
-        assert committed == json.loads(json.dumps(graph)), f"{name}.json is stale; rerun the generator"
         committed_api = json.loads(Path(f"workflows/{name}.api.json").read_text())
+        # Compare saved widget values by name when the live UI input order changes.
+        for node in committed["nodes"]:
+            if node["type"] not in NODE_CLASS_MAPPINGS:
+                continue
+            saved_names = list(committed_api[str(node["id"])]["inputs"])
+            assert len(saved_names) == len(node["widgets_values"])
+            saved_values = dict(zip(saved_names, node["widgets_values"]))
+            spec = NODE_CLASS_MAPPINGS[node["type"]].INPUT_TYPES()
+            names = [*spec.get("required", {}), *spec.get("optional", {})]
+            assert set(saved_names) == set(names)
+            node["widgets_values"] = [saved_values[key] for key in names]
+        assert committed == json.loads(json.dumps(graph)), f"{name}.json is stale; rerun the generator"
         assert committed_api == json.loads(json.dumps(mod.build_api(steps))), f"{name}.api.json is stale"
 
 

@@ -89,8 +89,8 @@ class Fastp:
                 "cut_window_size": ("INT", {"default": 4, "min": 1, "max": 1000}),
                 "cut_mean_quality": ("INT", {"default": 20, "min": 1, "max": 36}),
                 "threads": ("INT", {"default": 3, "min": 1, "max": 256}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
+                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 

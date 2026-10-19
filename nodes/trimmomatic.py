@@ -34,9 +34,9 @@ class Trimmomatic:
                 "validate_pairs": ("BOOLEAN", {"default": False}),
                 "threads": ("INT", {"default": 0, "min": 0, "max": 256,
                                      "tooltip": "0 uses Trimmomatic's automatic thread count."}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
                 "output_dir": ("STRING", {"default": ""}),
+                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 

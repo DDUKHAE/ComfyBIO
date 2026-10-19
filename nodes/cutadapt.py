@@ -33,11 +33,11 @@ class Cutadapt:
                 "quality_cutoff": ("INT", {"default": 0, "min": 0, "max": 93}),
                 "minimum_length": ("INT", {"default": 0, "min": 0, "max": 1000000}),
                 "cores": ("INT", {"default": 1, "min": 0, "max": 256}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
                 "error_rate": ("FLOAT", {"default": 0.1, "min": 0.0, "max": 1000000.0}),
                 "overlap": ("INT", {"default": 3, "min": 1, "max": 1000000}),
                 "output_dir": ("STRING", {"default": ""}),
+                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 

@@ -76,8 +76,8 @@ class StringTie:
             'min_coverage': ('FLOAT', {'default': 1.0, 'min': 0.0, 'max': 1000000.0}),
             'min_isoform_fraction': ('FLOAT', {'default': 0.01, 'min': 0.0, 'max': 1.0}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
-            'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+            'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, input_bam, output_dir='', gtf_file='', strandedness='', read_mode='short',
             long_reads_bam='', cram_reference='', estimate_only=False, ballgown=False,

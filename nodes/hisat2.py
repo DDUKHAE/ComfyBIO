@@ -135,8 +135,8 @@ class HISAT2Build:
     def INPUT_TYPES(cls):
         return {'required': {'genome_fasta': ('STRING', {'default': ''})}, 'optional': {
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, genome_fasta, output_dir='', threads=1, extra_command=''):
         fasta = _files(genome_fasta, 'genome_fasta', ('.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz', '.fna.gz'))
@@ -174,9 +174,9 @@ class HISAT2Align:
             'dta': ('BOOLEAN', {'default': False}),
             'no_spliced_alignment': ('BOOLEAN', {'default': False}),
             'out_unmapped_fastq': ('BOOLEAN', {'default': False}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, hisat2_index, reads_fwd, output_dir='', rna_strandness='select', reads_rev='',
             threads=1, min_intronlen=20, max_intronlen=500000, dta=False,

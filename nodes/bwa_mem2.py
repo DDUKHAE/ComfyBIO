@@ -101,9 +101,9 @@ class BwaMem2Index:
     @classmethod
     def INPUT_TYPES(cls):
         return {'required': {'reference_fasta': ('STRING', {'default': ''})}, 'optional': {
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, reference_fasta, output_dir='', extra_command='', max_parallel=1):
         refs = []
@@ -153,9 +153,9 @@ class BwaMem2Align:
             'band_width': ('INT', {'default': 100, 'min': 1, 'max': 1000000}),
             'minimum_score': ('INT', {'default': 30, 'min': 0, 'max': 1000000}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, indexed_reference, read1, output_dir='', read2='', minimum_seed_length=19,
             band_width=100, minimum_score=30, threads=1, extra_command='', max_parallel=1):

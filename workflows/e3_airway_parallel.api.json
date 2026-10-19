@@ -7,8 +7,8 @@
       "decoys_file": "",
       "kmer_len": 31,
       "threads": 4,
-      "extra_command": "--gencode",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "extra_command": "--gencode"
     },
     "_meta": {
       "title": "Salmon index (GENCODE v19 protein coding)"
@@ -29,8 +29,8 @@
       "gc_bias": true,
       "seq_bias": true,
       "threads": 2,
-      "extra_command": "",
-      "max_parallel": 1
+      "max_parallel": 1,
+      "extra_command": ""
     },
     "_meta": {
       "title": "Salmon quant, 8 samples (max_parallel set per run)"
@@ -75,8 +75,8 @@
       "covariate_cols": "cell",
       "sf_type": "ratio",
       "threads": 1,
-      "extra_command": "",
-      "use_tximport": false
+      "use_tximport": false,
+      "extra_command": ""
     },
     "_meta": {
       "title": "DESeq2 ~ cell + dex"

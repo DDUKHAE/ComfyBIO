@@ -146,8 +146,8 @@ class Bowtie2Build:
     def INPUT_TYPES(cls):
         return {'required': {'genome_fasta': ('STRING', {'default': ''})}, 'optional': {
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, genome_fasta, output_dir='', threads=1, extra_command=''):
         fasta = _files(genome_fasta, 'genome_fasta', ('.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz', '.fna.gz'))
@@ -184,9 +184,9 @@ class Bowtie2Align:
             'maxins': ('INT', {'default': 500, 'min': 0, 'max': 10000000}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
             'out_unmapped_fastq': ('BOOLEAN', {'default': False}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, bowtie2_index, reads_fwd, output_dir='', reads_rev='', mode='end-to-end',
             preset='sensitive', pair_orientation='select', minins=0, maxins=500, threads=1,

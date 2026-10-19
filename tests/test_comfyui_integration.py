@@ -13,6 +13,14 @@ import pytest
 import __init__ as comfy_entrypoint
 
 
+@pytest.mark.parametrize("node_name,node_cls", comfy_entrypoint.NODE_CLASS_MAPPINGS.items())
+def test_extra_command_is_last_input(node_name, node_cls):
+    inputs = node_cls.INPUT_TYPES()
+    input_names = [*inputs.get("required", {}), *inputs.get("optional", {})]
+    if "extra_command" in input_names:
+        assert input_names[-1] == "extra_command", node_name
+
+
 def test_comfyui_node_registration_integrity():
     """Verify that ComfyUI discovers and registers all active nodes with complete contracts."""
     assert hasattr(comfy_entrypoint, "NODE_CLASS_MAPPINGS")

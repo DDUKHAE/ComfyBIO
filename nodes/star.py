@@ -110,8 +110,8 @@ class STARGenomeGenerate:
             'sjdb_overhang': ('INT', {'default': 100, 'min': 1, 'max': 100000}),
             'genome_sa_index_nbases': ('INT', {'default': 14, 'min': 1, 'max': 14}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, genome_fasta, output_dir='', gtf_file='', sjdb_overhang=100,
             genome_sa_index_nbases=14, threads=1, extra_command=''):
@@ -152,9 +152,9 @@ class STARAlignReads:
             'quant_mode': (['-', 'TranscriptomeSAM', 'GeneCounts', 'TranscriptomeSAM GeneCounts'],),
             'twopass_mode': (['None', 'Basic'],),
             'out_unmapped_fastx': ('BOOLEAN', {'default': False}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
-            'output_dir': ('STRING', {'default': ''})}}
+            'output_dir': ('STRING', {'default': ''}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, star_index_dir, reads_fwd, output_dir='', reads_rev='', threads=1,
             quant_mode='-', twopass_mode='None', out_unmapped_fastx=False,

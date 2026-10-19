@@ -129,8 +129,8 @@ class SalmonIndex:
                     'decoys_file': ('STRING', {'default': ''}),
                     'kmer_len': ('INT', {'default': 31, 'min': 1, 'max': 31}),
                     'threads': ('INT', {'default': 0, 'min': 0, 'max': 256}),
-                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
-                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, transcripts_fasta, output_dir='', decoys_file='', kmer_len=31,
             threads=0, extra_command='', max_parallel=1):
@@ -174,8 +174,8 @@ class SalmonQuantReads:
                     'gc_bias': ('BOOLEAN', {'default': False}),
                     'seq_bias': ('BOOLEAN', {'default': False}),
                     'threads': ('INT', {'default': 0, 'min': 0, 'max': 256}),
-                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
-                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, salmon_index_dir, reads_fwd, output_dir='', reads_rev='', strandedness='',
             validate_mappings=False, gc_bias=False, seq_bias=False, threads=0,

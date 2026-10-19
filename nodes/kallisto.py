@@ -97,8 +97,8 @@ class KallistoIndex:
                     'output_dir': ('STRING', {'default': ''}),
                     'kmer_len': ('INT', {'default': 31, 'min': 1, 'max': 63}),
                     'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
-                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, transcripts_fasta, output_dir='', kmer_len=31, threads=1,
             extra_command='', max_parallel=1):
@@ -141,8 +141,8 @@ class KallistoQuant:
                     'bootstrap_samples': ('INT', {'default': 0, 'min': 0, 'max': 1000000}),
                     'seed': ('INT', {'default': 42, 'min': 0, 'max': 2147483647}),
                     'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-                    'extra_command': ('STRING', {'default': '', 'multiline': True}),
-                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+                    'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
+                    'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, kallisto_index, reads_fwd, reads_rev='', output_dir='', strandedness='',
             fragment_length=0.0, fragment_sd=0.0, bootstrap_samples=0, seed=42,
@@ -197,8 +197,8 @@ class KallistoH5Dump:
     def INPUT_TYPES(cls):
         return {'required': {'abundance_h5': ('STRING', {'default': ''})},
                 'optional': {'output_dir': ('STRING', {'default': ''}),
-                             'extra_command': ('STRING', {'default': '', 'multiline': True}),
-                             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64})}}
+                             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
+                             'extra_command': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, abundance_h5, output_dir='', extra_command='', max_parallel=1):
         files = _files(abundance_h5, 'abundance_h5', ('.h5',))

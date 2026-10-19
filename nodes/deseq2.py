@@ -159,8 +159,8 @@ class DESeq2:
             'covariate_cols': ('STRING', {'default': ''}),
             'sf_type': (['ratio', 'poscounts', 'iterate'], {'default': 'ratio'}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True, 'tooltip': 'Native R arguments: deseq=list(test="LRT", reduced=~1), results=list(independentFiltering=FALSE)'}),
-            'use_tximport': ('BOOLEAN', {'default': True, 'tooltip': 'Use adjacent tximport.rds and length correction for unscaled counts. Disable to use only the rounded count matrix (DESeqDataSetFromMatrix).'})}}
+            'use_tximport': ('BOOLEAN', {'default': True, 'tooltip': 'Use adjacent tximport.rds and length correction for unscaled counts. Disable to use only the rounded count matrix (DESeqDataSetFromMatrix).'}),
+            'extra_command': ('STRING', {'default': '', 'multiline': True, 'tooltip': 'Native R arguments: deseq=list(test="LRT", reduced=~1), results=list(independentFiltering=FALSE)'})}}
 
     def run(self, count_matrix_csv, sample_metadata_csv, output_dir='', condition_col='condition',
             contrast_reference='', contrast_target='', alpha=0.1, lfc_threshold=0.0,

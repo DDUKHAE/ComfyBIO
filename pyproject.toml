@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "A comprehensive ComfyUI custom node suite & workflow management system for high-throughput bioinformatics, computational biology, and CADD."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "GPL-3.0" }
 keywords = [
     "comfyui",
     "custom-nodes",

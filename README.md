@@ -63,4 +63,4 @@ module in `nodes/registry.py` and restart ComfyUI.
 
 ## License
 
-[MIT](LICENSE)
+ComfyBIO is released under the [GNU General Public License v3.0](LICENSE), the same licence as ComfyUI.

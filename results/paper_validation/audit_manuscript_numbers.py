@@ -1,8 +1,9 @@
 #!/usr/bin/env python
-"""Re-derive every number cited in manuscript_bioinformatics.md from the committed result files.
+"""Re-derive every number cited in the manuscript and Supplementary Note S1 from the committed result files.
 
 Each check recomputes a value from results/paper_validation and compares it with the value the manuscript
-cites; TEXT lists the literal strings that must still appear in manuscript_bioinformatics.md. Exit code 1 on any mismatch.
+cites; TEXT lists the literal strings that must still appear in manuscript_bioinformatics.md,
+supplementary_note_s1_validation.md or supplementary_table_s4_dex_genes.md (Korean versions). Exit code 1 on any mismatch.
 Needs data/nf_core_rnaseq/*_1.fastq.gz for the E1 input read count.
 
 Usage (repo root):
@@ -133,7 +134,7 @@ TEXT = ["1,384", "49,740–49,785", "99.48–99.57%", "41,555–43,104", "83.54�
         "165,144개", "20,643개", "88개 샘플", "533개(증가 345개)", "| DUSP1 | 2.89 | 1.3e-30 |",
         "| FKBP5 | 3.77 | 2.8e-31 |", "| KLF15 | 4.26 | 7.7e-8 |", "| TSC22D3 | 3.35 | 3.9e-22 |", "| PER1 | 2.56 | 3.8e-6 |",
         "| ZBTB16 | 5.97 | 3.5e-6 |"]
-ms = Path("manuscript_bioinformatics.md").read_text() + Path("supplementary_table_s4_dex_genes.md").read_text()
+ms = "".join(Path(f).read_text() for f in ("manuscript_bioinformatics.md", "supplementary_note_s1_validation.md", "supplementary_table_s4_dex_genes.md"))
 for t in TEXT:
     chk(f"manuscript cites {t}", t in ms, True)
 

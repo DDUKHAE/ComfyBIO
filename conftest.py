@@ -1,5 +1,9 @@
+import os
 import sys
 from pathlib import Path
+
+# Never create Conda environments while testing; tests skip when a tool is missing.
+os.environ.setdefault("COMFYBIO_CREATE_ENVS", "0")
 
 root = Path(__file__).resolve().parent
 parent = root.parent

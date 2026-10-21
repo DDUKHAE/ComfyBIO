@@ -15,12 +15,20 @@ subprocess and records the executed command in `commands.jsonl`.
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/DDUKHAE/ComfyBIO.git
-cd ComfyBIO
+```
+
+Restart ComfyUI; the nodes appear under the `ComfyBIO/...` categories. The first time a node
+needs a tool whose environment is missing, the environment is created from `engine/envs/<env>.yaml`
+(as Snakemake does with `--use-conda`), so that first run takes a few minutes. To create the
+environments beforehand instead:
+
+```bash
+cd ComfyUI/custom_nodes/ComfyBIO
 for env in bulk_rna_seq rnaseq_aligners preseq; do conda env create -f engine/envs/$env.yaml; done
 ```
 
-Restart ComfyUI afterwards; the nodes appear under the `ComfyBIO/...` categories. Create only the
-environments whose tools you need; `gse110004_paper` is needed only to rerun the GSE110004 case study.
+`COMFYBIO_CREATE_ENVS=0` turns automatic creation off. `gse110004_paper` is never created
+automatically; it is needed only to rerun the GSE110004 case study.
 
 ## Conda environments
 

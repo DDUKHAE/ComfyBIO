@@ -4,6 +4,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -27,6 +28,7 @@ DEFAULT_TOOL_ENV_MAPPINGS: dict[str, str] = {
     "hisat2": "rnaseq_aligners",
     "hisat2-build": "rnaseq_aligners",
     "bowtie2": "rnaseq_aligners",
+    "bowtie2-build": "rnaseq_aligners",
     "bwa-mem2": "rnaseq_aligners",
     "kallisto": "rnaseq_aligners",
     "stringtie": "rnaseq_aligners",
@@ -61,6 +63,32 @@ def get_conda_base() -> Path | None:
             return base
 
     return None
+
+
+ENV_SPEC_DIR = Path(__file__).resolve().parents[3] / "envs"
+# ponytail: one process-wide lock; two ComfyUI processes creating the same env at once can still race.
+_ENV_CREATE_LOCK = threading.Lock()
+
+
+def ensure_env(env_name: str, conda_base: Path) -> None:
+    """Create <conda_base>/envs/<env_name> from engine/envs/<env_name>.yaml if it is missing,
+    as Snakemake does for a rule's conda env. Raises if creation fails.
+    COMFYBIO_CREATE_ENVS=0 turns this off (offline machines, the test suite)."""
+    if os.environ.get("COMFYBIO_CREATE_ENVS", "1") == "0":
+        return
+    prefix = conda_base / "envs" / env_name
+    spec = ENV_SPEC_DIR / f"{env_name}.yaml"
+    if prefix.exists() or not spec.exists():
+        return
+    with _ENV_CREATE_LOCK:
+        if prefix.exists():
+            return
+        conda = os.environ.get("CONDA_EXE") or shutil.which("conda") or str(conda_base / "bin" / "conda")
+        print(f"[ComfyBIO] Creating Conda environment '{env_name}' from {spec} (first use; this can take minutes)")
+        rc = subprocess.run([conda, "env", "create", "-f", str(spec), "-p", str(prefix)]).returncode
+        # A zero exit code alone is not trusted: a declined or interrupted solve can leave no env behind.
+        if rc or not (prefix / "conda-meta").is_dir():
+            raise RuntimeError(f"Creating Conda environment '{env_name}' from {spec} failed (exit {rc}).")
 
 
 def resolve_tool_environment(tool: str, requested_env: str | None = None) -> tuple[str, str]:
@@ -102,6 +130,8 @@ def resolve_tool_environment(tool: str, requested_env: str | None = None) -> tup
 
     # If not explicitly requested, check canonical domain mapping
     canonical_env = DEFAULT_TOOL_ENV_MAPPINGS.get(tool)
+    if canonical_env and conda_base:
+        ensure_env(canonical_env, conda_base)
     if canonical_env and conda_base and (conda_base / "envs" / canonical_env).exists():
         env_dir = conda_base / "envs" / canonical_env
         bin_path = env_dir / "bin" / tool

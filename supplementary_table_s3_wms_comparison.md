@@ -11,7 +11,7 @@
 | **GUI [e]** | 미지원 | 지원 | 미지원 | 미지원 | 미지원 | **지원 (웹 캔버스)** |
 | **대화형 DAG 조작 [f]** | 정적 렌더링 | 지원 | 정적 렌더링 | 정적 출력 (Graphviz) | 정적 렌더링 | **지원 (노드 위젯 파라미터 조작)** |
 | **태스크 병렬 실행** | 지원 (채널 병렬) | 지원 (백엔드 큐) | 지원 (분산) | 지원 (멀티코어) | 지원 (단계별 스레드) | **부분 지원 (배치 노드 안 샘플 단위 동시 실행, `max_parallel`)** |
-| **소프트웨어 환경 격리 [g]** | Docker / Singularity / Conda | Tool Shed / Conda | Docker / Singularity | Conda / Docker / Apptainer | 수동 구성 | **도메인별 Conda 환경** |
+| **소프트웨어 환경 격리 [g]** | Docker / Singularity / Conda | Tool Shed / Conda | Docker / Singularity | Conda / Docker / Apptainer | 수동 구성 | **도메인별 Conda 환경 (처음 실행할 때 저장소 명세로 자동 생성)** |
 | **캐시와 재실행 제어 [h]** | 체크섬 기반 resume | Job Cache / 히스토리 | Job store 복원 | 타임스탬프 / 체크섬 | 출력 타임스탬프 | **IS_CHANGED (수정 시각·크기)** |
 | **워크플로우 이식성** | Nextflow DSL / 컨테이너 | Galaxy 형식 / CWL | CWL / WDL | Snakefile / CWL | Bpipe DSL | **ComfyUI JSON 전용 (워크플로우가 내장된 PNG로 공유)** |
 | **실행 기록 [i]** | .nextflow 로그 | 데이터셋 히스토리 | Job store 메타데이터 | Snakemake 메타데이터 | Bpipe 로그 | **노드별 실행 명령과 실행 파일 경로(`commands.jsonl` 또는 `run_manifest.sh`/`.json`), ComfyUI 실행 이력** |

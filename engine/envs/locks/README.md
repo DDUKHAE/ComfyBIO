@@ -3,7 +3,7 @@
 Exported with `conda list -n <env> --explicit --md5` (conda 26.1.1) on the experiment server
 (Ubuntu 20.04) on 2026-10-19, after the rerun with the regenerated nodes. Recreate an environment
 with `conda create -n <name> --file <file>`. These files are for reproducing the paper; normal
-installation uses `engine/envs/*.yaml` through `install.py`.
+installation uses `engine/envs/*.yaml` (see the main README).
 
 | File | Server env | Used for |
 | :--- | :--- | :--- |

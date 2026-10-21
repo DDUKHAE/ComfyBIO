@@ -16,20 +16,11 @@ subprocess and records the executed command in `commands.jsonl`.
 cd ComfyUI/custom_nodes
 git clone https://github.com/DDUKHAE/ComfyBIO.git
 cd ComfyBIO
-python install.py
+for env in bulk_rna_seq rnaseq_aligners preseq; do conda env create -f engine/envs/$env.yaml; done
 ```
 
-`install.py` creates the Conda environments from `engine/envs/*.yaml`; existing environments
-are skipped. When ComfyBIO is installed through ComfyUI-Manager, the script runs automatically.
-Restart ComfyUI afterwards; the nodes appear under the `ComfyBIO/...` categories.
-
-To create only some environments, name them:
-
-```bash
-COMFYBIO_ENVS=bulk_rna_seq,preseq python install.py
-```
-
-`COMFYBIO_ENVS=none` skips environment creation.
+Restart ComfyUI afterwards; the nodes appear under the `ComfyBIO/...` categories. Create only the
+environments whose tools you need; `gse110004_paper` is needed only to rerun the GSE110004 case study.
 
 ## Conda environments
 
@@ -38,7 +29,7 @@ COMFYBIO_ENVS=bulk_rna_seq,preseq python install.py
 | `bulk_rna_seq` | fastp, Trimmomatic, cutadapt, STAR, RSEM, Salmon, SAMtools, BEDTools, bedGraphToBigWig, RSeQC, DESeq2, tximport |
 | `rnaseq_aligners` | HISAT2, Bowtie2, BWA-MEM2, kallisto, StringTie, Trim Galore |
 | `preseq` | preseq (kept separate because of a zlib conflict with SAMtools) |
-| `gse110004_paper` | STAR 2.5.2a and cutadapt 1.9.1 of the GSE110004 case study; created only when named in `COMFYBIO_ENVS` |
+| `gse110004_paper` | STAR 2.5.2a and cutadapt 1.9.1 of the GSE110004 case study; case study only |
 
 Nodes look for each tool in `COMFYBIO_TOOL_PATH`, then in the tool's environment above, then in
 any other Conda environment, then on the system `PATH`. Tools installed in your own environments

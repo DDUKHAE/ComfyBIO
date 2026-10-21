@@ -6,7 +6,7 @@
 
 **GSE110004.** 효모 *Saccharomyces cerevisiae* Rap1 분해 실험(Wu et al., 2018)의 paired-end RNA-seq 4개 run(야생형 SRR6357070, SRR6357072; Rap1-AID 30분 유도 SRR6357076, SRR6357077)을 사용하였다. 입력은 nf-core/test-datasets (Ewels et al., 2020) `rnaseq` 브랜치 커밋 `e07c1b1`의 축소 자료로, run마다 50,000 read pair와 염색체 I 참조(124개 유전자)로 구성된다.
 
-**GSE52778.** 병렬 처리 평가에는 기도 평활근 세포주 4개의 무처리·덱사메타손 처리 8개 run(Himes et al., 2014; SRR1039508, 509, 512, 513, 516, 517, 520, 521)을 사용하였다. NCBI SRA에서 받은 paired-end read 중 짝이 있는 read만 추출한 뒤 seqtk 1.5 (https://github.com/lh3/seqtk)의 `seqtk sample -s 100`을 두 mate 파일에 같은 시드로 적용하여 run마다 1,000,000 read pair를 무작위 추출하였고, 추출 후 두 mate 파일의 read 이름을 모두 대조하였다. 참조는 GENCODE v19 단백질 코딩 전사체 (Frankish et al., 2021)를 사용하였다. 두 자료의 모든 입력 파일 SHA-256은 저장소의 `data/manifest.lock.json`에 기록하였다.
+**GSE52778.** 병렬 처리 평가에는 기도 평활근 세포주 4개의 무처리·덱사메타손 처리 8개 run(Himes et al., 2014; SRR1039508, 509, 512, 513, 516, 517, 520, 521)을 사용하였다. NCBI SRA에서 받은 paired-end read 중 짝이 있는 read만 추출한 뒤 seqtk 1.5 (https://github.com/lh3/seqtk)의 `seqtk sample -s 100`을 두 mate 파일에 같은 시드로 적용하여 run마다 1,000,000 read pair를 무작위 추출하였고, 추출 후 두 mate 파일의 read 이름을 모두 대조하였다. 참조는 GENCODE v19 단백질 코딩 전사체 (Harrow et al., 2012)를 사용하였다. 두 자료의 모든 입력 파일 SHA-256은 저장소의 `data/manifest.lock.json`에 기록하였다.
 
 ## S1.2 원 논문 절차의 그래프화
 
@@ -28,7 +28,7 @@ GSE110004의 GEO 등록 정보(GSM2879618)에 기록된 처리 절차를 ComfyBI
 
 ## S1.5 병렬 처리 평가 (E3)
 
-GSE52778 8개 샘플을 Salmon (Patro et al., 2017)으로 정량하는 워크플로우(Salmon 인덱스 → `SalmonQuantReads`, 샘플당 2 스레드, `--gcBias --seqBias` → tximport 1.38.2 (Soneson et al., 2015) → DESeq2 1.50.2 `~ cell + dex`)를 `max_parallel` = 1, 2, 4, 8로 각 3회 실행하였다. 실행마다 새 ComfyUI 프로세스와 빈 출력 디렉터리를 사용하였다. 동시 실행 여부는 샘플별 실행 기록의 시작·종료 시각에서 같은 순간에 실행 중이던 샘플 수의 최댓값을 구해, 이 값이 min(`max_parallel`, 8)과 같은지로 판정하였다. 산출물은 Salmon 전사체별 read 수와 TPM(상대오차 1e-5, 절대오차 5e-5), 유전자 count 행렬(상대오차 1e-5, 절대오차 1e-4), DESeq2 결과(상대·절대오차 1e-4)를 `max_parallel` = 1의 1회차와 비교하였다. `max_parallel` = 1의 2·3회차는 병렬화와 무관한 실행 간 차이의 기준선으로 삼았다. 판정 기준은 실행 전에 고정하였다. 실행 시간과 메모리는 참고값으로 기록하였다. 도구는 배포용 환경의 Salmon 2.5.1을 사용하였다.
+GSE52778 8개 샘플을 Salmon (Patro et al., 2017)으로 정량하는 워크플로우(Salmon 인덱스 → `SalmonQuantReads`, 샘플당 2 스레드, `--gcBias --seqBias` → tximport 1.38.2 (Soneson et al., 2015) → DESeq2 1.50.2 `~ cell + dex`)를 `max_parallel` = 1, 2, 4, 8로 각 3회 실행하였다. 실행마다 새 ComfyUI 프로세스와 빈 출력 디렉터리를 사용하였다. 동시 실행 여부는 샘플별 실행 기록의 시작·종료 시각에서 같은 순간에 실행 중이던 샘플 수의 최댓값을 구해, 이 값이 min(`max_parallel`, 8)과 같은지로 판정하였다. 산출물은 Salmon 전사체별 read 수와 TPM(상대오차 1e-5, 절대오차 5e-5), 유전자 count 행렬(상대오차 1e-5, 절대오차 1e-4), DESeq2 결과(상대·절대오차 1e-4)를 `max_parallel` = 1의 1회차와 비교하였다. `max_parallel` = 1의 2·3회차는 병렬화와 무관한 실행 간 차이의 기준선으로 삼았다. 판정 기준은 실행 전에 고정하였다. 실행 시간과 메모리는 참고값으로 기록하였다. 도구는 실험 당시 배포용 환경의 Salmon 2.5.1을 사용하였다(배포 환경은 이후 2.8.0으로 바꾸었고, 2.5.1 환경은 `engine/envs/locks/salmon_2.5.1_linux-64.txt`로 다시 만들 수 있다).
 
 Salmon 2.5.1의 결과를 본 뒤, Salmon만 2.8.0으로 바꾸어 같은 설계를 반복하였다. Salmon 2.6.0 릴리스 노트는 `quant.sf`가 실행 횟수와 스레드 수에 관계없이 바이트 단위로 같다고 밝힌다 (https://github.com/COMBINE-lab/salmon/releases). Salmon 2.8.0 반복에는 샘플별 `quant.sf` SHA-256 동일성을 판정 항목으로 추가하였고, 이 기준은 반복 실행 전에 고정하였다.
 

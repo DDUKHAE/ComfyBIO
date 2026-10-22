@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
 _FASTQ = (".fastq", ".fq", ".fastq.gz", ".fq.gz")
@@ -98,6 +98,8 @@ class Fastp:
             unqualified_percent_limit=40, n_base_limit=5, length_required=15,
             detect_adapter_for_pe=False, correction=False, cut_front=False, cut_tail=False,
             cut_window_size=4, cut_mean_quality=20, threads=3, extra_command="", max_parallel=1):
+        check_input_format(read1, 'read1', _FASTQ)
+        check_input_format(read2, 'read2', _FASTQ)
         samples = _samples(read1, read2)
         executable = find_tool("fastp")
         if executable is None:

@@ -9,9 +9,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 
 
 _EXTENSIONS = ('.bam', '.cram', '.bed', '.bed12', '.gff', '.gff3', '.gtf', '.vcf')
@@ -121,6 +121,9 @@ class BedtoolsGenomeCoverage:
             negate_strand='none', extra_command='', max_parallel=1, strand='',
             split_blocks=False, include_zero=False, paired_fragments=False, scale=1.0,
             genome_file=''):
+        check_input_format(bam_file, 'bam_file', _EXTENSIONS)
+        check_input_format(scale_factors, 'scale_factors', ('.tsv', '.txt', '.csv'))
+        check_input_format(genome_file, 'genome_file', ('.genome', '.sizes', '.fai', '.txt', '.tsv'))
         samples = _samples(bam_file)
         factors = _scales(scale_factors, samples, scale)
         executable = find_tool('bedtools')

@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 
 
 def _samples(value, input_format):
@@ -58,6 +58,9 @@ class Preseq:
     def run(self, input_bam, output_dir='', input_format='bam', paired_end='choose',
             extrap=10000000000.0, step=1000000.0, boots=100, cval=0.95,
             seg_len=5000, extra_command='', max_parallel=1):
+        if input_format in ('bam', 'bed', 'histogram', 'values'):
+            check_input_format(input_bam, 'input_bam', {'bam': ('.bam',), 'bed': ('.bed', '.mr'),
+                'histogram': ('.txt', '.hist', '.tsv'), 'values': ('.txt', '.vals', '.tsv')}[input_format])
         samples = _samples(input_bam, input_format)
         if input_format in ('bam', 'bed') and paired_end not in ('single', 'paired'):
             raise ValueError('paired_end: choose single for individual reads or paired for read pairs; BAM/BED input must be coordinate sorted and retain duplicates')

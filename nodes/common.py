@@ -17,6 +17,16 @@ except ImportError:
     from bioflow.runtime.command_runner import resolve_tool_environment
 
 
+def check_input_format(value, port, extensions):
+    """Check literal files only; discovery handles directories and missing paths."""
+    for raw in str(value).split(','):
+        if not raw.strip():
+            continue
+        path = Path(raw.strip()).expanduser().resolve()
+        if path.is_file() and not path.name.lower().endswith(extensions):
+            raise ValueError(f'{port}: unsupported file {path}; allowed extensions: {", ".join(extensions)}')
+
+
 def find_tool(name: str) -> Optional[str]:
     """Like shutil.which, but the installed Conda env comes first.
 

@@ -8,10 +8,10 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, find_tool, record_command, run_per_sample, run_tool
     from .fastp import _samples
 except ImportError:
-    from nodes.common import find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, find_tool, record_command, run_per_sample, run_tool
     from nodes.fastp import _samples
 
 
@@ -42,6 +42,8 @@ class Trimmomatic:
 
     def run(self, read1, read2="", trimming_steps="", phred="auto", validate_pairs=False,
             threads=0, extra_command="", max_parallel=1, output_dir=""):
+        check_input_format(read1, 'read1', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
+        check_input_format(read2, 'read2', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         samples = _samples(read1, read2)
         executable = find_tool("trimmomatic")
         if executable is None:

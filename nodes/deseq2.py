@@ -11,10 +11,10 @@ import math
 from pathlib import Path
 
 try:
-    from .common import find_tool, record_command, run_tool
+    from .common import check_input_format, find_tool, record_command, run_tool
     from .salmon import _out
 except ImportError:
-    from nodes.common import find_tool, record_command, run_tool
+    from nodes.common import check_input_format, find_tool, record_command, run_tool
     from nodes.salmon import _out
 
 
@@ -165,6 +165,8 @@ class DESeq2:
     def run(self, count_matrix_csv, sample_metadata_csv, output_dir='', condition_col='condition',
             contrast_reference='', contrast_target='', alpha=0.1, lfc_threshold=0.0,
             fit_type='parametric', covariate_cols='', sf_type='ratio', threads=1, extra_command='', use_tximport=True):
+        check_input_format(count_matrix_csv, 'count_matrix_csv', ('.csv', '.csv.gz', '.tsv', '.txt', '.tsv.gz'))
+        check_input_format(sample_metadata_csv, 'sample_metadata_csv', ('.csv', '.csv.gz', '.tsv', '.txt', '.tsv.gz'))
         if fit_type not in ('parametric', 'local', 'mean', 'glmGamPoi'):
             raise ValueError('fit_type must be parametric, local, mean or glmGamPoi')
         counts = _files(count_matrix_csv, 'count_matrix_csv')

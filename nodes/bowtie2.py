@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
 _FASTQ = ('.fq', '.fastq', '.fq.gz', '.fastq.gz')
@@ -191,6 +191,8 @@ class Bowtie2Align:
     def run(self, bowtie2_index, reads_fwd, output_dir='', reads_rev='', mode='end-to-end',
             preset='sensitive', pair_orientation='select', minins=0, maxins=500, threads=1,
             out_unmapped_fastq=False, extra_command='', max_parallel=1):
+        check_input_format(reads_fwd, 'reads_fwd', _FASTQ)
+        check_input_format(reads_rev, 'reads_rev', _FASTQ)
         samples = _samples(reads_fwd, reads_rev)
         if any(r for _, _, r in samples) and pair_orientation not in ('fr', 'rf', 'ff'):
             raise ValueError('pair_orientation: choose fr, rf or ff according to the paired-end library protocol')

@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 
 
 def _files(value, port, extensions):
@@ -55,6 +55,8 @@ class RSeQCInferExperiment:
 
     def run(self, input_bam, refgene_bed, output_dir='', sample_size=200000,
             mapq=30, extra_command='', max_parallel=1):
+        check_input_format(input_bam, 'input_bam', ('.bam', '.sam'))
+        check_input_format(refgene_bed, 'refgene_bed', ('.bed', '.bed12'))
         samples = _samples(input_bam)
         beds = _files(refgene_bed, 'refgene_bed', ('.bed', '.bed12'))
         if len(beds) not in (1, len(samples)):

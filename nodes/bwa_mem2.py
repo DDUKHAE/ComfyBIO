@@ -8,10 +8,10 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
     from .fastp import _samples
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
     from nodes.fastp import _samples
 
 
@@ -159,6 +159,8 @@ class BwaMem2Align:
 
     def run(self, indexed_reference, read1, output_dir='', read2='', minimum_seed_length=19,
             band_width=100, minimum_score=30, threads=1, extra_command='', max_parallel=1):
+        check_input_format(read1, 'read1', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
+        check_input_format(read2, 'read2', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         samples = _samples(read1, read2)
         indexes = [_index(raw) for raw in indexed_reference.split(',')]
         if len(indexes) not in (1, len(samples)):

@@ -8,10 +8,10 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, find_tool, record_command, run_per_sample, run_tool
     from .fastp import _samples
 except ImportError:
-    from nodes.common import find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, find_tool, record_command, run_per_sample, run_tool
     from nodes.fastp import _samples
 
 
@@ -44,6 +44,8 @@ class Cutadapt:
     def run(self, read1, read2="", adapter_r1="", adapter_r2="", quality_cutoff=0,
             minimum_length=0, cores=1, extra_command="", max_parallel=1,
             error_rate=0.1, overlap=3, output_dir=""):
+        check_input_format(read1, 'read1', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
+        check_input_format(read2, 'read2', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         samples = _samples(read1, read2)
         if adapter_r2 and any(rev is None for _, _, rev in samples):
             raise ValueError("adapter_r2: requires read2 for every sample; supply mate paths or leave adapter_r2 empty")

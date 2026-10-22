@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
 _FASTQ = ('.fq', '.fastq', '.fq.gz', '.fastq.gz')
@@ -181,6 +181,8 @@ class HISAT2Align:
     def run(self, hisat2_index, reads_fwd, output_dir='', rna_strandness='select', reads_rev='',
             threads=1, min_intronlen=20, max_intronlen=500000, dta=False,
             no_spliced_alignment=False, out_unmapped_fastq=False, extra_command='', max_parallel=1):
+        check_input_format(reads_fwd, 'reads_fwd', _FASTQ)
+        check_input_format(reads_rev, 'reads_rev', _FASTQ)
         samples = _samples(reads_fwd, reads_rev)
         if rna_strandness not in ('unstranded', 'F', 'R', 'FR', 'RF'):
             raise ValueError('rna_strandness: choose unstranded, F/R for single-end, or FR/RF for paired-end according to the library protocol')

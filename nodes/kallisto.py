@@ -8,10 +8,10 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
     from .fastp import _samples
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
     from nodes.fastp import _samples
 
 
@@ -148,6 +148,8 @@ class KallistoQuant:
             fragment_length=0.0, fragment_sd=0.0, bootstrap_samples=0, seed=42,
             threads=1, extra_command='', max_parallel=1):
         # fastp's discovery preserves empty mate slots and the upstream sample ids.
+        check_input_format(reads_fwd, 'reads_fwd', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
+        check_input_format(reads_rev, 'reads_rev', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         try:
             samples = _samples(reads_fwd, reads_rev)
         except ValueError as exc:

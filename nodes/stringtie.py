@@ -8,10 +8,10 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
     from .salmon import _files, _out
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
     from nodes.salmon import _files, _out
 
 
@@ -83,6 +83,10 @@ class StringTie:
             long_reads_bam='', cram_reference='', estimate_only=False, ballgown=False,
             min_transcript_length=200, min_coverage=1.0, min_isoform_fraction=0.01,
             threads=1, extra_command='', max_parallel=1):
+        check_input_format(input_bam, 'input_bam', ('.bam', '.sam', '.cram'))
+        check_input_format(gtf_file, 'gtf_file', _ANNOTATION)
+        check_input_format(long_reads_bam, 'long_reads_bam', ('.bam', '.sam', '.cram'))
+        check_input_format(cram_reference, 'cram_reference', ('.fa', '.fasta', '.fna'))
         paths = _files(input_bam, 'input_bam', ('.bam', '.sam', '.cram'))
         samples = [(sample_name(path), discover_samples(str(path))[0][1]) for path in paths]
         ids = [sid for sid, _ in samples]

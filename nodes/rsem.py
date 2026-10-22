@@ -8,10 +8,10 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
     from .salmon import _files, _out
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
     from nodes.salmon import _files, _out
 
 
@@ -103,6 +103,8 @@ class RSEMPrepareReference:
 
     def run(self, genome_fasta, output_dir='', gtf_file='', reference_name='rsem_ref', threads=1,
             extra_command='', aligner='none', star_sjdboverhang=100, poly_a=False, poly_a_length=125):
+        check_input_format(genome_fasta, 'genome_fasta', ('.fa', '.fasta', '.fna'))
+        check_input_format(gtf_file, 'gtf_file', ('.gtf',))
         executable = _executable('rsem-prepare-reference')
         fasta = _files(genome_fasta, 'genome_fasta', ('.fa', '.fasta', '.fna'))
         gtf = _files(gtf_file, 'gtf_file', ('.gtf',)) if gtf_file else []
@@ -159,6 +161,7 @@ class RSEMCalculateExpression:
     def run(self, transcriptome_bam, rsem_reference_dir, output_dir='', strandedness='', paired_end=False,
             threads=1, extra_command='', max_parallel=1, estimate_rspd=False, append_names=False,
             calc_pme=False, calc_ci=False):
+        check_input_format(transcriptome_bam, 'transcriptome_bam', ('.bam', '.sam', '.cram'))
         executable = _executable('rsem-calculate-expression')
         files = _files(transcriptome_bam, 'transcriptome_bam', ('.bam', '.sam', '.cram'))
         samples = [(sample_name(p), p) for _, p, _ in discover_samples(','.join(map(str, files)))]

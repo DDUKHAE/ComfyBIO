@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_tool
     from .salmon import _out
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_tool
     from nodes.salmon import _out
 
 
@@ -126,6 +126,9 @@ class Tximport:
     def run(self, quant_files, output_dir='', tx2gene_tsv='', sample_names='',
             counts_from_abundance='no', quant_type='auto', tx_out=False,
             ignore_tx_version=False, ignore_after_bar=False, extra_command=''):
+        check_input_format(quant_files, 'quant_files', _EXTENSIONS)
+        check_input_format(tx2gene_tsv, 'tx2gene_tsv', ('.tsv', '.txt', '.csv'))
+        check_input_format(sample_names, 'sample_names', ('.tsv', '.txt', '.csv'))
         files, ids = _quant_files(quant_files)
         if sample_names:
             names = _input_file(sample_names, 'sample_names').read_text().splitlines()

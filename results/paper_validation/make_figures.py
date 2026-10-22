@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """Figures of manuscript_bioinformatics.md, from committed result files under results/paper_validation.
 
-  figures/fig1_architecture      A system, B example workflow canvas (from figures/source/fig1d_canvas_en.png)
   figures/figS1_node_workflow    A node skeleton, B workflow JSON structure
   figures/fig2_reproducibility   E2 reruns vs the original run (n/N per metric) + positive control
   figures/fig3_parallel          Salmon 2.8.0: wall time, peak memory, outputs vs max_parallel = 1
   figures/figS2_gantt            per-sample Salmon intervals (Salmon 2.8.0, repeat 1)
   figures/figS3_salmon251        Salmon 2.5.1 run-to-run differences
 Figure S2 is made by engine/scripts/generate_golden_workflow_tree.py.
+Figure 1 (figures/fig1_architecture) is drawn in PowerPoint; see make_fig1_pptx.py.
 
 Usage:
   python results/paper_validation/make_figures.py
@@ -23,12 +23,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "results/paper_validation"
 OUT = ROOT / "figures"
-PREV_FILL = "#f0f0ee"
 
 
 # Reference palette (dataviz skill, light mode); pair validated all-pairs.
@@ -57,10 +56,6 @@ plt.rcParams.update({
 })
 
 
-def _arrow(ax, x, y0, y1):
-    ax.add_patch(FancyArrowPatch((x, y0), (x, y1), arrowstyle="-|>", mutation_scale=9, color=INK2, lw=0.8))
-
-
 def _save(fig, stem, dpi=300, tight=True):
     stem.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(stem.with_suffix(".png"), dpi=dpi, bbox_inches="tight" if tight else None)
@@ -71,32 +66,6 @@ def _save(fig, stem, dpi=300, tight=True):
 
 def _letter(fig, x, y, s):
     fig.text(x, y, s, fontsize=11, fontweight="bold", color=INK, va="top")
-
-
-def _rbox(ax, x, y, w, h, fc, ec=INK2, lw=0.7):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.06", fc=fc, ec=ec, lw=lw))
-
-
-def _arch(fig, rect):
-    ax = fig.add_axes(rect)
-    ax.set(xlim=(0, 10), ylim=(0, 2.75))
-    ax.axis("off")
-    _rbox(ax, 0.1, 2.0, 9.8, 0.65, PREV_FILL)
-    ax.text(0.3, 2.44, "ComfyUI (unchanged)", fontsize=7.5, fontweight="bold", va="center")
-    ax.text(0.3, 2.18, "browser graph editor · DAG executor · job queue · input-change cache", fontsize=6.5,
-            color=INK2, va="center")
-    _arrow(ax, 5, 2.0, 1.8)
-    _rbox(ax, 0.1, 0.8, 9.8, 1.0, "#f7f9fc", ec=BLUE)
-    ax.text(0.3, 1.6, "ComfyBIO · 24 nodes", fontsize=7.5, fontweight="bold", color=BLUE, va="center")
-    ax.text(0.3, 1.2, "Python node classes (inputs, outputs, run function) registered in ComfyUI\n"
-            "external tools run as subprocesses in per-domain Conda envs: STAR · RSEM · cutadapt · SAMtools · "
-            "BEDTools · Salmon · DESeq2\n"
-            "argument lists only (no shell) · max_parallel per sample · executed commands logged to commands.jsonl",
-            fontsize=6.3, color=INK2, va="center", linespacing=1.45)
-    _arrow(ax, 5, 0.8, 0.6)
-    _rbox(ax, 0.1, 0.1, 9.8, 0.5, PREV_FILL)
-    ax.text(0.3, 0.35, "Disk: data stay on disk, nodes pass file paths  ·  outputs, commands.jsonl, ComfyUI history",
-            fontsize=6.5, color=INK2, va="center")
 
 
 NODE_PART = {"decl": ("#2a78d6", "ports and widgets (INPUT_TYPES, RETURN_TYPES)"),
@@ -166,27 +135,6 @@ def _legend(fig, x, y, parts, dy=0.014):
     for i, (col, lab) in enumerate(parts.values()):
         fig.text(x, y - i * dy, "●", color=col, fontsize=6, va="center", family="DejaVu Sans")
         fig.text(x + 0.014, y - i * dy, lab, fontsize=5.6, color=INK2, va="center")
-
-
-def fig1():
-    """A system design, B the GSE110004 workflow in the ComfyUI canvas."""
-    fig = plt.figure(figsize=(7.2, 4.6))
-    _arch(fig, [0.03, 0.60, 0.94, 0.37])
-    _letter(fig, 0.005, 0.985, "A")
-    # English-locale canvas of workflows/paper_gse110004_methods.json, captured from the experiment ComfyUI
-    # (0.37.0) after the E2 UI-format run
-    img = plt.imread(ROOT / "figures/source/fig1d_canvas_en.png")
-    _letter(fig, 0.005, 0.53, "B")
-    fig.text(0.04, 0.53, "Example workflow in the ComfyUI canvas: GSE110004 published Methods, 17 nodes",
-             fontsize=7.5, va="top")
-    ax = fig.add_axes([0.03, 0.02, 0.94, 0.48])
-    ax.imshow(img)
-    ax.set_xticks([])
-    ax.set_yticks([])
-    for sp in ax.spines.values():
-        sp.set_color(INK2)
-        sp.set_linewidth(0.6)
-    _save(fig, OUT / "fig1_architecture", dpi=300, tight=False)
 
 
 def figS1_node_workflow():
@@ -368,7 +316,6 @@ def figS3_salmon251():
 
 
 if __name__ == "__main__":
-    fig1()
     figS1_node_workflow()
     fig2()
     fig3()

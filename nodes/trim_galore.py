@@ -9,10 +9,10 @@ import shutil
 from pathlib import Path
 
 try:
-    from .common import find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, find_tool, record_command, run_per_sample, run_tool
     from .fastp import _samples
 except ImportError:
-    from nodes.common import find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, find_tool, record_command, run_per_sample, run_tool
     from nodes.fastp import _samples
 
 
@@ -47,6 +47,8 @@ class TrimGalore:
     def run(self, reads_fwd, output_dir="", reads_rev="", quality=20, length=20,
             adapter="", adapter2="", stringency=1, error_rate=0.1, rrbs=False,
             rrbs_library="unspecified", threads=1, extra_command="", max_parallel=1):
+        check_input_format(reads_fwd, 'reads_fwd', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
+        check_input_format(reads_rev, 'reads_rev', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         try:
             samples = _samples(reads_fwd, reads_rev)
         except ValueError as error:

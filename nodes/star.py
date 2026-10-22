@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
 _FASTQ = ('.fq', '.fastq', '.fq.gz', '.fastq.gz')
@@ -115,6 +115,8 @@ class STARGenomeGenerate:
 
     def run(self, genome_fasta, output_dir='', gtf_file='', sjdb_overhang=100,
             genome_sa_index_nbases=14, threads=1, extra_command=''):
+        check_input_format(genome_fasta, 'genome_fasta', ('.fa', '.fasta', '.fna'))
+        check_input_format(gtf_file, 'gtf_file', ('.gtf',))
         fasta = _files(genome_fasta, 'genome_fasta', ('.fa', '.fasta', '.fna'))
         gtf = _files(gtf_file, 'gtf_file', ('.gtf',)) if gtf_file else []
         extra = _extra(extra_command, {'--sjdbOverhang', '--genomeSAindexNbases', '--runThreadN'})
@@ -159,6 +161,8 @@ class STARAlignReads:
     def run(self, star_index_dir, reads_fwd, output_dir='', reads_rev='', threads=1,
             quant_mode='-', twopass_mode='None', out_unmapped_fastx=False,
             extra_command='', max_parallel=1):
+        check_input_format(reads_fwd, 'reads_fwd', _FASTQ)
+        check_input_format(reads_rev, 'reads_rev', _FASTQ)
         samples = _samples(reads_fwd, reads_rev)
         indexes = []
         for raw in star_index_dir.split(','):

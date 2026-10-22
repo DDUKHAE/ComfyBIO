@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
 _FASTA = ('.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz', '.fna.gz')
@@ -134,6 +134,8 @@ class SalmonIndex:
 
     def run(self, transcripts_fasta, output_dir='', decoys_file='', kmer_len=31,
             threads=0, extra_command='', max_parallel=1):
+        check_input_format(transcripts_fasta, 'transcripts_fasta', _FASTA)
+        check_input_format(decoys_file, 'decoys_file', ('.txt', '.tsv', '.list'))
         refs = _files(transcripts_fasta, 'transcripts_fasta', _FASTA)
         samples = _unique([(discover_samples(str(p))[0][0].split('.', 1)[0], p) for p in refs], 'transcripts_fasta')
         decoys = _files(decoys_file, 'decoys_file', ('.txt', '.tsv', '.list')) if decoys_file else []
@@ -180,6 +182,8 @@ class SalmonQuantReads:
     def run(self, salmon_index_dir, reads_fwd, output_dir='', reads_rev='', strandedness='',
             validate_mappings=False, gc_bias=False, seq_bias=False, threads=0,
             extra_command='', max_parallel=1):
+        check_input_format(reads_fwd, 'reads_fwd', _FASTQ)
+        check_input_format(reads_rev, 'reads_rev', _FASTQ)
         samples = _reads(reads_fwd, reads_rev)
         indexes = _indexes(salmon_index_dir)
         if len(indexes) not in (1, len(samples)):

@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 
 
 def _files(value, port):
@@ -64,6 +64,8 @@ class BedGraphToBigWig:
         }}
 
     def run(self, bedgraph_file, chrom_sizes, output_dir='', extra_command='', max_parallel=1):
+        check_input_format(bedgraph_file, 'bedgraph_file', ('.bedgraph', '.bg', '.bed', '.bedgraph.gz', '.bg.gz', '.bed.gz'))
+        check_input_format(chrom_sizes, 'chrom_sizes', ('.sizes', '.txt', '.tsv'))
         samples = _samples(bedgraph_file)
         sizes = _files(chrom_sizes, 'chrom_sizes')
         if len(sizes) not in (1, len(samples)):

@@ -8,9 +8,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool, sample_name
 
 
 def _samples(value):
@@ -110,6 +110,7 @@ class SamtoolsSort:
 
     def run(self, input_bam, output_dir='', threads=0, extra_command='', max_parallel=1,
             sort_by='coordinate', memory_per_thread='768M', output_format='BAM'):
+        check_input_format(input_bam, 'input_bam', ('.bam', '.sam', '.cram'))
         samples, extra, exe = _setup(input_bam, extra_command, 'sort', output_format)
         if sort_by not in ('coordinate', 'name', 'name_ascii'):
             raise ValueError(f'sort_by: unsupported value {sort_by!r}')
@@ -145,6 +146,7 @@ class SamtoolsMarkdup:
 
     def run(self, input_bam, output_dir='', threads=0, extra_command='', max_parallel=1,
             remove_duplicates=False, mode='t', optical_distance=0, prepare_mates=False, output_format='BAM'):
+        check_input_format(input_bam, 'input_bam', ('.bam', '.sam', '.cram'))
         samples, extra, exe = _setup(input_bam, extra_command, 'markdup', output_format)
         if mode not in ('t', 's'):
             raise ValueError(f'mode: unsupported value {mode!r}; choose t or s')
@@ -192,6 +194,7 @@ class SamtoolsView:
 
     def run(self, input_bam, output_dir='', min_mapq=0, require_flags=0, exclude_flags=0,
             threads=0, extra_command='', max_parallel=1, output_format='BAM'):
+        check_input_format(input_bam, 'input_bam', ('.bam', '.sam', '.cram'))
         samples, extra, exe = _setup(input_bam, extra_command, 'view', output_format)
         out = _out(output_dir, 'SamtoolsView')
 

@@ -28,7 +28,7 @@ RERUN = "results/paper_validation/regen_rerun"
 E1 = ("E1: compared with a separately written command-line/R script calling the same executables; "
       f"pre-fixed tolerances, difference 0 ({RERUN}/stability_report)")
 L2 = {
-    "Cutadapt": E1 + "; read pairs passing",
+    "Cutadapt": E1 + "; read pairs written",
     "STARAlignReads": E1 + "; uniquely/multi-mapped read counts",
     "RSEMCalculateExpression": E1 + "; per-gene expected_count, TPM",
     "DESeq2": E1 + "; log2FC, p, padj",
@@ -42,10 +42,10 @@ L1S_NOTES = {
                     + PARALLEL_NODES,
     "STARGenomeGenerate": "Run in E1/E2. Downstream STAR alignment statistics matched the command-line run",
     "BedGraphToBigWig": "Run in E1/E2; bigWig A vs B identical (Supplementary Note S1). " + PARALLEL_NODES,
-    "SalmonIndex": "Run in E3/E3b",
-    "SalmonQuantReads": "E3b: quant.sf byte-identical across max_parallel 1, 2, 4, 8 (Salmon 2.8.0); "
+    "SalmonIndex": "Run in E3 (both Salmon versions)",
+    "SalmonQuantReads": "E3, Salmon 2.8.0 repeat: quant.sf byte-identical across max_parallel 1, 2, 4, 8 (Salmon 2.8.0); "
                         "not compared with a direct salmon run",
-    "Tximport": "E3b: gene count matrix identical across max_parallel 1, 2, 4, 8 (Salmon 2.8.0); not compared with a direct tximport run",
+    "Tximport": "Run in E1/E2 (RSEM gene matrix). E3, Salmon 2.8.0 repeat: gene count matrix identical across max_parallel 1, 2, 4, 8 (Salmon 2.8.0); not compared with a direct tximport run",
     "Fastp": PARALLEL_NODES,
     "SamtoolsSort": NODE_SMOKE + ", read count preserved, coordinate-sorted. " + PARALLEL_NODES,
     "SamtoolsMarkdup": NODE_SMOKE + ", read count preserved, duplicates flagged",

@@ -69,13 +69,14 @@ def _letter(fig, x, y, s):
 
 
 NODE_PART = {"decl": ("#2a78d6", "ports and widgets (INPUT_TYPES, RETURN_TYPES)"),
+             "chk": ("#0f8b8d", "input format check (file extension)"),
              "tool": ("#1a9e77", "tool lookup and run (argument list, no shell)"),
              "path": ("#9c7a3c", "file paths in and out"),
              "log": ("#e07b39", "command record (commands.jsonl)"),
              "err": ("#d1495b", "error handling"),
              "par": ("#7b5cc4", "per-sample parallel (max_parallel)"),
              "reg": ("#52514e", "registration in ComfyUI")}
-NODE_CODE = [  # skeleton shared by the command-line tool nodes (cf. Supplementary File S2)
+NODE_CODE = [  # skeleton shared by the command-line tool nodes (cf. Supplementary File S1)
     ("class <ToolNode>:", "decl"),
     ('    CATEGORY = "ComfyBIO/<module>"', "decl"),
     ('    FUNCTION = "run"', "decl"),
@@ -90,6 +91,7 @@ NODE_CODE = [  # skeleton shared by the command-line tool nodes (cf. Supplementa
     ('                             "extra_command": ("STRING", ...)}}', "decl"),
     ("", None),
     ('    def run(self, <input>, <option>, threads=1, extra_command="", max_parallel=1):', None),
+    ('        check_input_format(<input>, "<input>", <extensions>)  # before the tool runs', "chk"),
     ("        samples = discover_samples(<input>)    # comma-separated paths", "path"),
     ('        executable = find_tool("<tool>")       # COMFYBIO_TOOL_PATH, Conda envs, PATH', "tool"),
     ("        out = <output directory of this node>", "path"),
@@ -150,7 +152,7 @@ def figS1_node_workflow():
     _code_panel(fig.add_axes([0.03, 0.02, 0.62, 0.37]), JSON_CODE, JSON_PART, fs=5.3)
     _legend(fig, 0.68, 0.36, JSON_PART, dy=0.024)
     fig.text(0.68, 0.22, "The UI-format file adds node positions and sizes.\n"
-             "Both are embedded in a PNG exported from the\ncanvas (Fig. 1B); dropping that PNG on ComfyUI\n"
+             "Both are embedded in a PNG exported from the\ncanvas (Fig. 1A); dropping that PNG on ComfyUI\n"
              "restores the graph.", fontsize=5.6, color=INK2, va="top", linespacing=1.4)
     _save(fig, OUT / "figS1_node_workflow", dpi=300, tight=False)
 

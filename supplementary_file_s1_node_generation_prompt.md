@@ -1,4 +1,4 @@
-사용법: ComfyBIO 저장소에서 명령을 실행할 수 있는 코딩 에이전트에게 이 프롬프트 전체를 붙여 넣거나 이 파일을 첨부하고, 맨 아래 `만들 도구:` 줄에 도구 이름만 적어 보냅니다. 본 연구의 24개 노드는 도메인 환경 세 개를 함께 쓰지만, 이 프롬프트로 새로 만드는 노드는 노드마다 환경 명세를 따로 둡니다(1단계). 입력 확장자 검사(입출력 규칙)도 새로 만드는 노드부터 적용합니다.
+사용법: ComfyBIO 저장소에서 명령을 실행할 수 있는 코딩 에이전트에게 이 프롬프트 전체를 붙여 넣거나 이 파일을 첨부하고, 맨 아래 `만들 도구:` 줄에 도구 이름만 적어 보냅니다. 본 연구의 24개 노드는 도메인 환경 세 개를 함께 쓰지만, 이 프롬프트로 새로 만드는 노드는 노드마다 환경 명세를 따로 둡니다(1단계).
 
 ---
 
@@ -40,9 +40,9 @@ import shlex
 from pathlib import Path
 
 try:
-    from .common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from .common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 except ImportError:
-    from nodes.common import discover_samples, find_tool, record_command, run_per_sample, run_tool
+    from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_per_sample, run_tool
 
 
 class ToolName:
@@ -69,6 +69,7 @@ class ToolName:
         }
 
     def run(self, <input>, <option>=..., threads=1, extra_command="", max_parallel=1, output_dir=""):
+        check_input_format(<input>, "<input>", (".<ext>", ".<ext>.gz"))  # 확장자 검사, 도구 실행 전
         samples = discover_samples(<input>)            # 파일, 디렉터리, 쉼표로 구분한 목록
         executable = find_tool("<tool>")               # COMFYBIO_TOOL_PATH, Conda 환경, PATH 순서
         if executable is None:

@@ -57,7 +57,7 @@ See [`engine/envs/locks/README.md`](engine/envs/locks/README.md) for what each f
 ## Adding a tool
 
 New nodes follow a common format described in the node-generation prompt
-([Supplementary File S2](supplementary_file_s2_node_generation_prompt.md)). Register the new
+([Supplementary File S1](supplementary_file_s1_node_generation_prompt_en.md)). Register the new
 module in `nodes/registry.py` and restart ComfyUI.
 
 ## License

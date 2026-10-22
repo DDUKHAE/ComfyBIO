@@ -3,7 +3,7 @@
 
 Both roots use the ComfyUI output layout (Cutadapt/, STARAlignReads/<run>/, RSEMCalculateExpression/,
 DESeq2/, BedtoolsGenomeCoverage/, STARGenomeGenerate/). File names differ between the native reference,
-the nodes before and the nodes after regeneration (Supp. File S2); _pick takes whichever exists.
+the nodes before and the nodes after regeneration (Supp. File S1); _pick takes whichever exists.
 E1: --a <ComfyUI output dir> --b <native output dir>
 E2: --a <E1 ComfyUI output dir> --b <round-trip output dir>   (also diffs commands.jsonl argv)
 

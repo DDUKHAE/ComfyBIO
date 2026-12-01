@@ -1,10 +1,10 @@
 {
   "last_node_id": 12,
-  "last_link_id": 10,
+  "last_link_id": 8,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/methylseq (RRBS): FastQC, TrimGalore (--rrbs), Bismark genome prep/align/methylation extraction (no dedup), Samtools sort/index/stats, Qualimap BamQC, Preseq & MultiQC",
+    "comfybio_case_study": "nf-core/methylseq (RRBS): FastQC, TrimGalore (--rrbs), Bismark genome prep/align/methylation extraction (no dedup), Samtools sort/index/stats & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/methylseq",
       "conda_env": "nfcore_methylseq",
@@ -20,7 +20,7 @@
       "title": "Step 1 \u00b7 Read Preprocessing & Epigenomics",
       "bounding": [
         44,
-        822,
+        160,
         432,
         1468
       ],
@@ -33,7 +33,7 @@
       "title": "Step 2 \u00b7 Epigenomics",
       "bounding": [
         544,
-        1702,
+        1040,
         432,
         636
       ],
@@ -48,7 +48,7 @@
         1044,
         464,
         432,
-        3116
+        1792
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Alignment Processing, Quality Control +2",
+      "title": "Step 4 \u00b7 Alignment Processing & Summary Preview",
       "bounding": [
         1544,
         464,
         432,
-        2772
+        1448
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -74,7 +74,7 @@
       "type": "TrimGalore",
       "pos": [
         80,
-        918
+        256
       ],
       "size": [
         360,
@@ -134,7 +134,7 @@
       "type": "BismarkGenomePreparation",
       "pos": [
         80,
-        1798
+        1136
       ],
       "size": [
         360,
@@ -170,7 +170,7 @@
       "type": "BismarkAlign",
       "pos": [
         580,
-        1798
+        1136
       ],
       "size": [
         360,
@@ -212,7 +212,7 @@
           "slot_index": 0,
           "links": [
             4,
-            9
+            7
           ]
         },
         {
@@ -267,9 +267,7 @@
           "slot_index": 0,
           "links": [
             5,
-            6,
-            7,
-            8
+            6
           ]
         }
       ],
@@ -389,10 +387,10 @@
       "title": "SamtoolsStats"
     },
     {
-      "id": 8,
-      "type": "QualimapBamQC",
+      "id": 10,
+      "type": "BismarkMethylationExtractor",
       "pos": [
-        1580,
+        1080,
         1712
       ],
       "size": [
@@ -400,7 +398,7 @@
         292
       ],
       "flags": {},
-      "order": 7,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -414,112 +412,11 @@
       ],
       "outputs": [
         {
-          "name": "report_dir",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "genome_results_txt",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "QualimapBamQC"
-      },
-      "widgets_values": [
-        "",
-        4,
-        "4G",
-        1,
-        "",
-        ""
-      ],
-      "title": "QualimapBamQC"
-    },
-    {
-      "id": 9,
-      "type": "Preseq",
-      "pos": [
-        1580,
-        2316
-      ],
-      "size": [
-        360,
-        392
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 8,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "report",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "Preseq"
-      },
-      "widgets_values": [
-        "",
-        "bam",
-        "paired",
-        10000000000.0,
-        1000000.0,
-        100,
-        0.95,
-        1000000,
-        1,
-        "",
-        ""
-      ],
-      "title": "Preseq"
-    },
-    {
-      "id": 10,
-      "type": "BismarkMethylationExtractor",
-      "pos": [
-        1080,
-        3036
-      ],
-      "size": [
-        360,
-        292
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 9,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
           "name": "bedgraph_gz",
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            10
+            8
           ]
         },
         {
@@ -547,20 +444,20 @@
       "type": "PreviewAny",
       "pos": [
         1580,
-        3036
+        1712
       ],
       "size": [
         360,
         140
       ],
       "flags": {},
-      "order": 9,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 10
+          "link": 8
         }
       ],
       "outputs": [],
@@ -622,22 +519,6 @@
     ],
     [
       7,
-      5,
-      0,
-      8,
-      0,
-      "STRING"
-    ],
-    [
-      8,
-      5,
-      0,
-      9,
-      0,
-      "STRING"
-    ],
-    [
-      9,
       4,
       0,
       10,
@@ -645,7 +526,7 @@
       "STRING"
     ],
     [
-      10,
+      8,
       10,
       0,
       12,

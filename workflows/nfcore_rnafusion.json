@@ -1,10 +1,10 @@
 {
   "last_node_id": 13,
-  "last_link_id": 11,
+  "last_link_id": 8,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/rnafusion: FastQC, Fastp, STAR chimeric alignment, Samtools index/stats, Picard MarkDuplicates/metrics, StringTie, Arriba fusion detection, fusion-report & MultiQC",
+    "comfybio_case_study": "nf-core/rnafusion: FastQC, Fastp, STAR chimeric alignment, Samtools index/stats, Arriba fusion detection, fusion-report & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/rnafusion",
       "conda_env": "nfcore_rnafusion",
@@ -43,12 +43,12 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 Alignment Processing & Quantification",
+      "title": "Step 3 \u00b7 Quantification & Alignment Processing",
       "bounding": [
         1044,
         504,
         432,
-        2424
+        1820
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Alignment Processing, RNA-seq +2",
+      "title": "Step 4 \u00b7 Quantification & Summary Preview",
       "bounding": [
         1544,
         504,
         432,
-        2308
+        848
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -224,8 +224,7 @@
           "links": [
             4,
             5,
-            6,
-            9
+            6
           ]
         },
         {
@@ -281,14 +280,14 @@
       "type": "SamtoolsIndex",
       "pos": [
         1080,
-        1836
+        1232
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -331,14 +330,14 @@
       "type": "SamtoolsStats",
       "pos": [
         1080,
-        2412
+        1808
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -377,15 +376,15 @@
       "title": "SamtoolsStats"
     },
     {
-      "id": 7,
-      "type": "PicardMarkDuplicates",
+      "id": 10,
+      "type": "ArribaFusion",
       "pos": [
         1080,
         600
       ],
       "size": [
         360,
-        292
+        316
       ],
       "flags": {},
       "order": 3,
@@ -402,177 +401,12 @@
       ],
       "outputs": [
         {
-          "name": "marked_bam",
+          "name": "fusions_tsv",
           "type": "STRING",
           "slot_index": 0,
           "links": [
             7,
             8
-          ]
-        },
-        {
-          "name": "metrics_txt",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PicardMarkDuplicates"
-      },
-      "widgets_values": [
-        "",
-        false,
-        "LENIENT",
-        1,
-        "",
-        ""
-      ],
-      "title": "PicardMarkDuplicates"
-    },
-    {
-      "id": 8,
-      "type": "PicardCollectMultipleMetrics",
-      "pos": [
-        1580,
-        600
-      ],
-      "size": [
-        360,
-        292
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 7,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "alignment_summary_metrics",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "insert_size_metrics",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PicardCollectMultipleMetrics"
-      },
-      "widgets_values": [
-        "",
-        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
-        "LENIENT",
-        1,
-        "",
-        ""
-      ],
-      "title": "PicardCollectMultipleMetrics"
-    },
-    {
-      "id": 9,
-      "type": "StringTie",
-      "pos": [
-        1580,
-        1204
-      ],
-      "size": [
-        360,
-        508
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 8,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gtf",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "gene_abund",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "StringTie"
-      },
-      "widgets_values": [
-        "",
-        "",
-        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
-        "unstranded",
-        "short",
-        "",
-        "",
-        false,
-        false,
-        200,
-        1.0,
-        0.01,
-        1,
-        1,
-        ""
-      ],
-      "title": "StringTie"
-    },
-    {
-      "id": 10,
-      "type": "ArribaFusion",
-      "pos": [
-        1080,
-        1204
-      ],
-      "size": [
-        360,
-        316
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 9,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "fusions_tsv",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": [
-            10,
-            11
           ]
         },
         {
@@ -601,20 +435,20 @@
       "type": "FusionReport",
       "pos": [
         1580,
-        2060
+        600
       ],
       "size": [
         360,
         248
       ],
       "flags": {},
-      "order": 9,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
           "name": "arriba_fusions_tsv",
           "type": "STRING",
-          "link": 10,
+          "link": 7,
           "widget": {
             "name": "arriba_fusions_tsv"
           }
@@ -645,20 +479,20 @@
       "type": "PreviewAny",
       "pos": [
         1580,
-        2612
+        1152
       ],
       "size": [
         360,
         140
       ],
       "flags": {},
-      "order": 10,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 11
+          "link": 8
         }
       ],
       "outputs": [],
@@ -714,36 +548,12 @@
       6,
       4,
       0,
-      7,
-      0,
-      "STRING"
-    ],
-    [
-      7,
-      7,
-      0,
-      8,
-      0,
-      "STRING"
-    ],
-    [
-      8,
-      7,
-      0,
-      9,
-      0,
-      "STRING"
-    ],
-    [
-      9,
-      4,
-      0,
       10,
       0,
       "STRING"
     ],
     [
-      10,
+      7,
       10,
       0,
       11,
@@ -751,7 +561,7 @@
       "STRING"
     ],
     [
-      11,
+      8,
       10,
       0,
       13,

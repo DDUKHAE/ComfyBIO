@@ -1,10 +1,10 @@
 {
   "last_node_id": 21,
-  "last_link_id": 20,
+  "last_link_id": 13,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/chipseq: FastQC, TrimGalore, BWA-MEM2, Samtools sort/index/stats, Picard MarkDuplicates/CollectMultipleMetrics, BamtoolsStats, Preseq, MACS3, HOMER, deepTools coverage/matrix/plots & MultiQC",
+    "comfybio_case_study": "nf-core/chipseq: FastQC, TrimGalore, BWA-MEM2, Samtools sort/index/stats/view, Picard MarkDuplicates, deepTools bamCoverage, MACS3, HOMER & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/chipseq",
       "conda_env": "nfcore_chipseq",
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Alignment Processing & QC",
+      "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
         464,
         432,
-        2512
+        1792
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -87,7 +87,7 @@
         2544,
         464,
         432,
-        2568
+        1412
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -95,12 +95,12 @@
     },
     {
       "id": 7,
-      "title": "Step 7 \u00b7 Epigenomics, Summary Preview +1",
+      "title": "Step 7 \u00b7 Epigenomics & Summary Preview",
       "bounding": [
         3044,
         464,
         432,
-        1480
+        848
       ],
       "color": "#264653",
       "font_size": 22,
@@ -108,12 +108,12 @@
     },
     {
       "id": 8,
-      "title": "Step 8 \u00b7 Summary Preview & Alignment Processing",
+      "title": "Step 8 \u00b7 Summary Preview",
       "bounding": [
         3544,
         464,
         432,
-        1896
+        296
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -316,8 +316,7 @@
           "links": [
             5,
             6,
-            7,
-            11
+            7
           ]
         }
       ],
@@ -501,7 +500,7 @@
         344
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -520,9 +519,7 @@
           "slot_index": 0,
           "links": [
             9,
-            10,
-            12,
-            13
+            10
           ]
         }
       ],
@@ -543,18 +540,18 @@
       "title": "SamtoolsView"
     },
     {
-      "id": 10,
-      "type": "BamtoolsStats",
+      "id": 13,
+      "type": "DeepToolsBamCoverage",
       "pos": [
         2580,
-        1936
+        1328
       ],
       "size": [
         360,
-        248
+        296
       ],
       "flags": {},
-      "order": 11,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -568,157 +565,10 @@
       ],
       "outputs": [
         {
-          "name": "stats_txt",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "BamtoolsStats"
-      },
-      "widgets_values": [
-        "",
-        false,
-        1,
-        "",
-        ""
-      ],
-      "title": "BamtoolsStats"
-    },
-    {
-      "id": 11,
-      "type": "PicardCollectMultipleMetrics",
-      "pos": [
-        2580,
-        2488
-      ],
-      "size": [
-        360,
-        292
-      ],
-      "flags": {},
-      "order": 12,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 10,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "alignment_summary_metrics",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "insert_size_metrics",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PicardCollectMultipleMetrics"
-      },
-      "widgets_values": [
-        "",
-        "custom_nodes/ComfyBIO/data/nf_core_chipseq",
-        "LENIENT",
-        1,
-        "",
-        ""
-      ],
-      "title": "PicardCollectMultipleMetrics"
-    },
-    {
-      "id": 12,
-      "type": "Preseq",
-      "pos": [
-        1580,
-        2316
-      ],
-      "size": [
-        360,
-        392
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 11,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "report",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "Preseq"
-      },
-      "widgets_values": [
-        "",
-        "bam",
-        "paired",
-        10000000000.0,
-        1000000.0,
-        100,
-        0.95,
-        1000000,
-        1,
-        "",
-        ""
-      ],
-      "title": "Preseq"
-    },
-    {
-      "id": 13,
-      "type": "DeepToolsBamCoverage",
-      "pos": [
-        2580,
-        1328
-      ],
-      "size": [
-        360,
-        296
-      ],
-      "flags": {},
-      "order": 10,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 12,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
           "name": "bigwig_file",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            15
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -747,13 +597,13 @@
         432
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
           "name": "treatment_bam",
           "type": "STRING",
-          "link": 13,
+          "link": 10,
           "widget": {
             "name": "treatment_bam"
           }
@@ -765,9 +615,8 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            14,
-            16,
-            19
+            11,
+            12
           ]
         },
         {
@@ -813,13 +662,13 @@
         248
       ],
       "flags": {},
-      "order": 13,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
           "name": "peaks_file",
           "type": "STRING",
-          "link": 14,
+          "link": 11,
           "widget": {
             "name": "peaks_file"
           }
@@ -831,7 +680,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            20
+            13
           ]
         }
       ],
@@ -848,150 +697,6 @@
       "title": "HomerAnnotatePeaks"
     },
     {
-      "id": 16,
-      "type": "DeepToolsComputeMatrix",
-      "pos": [
-        3080,
-        1372
-      ],
-      "size": [
-        360,
-        316
-      ],
-      "flags": {},
-      "order": 15,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "bigwig_files",
-          "type": "STRING",
-          "link": 15,
-          "widget": {
-            "name": "bigwig_files"
-          }
-        },
-        {
-          "name": "regions_bed",
-          "type": "STRING",
-          "link": 16,
-          "widget": {
-            "name": "regions_bed"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "matrix_gz",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": [
-            17,
-            18
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "DeepToolsComputeMatrix"
-      },
-      "widgets_values": [
-        "",
-        "",
-        "reference-point",
-        1000,
-        1000,
-        4,
-        "",
-        ""
-      ],
-      "title": "DeepToolsComputeMatrix"
-    },
-    {
-      "id": 17,
-      "type": "DeepToolsPlotProfile",
-      "pos": [
-        3580,
-        1372
-      ],
-      "size": [
-        360,
-        224
-      ],
-      "flags": {},
-      "order": 17,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "matrix_gz",
-          "type": "STRING",
-          "link": 17,
-          "widget": {
-            "name": "matrix_gz"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "profile_png",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "DeepToolsPlotProfile"
-      },
-      "widgets_values": [
-        "",
-        "Signal Profile",
-        "",
-        ""
-      ],
-      "title": "DeepToolsPlotProfile"
-    },
-    {
-      "id": 18,
-      "type": "DeepToolsPlotHeatmap",
-      "pos": [
-        3580,
-        1896
-      ],
-      "size": [
-        360,
-        224
-      ],
-      "flags": {},
-      "order": 18,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "matrix_gz",
-          "type": "STRING",
-          "link": 18,
-          "widget": {
-            "name": "matrix_gz"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "heatmap_png",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "DeepToolsPlotHeatmap"
-      },
-      "widgets_values": [
-        "",
-        "Signal Heatmap",
-        "",
-        ""
-      ],
-      "title": "DeepToolsPlotHeatmap"
-    },
-    {
       "id": 20,
       "type": "PreviewAny",
       "pos": [
@@ -1003,13 +708,13 @@
         140
       ],
       "flags": {},
-      "order": 14,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 19
+          "link": 12
         }
       ],
       "outputs": [],
@@ -1031,13 +736,13 @@
         140
       ],
       "flags": {},
-      "order": 16,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 20
+          "link": 13
         }
       ],
       "outputs": [],
@@ -1117,36 +822,12 @@
       9,
       9,
       0,
-      10,
-      0,
-      "STRING"
-    ],
-    [
-      10,
-      9,
-      0,
-      11,
-      0,
-      "STRING"
-    ],
-    [
-      11,
-      5,
-      0,
-      12,
-      0,
-      "STRING"
-    ],
-    [
-      12,
-      9,
-      0,
       13,
       0,
       "STRING"
     ],
     [
-      13,
+      10,
       9,
       0,
       14,
@@ -1154,7 +835,7 @@
       "STRING"
     ],
     [
-      14,
+      11,
       14,
       0,
       15,
@@ -1162,47 +843,15 @@
       "STRING"
     ],
     [
-      15,
+      12,
+      14,
+      0,
+      20,
+      0,
+      "STRING"
+    ],
+    [
       13,
-      0,
-      16,
-      0,
-      "STRING"
-    ],
-    [
-      16,
-      14,
-      0,
-      16,
-      1,
-      "STRING"
-    ],
-    [
-      17,
-      16,
-      0,
-      17,
-      0,
-      "STRING"
-    ],
-    [
-      18,
-      16,
-      0,
-      18,
-      0,
-      "STRING"
-    ],
-    [
-      19,
-      14,
-      0,
-      20,
-      0,
-      "STRING"
-    ],
-    [
-      20,
       15,
       0,
       21,

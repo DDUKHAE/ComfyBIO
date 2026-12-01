@@ -1,10 +1,10 @@
 {
   "last_node_id": 15,
-  "last_link_id": 13,
+  "last_link_id": 12,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/sarek (somatic): FastQC, Fastp, BWA-MEM2, Samtools sort/index/stats, GATK4 MarkDuplicates, Mosdepth, Mutect2, VariantFiltration, BCFtools norm/stats & MultiQC",
+    "comfybio_case_study": "nf-core/sarek (somatic): FastQC, Fastp, BWA-MEM2, Samtools sort/index/stats, GATK4 MarkDuplicates, Mutect2, VariantFiltration, BCFtools norm/stats & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/sarek",
       "conda_env": "nfcore_sarek",
@@ -69,12 +69,12 @@
     },
     {
       "id": 5,
-      "title": "Step 5 \u00b7 Variant Calling, Alignment Processing +1",
+      "title": "Step 5 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         2044,
         504,
         432,
-        1848
+        1192
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -423,8 +423,7 @@
           "slot_index": 0,
           "links": [
             7,
-            8,
-            9
+            8
           ]
         },
         {
@@ -496,64 +495,6 @@
       "title": "SamtoolsStats"
     },
     {
-      "id": 9,
-      "type": "Mosdepth",
-      "pos": [
-        2080,
-        1756
-      ],
-      "size": [
-        360,
-        336
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 8,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "summary_txt",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "global_dist_txt",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        },
-        {
-          "name": "regions_bed_gz",
-          "type": "STRING",
-          "slot_index": 2,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "Mosdepth"
-      },
-      "widgets_values": [
-        "",
-        500,
-        true,
-        4,
-        1,
-        "",
-        ""
-      ],
-      "title": "Mosdepth"
-    },
-    {
       "id": 10,
       "type": "GatkMutect2",
       "pos": [
@@ -571,7 +512,7 @@
         {
           "name": "tumor_bam",
           "type": "STRING",
-          "link": 9,
+          "link": 8,
           "widget": {
             "name": "tumor_bam"
           }
@@ -583,7 +524,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            10
+            9
           ]
         }
       ],
@@ -612,13 +553,13 @@
         296
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "STRING",
-          "link": 10,
+          "link": 9,
           "widget": {
             "name": "input_vcf"
           }
@@ -630,7 +571,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            11
+            10
           ]
         }
       ],
@@ -660,13 +601,13 @@
         296
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "STRING",
-          "link": 11,
+          "link": 10,
           "widget": {
             "name": "input_vcf"
           }
@@ -678,8 +619,8 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            12,
-            13
+            11,
+            12
           ]
         }
       ],
@@ -709,13 +650,13 @@
         224
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "STRING",
-          "link": 12,
+          "link": 11,
           "widget": {
             "name": "input_vcf"
           }
@@ -752,13 +693,13 @@
         140
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 13
+          "link": 12
         }
       ],
       "outputs": [],
@@ -830,20 +771,12 @@
       8,
       7,
       0,
-      9,
-      0,
-      "STRING"
-    ],
-    [
-      9,
-      7,
-      0,
       10,
       0,
       "STRING"
     ],
     [
-      10,
+      9,
       10,
       0,
       11,
@@ -851,7 +784,7 @@
       "STRING"
     ],
     [
-      11,
+      10,
       11,
       0,
       12,
@@ -859,7 +792,7 @@
       "STRING"
     ],
     [
-      12,
+      11,
       12,
       0,
       13,
@@ -867,7 +800,7 @@
       "STRING"
     ],
     [
-      13,
+      12,
       12,
       0,
       15,

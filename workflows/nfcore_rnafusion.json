@@ -1,6 +1,6 @@
 {
-  "last_node_id": 13,
-  "last_link_id": 8,
+  "last_node_id": 11,
+  "last_link_id": 7,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Quantification & Summary Preview",
+      "title": "Step 4 \u00b7 Quantification",
       "bounding": [
         1544,
         504,
         432,
-        848
+        588
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -405,8 +405,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            7,
-            8
+            7
           ]
         },
         {
@@ -473,34 +472,6 @@
         ""
       ],
       "title": "FusionReport"
-    },
-    {
-      "id": 13,
-      "type": "PreviewAny",
-      "pos": [
-        1580,
-        1152
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 8
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Arriba Fusions"
     }
   ],
   "links": [
@@ -557,14 +528,6 @@
       10,
       0,
       11,
-      0,
-      "STRING"
-    ],
-    [
-      8,
-      10,
-      0,
-      13,
       0,
       "STRING"
     ]

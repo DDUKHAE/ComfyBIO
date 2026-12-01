@@ -1,6 +1,6 @@
 {
-  "last_node_id": 25,
-  "last_link_id": 45,
+  "last_node_id": 21,
+  "last_link_id": 41,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -20,9 +20,9 @@
       "title": "Step 1 \u00b7 Quality Control & Read Preprocessing",
       "bounding": [
         44,
-        24,
+        320,
         432,
-        1760
+        1464
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Quality Control & Metagenomics",
       "bounding": [
         544,
-        24,
+        348,
         432,
-        1564
+        1240
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -43,12 +43,12 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 Summary Preview & Metagenomics",
+      "title": "Step 3 \u00b7 Metagenomics",
       "bounding": [
         1044,
-        24,
+        924,
         432,
-        1620
+        720
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -186,12 +186,12 @@
     },
     {
       "id": 14,
-      "title": "Step 14 \u00b7 Metagenomics & Summary Preview",
+      "title": "Step 14 \u00b7 Metagenomics",
       "bounding": [
         6544,
         628,
         432,
-        1412
+        1152
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -199,27 +199,14 @@
     },
     {
       "id": 15,
-      "title": "Step 15 \u00b7 Summary Preview & Metagenomics",
+      "title": "Step 15 \u00b7 Metagenomics",
       "bounding": [
         7044,
-        628,
-        432,
-        1014
-      ],
-      "color": "#2f6678",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 16,
-      "title": "Step 16 \u00b7 Summary Preview",
-      "bounding": [
-        7544,
         914,
         432,
-        296
+        728
       ],
-      "color": "#355c7d",
+      "color": "#2f6678",
       "font_size": 22,
       "flags": {}
     }
@@ -230,7 +217,7 @@
       "type": "FastQC",
       "pos": [
         80,
-        120
+        416
       ],
       "size": [
         360,
@@ -396,7 +383,7 @@
         360
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -469,7 +456,7 @@
         288
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -527,7 +514,7 @@
         288
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -598,7 +585,7 @@
         224
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -644,7 +631,7 @@
         260
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -715,7 +702,7 @@
         260
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -791,7 +778,7 @@
         268
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -843,7 +830,7 @@
         264
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -923,7 +910,7 @@
         288
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -999,7 +986,7 @@
         268
       ],
       "flags": {},
-      "order": 15,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
@@ -1060,7 +1047,7 @@
         284
       ],
       "flags": {},
-      "order": 17,
+      "order": 16,
       "mode": 0,
       "inputs": [
         {
@@ -1103,8 +1090,7 @@
           "slot_index": 0,
           "links": [
             31,
-            35,
-            42
+            35
           ]
         },
         {
@@ -1140,7 +1126,7 @@
         248
       ],
       "flags": {},
-      "order": 14,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -1186,7 +1172,7 @@
         248
       ],
       "flags": {},
-      "order": 16,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
@@ -1233,7 +1219,7 @@
         264
       ],
       "flags": {},
-      "order": 18,
+      "order": 17,
       "mode": 0,
       "inputs": [
         {
@@ -1259,8 +1245,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            36,
-            43
+            36
           ]
         },
         {
@@ -1302,7 +1287,7 @@
         240
       ],
       "flags": {},
-      "order": 19,
+      "order": 18,
       "mode": 0,
       "inputs": [
         {
@@ -1363,7 +1348,7 @@
       "type": "MultiQC",
       "pos": [
         580,
-        120
+        444
       ],
       "size": [
         360,
@@ -1388,8 +1373,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            41,
-            44
+            41
           ]
         },
         {
@@ -1423,7 +1407,7 @@
         364
       ],
       "flags": {},
-      "order": 22,
+      "order": 19,
       "mode": 0,
       "inputs": [
         {
@@ -1496,9 +1480,7 @@
           "name": "report_html",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            45
-          ]
+          "links": []
         },
         {
           "name": "report_summary_tsv",
@@ -1524,118 +1506,6 @@
         ""
       ],
       "title": "AmpliseqSummaryReport"
-    },
-    {
-      "id": 22,
-      "type": "PreviewAny",
-      "pos": [
-        6580,
-        1840
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 20,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 42
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "SE Species Taxonomy"
-    },
-    {
-      "id": 23,
-      "type": "PreviewAny",
-      "pos": [
-        7080,
-        724
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 21,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 43
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Alpha Diversity"
-    },
-    {
-      "id": 24,
-      "type": "PreviewAny",
-      "pos": [
-        1080,
-        120
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 44
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "MultiQC Report"
-    },
-    {
-      "id": 25,
-      "type": "PreviewAny",
-      "pos": [
-        7580,
-        1010
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 23,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 45
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Ampliseq SE Summary Report"
     }
   ],
   "links": [
@@ -1965,38 +1835,6 @@
       0,
       21,
       7,
-      "STRING"
-    ],
-    [
-      42,
-      14,
-      0,
-      22,
-      0,
-      "STRING"
-    ],
-    [
-      43,
-      17,
-      0,
-      23,
-      0,
-      "STRING"
-    ],
-    [
-      44,
-      20,
-      0,
-      24,
-      0,
-      "STRING"
-    ],
-    [
-      45,
-      21,
-      0,
-      25,
-      0,
       "STRING"
     ]
   ]

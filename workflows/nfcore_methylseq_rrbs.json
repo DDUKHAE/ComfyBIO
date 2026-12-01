@@ -1,6 +1,6 @@
 {
-  "last_node_id": 12,
-  "last_link_id": 8,
+  "last_node_id": 10,
+  "last_link_id": 7,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -20,7 +20,7 @@
       "title": "Step 1 \u00b7 Read Preprocessing & Epigenomics",
       "bounding": [
         44,
-        160,
+        24,
         432,
         1468
       ],
@@ -33,7 +33,7 @@
       "title": "Step 2 \u00b7 Epigenomics",
       "bounding": [
         544,
-        1040,
+        464,
         432,
         636
       ],
@@ -48,7 +48,7 @@
         1044,
         464,
         432,
-        1792
+        1276
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Alignment Processing & Summary Preview",
+      "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
         464,
         432,
-        1448
+        1188
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -74,7 +74,7 @@
       "type": "TrimGalore",
       "pos": [
         80,
-        256
+        120
       ],
       "size": [
         360,
@@ -134,7 +134,7 @@
       "type": "BismarkGenomePreparation",
       "pos": [
         80,
-        1136
+        1000
       ],
       "size": [
         360,
@@ -170,7 +170,7 @@
       "type": "BismarkAlign",
       "pos": [
         580,
-        1136
+        560
       ],
       "size": [
         360,
@@ -391,7 +391,7 @@
       "type": "BismarkMethylationExtractor",
       "pos": [
         1080,
-        1712
+        1196
       ],
       "size": [
         360,
@@ -415,9 +415,7 @@
           "name": "bedgraph_gz",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            8
-          ]
+          "links": []
         },
         {
           "name": "cov_gz",
@@ -438,34 +436,6 @@
         ""
       ],
       "title": "BismarkMethylationExtractor"
-    },
-    {
-      "id": 12,
-      "type": "PreviewAny",
-      "pos": [
-        1580,
-        1712
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 8
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "RRBS Methylation BedGraph"
     }
   ],
   "links": [
@@ -522,14 +492,6 @@
       4,
       0,
       10,
-      0,
-      "STRING"
-    ],
-    [
-      8,
-      10,
-      0,
-      12,
       0,
       "STRING"
     ]

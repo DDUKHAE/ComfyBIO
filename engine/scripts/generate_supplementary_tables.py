@@ -633,7 +633,7 @@ def write_markdown_tables(wf_rows: list[dict], node_rows: list[dict], ref_rows: 
     s1_en_lines = [
         "# Supplementary Table S1. Complete catalog of the 62 nf-core workflows modularized in ComfyBIO",
         "",
-        "Each workflow graph in `workflows/nfcore_*.json` ships pre-populated with relative paths to bundled lightweight test datasets (`data/download_all_workflow_data.py`). Node counts reflect registered ComfyBIO analysis nodes (excluding display/preview utility nodes), `Actual Nodes in Graph` lists the unique ComfyBIO analysis node classes present in each workflow JSON ordered across the canvas, and `Ref. Release` denotes the reference upstream nf-core release tag.",
+        "Each workflow graph in `workflows/nfcore_*.json` ships pre-populated with relative paths to bundled lightweight test datasets (`data/download_all_workflow_data.py`). Every graph consists exclusively of registered ComfyBIO analysis nodes (outputs are exposed in the integrated All Results modal without standalone path-preview utility nodes), `Actual Nodes in Graph` lists the unique ComfyBIO analysis node classes present in each workflow JSON ordered across the canvas, and `Ref. Release` denotes the reference upstream nf-core release tag.",
         "",
         "| Workflow ID | Analysis Domain | Base nf-core Pipeline | Ref. Release | Type | Nodes | Conda Environment Spec | Actual Nodes in Graph | Pipeline Reference | Zenodo DOI |",
         "| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |",
@@ -673,7 +673,7 @@ def write_markdown_tables(wf_rows: list[dict], node_rows: list[dict], ref_rows: 
     s1_ko_lines = [
         "# 보충표 S1. ComfyBIO에서 모듈화한 62종 nf-core 워크플로우 전체 목록",
         "",
-        "`workflows/nfcore_*.json` 각 그래프에는 경량 번들 테스트 데이터(`data/download_all_workflow_data.py`)를 가리키는 상대 경로가 미리 설정되어 있다. 노드 수는 등록된 ComfyBIO 분석 노드 개수 기준이며(단순 미리보기 유틸리티 노드 제외), `그래프 실제 노드 목록`은 각 워크플로우 JSON에 실제로 배치된 고유 분석 노드 클래스를 캔버스 순서대로 나열한 것이다. `참조 릴리스`는 각 기반 파이프라인의 공식 nf-core 참조 릴리스 태그를 나타낸다.",
+        "`workflows/nfcore_*.json` 각 그래프에는 경량 번들 테스트 데이터(`data/download_all_workflow_data.py`)를 가리키는 상대 경로가 미리 설정되어 있다. 모든 노드의 출력이 통합 All Results 모달에 직접 표시되므로 별도 경로 미리보기 유틸리티 노드 없이 등록된 ComfyBIO 분석 노드만으로 그래프를 구성하였으며, `그래프 실제 노드 목록`은 각 워크플로우 JSON에 실제로 배치된 고유 분석 노드 클래스를 캔버스 순서대로 나열한 것이다. `참조 릴리스`는 각 기반 파이프라인의 공식 nf-core 참조 릴리스 태그를 나타낸다.",
         "",
         "| 워크플로우 ID | 분석 도메인 | 기반 nf-core 파이프라인 | 참조 릴리스 | 유형 | 노드 수 | Conda 환경 명세 | 그래프 실제 노드 목록 | 파이프라인 참고문헌 | Zenodo DOI |",
         "| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |",

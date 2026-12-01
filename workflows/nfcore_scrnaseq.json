@@ -1,6 +1,6 @@
 {
-  "last_node_id": 9,
-  "last_link_id": 5,
+  "last_node_id": 7,
+  "last_link_id": 4,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -64,19 +64,6 @@
         640
       ],
       "color": "#355c7d",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 5,
-      "title": "Step 5 \u00b7 Summary Preview",
-      "bounding": [
-        2044,
-        712,
-        432,
-        296
-      ],
-      "color": "#3d5a80",
       "font_size": 22,
       "flags": {}
     }
@@ -337,9 +324,7 @@
           "name": "clustered_h5ad",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            5
-          ]
+          "links": []
         },
         {
           "name": "umap_png",
@@ -360,34 +345,6 @@
         ""
       ],
       "title": "ScanpyCluster"
-    },
-    {
-      "id": 9,
-      "type": "PreviewAny",
-      "pos": [
-        2080,
-        808
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 5
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Clustered H5AD"
     }
   ],
   "links": [
@@ -420,14 +377,6 @@
       6,
       0,
       7,
-      0,
-      "STRING"
-    ],
-    [
-      5,
-      7,
-      0,
-      9,
       0,
       "STRING"
     ]

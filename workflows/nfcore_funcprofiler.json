@@ -1,6 +1,6 @@
 {
-  "last_node_id": 6,
-  "last_link_id": 5,
+  "last_node_id": 4,
+  "last_link_id": 4,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -51,19 +51,6 @@
         692
       ],
       "color": "#2f6678",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 4,
-      "title": "Step 4 \u00b7 Summary Preview",
-      "bounding": [
-        1544,
-        24,
-        432,
-        296
-      ],
-      "color": "#355c7d",
       "font_size": 22,
       "flags": {}
     }
@@ -243,9 +230,7 @@
           "name": "pathabundance_tsv",
           "type": "STRING",
           "slot_index": 1,
-          "links": [
-            5
-          ]
+          "links": []
         },
         {
           "name": "pathcoverage_tsv",
@@ -268,34 +253,6 @@
         ""
       ],
       "title": "HumannPathway"
-    },
-    {
-      "id": 6,
-      "type": "PreviewAny",
-      "pos": [
-        1580,
-        120
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 5
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "HUMAnN Pathways"
     }
   ],
   "links": [
@@ -329,14 +286,6 @@
       0,
       4,
       1,
-      "STRING"
-    ],
-    [
-      5,
-      4,
-      1,
-      6,
-      0,
       "STRING"
     ]
   ]

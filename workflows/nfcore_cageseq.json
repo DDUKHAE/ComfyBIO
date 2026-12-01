@@ -1,6 +1,6 @@
 {
-  "last_node_id": 12,
-  "last_link_id": 8,
+  "last_node_id": 10,
+  "last_link_id": 7,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Summary Preview, Read Preprocessing +1",
+      "title": "Step 2 \u00b7 Read Preprocessing & RNA Alignment",
       "bounding": [
         544,
-        24,
+        604,
         432,
-        1988
+        1408
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -150,7 +150,7 @@
         404
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -218,7 +218,7 @@
         320
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -257,7 +257,7 @@
         444
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -346,7 +346,7 @@
         320
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -397,7 +397,7 @@
         268
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -447,7 +447,7 @@
         268
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -497,7 +497,7 @@
         460
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -563,9 +563,7 @@
           "name": "clusters_tsv",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            8
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -579,34 +577,6 @@
         ""
       ],
       "title": "ParacluCluster"
-    },
-    {
-      "id": 12,
-      "type": "PreviewAny",
-      "pos": [
-        580,
-        120
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 8
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "CAGE TSS Clusters"
     }
   ],
   "links": [
@@ -663,14 +633,6 @@
       6,
       0,
       9,
-      0,
-      "STRING"
-    ],
-    [
-      8,
-      10,
-      0,
-      12,
       0,
       "STRING"
     ]

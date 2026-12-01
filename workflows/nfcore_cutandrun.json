@@ -1,6 +1,6 @@
 {
-  "last_node_id": 17,
-  "last_link_id": 10,
+  "last_node_id": 12,
+  "last_link_id": 9,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -90,19 +90,6 @@
         672
       ],
       "color": "#48567a",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 7,
-      "title": "Step 7 \u00b7 Summary Preview",
-      "bounding": [
-        3044,
-        464,
-        432,
-        296
-      ],
-      "color": "#264653",
       "font_size": 22,
       "flags": {}
     }
@@ -585,9 +572,7 @@
           "name": "peaks_bed",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            10
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -604,34 +589,6 @@
         ""
       ],
       "title": "SEACRCallpeak"
-    },
-    {
-      "id": 17,
-      "type": "PreviewAny",
-      "pos": [
-        3080,
-        560
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 10
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "SEACR Peaks"
     }
   ],
   "links": [
@@ -704,14 +661,6 @@
       10,
       0,
       12,
-      0,
-      "STRING"
-    ],
-    [
-      10,
-      12,
-      0,
-      17,
       0,
       "STRING"
     ]

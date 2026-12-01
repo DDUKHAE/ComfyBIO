@@ -1,6 +1,6 @@
 {
-  "last_node_id": 10,
-  "last_link_id": 10,
+  "last_node_id": 8,
+  "last_link_id": 9,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -43,7 +43,7 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 RNA-seq, Genome Assembly +1",
+      "title": "Step 3 \u00b7 RNA-seq, Read Preprocessing +1",
       "bounding": [
         1044,
         24,
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 RNA-seq & Summary Preview",
+      "title": "Step 4 \u00b7 RNA-seq",
       "bounding": [
         1544,
         24,
         432,
-        1008
+        748
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -209,14 +209,14 @@
       "type": "SeqKitStats",
       "pos": [
         1080,
-        1388
+        728
       ],
       "size": [
         360,
         248
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -253,14 +253,14 @@
       "type": "QuastQC",
       "pos": [
         1080,
-        1940
+        1280
       ],
       "size": [
         360,
         312
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -430,14 +430,14 @@
       "type": "BuscoAssess",
       "pos": [
         1080,
-        728
+        1908
       ],
       "size": [
         360,
         340
       ],
       "flags": {},
-      "order": 3,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -454,9 +454,7 @@
           "name": "short_summary_txt",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            10
-          ]
+          "links": []
         },
         {
           "name": "busco_dir",
@@ -479,34 +477,6 @@
         ""
       ],
       "title": "BuscoAssess"
-    },
-    {
-      "id": 10,
-      "type": "PreviewAny",
-      "pos": [
-        1580,
-        832
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 10
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "BUSCO Summary"
     }
   ],
   "links": [
@@ -579,14 +549,6 @@
       3,
       0,
       8,
-      0,
-      "STRING"
-    ],
-    [
-      10,
-      8,
-      0,
-      10,
       0,
       "STRING"
     ]

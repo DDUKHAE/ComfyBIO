@@ -1,6 +1,6 @@
 {
-  "last_node_id": 3,
-  "last_link_id": 1,
+  "last_node_id": 2,
+  "last_link_id": 0,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -25,19 +25,6 @@
         1164
       ],
       "color": "#264653",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 2,
-      "title": "Step 2 \u00b7 Summary Preview",
-      "bounding": [
-        544,
-        548,
-        432,
-        296
-      ],
-      "color": "#2a5c6b",
       "font_size": 22,
       "flags": {}
     }
@@ -96,9 +83,7 @@
           "name": "predicted_pdb",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            1
-          ]
+          "links": []
         },
         {
           "name": "output_dir",
@@ -118,44 +103,7 @@
         ""
       ],
       "title": "ColabFoldPredict"
-    },
-    {
-      "id": 3,
-      "type": "PreviewAny",
-      "pos": [
-        580,
-        644
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 1
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "ColabFold PDB"
     }
   ],
-  "links": [
-    [
-      1,
-      2,
-      0,
-      3,
-      0,
-      "STRING"
-    ]
-  ]
+  "links": []
 }

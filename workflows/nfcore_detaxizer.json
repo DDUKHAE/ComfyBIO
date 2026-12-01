@@ -1,6 +1,6 @@
 {
-  "last_node_id": 7,
-  "last_link_id": 6,
+  "last_node_id": 5,
+  "last_link_id": 5,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -43,7 +43,7 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 Read Preprocessing & Metagenomics",
+      "title": "Step 3 \u00b7 Metagenomics & Read Preprocessing",
       "bounding": [
         1044,
         24,
@@ -51,19 +51,6 @@
         1244
       ],
       "color": "#2f6678",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 4,
-      "title": "Step 4 \u00b7 Summary Preview",
-      "bounding": [
-        1544,
-        24,
-        432,
-        296
-      ],
-      "color": "#355c7d",
       "font_size": 22,
       "flags": {}
     }
@@ -213,14 +200,14 @@
       "type": "Kraken2Classify",
       "pos": [
         1080,
-        672
+        120
       ],
       "size": [
         360,
         336
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -280,14 +267,14 @@
       "type": "SeqKitStats",
       "pos": [
         1080,
-        120
+        776
       ],
       "size": [
         360,
         248
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -304,9 +291,7 @@
           "name": "stats_tsv",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            6
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -320,34 +305,6 @@
         ""
       ],
       "title": "SeqKitStats"
-    },
-    {
-      "id": 7,
-      "type": "PreviewAny",
-      "pos": [
-        1580,
-        120
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 6
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Decontaminated Stats"
     }
   ],
   "links": [
@@ -388,14 +345,6 @@
       3,
       0,
       5,
-      0,
-      "STRING"
-    ],
-    [
-      6,
-      5,
-      0,
-      7,
       0,
       "STRING"
     ]

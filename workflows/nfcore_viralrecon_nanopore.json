@@ -1,10 +1,10 @@
 {
   "last_node_id": 16,
-  "last_link_id": 13,
+  "last_link_id": 11,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/viralrecon (Nanopore): FastQC, Porechop, minimap2 map-ont alignment, Samtools sort/index/stats, Mosdepth, BCFtools mpileup/call/norm/stats/consensus, Nextclade, Pangolin & MultiQC",
+    "comfybio_case_study": "nf-core/viralrecon (Nanopore): FastQC, Porechop, minimap2 map-ont alignment, Samtools sort/index/stats, BCFtools mpileup/call/norm/stats/consensus, Nextclade & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/viralrecon",
       "conda_env": "nfcore_viralrecon",
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Variant Calling, Alignment Processing +1",
+      "title": "Step 4 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         1544,
         24,
         432,
-        2480
+        1824
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -113,7 +113,7 @@
         3544,
         24,
         432,
-        1344
+        820
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -241,8 +241,7 @@
           "links": [
             3,
             4,
-            5,
-            6
+            5
           ]
         }
       ],
@@ -362,64 +361,6 @@
       "title": "SamtoolsStats"
     },
     {
-      "id": 7,
-      "type": "Mosdepth",
-      "pos": [
-        1580,
-        1908
-      ],
-      "size": [
-        360,
-        336
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 5,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "summary_txt",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "global_dist_txt",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        },
-        {
-          "name": "regions_bed_gz",
-          "type": "STRING",
-          "slot_index": 2,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "Mosdepth"
-      },
-      "widgets_values": [
-        "",
-        500,
-        true,
-        4,
-        1,
-        "",
-        ""
-      ],
-      "title": "Mosdepth"
-    },
-    {
       "id": 8,
       "type": "BcftoolsMpileup",
       "pos": [
@@ -437,7 +378,7 @@
         {
           "name": "input_bam",
           "type": "STRING",
-          "link": 6,
+          "link": 5,
           "widget": {
             "name": "input_bam"
           }
@@ -449,7 +390,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            7
+            6
           ]
         }
       ],
@@ -480,13 +421,13 @@
         320
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
           "name": "mpileup_bcf",
           "type": "STRING",
-          "link": 7,
+          "link": 6,
           "widget": {
             "name": "mpileup_bcf"
           }
@@ -498,7 +439,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            8
+            7
           ]
         }
       ],
@@ -529,13 +470,13 @@
         296
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "STRING",
-          "link": 8,
+          "link": 7,
           "widget": {
             "name": "input_vcf"
           }
@@ -547,8 +488,8 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            9,
-            10
+            8,
+            9
           ]
         }
       ],
@@ -578,13 +519,13 @@
         224
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "STRING",
-          "link": 9,
+          "link": 8,
           "widget": {
             "name": "input_vcf"
           }
@@ -621,13 +562,13 @@
         248
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "STRING",
-          "link": 10,
+          "link": 9,
           "widget": {
             "name": "input_vcf"
           }
@@ -639,9 +580,8 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            11,
-            12,
-            13
+            10,
+            11
           ]
         }
       ],
@@ -669,13 +609,13 @@
         224
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
           "name": "consensus_fasta",
           "type": "STRING",
-          "link": 11,
+          "link": 10,
           "widget": {
             "name": "consensus_fasta"
           }
@@ -701,67 +641,24 @@
       "title": "NextcladeClassify"
     },
     {
-      "id": 14,
-      "type": "PangolinLineage",
+      "id": 16,
+      "type": "PreviewAny",
       "pos": [
         3580,
         644
       ],
       "size": [
         360,
-        224
-      ],
-      "flags": {},
-      "order": 12,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "consensus_fasta",
-          "type": "STRING",
-          "link": 12,
-          "widget": {
-            "name": "consensus_fasta"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "lineage_report_csv",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PangolinLineage"
-      },
-      "widgets_values": [
-        "",
-        4,
-        "",
-        ""
-      ],
-      "title": "PangolinLineage"
-    },
-    {
-      "id": 16,
-      "type": "PreviewAny",
-      "pos": [
-        3580,
-        1168
-      ],
-      "size": [
-        360,
         140
       ],
       "flags": {},
-      "order": 13,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 13
+          "link": 11
         }
       ],
       "outputs": [],
@@ -809,28 +706,20 @@
       5,
       4,
       0,
-      7,
+      8,
       0,
       "STRING"
     ],
     [
       6,
-      4,
-      0,
       8,
+      0,
+      9,
       0,
       "STRING"
     ],
     [
       7,
-      8,
-      0,
-      9,
-      0,
-      "STRING"
-    ],
-    [
-      8,
       9,
       0,
       10,
@@ -838,7 +727,7 @@
       "STRING"
     ],
     [
-      9,
+      8,
       10,
       0,
       11,
@@ -846,31 +735,23 @@
       "STRING"
     ],
     [
-      10,
+      9,
       10,
       0,
       12,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      12,
+      0,
+      13,
       0,
       "STRING"
     ],
     [
       11,
-      12,
-      0,
-      13,
-      0,
-      "STRING"
-    ],
-    [
-      12,
-      12,
-      0,
-      14,
-      0,
-      "STRING"
-    ],
-    [
-      13,
       12,
       0,
       16,

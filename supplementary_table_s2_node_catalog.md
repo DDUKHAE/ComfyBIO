@@ -12,23 +12,23 @@
 | Read Preprocessing (리드 전처리) | `InSilicoSeqSimulate` | InSilicoSeq: Simulate Metagenomic Reads | `iss` | `nfcore_readsimulator` | 1 |
 | Read Preprocessing (리드 전처리) | `Porechop` | Porechop: Trim Nanopore Adapters | `porechop` | `nfcore_nanoseq` | 8 |
 | Read Preprocessing (리드 전처리) | `SeqKitFilter` | SeqKit: Filter Sequences by Length/Quality | `seqkit` | `nfcore_genomeqc` | 0 |
-| Read Preprocessing (리드 전처리) | `SeqKitStats` | SeqKit: Sequence Statistics | `seqkit` | `nfcore_genomeqc` | 12 |
+| Read Preprocessing (리드 전처리) | `SeqKitStats` | SeqKit: Sequence Statistics | `seqkit` | `nfcore_genomeqc` | 11 |
 | Read Preprocessing (리드 전처리) | `SortMeRNA` | SortMeRNA: Filter Ribosomal RNA | `sortmerna` | `nfcore_rnaseq` | 2 |
 | Read Preprocessing (리드 전처리) | `TrimGalore` | Trim Galore: Trim Adapters and Quality | `trim_galore` | `rnaseq_aligners` | 8 |
 | Read Preprocessing (리드 전처리) | `Trimmomatic` | Trimmomatic: Trim Reads (SE/PE) | `trimmomatic` | `bulk_rna_seq` | 0 |
 | Read Preprocessing (리드 전처리) | `UmiToolsDedup` | UMI-tools: Deduplicate BAM | `umi_tools` | `nfcore_clipseq` | 1 |
 | Read Preprocessing (리드 전처리) | `UmiToolsExtract` | UMI-tools: Extract UMI Barcodes | `umi_tools` | `nfcore_clipseq` | 2 |
 | Read Preprocessing (리드 전처리) | `WgsimSimulate` | wgsim: Simulate WGS Reads | `wgsim` | `nfcore_readsimulator` | 0 |
-| Quality Control (품질 관리) | `DupRadar` | dupRadar: Duplication Rate QC | `Rscript (bioconductor-dupradar)` | `nfcore_rnaseq` | 1 |
+| Quality Control (품질 관리) | `DupRadar` | dupRadar: Duplication Rate QC | `Rscript (bioconductor-dupradar)` | `nfcore_rnaseq` | 0 |
 | Quality Control (품질 관리) | `FastQC` | FastQC: Sequence Quality Control | `fastqc` | `nfcore_seqinspector` | 7 |
-| Quality Control (품질 관리) | `InferStrandedness` | InferStrandedness: Detect Library Strandedness | `infer_experiment.py` | `bulk_rna_seq` | 1 |
+| Quality Control (품질 관리) | `InferStrandedness` | InferStrandedness: Detect Library Strandedness | `infer_experiment.py` | `bulk_rna_seq` | 0 |
 | Quality Control (품질 관리) | `MiRTraceQC` | miRTrace: Small RNA QC | `mirtrace` | `nfcore_smrnaseq` | 1 |
-| Quality Control (품질 관리) | `Mosdepth` | mosdepth: Sequencing Depth QC | `mosdepth` | `nfcore_sarek` | 9 |
+| Quality Control (품질 관리) | `Mosdepth` | mosdepth: Sequencing Depth QC | `mosdepth` | `nfcore_sarek` | 5 |
 | Quality Control (품질 관리) | `MultiQC` | MultiQC: Aggregate QC Reports | `multiqc` | `nfcore_seqinspector` | 4 |
-| Quality Control (품질 관리) | `Preseq` | preseq: Extrapolate library complexity | `preseq` | `preseq` | 11 |
-| Quality Control (품질 관리) | `QualimapBamQC` | Qualimap: BAM QC | `qualimap` | `nfcore_rnaseq` | 4 |
-| Quality Control (품질 관리) | `QualimapRNASeq` | Qualimap: RNA-seq QC | `qualimap` | `nfcore_rnaseq` | 1 |
-| Quality Control (품질 관리) | `RSeQCInferExperiment` | RSeQC: Infer experiment | `infer_experiment.py` | `bulk_rna_seq` | 1 |
+| Quality Control (품질 관리) | `Preseq` | preseq: Extrapolate library complexity | `preseq` | `preseq` | 1 |
+| Quality Control (품질 관리) | `QualimapBamQC` | Qualimap: BAM QC | `qualimap` | `nfcore_rnaseq` | 0 |
+| Quality Control (품질 관리) | `QualimapRNASeq` | Qualimap: RNA-seq QC | `qualimap` | `nfcore_rnaseq` | 0 |
+| Quality Control (품질 관리) | `RSeQCInferExperiment` | RSeQC: Infer experiment | `infer_experiment.py` | `bulk_rna_seq` | 0 |
 | Sequence Alignment (서열 정렬) | `Bowtie2Align` | Bowtie2: Align Reads | `bowtie2` | `rnaseq_aligners` | 6 |
 | Sequence Alignment (서열 정렬) | `Bowtie2Build` | Bowtie2: Build Reference Index | `bowtie2-build` | `rnaseq_aligners` | 6 |
 | Sequence Alignment (서열 정렬) | `BowtieAlign` | Bowtie: Align Short Reads | `bowtie` | `nfcore_smrnaseq` | 1 |
@@ -45,27 +45,27 @@
 | Sequence Alignment (서열 정렬) | `MafftAlign` | MAFFT: Multiple Sequence Alignment | `mafft` | `nfcore_multiplesequencealign` | 5 |
 | Sequence Alignment (서열 정렬) | `Minimap2Align` | minimap2: Align Long/Short Reads | `minimap2` | `nfcore_nanoseq` | 8 |
 | Sequence Alignment (서열 정렬) | `Minimap2Index` | minimap2: Build Index | `minimap2` | `nfcore_nanoseq` | 0 |
-| Sequence Alignment (서열 정렬) | `STARAlignReads` | STAR: Align RNA-seq Reads | `STAR` | `bulk_rna_seq` | 7 |
-| Sequence Alignment (서열 정렬) | `STARGenomeGenerate` | STAR: Generate Genome Index | `STAR` | `bulk_rna_seq` | 7 |
+| Sequence Alignment (서열 정렬) | `STARAlignReads` | STAR: Align RNA-seq Reads | `STAR` | `bulk_rna_seq` | 5 |
+| Sequence Alignment (서열 정렬) | `STARGenomeGenerate` | STAR: Generate Genome Index | `STAR` | `bulk_rna_seq` | 5 |
 | Alignment Processing (정렬 후처리) | `BamtoolsFilter` | BamTools: Filter Alignments | `bamtools` | `nfcore_chipseq` | 0 |
-| Alignment Processing (정렬 후처리) | `BamtoolsStats` | BamTools: Alignment Statistics | `bamtools` | `nfcore_chipseq` | 2 |
-| Alignment Processing (정렬 후처리) | `BedGraphToBigWig` | bedGraphToBigWig: Indexed Coverage Tracks | `bedGraphToBigWig` | `bulk_rna_seq` | 2 |
-| Alignment Processing (정렬 후처리) | `BedtoolsGenomeCoverage` | bedtools genomecov: Genome Coverage | `bedtools` | `bulk_rna_seq` | 7 |
-| Alignment Processing (정렬 후처리) | `DeepToolsBamCoverage` | deepTools: BAM to BigWig Coverage | `bamCoverage` | `nfcore_atacseq` | 6 |
-| Alignment Processing (정렬 후처리) | `DeepToolsComputeMatrix` | deepTools: Compute Signal Matrix | `computeMatrix` | `nfcore_atacseq` | 3 |
-| Alignment Processing (정렬 후처리) | `DeepToolsPlotHeatmap` | deepTools: Plot Signal Heatmap | `plotHeatmap` | `nfcore_atacseq` | 3 |
-| Alignment Processing (정렬 후처리) | `DeepToolsPlotProfile` | deepTools: Plot Signal Profile | `plotProfile` | `nfcore_atacseq` | 3 |
-| Alignment Processing (정렬 후처리) | `PicardCollectMultipleMetrics` | Picard: Collect Multiple Metrics | `picard` | `nfcore_sarek` | 6 |
-| Alignment Processing (정렬 후처리) | `PicardMarkDuplicates` | Picard: Mark Duplicates | `samtools, picard` | `bulk_rna_seq, nfcore_sarek` | 11 |
+| Alignment Processing (정렬 후처리) | `BamtoolsStats` | BamTools: Alignment Statistics | `bamtools` | `nfcore_chipseq` | 0 |
+| Alignment Processing (정렬 후처리) | `BedGraphToBigWig` | bedGraphToBigWig: Indexed Coverage Tracks | `bedGraphToBigWig` | `bulk_rna_seq` | 0 |
+| Alignment Processing (정렬 후처리) | `BedtoolsGenomeCoverage` | bedtools genomecov: Genome Coverage | `bedtools` | `bulk_rna_seq` | 4 |
+| Alignment Processing (정렬 후처리) | `DeepToolsBamCoverage` | deepTools: BAM to BigWig Coverage | `bamCoverage` | `nfcore_atacseq` | 4 |
+| Alignment Processing (정렬 후처리) | `DeepToolsComputeMatrix` | deepTools: Compute Signal Matrix | `computeMatrix` | `nfcore_atacseq` | 0 |
+| Alignment Processing (정렬 후처리) | `DeepToolsPlotHeatmap` | deepTools: Plot Signal Heatmap | `plotHeatmap` | `nfcore_atacseq` | 0 |
+| Alignment Processing (정렬 후처리) | `DeepToolsPlotProfile` | deepTools: Plot Signal Profile | `plotProfile` | `nfcore_atacseq` | 0 |
+| Alignment Processing (정렬 후처리) | `PicardCollectMultipleMetrics` | Picard: Collect Multiple Metrics | `picard` | `nfcore_sarek` | 1 |
+| Alignment Processing (정렬 후처리) | `PicardMarkDuplicates` | Picard: Mark Duplicates | `samtools, picard` | `bulk_rna_seq, nfcore_sarek` | 9 |
 | Alignment Processing (정렬 후처리) | `SamtoolsConsensus` | samtools: Call Consensus FASTA | `samtools` | `bulk_rna_seq` | 0 |
 | Alignment Processing (정렬 후처리) | `SamtoolsFastq` | samtools: Extract FASTQ from BAM | `samtools` | `bulk_rna_seq` | 1 |
-| Alignment Processing (정렬 후처리) | `SamtoolsIndex` | samtools: Index BAM/CRAM | `samtools` | `bulk_rna_seq` | 30 |
+| Alignment Processing (정렬 후처리) | `SamtoolsIndex` | samtools: Index BAM/CRAM | `samtools` | `bulk_rna_seq` | 28 |
 | Alignment Processing (정렬 후처리) | `SamtoolsMarkdup` | samtools: Mark Duplicates | `samtools` | `bulk_rna_seq` | 0 |
-| Alignment Processing (정렬 후처리) | `SamtoolsSort` | samtools: Sort Alignments | `samtools` | `bulk_rna_seq` | 31 |
-| Alignment Processing (정렬 후처리) | `SamtoolsStats` | samtools: Alignment Stats & Flagstat | `samtools` | `bulk_rna_seq` | 32 |
+| Alignment Processing (정렬 후처리) | `SamtoolsSort` | samtools: Sort Alignments | `samtools` | `bulk_rna_seq` | 29 |
+| Alignment Processing (정렬 후처리) | `SamtoolsStats` | samtools: Alignment Stats & Flagstat | `samtools` | `bulk_rna_seq` | 30 |
 | Alignment Processing (정렬 후처리) | `SamtoolsView` | samtools: Filter and Convert Alignments | `samtools` | `bulk_rna_seq` | 2 |
 | Quantification (정량 분석) | `ArribaFusion` | Arriba: Detect Gene Fusions | `arriba` | `nfcore_rnafusion` | 1 |
-| Quantification (정량 분석) | `FeatureCounts` | featureCounts: Count Mapped Reads | `featureCounts` | `nfcore_rnaseq` | 4 |
+| Quantification (정량 분석) | `FeatureCounts` | featureCounts: Count Mapped Reads | `featureCounts` | `nfcore_rnaseq` | 2 |
 | Quantification (정량 분석) | `FusionReport` | fusion-report: Summarize RNA Fusions | `fusion_report` | `nfcore_rnafusion` | 1 |
 | Quantification (정량 분석) | `KallistoH5Dump` | kallisto: Convert HDF5 to TSV | `kallisto` | `rnaseq_aligners` | 0 |
 | Quantification (정량 분석) | `KallistoIndex` | kallisto: Build Transcriptome Index | `kallisto` | `rnaseq_aligners` | 0 |
@@ -81,7 +81,7 @@
 | Quantification (정량 분석) | `SalmonQuantReads` | Salmon: Quantify Reads | `salmon` | `bulk_rna_seq` | 4 |
 | Quantification (정량 분석) | `SeqCluster` | seqcluster: Small RNA Cluster Analysis | `seqcluster` | `nfcore_smrnaseq` | 0 |
 | Quantification (정량 분석) | `SlamdunkAll` | SLAM-DUNK: Nascent RNA 4sU Quantification | `slamdunk` | `nfcore_slamseq` | 1 |
-| Quantification (정량 분석) | `StringTie` | StringTie: Assemble and Quantify Transcripts | `stringtie` | `rnaseq_aligners` | 3 |
+| Quantification (정량 분석) | `StringTie` | StringTie: Assemble and Quantify Transcripts | `stringtie` | `rnaseq_aligners` | 1 |
 | Quantification (정량 분석) | `StringTieMerge` | StringTie: Merge Transcript Annotations | `stringtie` | `rnaseq_aligners` | 0 |
 | Quantification (정량 분석) | `Suppa2Events` | SUPPA2: Alternative Splicing PSI | `suppa.py` | `nfcore_rnasplice` | 1 |
 | Quantification (정량 분석) | `Tximport` | tximport: Import Count and TPM Matrices | `Rscript (bioconductor-tximport)` | `bulk_rna_seq` | 3 |
@@ -90,11 +90,11 @@
 | Differential Expression (차등 발현) | `DEXSeqExonUsage` | DEXSeq: Differential Exon Usage | `Rscript (bioconductor-dexseq)` | `nfcore_rnasplice` | 0 |
 | Differential Expression (차등 발현) | `EdgeRDifferential` | edgeR: Differential Expression | `Rscript (bioconductor-edger)` | `nfcore_differentialabundance` | 0 |
 | Differential Expression (차등 발현) | `GSEAPathway` | GSEApy: Pathway Enrichment | `gseapy` | `nfcore_differentialabundance` | 1 |
-| Variant Calling (변이 검출) | `BcftoolsCall` | BCFtools: Call Variants | `bcftools` | `nfcore_sarek` | 6 |
+| Variant Calling (변이 검출) | `BcftoolsCall` | BCFtools: Call Variants | `bcftools` | `nfcore_sarek` | 5 |
 | Variant Calling (변이 검출) | `BcftoolsConsensus` | BCFtools: Generate Consensus FASTA | `bcftools` | `nfcore_sarek` | 3 |
 | Variant Calling (변이 검출) | `BcftoolsFilter` | BCFtools: Filter Variants | `bcftools` | `nfcore_sarek` | 0 |
-| Variant Calling (변이 검출) | `BcftoolsMpileup` | BCFtools: Pileup Alignments | `bcftools` | `nfcore_sarek` | 6 |
-| Variant Calling (변이 검출) | `BcftoolsNorm` | BCFtools: Normalize VCF | `bcftools` | `nfcore_sarek` | 5 |
+| Variant Calling (변이 검출) | `BcftoolsMpileup` | BCFtools: Pileup Alignments | `bcftools` | `nfcore_sarek` | 5 |
+| Variant Calling (변이 검출) | `BcftoolsNorm` | BCFtools: Normalize VCF | `bcftools` | `nfcore_sarek` | 4 |
 | Variant Calling (변이 검출) | `BcftoolsStats` | BCFtools: VCF Statistics | `bcftools` | `nfcore_sarek` | 8 |
 | Variant Calling (변이 검출) | `CuteSV` | cuteSV: Long-Read SV Calling | `cuteSV` | `nfcore_nanoseq` | 0 |
 | Variant Calling (변이 검출) | `GatkApplyBQSR` | GATK4: ApplyBQSR | `gatk` | `nfcore_sarek` | 0 |
@@ -134,14 +134,14 @@
 | Epigenomics (후성유전체) | `SEACRCallpeak` | SEACR: CUT&RUN / CUT&Tag Peak Calling | `SEACR_1.3.sh` | `nfcore_cutandrun` | 1 |
 | Genome Assembly (유전체 조립) | `AbacasOrder` | ABACAS: Order Contigs Against Reference | `abacas.pl` | `nfcore_viralrecon` | 0 |
 | Genome Assembly (유전체 조립) | `BaktaAnnotate` | Bakta: Annotate Bacterial Genome | `bakta` | `nfcore_funcscan` | 0 |
-| Genome Assembly (유전체 조립) | `BuscoAssess` | BUSCO: Assembly Completeness | `busco` | `nfcore_genomeqc` | 7 |
+| Genome Assembly (유전체 조립) | `BuscoAssess` | BUSCO: Assembly Completeness | `busco` | `nfcore_genomeqc` | 6 |
 | Genome Assembly (유전체 조립) | `FlyeAssemble` | Flye: Long-Read Genome Assembly | `flye` | `nfcore_genomeassembler` | 3 |
 | Genome Assembly (유전체 조립) | `HifiasmAssemble` | Hifiasm: HiFi/ONT Assembly | `hifiasm` | `nfcore_genomeassembler` | 1 |
 | Genome Assembly (유전체 조립) | `MedakaConsensus` | Medaka: ONT Consensus Polishing | `medaka_consensus` | `nfcore_genomeassembler` | 0 |
 | Genome Assembly (유전체 조립) | `MegahitAssemble` | MEGAHIT: Metagenome Assembly | `megahit` | `nfcore_mag` | 2 |
 | Genome Assembly (유전체 조립) | `MetaSpadesAssemble` | metaSPAdes: Metagenome Assembly | `metaspades.py` | `nfcore_mag` | 0 |
 | Genome Assembly (유전체 조립) | `OdgiStats` | odgi: Pangenome Graph Statistics | `odgi` | `nfcore_pangenome` | 1 |
-| Genome Assembly (유전체 조립) | `ProdigalPredict` | Prodigal: Predict Prokaryotic Genes | `prodigal` | `nfcore_mag` | 4 |
+| Genome Assembly (유전체 조립) | `ProdigalPredict` | Prodigal: Predict Prokaryotic Genes | `prodigal` | `nfcore_mag` | 2 |
 | Genome Assembly (유전체 조립) | `ProkkaAnnotate` | Prokka: Annotate Bacterial Genome | `prokka` | `nfcore_bacass` | 5 |
 | Genome Assembly (유전체 조립) | `QuastQC` | QUAST: Assembly Quality Assessment | `quast.py` | `nfcore_genomeqc` | 11 |
 | Genome Assembly (유전체 조립) | `RaconPolish` | Racon: Polish Long-Read Assembly | `racon` | `nfcore_genomeassembler` | 3 |
@@ -182,12 +182,12 @@
 | Metagenomics (메타게놈) | `MetaBat2Binning` | MetaBAT2: Metagenome Binning | `jgi_summarize_bam_contig_depths, metabat2` | `nfcore_mag` | 1 |
 | Metagenomics (메타게놈) | `MetaPhlAnProfile` | MetaPhlAn: Marker-Gene Microbiome Profiling | `metaphlan` | `nfcore_taxprofiler` | 1 |
 | Metagenomics (메타게놈) | `NextcladeClassify` | Nextclade: Viral Clade & Mutation Typing | `nextclade` | `nfcore_viralrecon` | 3 |
-| Metagenomics (메타게놈) | `PangolinLineage` | Pangolin: SARS-CoV-2 Lineage Typing | `pangolin` | `nfcore_viralrecon` | 3 |
+| Metagenomics (메타게놈) | `PangolinLineage` | Pangolin: SARS-CoV-2 Lineage Typing | `pangolin` | `nfcore_viralrecon` | 0 |
 | Metagenomics (메타게놈) | `PhyloseqAnalyze` | phyloseq: Build Phyloseq Object & Summary | `Rscript (bioconductor-dada2)` | `nfcore_ampliseq` | 4 |
 | Metagenomics (메타게놈) | `SourmashCompare` | sourmash: Compare Signatures | `sourmash` | `nfcore_kmermaid` | 1 |
 | Metagenomics (메타게놈) | `SourmashSketch` | sourmash: Sketch K-mer Signatures | `sourmash` | `nfcore_kmermaid` | 1 |
 | Metagenomics (메타게놈) | `SylphProfile` | sylph: Fast Metagenomic Taxonomic Profiling | `sylph` | `nfcore_taxprofiler` | 0 |
-| Metagenomics (메타게놈) | `TreeSummarizedExperimentBuild` | TreeSummarizedExperiment: Build R Object | `Rscript (bioconductor-dada2)` | `nfcore_ampliseq` | 4 |
+| Metagenomics (메타게놈) | `TreeSummarizedExperimentBuild` | TreeSummarizedExperiment: Build R Object | `Rscript (bioconductor-dada2)` | `nfcore_ampliseq` | 0 |
 | Single-Cell (단일세포) | `AnnDataInspect` | AnnData: Inspect H5AD Dataset | `python (anndata)` | `nfcore_scrnaseq` | 1 |
 | Single-Cell (단일세포) | `CellBenderRemoveBackground` | CellBender: Remove Ambient RNA | `cellbender` | `nfcore_scrnaseq` | 0 |
 | Single-Cell (단일세포) | `IsoQuantLongRead` | IsoQuant: Long-Read Isoform Quantification | `isoquant.py, isoquant` | `nfcore_isoseq, nfcore_scnanoseq` | 2 |

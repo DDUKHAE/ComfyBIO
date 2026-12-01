@@ -1,10 +1,10 @@
 {
-  "last_node_id": 20,
-  "last_link_id": 18,
+  "last_node_id": 19,
+  "last_link_id": 14,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/viralrecon: FastQC, Fastp, Bowtie2 mapping, Samtools sort/index/stats, iVar trim/variants/consensus, Mosdepth, Picard metrics, QUAST, Nextclade, Pangolin & MultiQC",
+    "comfybio_case_study": "nf-core/viralrecon: FastQC, Fastp, Bowtie2 mapping, Samtools sort/index/stats, iVar trim/variants/consensus, QUAST, Nextclade & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/viralrecon",
       "conda_env": "nfcore_viralrecon",
@@ -82,12 +82,12 @@
     },
     {
       "id": 6,
-      "title": "Step 6 \u00b7 Variant Calling, Alignment Processing +1",
+      "title": "Step 6 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         2544,
         504,
         432,
-        3636
+        2376
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -100,7 +100,7 @@
         3044,
         504,
         432,
-        1712
+        1188
       ],
       "color": "#264653",
       "font_size": 22,
@@ -113,7 +113,7 @@
         3544,
         504,
         432,
-        820
+        296
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -494,9 +494,7 @@
             8,
             9,
             10,
-            11,
-            12,
-            13
+            11
           ]
         }
       ],
@@ -616,15 +614,15 @@
       "title": "SamtoolsStats"
     },
     {
-      "id": 11,
-      "type": "Mosdepth",
+      "id": 13,
+      "type": "IvarVariants",
       "pos": [
         2580,
         2332
       ],
       "size": [
         360,
-        336
+        296
       ],
       "flags": {},
       "order": 10,
@@ -634,115 +632,6 @@
           "name": "input_bam",
           "type": "STRING",
           "link": 10,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "summary_txt",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "global_dist_txt",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        },
-        {
-          "name": "regions_bed_gz",
-          "type": "STRING",
-          "slot_index": 2,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "Mosdepth"
-      },
-      "widgets_values": [
-        "",
-        500,
-        true,
-        4,
-        1,
-        "",
-        ""
-      ],
-      "title": "Mosdepth"
-    },
-    {
-      "id": 12,
-      "type": "PicardCollectMultipleMetrics",
-      "pos": [
-        2580,
-        2988
-      ],
-      "size": [
-        360,
-        292
-      ],
-      "flags": {},
-      "order": 11,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 11,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "alignment_summary_metrics",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "insert_size_metrics",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PicardCollectMultipleMetrics"
-      },
-      "widgets_values": [
-        "",
-        "custom_nodes/ComfyBIO/data/nf_core_viralrecon/reference",
-        "LENIENT",
-        1,
-        "",
-        ""
-      ],
-      "title": "PicardCollectMultipleMetrics"
-    },
-    {
-      "id": 13,
-      "type": "IvarVariants",
-      "pos": [
-        2580,
-        3592
-      ],
-      "size": [
-        360,
-        296
-      ],
-      "flags": {},
-      "order": 12,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "STRING",
-          "link": 12,
           "widget": {
             "name": "input_bam"
           }
@@ -788,7 +677,7 @@
         {
           "name": "input_bam",
           "type": "STRING",
-          "link": 13,
+          "link": 11,
           "widget": {
             "name": "input_bam"
           }
@@ -800,9 +689,8 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            14,
-            15,
-            16
+            12,
+            13
           ]
         }
       ],
@@ -824,20 +712,20 @@
       "type": "QuastQC",
       "pos": [
         3080,
-        1648
+        1124
       ],
       "size": [
         360,
         312
       ],
       "flags": {},
-      "order": 15,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
           "name": "assemblies_fasta",
           "type": "STRING",
-          "link": 14,
+          "link": 12,
           "widget": {
             "name": "assemblies_fasta"
           }
@@ -888,13 +776,13 @@
         224
       ],
       "flags": {},
-      "order": 13,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "name": "consensus_fasta",
           "type": "STRING",
-          "link": 15,
+          "link": 13,
           "widget": {
             "name": "consensus_fasta"
           }
@@ -906,7 +794,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            17
+            14
           ]
         }
       ],
@@ -922,51 +810,6 @@
       "title": "NextcladeClassify"
     },
     {
-      "id": 17,
-      "type": "PangolinLineage",
-      "pos": [
-        3080,
-        1124
-      ],
-      "size": [
-        360,
-        224
-      ],
-      "flags": {},
-      "order": 14,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "consensus_fasta",
-          "type": "STRING",
-          "link": 16,
-          "widget": {
-            "name": "consensus_fasta"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "lineage_report_csv",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": [
-            18
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PangolinLineage"
-      },
-      "widgets_values": [
-        "",
-        4,
-        "",
-        ""
-      ],
-      "title": "PangolinLineage"
-    },
-    {
       "id": 19,
       "type": "PreviewAny",
       "pos": [
@@ -978,13 +821,13 @@
         140
       ],
       "flags": {},
-      "order": 16,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 17
+          "link": 14
         }
       ],
       "outputs": [],
@@ -993,34 +836,6 @@
       },
       "widgets_values": [],
       "title": "Nextclade TSV"
-    },
-    {
-      "id": 20,
-      "type": "PreviewAny",
-      "pos": [
-        3580,
-        1124
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 17,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 18
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Pangolin Lineage"
     }
   ],
   "links": [
@@ -1100,28 +915,12 @@
       10,
       8,
       0,
-      11,
-      0,
-      "STRING"
-    ],
-    [
-      11,
-      8,
-      0,
-      12,
-      0,
-      "STRING"
-    ],
-    [
-      12,
-      8,
-      0,
       13,
       0,
       "STRING"
     ],
     [
-      13,
+      11,
       8,
       0,
       14,
@@ -1129,7 +928,7 @@
       "STRING"
     ],
     [
-      14,
+      12,
       14,
       0,
       15,
@@ -1137,7 +936,7 @@
       "STRING"
     ],
     [
-      15,
+      13,
       14,
       0,
       16,
@@ -1145,26 +944,10 @@
       "STRING"
     ],
     [
-      16,
       14,
-      0,
-      17,
-      0,
-      "STRING"
-    ],
-    [
-      17,
       16,
       0,
       19,
-      0,
-      "STRING"
-    ],
-    [
-      18,
-      17,
-      0,
-      20,
       0,
       "STRING"
     ]

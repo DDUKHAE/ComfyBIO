@@ -164,18 +164,35 @@ def test_rnaseq_and_core_workflows_have_zero_crossings_and_stage_groups():
     assert "MultiQC" in {n["type"] for n in ampliseq["nodes"]}
     bam2fq = json.loads(Path("workflows/nfcore_bamtofastq.json").read_text(encoding="utf-8"))
     assert "FastQC" in {n["type"] for n in bam2fq["nodes"]}
+    assert {
+        "TrimGalore",
+        "SalmonIndex",
+        "SalmonQuantReads",
+        "Tximport",
+        "DESeq2SampleQC",
+        "DESeq2",
+    } <= by_type
+    assert not (
+        {
+            "InferStrandedness",
+            "RSeQCInferExperiment",
+            "QualimapRNASeq",
+            "STARAlignReads",
+            "FeatureCounts",
+            "StringTie",
+        }
+        & by_type
+    ), "Redundant parallel RNA-seq tools/QC duplicates should be pruned from nfcore_rnaseq"
     spine_ys = {
         by_title[t]["pos"][1]
         for t in (
-            "STARGenomeGenerate",
-            "STARAlignReads",
-            "SamtoolsSort",
-            "PicardMarkDuplicates",
-            "BedtoolsGenomeCoverage",
-            "BedGraphToBigWig",
+            "SalmonQuantReads",
+            "Tximport",
+            "DESeq2",
+            "DESeq2 Summary",
         )
     }
-    assert len(spine_ys) == 1, f"STAR backbone should share one horizontal Y lane, got {spine_ys}"
+    assert len(spine_ys) == 1, f"Salmon->DESeq2 main spine should share one horizontal Y lane, got {spine_ys}"
 
 
 def test_download_all_workflow_data_covers_every_nfcore_path():

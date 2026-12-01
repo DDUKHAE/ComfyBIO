@@ -1,10 +1,10 @@
 {
   "last_node_id": 17,
-  "last_link_id": 15,
+  "last_link_id": 14,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/viralrecon (Illumina metagenomic): FastQC, Fastp, Bowtie2 mapping, Samtools sort, Picard MarkDuplicates, Mosdepth, BCFtools mpileup/call/norm/stats/consensus, QUAST, Nextclade, Pangolin & MultiQC",
+    "comfybio_case_study": "nf-core/viralrecon (Illumina metagenomic): FastQC, Fastp, Bowtie2 mapping, Samtools sort, Picard MarkDuplicates, Mosdepth, BCFtools mpileup/call/norm/stats/consensus, QUAST, Nextclade & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/viralrecon",
       "conda_env": "nfcore_viralrecon",
@@ -126,7 +126,7 @@
         4044,
         504,
         432,
-        1972
+        1448
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -709,8 +709,7 @@
           "links": [
             12,
             13,
-            14,
-            15
+            14
           ]
         }
       ],
@@ -827,67 +826,24 @@
       "title": "NextcladeClassify"
     },
     {
-      "id": 15,
-      "type": "PangolinLineage",
+      "id": 17,
+      "type": "PreviewAny",
       "pos": [
         4080,
         1752
       ],
       "size": [
         360,
-        224
+        140
       ],
       "flags": {},
       "order": 13,
       "mode": 0,
       "inputs": [
         {
-          "name": "consensus_fasta",
-          "type": "STRING",
-          "link": 14,
-          "widget": {
-            "name": "consensus_fasta"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "lineage_report_csv",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PangolinLineage"
-      },
-      "widgets_values": [
-        "",
-        4,
-        "",
-        ""
-      ],
-      "title": "PangolinLineage"
-    },
-    {
-      "id": 17,
-      "type": "PreviewAny",
-      "pos": [
-        4080,
-        2276
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 14,
-      "mode": 0,
-      "inputs": [
-        {
           "name": "source",
           "type": "STRING",
-          "link": 15
+          "link": 14
         }
       ],
       "outputs": [],
@@ -1005,14 +961,6 @@
     ],
     [
       14,
-      12,
-      0,
-      15,
-      0,
-      "STRING"
-    ],
-    [
-      15,
       12,
       0,
       17,

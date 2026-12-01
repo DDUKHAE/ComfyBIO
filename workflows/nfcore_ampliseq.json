@@ -1,10 +1,10 @@
 {
   "last_node_id": 25,
-  "last_link_id": 53,
+  "last_link_id": 49,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/ampliseq: FastQC, Cutadapt, DADA2 (Quality/FiltNTrim/Err/Denoising/RmChimera/Stats/Merge), Barrnap/FilterSSU, FilterLenASV, DADA2 Taxonomy & AddSpecies, MAFFT/FastTree Diversity, Phyloseq/TSE & MultiQC/SummaryReport",
+    "comfybio_case_study": "nf-core/ampliseq: FastQC, Cutadapt, DADA2 (Quality/FiltNTrim/Err/Denoising/RmChimera/Stats/Merge), Barrnap/FilterSSU, FilterLenASV, DADA2 Taxonomy & AddSpecies, MAFFT/FastTree Diversity, Phyloseq & MultiQC/SummaryReport",
     "comfybio": {
       "nfcore_pipeline": "nf-core/ampliseq",
       "conda_env": "nfcore_ampliseq",
@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1750
+        1760
       ],
       "color": "#264653",
       "font_size": 22,
@@ -35,7 +35,7 @@
         544,
         24,
         432,
-        1526
+        1536
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -48,7 +48,7 @@
         1044,
         24,
         432,
-        1582
+        1592
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,7 +59,7 @@
       "title": "Step 4 \u00b7 Metagenomics",
       "bounding": [
         1544,
-        914,
+        924,
         432,
         608
       ],
@@ -72,7 +72,7 @@
       "title": "Step 5 \u00b7 Metagenomics",
       "bounding": [
         2044,
-        914,
+        924,
         432,
         608
       ],
@@ -85,7 +85,7 @@
       "title": "Step 6 \u00b7 Metagenomics",
       "bounding": [
         2544,
-        914,
+        924,
         432,
         560
       ],
@@ -98,7 +98,7 @@
       "title": "Step 7 \u00b7 Metagenomics",
       "bounding": [
         3044,
-        914,
+        924,
         432,
         604
       ],
@@ -111,7 +111,7 @@
       "title": "Step 8 \u00b7 Metagenomics",
       "bounding": [
         3544,
-        914,
+        924,
         432,
         604
       ],
@@ -124,7 +124,7 @@
       "title": "Step 9 \u00b7 Metagenomics",
       "bounding": [
         4044,
-        914,
+        924,
         432,
         612
       ],
@@ -137,7 +137,7 @@
       "title": "Step 10 \u00b7 Metagenomics",
       "bounding": [
         4544,
-        914,
+        924,
         432,
         608
       ],
@@ -150,7 +150,7 @@
       "title": "Step 11 \u00b7 Metagenomics",
       "bounding": [
         5044,
-        914,
+        924,
         432,
         636
       ],
@@ -163,9 +163,9 @@
       "title": "Step 12 \u00b7 Sequence Alignment & Metagenomics",
       "bounding": [
         5544,
-        628,
+        648,
         432,
-        1184
+        1164
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -176,9 +176,9 @@
       "title": "Step 13 \u00b7 Metagenomics",
       "bounding": [
         6044,
-        628,
+        648,
         432,
-        1204
+        1184
       ],
       "color": "#264653",
       "font_size": 22,
@@ -191,7 +191,7 @@
         6544,
         628,
         432,
-        1956
+        1412
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -204,7 +204,7 @@
         7044,
         628,
         432,
-        1287
+        1014
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -215,7 +215,7 @@
       "title": "Step 16 \u00b7 Summary Preview",
       "bounding": [
         7544,
-        1191,
+        914,
         432,
         296
       ],
@@ -246,7 +246,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            40
+            37
           ]
         },
         {
@@ -273,7 +273,7 @@
       "type": "Cutadapt",
       "pos": [
         80,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -333,7 +333,7 @@
       "type": "Dada2Quality",
       "pos": [
         580,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -400,7 +400,7 @@
       "type": "Dada2FiltNTrim",
       "pos": [
         1080,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -484,7 +484,7 @@
       "type": "Dada2Err",
       "pos": [
         1580,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -550,7 +550,7 @@
       "type": "Dada2Denoising",
       "pos": [
         2080,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -629,7 +629,7 @@
       "type": "Dada2RmChimera",
       "pos": [
         2580,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -675,7 +675,7 @@
       "type": "Dada2Stats",
       "pos": [
         3080,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -746,7 +746,7 @@
       "type": "Dada2Merge",
       "pos": [
         3580,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -796,7 +796,7 @@
           "type": "STRING",
           "slot_index": 2,
           "links": [
-            41
+            38
           ]
         },
         {
@@ -822,7 +822,7 @@
       "type": "BarrnaprRNA",
       "pos": [
         4080,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -874,7 +874,7 @@
       "type": "FilterSSU",
       "pos": [
         4580,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -932,7 +932,7 @@
           "slot_index": 2,
           "links": [
             28,
-            44
+            41
           ]
         }
       ],
@@ -954,7 +954,7 @@
       "type": "FilterLenASV",
       "pos": [
         5080,
-        1010
+        1020
       ],
       "size": [
         360,
@@ -999,8 +999,7 @@
           "links": [
             25,
             32,
-            34,
-            37
+            34
           ]
         },
         {
@@ -1009,7 +1008,7 @@
           "slot_index": 2,
           "links": [
             29,
-            45
+            42
           ]
         }
       ],
@@ -1142,9 +1141,8 @@
           "slot_index": 0,
           "links": [
             35,
-            38,
-            42,
-            50
+            39,
+            46
           ]
         },
         {
@@ -1173,7 +1171,7 @@
       "type": "MafftAlign",
       "pos": [
         5580,
-        724
+        744
       ],
       "size": [
         360,
@@ -1219,7 +1217,7 @@
       "type": "FastTreePhylogeny",
       "pos": [
         6080,
-        724
+        744
       ],
       "size": [
         360,
@@ -1245,8 +1243,7 @@
           "slot_index": 0,
           "links": [
             33,
-            36,
-            39
+            36
           ]
         }
       ],
@@ -1300,8 +1297,8 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            43,
-            51
+            40,
+            47
           ]
         },
         {
@@ -1309,7 +1306,7 @@
           "type": "STRING",
           "slot_index": 1,
           "links": [
-            46
+            43
           ]
         },
         {
@@ -1377,7 +1374,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            47
+            44
           ]
         },
         {
@@ -1400,74 +1397,6 @@
       "title": "PhyloseqAnalyze"
     },
     {
-      "id": 19,
-      "type": "TreeSummarizedExperimentBuild",
-      "pos": [
-        6580,
-        1840
-      ],
-      "size": [
-        360,
-        240
-      ],
-      "flags": {},
-      "order": 20,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "asv_table_tsv",
-          "type": "STRING",
-          "link": 37,
-          "widget": {
-            "name": "asv_table_tsv"
-          }
-        },
-        {
-          "name": "taxonomy_tsv",
-          "type": "STRING",
-          "link": 38,
-          "widget": {
-            "name": "taxonomy_tsv"
-          }
-        },
-        {
-          "name": "tree_nwk",
-          "type": "STRING",
-          "link": 39,
-          "widget": {
-            "name": "tree_nwk"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "tse_rds",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": [
-            48
-          ]
-        },
-        {
-          "name": "tse_summary_tsv",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "TreeSummarizedExperimentBuild"
-      },
-      "widgets_values": [
-        "",
-        "",
-        "",
-        "",
-        ""
-      ],
-      "title": "TreeSummarizedExperimentBuild"
-    },
-    {
       "id": 20,
       "type": "MultiQC",
       "pos": [
@@ -1485,7 +1414,7 @@
         {
           "name": "input_paths",
           "type": "STRING",
-          "link": 40,
+          "link": 37,
           "widget": {
             "name": "input_paths"
           }
@@ -1497,8 +1426,8 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            49,
-            52
+            45,
+            48
           ]
         },
         {
@@ -1525,20 +1454,20 @@
       "type": "AmpliseqSummaryReport",
       "pos": [
         7080,
-        1287
+        1010
       ],
       "size": [
         360,
-        360
+        364
       ],
       "flags": {},
-      "order": 23,
+      "order": 22,
       "mode": 0,
       "inputs": [
         {
           "name": "dada2_stats_tsv",
           "type": "STRING",
-          "link": 41,
+          "link": 38,
           "widget": {
             "name": "dada2_stats_tsv"
           }
@@ -1546,7 +1475,7 @@
         {
           "name": "species_taxonomy_tsv",
           "type": "STRING",
-          "link": 42,
+          "link": 39,
           "widget": {
             "name": "species_taxonomy_tsv"
           }
@@ -1554,7 +1483,7 @@
         {
           "name": "alpha_diversity_tsv",
           "type": "STRING",
-          "link": 43,
+          "link": 40,
           "widget": {
             "name": "alpha_diversity_tsv"
           }
@@ -1562,7 +1491,7 @@
         {
           "name": "barrnap_summary_tsv",
           "type": "STRING",
-          "link": 44,
+          "link": 41,
           "widget": {
             "name": "barrnap_summary_tsv"
           }
@@ -1570,7 +1499,7 @@
         {
           "name": "len_stats_tsv",
           "type": "STRING",
-          "link": 45,
+          "link": 42,
           "widget": {
             "name": "len_stats_tsv"
           }
@@ -1578,7 +1507,7 @@
         {
           "name": "beta_diversity_tsv",
           "type": "STRING",
-          "link": 46,
+          "link": 43,
           "widget": {
             "name": "beta_diversity_tsv"
           }
@@ -1586,23 +1515,15 @@
         {
           "name": "phyloseq_rds",
           "type": "STRING",
-          "link": 47,
+          "link": 44,
           "widget": {
             "name": "phyloseq_rds"
           }
         },
         {
-          "name": "tse_rds",
-          "type": "STRING",
-          "link": 48,
-          "widget": {
-            "name": "tse_rds"
-          }
-        },
-        {
           "name": "multiqc_html",
           "type": "STRING",
-          "link": 49,
+          "link": 45,
           "widget": {
             "name": "multiqc_html"
           }
@@ -1614,7 +1535,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            53
+            49
           ]
         },
         {
@@ -1647,20 +1568,20 @@
       "type": "PreviewAny",
       "pos": [
         6580,
-        2384
+        1840
       ],
       "size": [
         360,
         140
       ],
       "flags": {},
-      "order": 21,
+      "order": 20,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 50
+          "link": 46
         }
       ],
       "outputs": [],
@@ -1682,13 +1603,13 @@
         140
       ],
       "flags": {},
-      "order": 22,
+      "order": 21,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 51
+          "link": 47
         }
       ],
       "outputs": [],
@@ -1716,7 +1637,7 @@
         {
           "name": "source",
           "type": "STRING",
-          "link": 52
+          "link": 48
         }
       ],
       "outputs": [],
@@ -1731,20 +1652,20 @@
       "type": "PreviewAny",
       "pos": [
         7580,
-        1287
+        1010
       ],
       "size": [
         360,
         140
       ],
       "flags": {},
-      "order": 24,
+      "order": 23,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "STRING",
-          "link": 53
+          "link": 49
         }
       ],
       "outputs": [],
@@ -2046,30 +1967,6 @@
     ],
     [
       37,
-      12,
-      1,
-      19,
-      0,
-      "STRING"
-    ],
-    [
-      38,
-      14,
-      0,
-      19,
-      1,
-      "STRING"
-    ],
-    [
-      39,
-      16,
-      0,
-      19,
-      2,
-      "STRING"
-    ],
-    [
-      40,
       1,
       0,
       20,
@@ -2077,7 +1974,7 @@
       "STRING"
     ],
     [
-      41,
+      38,
       9,
       2,
       21,
@@ -2085,7 +1982,7 @@
       "STRING"
     ],
     [
-      42,
+      39,
       14,
       0,
       21,
@@ -2093,7 +1990,7 @@
       "STRING"
     ],
     [
-      43,
+      40,
       17,
       0,
       21,
@@ -2101,7 +1998,7 @@
       "STRING"
     ],
     [
-      44,
+      41,
       11,
       2,
       21,
@@ -2109,7 +2006,7 @@
       "STRING"
     ],
     [
-      45,
+      42,
       12,
       2,
       21,
@@ -2117,7 +2014,7 @@
       "STRING"
     ],
     [
-      46,
+      43,
       17,
       1,
       21,
@@ -2125,7 +2022,7 @@
       "STRING"
     ],
     [
-      47,
+      44,
       18,
       0,
       21,
@@ -2133,23 +2030,15 @@
       "STRING"
     ],
     [
-      48,
-      19,
+      45,
+      20,
       0,
       21,
       7,
       "STRING"
     ],
     [
-      49,
-      20,
-      0,
-      21,
-      8,
-      "STRING"
-    ],
-    [
-      50,
+      46,
       14,
       0,
       22,
@@ -2157,7 +2046,7 @@
       "STRING"
     ],
     [
-      51,
+      47,
       17,
       0,
       23,
@@ -2165,7 +2054,7 @@
       "STRING"
     ],
     [
-      52,
+      48,
       20,
       0,
       24,
@@ -2173,7 +2062,7 @@
       "STRING"
     ],
     [
-      53,
+      49,
       21,
       0,
       25,

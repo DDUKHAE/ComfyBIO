@@ -1,6 +1,6 @@
 # ComfyBIO
 
-**ComfyBIO** modularizes established multi-omics bioinformatics workflows into composable visual node graphs atop [ComfyUI](https://github.com/Comfy-Org/ComfyUI) (tested on v0.37.0). It provides **201 registered analysis nodes** across **12 functional modules** (**153** wired in default templates plus **48** alternative/extension nodes), **62 ready-to-run nf-core-derived template workflows** (48 base default-path pipelines plus 14 protocol/read-type branches across **11 analysis domains**), **automatic per-workflow Conda environment management**, and an integrated **All Results** modal for workflow-scoped MultiQC reporting, file inspection, and visualization.
+**ComfyBIO** modularizes established multi-omics bioinformatics workflows into composable visual node graphs atop [ComfyUI](https://github.com/Comfy-Org/ComfyUI) (tested on v0.37.0). It provides **201 registered analysis nodes** across **12 functional modules** (**141** wired in streamlined default workflows plus **60** alternative/extension nodes), **62 ready-to-run visual workflows constructed by referencing nf-core pipeline templates** (48 base default-path pipelines plus 14 protocol/read-type branches across **11 analysis domains**), **automatic per-workflow Conda environment management**, and an integrated **All Results** modal for workflow-scoped MultiQC reporting, file inspection, and visualization.
 
 ## Requirements
 

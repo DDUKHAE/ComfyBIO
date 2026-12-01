@@ -1,0 +1,435 @@
+{
+  "last_node_id": 9,
+  "last_link_id": 5,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/scrnaseq: FastQC, Simpleaf index & alevin-fry quantification, AnnData/Scanpy QC/normalization/clustering & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/scrnaseq",
+      "conda_env": "nfcore_scrnaseq",
+      "conda_env_spec": "engine/envs/nfcore_scrnaseq.yaml",
+      "test_dataset_branch": "scrnaseq",
+      "domain": "Single-Cell",
+      "branch": "scrnaseq"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Single-Cell",
+      "bounding": [
+        44,
+        24,
+        432,
+        1272
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Single-Cell",
+      "bounding": [
+        544,
+        24,
+        432,
+        1304
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Single-Cell",
+      "bounding": [
+        1044,
+        712,
+        432,
+        588
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Single-Cell",
+      "bounding": [
+        1544,
+        712,
+        432,
+        640
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Summary Preview",
+      "bounding": [
+        2044,
+        712,
+        432,
+        296
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "SimpleafIndex",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        296
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "simpleaf_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SimpleafIndex"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_scrnaseq",
+        "custom_nodes/ComfyBIO/data/nf_core_scrnaseq",
+        91,
+        4,
+        "",
+        ""
+      ],
+      "title": "SimpleafIndex"
+    },
+    {
+      "id": 3,
+      "type": "SimpleafQuant",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        364
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "simpleaf_index_dir",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "simpleaf_index_dir"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "af_quant_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "h5ad_or_mtx_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SimpleafQuant"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_scrnaseq",
+        "",
+        "10xv2",
+        "cr-like",
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "SimpleafQuant"
+    },
+    {
+      "id": 4,
+      "type": "AnnDataInspect",
+      "pos": [
+        80,
+        808
+      ],
+      "size": [
+        360,
+        244
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "h5ad_file",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "summary_json",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AnnDataInspect"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_scrnaseq",
+        "",
+        ""
+      ],
+      "title": "AnnDataInspect"
+    },
+    {
+      "id": 5,
+      "type": "ScanpyQC",
+      "pos": [
+        580,
+        808
+      ],
+      "size": [
+        360,
+        272
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "h5ad_file",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "h5ad_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "qc_h5ad",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ScanpyQC"
+      },
+      "widgets_values": [
+        "",
+        10,
+        1,
+        20.0,
+        "",
+        ""
+      ],
+      "title": "ScanpyQC"
+    },
+    {
+      "id": 6,
+      "type": "ScanpyNormalize",
+      "pos": [
+        1080,
+        808
+      ],
+      "size": [
+        360,
+        248
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "h5ad_file",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "h5ad_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "norm_h5ad",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ScanpyNormalize"
+      },
+      "widgets_values": [
+        "",
+        10000.0,
+        2000,
+        "",
+        ""
+      ],
+      "title": "ScanpyNormalize"
+    },
+    {
+      "id": 7,
+      "type": "ScanpyCluster",
+      "pos": [
+        1580,
+        808
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "h5ad_file",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "h5ad_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "clustered_h5ad",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "umap_png",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ScanpyCluster"
+      },
+      "widgets_values": [
+        "",
+        30,
+        15,
+        0.5,
+        "",
+        ""
+      ],
+      "title": "ScanpyCluster"
+    },
+    {
+      "id": 9,
+      "type": "PreviewAny",
+      "pos": [
+        2080,
+        808
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Clustered H5AD"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      7,
+      0,
+      9,
+      0,
+      "STRING"
+    ]
+  ]
+}

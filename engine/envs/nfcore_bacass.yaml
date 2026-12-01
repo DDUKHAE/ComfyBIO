@@ -1,0 +1,19 @@
+# Per-workflow Conda environment for nfcore_bacass (auto-created on first run).
+name: nfcore_bacass
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - porechop
+  - unicycler
+  - shovill
+  - spades
+  - flye
+  - quast
+  - prokka
+  - bakta
+  - kraken2

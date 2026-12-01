@@ -1,0 +1,16 @@
+# Per-workflow Conda environment for nfcore_rnafusion (auto-created on first run).
+name: nfcore_rnafusion
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.13,<3.14
+  - fastp
+  - fastqc
+  - multiqc
+  - star
+  - samtools
+  - arriba
+  - fusion-report=4.0.1
+  - salmon=2.8.0
+  - stringtie

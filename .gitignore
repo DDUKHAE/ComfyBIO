@@ -62,6 +62,7 @@ dist/
 
 # Data & Test results (download code and checksums are tracked; data files are not)
 data/*
+!data/download_all_workflow_data.py
 !data/download_case_study_data.py
 !data/manifest.lock.json
 plots/
@@ -144,6 +145,7 @@ results/paper_validation/regen_rerun/**/mismatches.tsv
 !results/paper_validation/perturbation/
 results/paper_validation/perturbation/**/mismatches.tsv
 !results/paper_validation/*.py
+!results/paper_validation/e2e_validation_report.md
 !results/overhead_benchmark/
 results/overhead_benchmark/*
 !results/overhead_benchmark/*.json
@@ -171,9 +173,18 @@ docs/
 # Linux experiment working dir (docs/linux-handoff.md)
 _runs/
 
-# Internal documents: kept locally, not in the remote repository
+# Internal documents & scratch clutter: kept locally, not in the remote repository
 docs/
 reviews/
 cover_letter_bioinformatics.md
 manuscript_bioinformatics*.md
 manuscript*.docx
+--out
+ComfyUI/
+summary.md
+untitled*.md
+workflow.json
+figures/Picture1.png
+figures/fig1_prompt.md
+results/overhead_benchmark/comfy_*
+results/overhead_benchmark/cli_*

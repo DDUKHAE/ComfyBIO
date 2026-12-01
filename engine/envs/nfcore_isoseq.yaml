@@ -1,0 +1,13 @@
+# Per-workflow Conda environment for nfcore_isoseq (auto-created on first run).
+name: nfcore_isoseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastqc
+  - multiqc
+  - minimap2
+  - samtools
+  - stringtie
+  - isoquant

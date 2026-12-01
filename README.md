@@ -1,14 +1,12 @@
 # ComfyBIO
 
-ComfyBIO adds 24 RNA-seq analysis nodes and per-domain Conda environments to
-[ComfyUI](https://github.com/Comfy-Org/ComfyUI). Each node runs a command-line tool as a
-subprocess and records the executed command in `commands.jsonl`.
+**ComfyBIO** modularizes established multi-omics bioinformatics workflows into composable visual node graphs atop [ComfyUI](https://github.com/Comfy-Org/ComfyUI) (tested on v0.37.0). It provides **201 registered analysis nodes** across **12 functional modules** (**153** wired in default templates plus **48** alternative/extension nodes), **62 ready-to-run nf-core-derived template workflows** (48 base default-path pipelines plus 14 protocol/read-type branches across **11 analysis domains**), **automatic per-workflow Conda environment management**, and an integrated **All Results** modal for workflow-scoped MultiQC reporting, file inspection, and visualization.
 
 ## Requirements
 
-- Linux x86_64 (tested on Ubuntu 20.04)
-- ComfyUI (tested with 0.37.0)
-- Conda or Mamba (Miniforge recommended)
+- **Linux x86_64** (primary target required by many Bioconda packages such as `star`, `bwa-mem2`, `strelka`, `gatk4`, `preseq`, `ucsc-bedgraphtobigwig`, `colabfold`)
+- **Python 3.10–3.12** with [ComfyUI](https://github.com/Comfy-Org/ComfyUI) (tested with v0.37.0)
+- **Conda or Mamba** (Miniforge recommended; creating multiple pipeline Conda environments requires tens of GB of disk space, and heavy workflows such as HiFi assembly or ColabFold require higher RAM/GPU)
 
 ## Installation
 
@@ -17,49 +15,35 @@ cd ComfyUI/custom_nodes
 git clone https://github.com/DDUKHAE/ComfyBIO.git
 ```
 
-Restart ComfyUI; the nodes appear under the `ComfyBIO/...` categories. The first time a node
-needs a tool whose environment is missing, the environment is created from `engine/envs/<env>.yaml`
-(as Snakemake does with `--use-conda`), so that first run takes a few minutes. To create the
-environments beforehand instead:
+Download the lightweight test datasets referenced by the bundled workflows:
 
 ```bash
-cd ComfyUI/custom_nodes/ComfyBIO
-for env in bulk_rna_seq rnaseq_aligners preseq; do conda env create -f engine/envs/$env.yaml; done
+cd ComfyBIO
+python3 data/download_all_workflow_data.py
 ```
 
-`COMFYBIO_CREATE_ENVS=0` turns automatic creation off. `gse110004_paper` is never created
-automatically; it is needed only to rerun the GSE110004 case study.
+Restart ComfyUI and load any template graph from `workflows/nfcore_*.json`. Nodes appear under the `ComfyBIO/...` canvas categories. Input widgets using `custom_nodes/ComfyBIO/data/...` resolve automatically relative to this checkout even if ComfyUI is launched from another working directory.
 
-## Conda environments
+## Conda Environment Management & Runtime Controls
 
-| Environment | Tools |
-| :--- | :--- |
-| `bulk_rna_seq` | fastp, Trimmomatic, cutadapt, STAR, RSEM, Salmon, SAMtools, BEDTools, bedGraphToBigWig, RSeQC, DESeq2, tximport |
-| `rnaseq_aligners` | HISAT2, Bowtie2, BWA-MEM2, kallisto, StringTie, Trim Galore |
-| `preseq` | preseq (kept separate because of a zlib conflict with SAMtools) |
-| `gse110004_paper` | STAR 2.5.2a and cutadapt 1.9.1 of the GSE110004 case study; case study only |
+Software dependencies are isolated in `engine/envs/*.yaml` (**48 per-pipeline `nfcore_*.yaml` specs + 5 shared tool specs**, alongside 1 archived legacy RNA-seq spec `gse110004_paper.yaml`):
 
-Nodes look for each tool in `COMFYBIO_TOOL_PATH`, then in the tool's environment above, then in
-any other Conda environment, then on the system `PATH`. Tools installed in your own environments
-are therefore found as well. To use a specific build, put its directory in `COMFYBIO_TOOL_PATH`.
+1. When executing a workflow in ComfyUI, ComfyBIO reads `extra.comfybio.conda_env` and pins tool resolution to that workflow's Conda environment.
+2. Executables are resolved in strict order: `COMFYBIO_TOOL_PATH` override → active workflow / matching existing Conda environments across `<conda_base>/envs`, `CONDA_ENVS_PATH`, `.condarc` `envs_dirs`, and `COMFYBIO_EXTRA_ENVS_DIRS` → automatic first-run creation from `engine/envs/<env>.yaml` (disabled when `COMFYBIO_CREATE_ENVS=0`) → system `PATH` fallback.
+3. Every node execution records exact subprocess commands and resolved executable paths to per-node `commands.jsonl`, scans directory inputs with automatic paired-end R1/R2 pairing, supports per-sample concurrency (`max_parallel`), and avoids redundant reruns via content-hashed disk caching (`IS_CHANGED` + `.comfybio_cache.json`).
 
-## Exact environments of the paper
+## Catalogs, Supplementary Data & Verification
 
-`engine/envs/locks/` holds linux-64 lock files of the environments used in the manuscript.
-They are needed only to reproduce the paper with the same package builds:
+- **Workflow Catalog (62 templates)**: [`workflows/README.md`](workflows/README.md), [`supplementary_table_s1_workflow_catalog_en.md`](supplementary_table_s1_workflow_catalog_en.md)
+- **Node Catalog (201 nodes)**: [`supplementary_table_s2_node_catalog_en.md`](supplementary_table_s2_node_catalog_en.md)
+- **WMS Comparison & Full Workbook**: [`supplementary_table_s3_wms_comparison_en.md`](supplementary_table_s3_wms_comparison_en.md), [`Supplementary_Tables.xlsx`](Supplementary_Tables.xlsx)
+- **End-to-End Verification (`62/62 PASS`)**: [`results/paper_validation/e2e_validation_report.md`](results/paper_validation/e2e_validation_report.md)
+- **Unit & Contract Tests**:
 
 ```bash
-conda create -n bulk_rna_seq --file engine/envs/locks/bulk_rna_seq_linux-64.txt
+COMFYBIO_CREATE_ENVS=0 pytest tests/test_cache_and_tool_env.py tests/test_env_autocreate.py tests/test_env_specs_integrity.py tests/test_execution_contract.py tests/test_final_case_study_workflows.py tests/test_graph_checks.py tests/test_input_format.py tests/test_no_absolute_paths.py tests/test_node_mappings.py tests/test_rnaseq_nodes_comfyui_contract.py tests/test_standalone_batch_samples.py tests/test_web_directory.py -q
 ```
-
-See [`engine/envs/locks/README.md`](engine/envs/locks/README.md) for what each file was used for.
-
-## Adding a tool
-
-New nodes follow a common format described in the node-generation prompt
-([Supplementary File S2](supplementary_file_s2_node_generation_prompt.md)). Register the new
-module in `nodes/registry.py` and restart ComfyUI.
 
 ## License
 
-ComfyBIO is released under the [GNU General Public License v3.0](LICENSE), the same licence as ComfyUI.
+GNU General Public License v3.0.

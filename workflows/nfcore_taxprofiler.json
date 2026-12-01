@@ -1,0 +1,380 @@
+{
+  "last_node_id": 7,
+  "last_link_id": 5,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/taxprofiler: FastQC, Fastp QC, SeqKit stats, Kraken2 classification, Bracken abundance estimation & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/taxprofiler",
+      "conda_env": "nfcore_taxprofiler",
+      "conda_env_spec": "engine/envs/nfcore_taxprofiler.yaml",
+      "test_dataset_branch": "taxprofiler",
+      "domain": "Metagenomics",
+      "branch": "taxprofiler"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing",
+      "bounding": [
+        44,
+        24,
+        432,
+        996
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Metagenomics & Read Preprocessing",
+      "bounding": [
+        544,
+        24,
+        432,
+        1244
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Metagenomics",
+      "bounding": [
+        1044,
+        24,
+        432,
+        696
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Summary Preview",
+      "bounding": [
+        1544,
+        24,
+        432,
+        296
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        596
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "html",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Fastp"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_taxprofiler/reads",
+        "",
+        "",
+        15,
+        40,
+        5,
+        15,
+        false,
+        false,
+        false,
+        false,
+        4,
+        20,
+        3,
+        1,
+        ""
+      ],
+      "title": "Fastp"
+    },
+    {
+      "id": 3,
+      "type": "SeqKitStats",
+      "pos": [
+        580,
+        776
+      ],
+      "size": [
+        360,
+        248
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "sequences",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "sequences"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SeqKitStats"
+      },
+      "widgets_values": [
+        "",
+        true,
+        4,
+        "",
+        ""
+      ],
+      "title": "SeqKitStats"
+    },
+    {
+      "id": 4,
+      "type": "Kraken2Classify",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        336
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "kraken_report",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "kraken_output",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "unclassified_reads",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Kraken2Classify"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_taxprofiler/kraken2_db",
+        "",
+        0.0,
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "Kraken2Classify"
+    },
+    {
+      "id": 5,
+      "type": "BrackenAbundance",
+      "pos": [
+        1080,
+        120
+      ],
+      "size": [
+        360,
+        340
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "kraken_report",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "kraken_report"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bracken_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "bracken_report",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BrackenAbundance"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_taxprofiler/bracken_db",
+        150,
+        "S",
+        10,
+        1,
+        "",
+        ""
+      ],
+      "title": "BrackenAbundance"
+    },
+    {
+      "id": 7,
+      "type": "PreviewAny",
+      "pos": [
+        1580,
+        120
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Bracken Abundance"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      1,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      5,
+      0,
+      7,
+      0,
+      "STRING"
+    ]
+  ]
+}

@@ -1,0 +1,9 @@
+# strelka 2.9.10 on bioconda requires python=2.7, which conflicts with python>=3.11 in nfcore_sarek,
+# so it lives in its own isolated env (same pattern as engine/envs/preseq.yaml).
+name: strelka
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=2.7
+  - strelka

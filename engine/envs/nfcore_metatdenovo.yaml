@@ -1,0 +1,17 @@
+# Per-workflow Conda environment for nfcore_metatdenovo (auto-created on first run).
+name: nfcore_metatdenovo
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - megahit
+  - spades
+  - prodigal
+  - prokka
+  - bwa-mem2
+  - samtools
+  - subread

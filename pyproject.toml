@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "comfyui-biowms"
+name = "comfybio"
 version = "0.1.0"
-description = "A comprehensive ComfyUI custom node suite & workflow management system for high-throughput bioinformatics, computational biology, and CADD."
+description = "Modular ComfyUI visual node-graph platform for established bioinformatics workflows (201 analysis nodes, 62 nf-core templates, automatic Conda environment management)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "GPL-3.0" }

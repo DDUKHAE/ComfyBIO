@@ -1,0 +1,23 @@
+# Per-workflow Conda environment for nfcore_mag (auto-created on first run).
+name: nfcore_mag
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bowtie2
+  - samtools
+  - megahit
+  - spades
+  - metabat2
+  - quast
+  - busco
+  - prodigal
+  - prokka
+  - porechop
+  - flye
+  - minimap2
+  - racon

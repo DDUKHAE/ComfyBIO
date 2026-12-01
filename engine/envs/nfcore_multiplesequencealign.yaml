@@ -1,0 +1,12 @@
+# Per-workflow Conda environment for nfcore_multiplesequencealign (auto-created on first run).
+name: nfcore_multiplesequencealign
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - mafft
+  - clustalo
+  - iqtree
+  - fasttree
+  - biopython

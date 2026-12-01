@@ -1,0 +1,23 @@
+# Per-workflow Conda environment for nfcore_atacseq (auto-created on first run).
+name: nfcore_atacseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - trim-galore
+  - fastqc
+  - multiqc
+  - bwa
+  - bwa-mem2
+  - bowtie2
+  - samtools
+  - picard
+  - bamtools
+  - bedtools
+  - ucsc-bedgraphtobigwig
+  - macs3
+  - homer
+  - deeptools
+  - subread
+  - bioconductor-deseq2

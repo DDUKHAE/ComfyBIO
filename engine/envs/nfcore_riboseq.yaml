@@ -1,0 +1,17 @@
+# Per-workflow Conda environment for nfcore_riboseq (auto-created on first run).
+name: nfcore_riboseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - setuptools<81
+  - cutadapt
+  - fastqc
+  - multiqc
+  - sortmerna
+  - umi_tools>=1.1
+  - star
+  - samtools
+  - subread
+  - ribotish

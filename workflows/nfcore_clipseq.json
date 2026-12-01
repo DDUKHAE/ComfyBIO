@@ -1,0 +1,814 @@
+{
+  "last_node_id": 13,
+  "last_link_id": 11,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/clipseq: FastQC, Cutadapt, UMI-tools extract, STAR alignment, Samtools sort/index/stats, UMI-tools dedup, Bedtools coverage, PureCLIP & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/clipseq",
+      "conda_env": "nfcore_clipseq",
+      "conda_env_spec": "engine/envs/nfcore_clipseq.yaml",
+      "test_dataset_branch": "clipseq",
+      "domain": "Transcriptomics",
+      "branch": "clipseq"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing",
+      "bounding": [
+        44,
+        24,
+        432,
+        860
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Read Preprocessing & RNA Alignment",
+      "bounding": [
+        544,
+        24,
+        432,
+        1328
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 RNA Alignment",
+      "bounding": [
+        1044,
+        352,
+        432,
+        820
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Alignment Processing",
+      "bounding": [
+        1544,
+        352,
+        432,
+        672
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Alignment Processing",
+      "bounding": [
+        2044,
+        352,
+        432,
+        640
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Step 6 \u00b7 Alignment Processing",
+      "bounding": [
+        2544,
+        352,
+        432,
+        1988
+      ],
+      "color": "#48567a",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Step 7 \u00b7 Quantification",
+      "bounding": [
+        3044,
+        352,
+        432,
+        612
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "Step 8 \u00b7 Summary Preview",
+      "bounding": [
+        3544,
+        352,
+        432,
+        296
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "Cutadapt",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        480
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "report",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Cutadapt"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_clipseq",
+        "",
+        "",
+        "",
+        0,
+        0,
+        1,
+        1,
+        0.1,
+        3,
+        "",
+        ""
+      ],
+      "title": "Cutadapt"
+    },
+    {
+      "id": 3,
+      "type": "UmiToolsExtract",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        336
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "read1"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "log_file",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UmiToolsExtract"
+      },
+      "widgets_values": [
+        "",
+        "NNNN",
+        "",
+        "string",
+        1,
+        "",
+        ""
+      ],
+      "title": "UmiToolsExtract"
+    },
+    {
+      "id": 4,
+      "type": "STARGenomeGenerate",
+      "pos": [
+        580,
+        776
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "star_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "STARGenomeGenerate"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_clipseq",
+        "custom_nodes/ComfyBIO/data/nf_core_clipseq",
+        100,
+        8,
+        1,
+        "",
+        ""
+      ],
+      "title": "STARGenomeGenerate"
+    },
+    {
+      "id": 5,
+      "type": "STARAlignReads",
+      "pos": [
+        1080,
+        448
+      ],
+      "size": [
+        360,
+        444
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "star_index_dir",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "star_index_dir"
+          }
+        },
+        {
+          "name": "reads_fwd",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "reads_fwd"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "aligned_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "transcriptome_bam",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "gene_counts_tab",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "splice_junctions",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "log_final",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": []
+        },
+        {
+          "name": "unmapped_reads_fwd",
+          "type": "STRING",
+          "slot_index": 5,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "STARAlignReads"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        1,
+        "-",
+        "None",
+        false,
+        1,
+        "",
+        ""
+      ],
+      "title": "STARAlignReads"
+    },
+    {
+      "id": 6,
+      "type": "SamtoolsSort",
+      "pos": [
+        1580,
+        448
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sorted_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsSort"
+      },
+      "widgets_values": [
+        "",
+        "coordinate",
+        "768M",
+        0,
+        1,
+        "",
+        "BAM",
+        ""
+      ],
+      "title": "SamtoolsSort"
+    },
+    {
+      "id": 7,
+      "type": "UmiToolsDedup",
+      "pos": [
+        2080,
+        448
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dedup_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "log_file",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UmiToolsDedup"
+      },
+      "widgets_values": [
+        "",
+        false,
+        "directional",
+        1,
+        "",
+        ""
+      ],
+      "title": "UmiToolsDedup"
+    },
+    {
+      "id": 8,
+      "type": "SamtoolsIndex",
+      "pos": [
+        2580,
+        448
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bam_file",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "bai_index",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsIndex"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsIndex"
+    },
+    {
+      "id": 9,
+      "type": "SamtoolsStats",
+      "pos": [
+        2580,
+        1024
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "flagstat_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsStats"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsStats"
+    },
+    {
+      "id": 10,
+      "type": "BedtoolsGenomeCoverage",
+      "pos": [
+        2580,
+        1600
+      ],
+      "size": [
+        360,
+        460
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bam_file",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "bam_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fwd_bedgraph",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "rev_bedgraph",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BedtoolsGenomeCoverage"
+      },
+      "widgets_values": [
+        "",
+        true,
+        "",
+        "none",
+        1,
+        "",
+        "",
+        false,
+        false,
+        false,
+        1.0,
+        "",
+        ""
+      ],
+      "title": "BedtoolsGenomeCoverage"
+    },
+    {
+      "id": 11,
+      "type": "PureClipPeak",
+      "pos": [
+        3080,
+        448
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "input_bam"
+          }
+        },
+        {
+          "name": "bai_index",
+          "type": "STRING",
+          "link": 10,
+          "widget": {
+            "name": "bai_index"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "crosslink_sites_bed",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "binding_regions_bed",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PureClipPeak"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_clipseq",
+        4,
+        "",
+        ""
+      ],
+      "title": "PureClipPeak"
+    },
+    {
+      "id": 13,
+      "type": "PreviewAny",
+      "pos": [
+        3580,
+        448
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 11
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "PureCLIP Crosslink Sites"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      3,
+      0,
+      5,
+      1,
+      "STRING"
+    ],
+    [
+      4,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      7,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      7,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      7,
+      0,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      8,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      8,
+      1,
+      11,
+      1,
+      "STRING"
+    ],
+    [
+      11,
+      11,
+      0,
+      13,
+      0,
+      "STRING"
+    ]
+  ]
+}

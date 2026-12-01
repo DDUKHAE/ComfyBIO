@@ -1,0 +1,13 @@
+# Per-workflow Conda environment for nfcore_differentialabundance (auto-created on first run).
+name: nfcore_differentialabundance
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - bioconductor-tximport
+  - r-jsonlite
+  - bioconductor-deseq2
+  - bioconductor-edger
+  - gseapy
+  - r-ggplot2

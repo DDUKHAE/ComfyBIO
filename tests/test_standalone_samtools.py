@@ -35,9 +35,14 @@ def base():
 
 def test_contract():
     from nodes.registry import NODE_CLASS_MAPPINGS
-    assert set(st.NODE_CLASS_MAPPINGS) == {'SamtoolsSort', 'SamtoolsMarkdup', 'SamtoolsView'}
+    assert set(st.NODE_CLASS_MAPPINGS) == {
+        'SamtoolsSort', 'SamtoolsMarkdup', 'SamtoolsView',
+        'SamtoolsIndex', 'SamtoolsFastq', 'SamtoolsStats', 'SamtoolsConsensus',
+    }
     for name, cls in st.NODE_CLASS_MAPPINGS.items():
         assert NODE_CLASS_MAPPINGS[name] is cls
+    for name in ('SamtoolsSort', 'SamtoolsMarkdup', 'SamtoolsView'):
+        cls = st.NODE_CLASS_MAPPINGS[name]
         assert cls.RETURN_TYPES == ('STRING',)
         assert set(cls.INPUT_TYPES()['required']) == {'input_bam'}
         opts = cls.INPUT_TYPES()['optional']
@@ -203,7 +208,7 @@ def test_live_connections_batch(base, data, tmp_path, classes):
 def test_parallel_return_order(data, tmp_path):
     for sid in ('z', 'a'):
         shutil.copyfile(data['samtools_markdup.sam'], tmp_path / f'{sid}.sam')
-    for cls in st.NODE_CLASS_MAPPINGS.values():
+    for cls in (st.SamtoolsSort, st.SamtoolsMarkdup, st.SamtoolsView):
         result = cls().run(f'{tmp_path}/z.sam,{tmp_path}/a.sam', str(tmp_path / cls.__name__), max_parallel=2)
         assert [Path(p).name.split('.')[0] for p in result[0].split(',')] == ['z', 'a']
         assert all(Path(p).is_file() for p in result[0].split(','))

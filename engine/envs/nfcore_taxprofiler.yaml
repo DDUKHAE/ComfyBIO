@@ -1,0 +1,17 @@
+# Per-workflow Conda environment for nfcore_taxprofiler (auto-created on first run).
+name: nfcore_taxprofiler
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bowtie2
+  - minimap2
+  - kraken2
+  - bracken
+  - sylph
+  - metaphlan
+  - samtools

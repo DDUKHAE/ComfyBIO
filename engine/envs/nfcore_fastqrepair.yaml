@@ -1,0 +1,12 @@
+# Per-workflow Conda environment for nfcore_fastqrepair (auto-created on first run).
+name: nfcore_fastqrepair
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - bbmap
+  - fastp
+  - fastqc
+  - seqkit
+  - multiqc

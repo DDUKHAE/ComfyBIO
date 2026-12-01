@@ -1,0 +1,17 @@
+# Per-workflow Conda environment for nfcore_nascent (auto-created on first run).
+name: nfcore_nascent
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bwa
+  - hisat2
+  - samtools
+  - bedtools
+  - ucsc-bedgraphtobigwig
+  - homer
+  - deeptools

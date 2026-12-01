@@ -1,0 +1,15 @@
+# Per-workflow Conda environment for nfcore_seqinspector (auto-created on first run).
+name: nfcore_seqinspector
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastqc
+  - fastp
+  - bwa-mem2
+  - samtools
+  - picard
+  - mosdepth
+  - preseq
+  - multiqc

@@ -1,0 +1,11 @@
+# Per-workflow Conda environment for nfcore_readsimulator (auto-created on first run).
+name: nfcore_readsimulator
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - samtools
+  - insilicoseq
+  - fastqc
+  - multiqc

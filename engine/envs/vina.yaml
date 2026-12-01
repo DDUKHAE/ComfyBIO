@@ -1,0 +1,7 @@
+# Standalone AutoDock Vina environment (avoids pulling molecular docking C++/Boost deps into nfcore_proteinfold).
+name: vina
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - autodock-vina

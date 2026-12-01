@@ -1,0 +1,915 @@
+{
+  "last_node_id": 16,
+  "last_link_id": 13,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/eager: FastQC, AdapterRemoval read collapse, BWA alignment, Samtools sort/index/stats, Picard dedup, Qualimap BamQC, Preseq, mapDamage2, BCFtools variant calling & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/eager",
+      "conda_env": "nfcore_eager",
+      "conda_env_spec": "engine/envs/nfcore_eager.yaml",
+      "test_dataset_branch": "eager",
+      "domain": "Variant Calling",
+      "branch": "eager"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing & Sequence Alignment",
+      "bounding": [
+        44,
+        24,
+        432,
+        1380
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Sequence Alignment",
+      "bounding": [
+        544,
+        434,
+        432,
+        668
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Alignment Processing",
+      "bounding": [
+        1044,
+        434,
+        432,
+        672
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Alignment Processing & QC",
+      "bounding": [
+        1544,
+        434,
+        432,
+        2512
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Variant Calling & Quality Control",
+      "bounding": [
+        2044,
+        434,
+        432,
+        1244
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Step 6 \u00b7 Variant Calling & Summary Preview",
+      "bounding": [
+        2544,
+        434,
+        432,
+        932
+      ],
+      "color": "#48567a",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Step 7 \u00b7 Variant Calling",
+      "bounding": [
+        3044,
+        434,
+        432,
+        672
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "Step 8 \u00b7 Variant Calling",
+      "bounding": [
+        3544,
+        434,
+        432,
+        560
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "AdapterRemoval",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        476
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "collapsed_reads",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "settings_txt",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AdapterRemoval"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_eager/reads",
+        "",
+        true,
+        true,
+        true,
+        30,
+        20,
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "AdapterRemoval"
+    },
+    {
+      "id": 3,
+      "type": "BwaIndex",
+      "pos": [
+        80,
+        940
+      ],
+      "size": [
+        360,
+        224
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bwa_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BwaIndex"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_eager/reference",
+        "",
+        ""
+      ],
+      "title": "BwaIndex"
+    },
+    {
+      "id": 4,
+      "type": "BwaMem",
+      "pos": [
+        580,
+        530
+      ],
+      "size": [
+        360,
+        316
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bwa_index_dir",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "bwa_index_dir"
+          }
+        },
+        {
+          "name": "reads_fwd",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "reads_fwd"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "aligned_sam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BwaMem"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        true,
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "BwaMem"
+    },
+    {
+      "id": 5,
+      "type": "SamtoolsSort",
+      "pos": [
+        1080,
+        530
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sorted_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4,
+            5,
+            6,
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsSort"
+      },
+      "widgets_values": [
+        "",
+        "coordinate",
+        "768M",
+        0,
+        1,
+        "",
+        "BAM",
+        ""
+      ],
+      "title": "SamtoolsSort"
+    },
+    {
+      "id": 6,
+      "type": "SamtoolsIndex",
+      "pos": [
+        1580,
+        1134
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bam_file",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "bai_index",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsIndex"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsIndex"
+    },
+    {
+      "id": 7,
+      "type": "SamtoolsStats",
+      "pos": [
+        1580,
+        1710
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "flagstat_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsStats"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsStats"
+    },
+    {
+      "id": 8,
+      "type": "PicardMarkDuplicates",
+      "pos": [
+        1580,
+        530
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "marked_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            7,
+            9
+          ]
+        },
+        {
+          "name": "metrics_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PicardMarkDuplicates"
+      },
+      "widgets_values": [
+        "",
+        true,
+        "LENIENT",
+        1,
+        "",
+        ""
+      ],
+      "title": "PicardMarkDuplicates"
+    },
+    {
+      "id": 9,
+      "type": "QualimapBamQC",
+      "pos": [
+        2080,
+        1134
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "genome_results_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QualimapBamQC"
+      },
+      "widgets_values": [
+        "",
+        4,
+        "4G",
+        1,
+        "",
+        ""
+      ],
+      "title": "QualimapBamQC"
+    },
+    {
+      "id": 10,
+      "type": "Preseq",
+      "pos": [
+        1580,
+        2286
+      ],
+      "size": [
+        360,
+        392
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Preseq"
+      },
+      "widgets_values": [
+        "",
+        "bam",
+        "single",
+        10000000000.0,
+        1000000.0,
+        100,
+        0.95,
+        5000,
+        1,
+        "",
+        ""
+      ],
+      "title": "Preseq"
+    },
+    {
+      "id": 11,
+      "type": "MapDamage2",
+      "pos": [
+        2080,
+        530
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rescaled_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "report_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MapDamage2"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_eager/reference",
+        true,
+        1,
+        "",
+        ""
+      ],
+      "title": "MapDamage2"
+    },
+    {
+      "id": 12,
+      "type": "BcftoolsMpileup",
+      "pos": [
+        2580,
+        530
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 10,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mpileup_bcf",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BcftoolsMpileup"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_eager/reference",
+        250,
+        13,
+        2,
+        1,
+        "",
+        ""
+      ],
+      "title": "BcftoolsMpileup"
+    },
+    {
+      "id": 13,
+      "type": "BcftoolsCall",
+      "pos": [
+        3080,
+        530
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mpileup_bcf",
+          "type": "STRING",
+          "link": 11,
+          "widget": {
+            "name": "mpileup_bcf"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "raw_vcf",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BcftoolsCall"
+      },
+      "widgets_values": [
+        "",
+        "multiallelic",
+        true,
+        "GRCh38",
+        2,
+        1,
+        "",
+        ""
+      ],
+      "title": "BcftoolsCall"
+    },
+    {
+      "id": 14,
+      "type": "BcftoolsStats",
+      "pos": [
+        3580,
+        530
+      ],
+      "size": [
+        360,
+        224
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_vcf",
+          "type": "STRING",
+          "link": 12,
+          "widget": {
+            "name": "input_vcf"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BcftoolsStats"
+      },
+      "widgets_values": [
+        "",
+        1,
+        "",
+        ""
+      ],
+      "title": "BcftoolsStats"
+    },
+    {
+      "id": 16,
+      "type": "PreviewAny",
+      "pos": [
+        2580,
+        1166
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 13
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "mapDamage2 Dir"
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      2,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      5,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      5,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      8,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      5,
+      0,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      8,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      11,
+      0,
+      12,
+      0,
+      "STRING"
+    ],
+    [
+      11,
+      12,
+      0,
+      13,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      13,
+      0,
+      14,
+      0,
+      "STRING"
+    ],
+    [
+      13,
+      11,
+      1,
+      16,
+      0,
+      "STRING"
+    ]
+  ]
+}

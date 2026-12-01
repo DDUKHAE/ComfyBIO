@@ -1,0 +1,14 @@
+# Per-workflow Conda environment for nfcore_bactmap (auto-created on first run).
+name: nfcore_bactmap
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bwa-mem2
+  - samtools
+  - bcftools
+  - iqtree

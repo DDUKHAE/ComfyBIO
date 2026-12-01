@@ -1,0 +1,12 @@
+# Per-workflow Conda environment for nfcore_funcscan (auto-created on first run).
+name: nfcore_funcscan
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - prodigal
+  - prokka
+  - bakta
+  - ncbi-amrfinderplus
+  - abricate

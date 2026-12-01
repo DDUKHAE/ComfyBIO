@@ -1,0 +1,13 @@
+# Per-workflow Conda environment for nfcore_slamseq (auto-created on first run).
+name: nfcore_slamseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - trim-galore
+  - fastqc
+  - multiqc
+  - slamdunk
+  - samtools
+  - bioconductor-deseq2

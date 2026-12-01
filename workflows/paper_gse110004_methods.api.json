@@ -2,8 +2,8 @@
   "1": {
     "class_type": "Cutadapt",
     "inputs": {
-      "read1": "data/nf_core_rnaseq/SRR6357070_1.fastq.gz,data/nf_core_rnaseq/SRR6357072_1.fastq.gz,data/nf_core_rnaseq/SRR6357076_1.fastq.gz,data/nf_core_rnaseq/SRR6357077_1.fastq.gz",
-      "read2": "data/nf_core_rnaseq/SRR6357070_2.fastq.gz,data/nf_core_rnaseq/SRR6357072_2.fastq.gz,data/nf_core_rnaseq/SRR6357076_2.fastq.gz,data/nf_core_rnaseq/SRR6357077_2.fastq.gz",
+      "read1": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357070_1.fastq.gz,custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357072_1.fastq.gz,custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357076_1.fastq.gz,custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357077_1.fastq.gz",
+      "read2": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357070_2.fastq.gz,custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357072_2.fastq.gz,custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357076_2.fastq.gz,custom_nodes/ComfyBIO/data/nf_core_rnaseq/SRR6357077_2.fastq.gz",
       "adapter_r1": "AGATCGGAAGAGC",
       "adapter_r2": "AGATCGGAAGAGC",
       "quality_cutoff": 20,
@@ -22,8 +22,8 @@
   "2": {
     "class_type": "STARGenomeGenerate",
     "inputs": {
-      "genome_fasta": "data/nf_core_rnaseq/genome.fasta",
-      "gtf_file": "data/nf_core_rnaseq/genes.gtf",
+      "genome_fasta": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/genome.fasta",
+      "gtf_file": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/genes.gtf",
       "sjdb_overhang": 100,
       "genome_sa_index_nbases": 8,
       "threads": 4,
@@ -37,8 +37,8 @@
   "3": {
     "class_type": "RSEMPrepareReference",
     "inputs": {
-      "genome_fasta": "data/nf_core_rnaseq/genome.fasta",
-      "gtf_file": "data/nf_core_rnaseq/genes.gtf",
+      "genome_fasta": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/genome.fasta",
+      "gtf_file": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/genes.gtf",
       "reference_name": "rsem_ref",
       "threads": 4,
       "output_dir": "",
@@ -133,7 +133,7 @@
         "6",
         0
       ],
-      "sample_metadata_csv": "data/nf_core_rnaseq/sample_metadata.csv",
+      "sample_metadata_csv": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/sample_metadata.csv",
       "output_dir": "",
       "condition_col": "condition",
       "contrast_reference": "WT",

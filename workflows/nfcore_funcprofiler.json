@@ -1,0 +1,343 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/funcprofiler: FastQC, Fastp QC, MetaPhlAn taxonomic profiling, HUMAnN functional pathway abundance & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/funcprofiler",
+      "conda_env": "nfcore_funcprofiler",
+      "conda_env_spec": "engine/envs/nfcore_funcprofiler.yaml",
+      "test_dataset_branch": "funcprofiler",
+      "domain": "Metagenomics",
+      "branch": "funcprofiler"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing",
+      "bounding": [
+        44,
+        24,
+        432,
+        996
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Metagenomics",
+      "bounding": [
+        544,
+        24,
+        432,
+        640
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Metagenomics",
+      "bounding": [
+        1044,
+        24,
+        432,
+        692
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Summary Preview",
+      "bounding": [
+        1544,
+        24,
+        432,
+        296
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        596
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "html",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Fastp"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_funcprofiler",
+        "",
+        "",
+        15,
+        40,
+        5,
+        15,
+        false,
+        false,
+        false,
+        false,
+        4,
+        20,
+        3,
+        1,
+        ""
+      ],
+      "title": "Fastp"
+    },
+    {
+      "id": 3,
+      "type": "MetaPhlAnProfile",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "profile_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "bowtie2out_bz2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MetaPhlAnProfile"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_funcprofiler/metaphlan_db",
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "MetaPhlAnProfile"
+    },
+    {
+      "id": 4,
+      "type": "HumannPathway",
+      "pos": [
+        1080,
+        120
+      ],
+      "size": [
+        360,
+        336
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reads",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "reads"
+          }
+        },
+        {
+          "name": "taxonomic_profile",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "taxonomic_profile"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "genefamilies_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "pathabundance_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "pathcoverage_tsv",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "HumannPathway"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_funcprofiler/chocophlan_db",
+        "custom_nodes/ComfyBIO/data/nf_core_funcprofiler/uniref_db",
+        "",
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "HumannPathway"
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        1580,
+        120
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "HUMAnN Pathways"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      1,
+      3,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      5,
+      4,
+      1,
+      6,
+      0,
+      "STRING"
+    ]
+  ]
+}

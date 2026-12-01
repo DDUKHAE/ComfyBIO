@@ -1,0 +1,18 @@
+# Per-workflow Conda environment for nfcore_methylseq (auto-created on first run).
+name: nfcore_methylseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastqc
+  - trim-galore
+  - multiqc
+  - bismark
+  - bowtie2
+  - bwa-mem2
+  - samtools
+  - picard
+  - methyldackel
+  - preseq
+  - qualimap

@@ -1,0 +1,15 @@
+# Per-workflow Conda environment for nfcore_crisprseq (auto-created on first run).
+name: nfcore_crisprseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bwa-mem2
+  - bowtie2
+  - samtools
+  - crispresso2
+  - mageck

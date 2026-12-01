@@ -1,0 +1,218 @@
+{
+  "last_node_id": 5,
+  "last_link_id": 2,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/slamseq: FastQC, TrimGalore trimming, SLAM-DUNK 4sU T>C conversion quantification & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/slamseq",
+      "conda_env": "nfcore_slamseq",
+      "conda_env_spec": "engine/envs/nfcore_slamseq.yaml",
+      "test_dataset_branch": "slamseq",
+      "domain": "Transcriptomics",
+      "branch": "slamseq"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing",
+      "bounding": [
+        44,
+        24,
+        432,
+        916
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Quantification",
+      "bounding": [
+        544,
+        24,
+        432,
+        668
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Summary Preview",
+      "bounding": [
+        1044,
+        24,
+        432,
+        296
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "TrimGalore",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        528
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "report",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TrimGalore"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_slamseq",
+        "",
+        "",
+        20,
+        20,
+        "",
+        "",
+        1,
+        0.1,
+        false,
+        "unspecified",
+        1,
+        1,
+        ""
+      ],
+      "title": "TrimGalore"
+    },
+    {
+      "id": 3,
+      "type": "SlamdunkAll",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        316
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reads",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "reads"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "count_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "output_folder",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SlamdunkAll"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_slamseq",
+        "custom_nodes/ComfyBIO/data/nf_core_slamseq",
+        "",
+        4,
+        12,
+        "",
+        ""
+      ],
+      "title": "SlamdunkAll"
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "pos": [
+        1080,
+        120
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "SLAM-DUNK Counts"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      3,
+      0,
+      5,
+      0,
+      "STRING"
+    ]
+  ]
+}

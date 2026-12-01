@@ -1,0 +1,23 @@
+# Per-workflow Conda environment for nfcore_viralrecon (auto-created on first run).
+name: nfcore_viralrecon
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bowtie2
+  - samtools
+  - ivar
+  - bcftools
+  - snpeff
+  - snpsift
+  - spades
+  - unicycler
+  - abacas
+  - quast
+  - nextclade
+  - pangolin
+  - freyja

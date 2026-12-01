@@ -101,23 +101,23 @@ def test_audit_manifest_logging_on_success_and_failure(tmp_path):
 
 
 def test_input_fingerprinting_caching_contract(tmp_path):
-    """Verify that compute_input_fingerprint accurately reflects input and file state changes."""
+    """Verify hybrid content hashing and exclusion of threads/max_parallel from cache keys."""
     f1 = tmp_path / "reads_R1.fq.gz"
     f1.write_text("sequence_data_v1")
 
-    fp1 = compute_input_fingerprint(read1=str(f1), threads=4)
-    fp2 = compute_input_fingerprint(read1=str(f1), threads=4)
-    assert fp1 == fp2, "Fingerprint must be deterministic for identical inputs"
+    fp1 = compute_input_fingerprint(read1=str(f1), qualified_quality_phred=15, threads=4, max_parallel=1)
+    fp2 = compute_input_fingerprint(read1=str(f1), qualified_quality_phred=15, threads=8, max_parallel=4)
+    assert fp1 == fp2, "Identical inputs with different threads/max_parallel must reuse cache fingerprint"
 
-    # Parameter change must alter fingerprint
-    fp_param = compute_input_fingerprint(read1=str(f1), threads=8)
+    # Analysis parameter change must alter fingerprint
+    fp_param = compute_input_fingerprint(read1=str(f1), qualified_quality_phred=30, threads=4)
     assert fp1 != fp_param
 
-    # File content / mtime change must alter fingerprint
-    time.sleep(0.01)
+    # Same-size, same-mtime content mutation must alter hybrid content fingerprint
+    st = f1.stat()
     f1.write_text("sequence_data_v2")
-    os.utime(f1, (time.time() + 5, time.time() + 5))
-    fp_content = compute_input_fingerprint(read1=str(f1), threads=4)
+    os.utime(f1, ns=(st.st_atime_ns, st.st_mtime_ns))
+    fp_content = compute_input_fingerprint(read1=str(f1), qualified_quality_phred=15, threads=4)
     assert fp1 != fp_content
 
 

@@ -1,0 +1,10 @@
+# Per-workflow Conda environment for nfcore_kmermaid (auto-created on first run).
+name: nfcore_kmermaid
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - sourmash
+  - mash

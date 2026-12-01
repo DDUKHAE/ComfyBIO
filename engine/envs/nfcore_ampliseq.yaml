@@ -1,0 +1,22 @@
+# Per-workflow Conda environment for nfcore_ampliseq (auto-created on first run).
+name: nfcore_ampliseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastqc
+  - cutadapt
+  - multiqc
+  - barrnap
+  - itsx
+  - mafft
+  - fasttree
+  - r-base
+  - r-vegan
+  - r-ape
+  - r-digest
+  - bioconductor-dada2
+  - bioconductor-phyloseq
+  - bioconductor-biostrings
+  - bioconductor-summarizedexperiment

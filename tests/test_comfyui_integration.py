@@ -63,13 +63,13 @@ def test_comfyui_caching_simulation(tmp_path):
     mock_fq = tmp_path / "mock.fq"
     mock_fq.write_text("mock sequence data")
 
-    # Fastp caching check
-    cache_key1 = Fastp.IS_CHANGED(read1=str(mock_fq), threads=4)
-    cache_key2 = Fastp.IS_CHANGED(read1=str(mock_fq), threads=4)
-    assert cache_key1 == cache_key2, "Identical prompt inputs must yield identical cache keys"
+    # Fastp caching check: threads changes reuse cache; analysis params invalidate it
+    cache_key1 = Fastp.IS_CHANGED(read1=str(mock_fq), qualified_quality_phred=15, threads=4)
+    cache_key2 = Fastp.IS_CHANGED(read1=str(mock_fq), qualified_quality_phred=15, threads=8)
+    assert cache_key1 == cache_key2, "Changing threads alone must preserve identical cache keys"
 
-    cache_key_diff = Fastp.IS_CHANGED(read1=str(mock_fq), threads=8)
-    assert cache_key1 != cache_key_diff, "Modified parameters must invalidate cache"
+    cache_key_diff = Fastp.IS_CHANGED(read1=str(mock_fq), qualified_quality_phred=30, threads=4)
+    assert cache_key1 != cache_key_diff, "Modified analysis parameters must invalidate cache"
 
 
 def test_final_case_study_workflows_graph_integrity():

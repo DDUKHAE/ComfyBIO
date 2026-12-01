@@ -1,0 +1,538 @@
+{
+  "last_node_id": 9,
+  "last_link_id": 7,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/dualrnaseq: FastQC, Fastp, Salmon host-pathogen quantification, tximport, DESeq2 Sample QC, DESeq2 & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/dualrnaseq",
+      "conda_env": "nfcore_dualrnaseq",
+      "conda_env_spec": "engine/envs/nfcore_dualrnaseq.yaml",
+      "test_dataset_branch": "dualrnaseq",
+      "domain": "Transcriptomics",
+      "branch": "dualrnaseq"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing & RNA-seq",
+      "bounding": [
+        44,
+        24,
+        432,
+        1632
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 RNA-seq",
+      "bounding": [
+        544,
+        504,
+        432,
+        748
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 RNA-seq",
+      "bounding": [
+        1044,
+        504,
+        432,
+        776
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 RNA-Seq & Differential Expression",
+      "bounding": [
+        1544,
+        504,
+        432,
+        1432
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Summary Preview",
+      "bounding": [
+        2044,
+        504,
+        432,
+        296
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        596
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "html",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Fastp"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_dualrnaseq",
+        "",
+        "",
+        15,
+        40,
+        5,
+        15,
+        false,
+        false,
+        false,
+        false,
+        4,
+        20,
+        3,
+        1,
+        ""
+      ],
+      "title": "Fastp"
+    },
+    {
+      "id": 3,
+      "type": "SalmonIndex",
+      "pos": [
+        80,
+        1080
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "salmon_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SalmonIndex"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_dualrnaseq",
+        "",
+        "",
+        31,
+        0,
+        1,
+        ""
+      ],
+      "title": "SalmonIndex"
+    },
+    {
+      "id": 4,
+      "type": "SalmonQuantReads",
+      "pos": [
+        580,
+        600
+      ],
+      "size": [
+        360,
+        384
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "salmon_index_dir",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "salmon_index_dir"
+          }
+        },
+        {
+          "name": "reads_fwd",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "reads_fwd"
+          }
+        },
+        {
+          "name": "reads_rev",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "reads_rev"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "quant_sf",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "salmon_out_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SalmonQuantReads"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "reverse",
+        false,
+        false,
+        false,
+        0,
+        1,
+        ""
+      ],
+      "title": "SalmonQuantReads"
+    },
+    {
+      "id": 5,
+      "type": "Tximport",
+      "pos": [
+        1080,
+        600
+      ],
+      "size": [
+        360,
+        408
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "quant_files",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "quant_files"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gene_counts_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            5,
+            6
+          ]
+        },
+        {
+          "name": "gene_tpm_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "summary_json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Tximport"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "no",
+        "auto",
+        true,
+        false,
+        false,
+        ""
+      ],
+      "title": "Tximport"
+    },
+    {
+      "id": 6,
+      "type": "DESeq2SampleQC",
+      "pos": [
+        1580,
+        1476
+      ],
+      "size": [
+        360,
+        220
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "count_matrix",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "count_matrix"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pca_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "pca_png",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DESeq2SampleQC"
+      },
+      "widgets_values": [
+        "",
+        "",
+        ""
+      ],
+      "title": "DESeq2SampleQC"
+    },
+    {
+      "id": 7,
+      "type": "DESeq2",
+      "pos": [
+        1580,
+        600
+      ],
+      "size": [
+        360,
+        524
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "count_matrix_csv",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "count_matrix_csv"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deseq2_results_csv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "normalized_counts_csv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "deg_summary_json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "coverage_scale_factors",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DESeq2"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_dualrnaseq",
+        "",
+        "condition",
+        "control",
+        "treated",
+        0.1,
+        0.0,
+        "parametric",
+        "",
+        "ratio",
+        1,
+        false,
+        ""
+      ],
+      "title": "DESeq2"
+    },
+    {
+      "id": 9,
+      "type": "PreviewAny",
+      "pos": [
+        2080,
+        600
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 7
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Dual RNA-seq DEG"
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      1,
+      4,
+      2,
+      "STRING"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      5,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      7,
+      2,
+      9,
+      0,
+      "STRING"
+    ]
+  ]
+}

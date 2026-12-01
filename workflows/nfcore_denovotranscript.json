@@ -1,0 +1,594 @@
+{
+  "last_node_id": 10,
+  "last_link_id": 10,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/denovotranscript: FastQC, Fastp, rnaSPAdes assembly, SeqKit stats, QUAST, Salmon quantification, BUSCO & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/denovotranscript",
+      "conda_env": "nfcore_denovotranscript",
+      "conda_env_spec": "engine/envs/nfcore_denovotranscript.yaml",
+      "test_dataset_branch": "denovotranscript",
+      "domain": "Transcriptomics",
+      "branch": "denovotranscript"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing",
+      "bounding": [
+        44,
+        24,
+        432,
+        996
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Genome Assembly",
+      "bounding": [
+        544,
+        24,
+        432,
+        640
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 RNA-seq, Genome Assembly +1",
+      "bounding": [
+        1044,
+        24,
+        432,
+        2484
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 RNA-seq & Summary Preview",
+      "bounding": [
+        1544,
+        24,
+        432,
+        1008
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        596
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1,
+            7
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            2,
+            8
+          ]
+        },
+        {
+          "name": "json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "html",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Fastp"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_denovotranscript",
+        "",
+        "",
+        15,
+        40,
+        5,
+        15,
+        false,
+        false,
+        false,
+        false,
+        4,
+        20,
+        3,
+        1,
+        ""
+      ],
+      "title": "Fastp"
+    },
+    {
+      "id": 3,
+      "type": "RnaSpadesAssemble",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transcripts_fasta",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            3,
+            4,
+            5,
+            9
+          ]
+        },
+        {
+          "name": "hard_filtered_fasta",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RnaSpadesAssemble"
+      },
+      "widgets_values": [
+        "",
+        "",
+        4,
+        16,
+        1,
+        "",
+        ""
+      ],
+      "title": "RnaSpadesAssemble"
+    },
+    {
+      "id": 4,
+      "type": "SeqKitStats",
+      "pos": [
+        1080,
+        1388
+      ],
+      "size": [
+        360,
+        248
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "sequences",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "sequences"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SeqKitStats"
+      },
+      "widgets_values": [
+        "",
+        true,
+        4,
+        "",
+        ""
+      ],
+      "title": "SeqKitStats"
+    },
+    {
+      "id": 5,
+      "type": "QuastQC",
+      "pos": [
+        1080,
+        1940
+      ],
+      "size": [
+        360,
+        312
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "assemblies_fasta",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "assemblies_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "report_html",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "report_dir",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QuastQC"
+      },
+      "widgets_values": [
+        "",
+        "",
+        500,
+        4,
+        "",
+        ""
+      ],
+      "title": "QuastQC"
+    },
+    {
+      "id": 6,
+      "type": "SalmonIndex",
+      "pos": [
+        1080,
+        120
+      ],
+      "size": [
+        360,
+        296
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "transcripts_fasta",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "transcripts_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "salmon_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SalmonIndex"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        31,
+        0,
+        1,
+        ""
+      ],
+      "title": "SalmonIndex"
+    },
+    {
+      "id": 7,
+      "type": "SalmonQuantReads",
+      "pos": [
+        1580,
+        120
+      ],
+      "size": [
+        360,
+        384
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "salmon_index_dir",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "salmon_index_dir"
+          }
+        },
+        {
+          "name": "reads_fwd",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "reads_fwd"
+          }
+        },
+        {
+          "name": "reads_rev",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "reads_rev"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "quant_sf",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "salmon_out_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SalmonQuantReads"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "unstranded",
+        false,
+        false,
+        false,
+        0,
+        1,
+        ""
+      ],
+      "title": "SalmonQuantReads"
+    },
+    {
+      "id": 8,
+      "type": "BuscoAssess",
+      "pos": [
+        1080,
+        728
+      ],
+      "size": [
+        360,
+        340
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "assembly_fasta",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "assembly_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "short_summary_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "busco_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BuscoAssess"
+      },
+      "widgets_values": [
+        "",
+        "transcriptome",
+        "bacteria_odb10",
+        true,
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "BuscoAssess"
+    },
+    {
+      "id": 10,
+      "type": "PreviewAny",
+      "pos": [
+        1580,
+        832
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "BUSCO Summary"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      1,
+      3,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      3,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      3,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      2,
+      0,
+      7,
+      1,
+      "STRING"
+    ],
+    [
+      8,
+      2,
+      1,
+      7,
+      2,
+      "STRING"
+    ],
+    [
+      9,
+      3,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      8,
+      0,
+      10,
+      0,
+      "STRING"
+    ]
+  ]
+}

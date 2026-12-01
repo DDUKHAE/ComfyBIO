@@ -1,0 +1,16 @@
+# Per-workflow Conda environment for nfcore_cageseq (auto-created on first run).
+name: nfcore_cageseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - cutadapt
+  - fastqc
+  - multiqc
+  - sortmerna
+  - star
+  - bowtie2
+  - samtools
+  - bedtools
+  - paraclu

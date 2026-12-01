@@ -1,0 +1,22 @@
+# Per-workflow Conda environment for nfcore_eager (auto-created on first run).
+name: nfcore_eager
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - adapterremoval
+  - fastqc
+  - multiqc
+  - bwa
+  - samtools
+  - picard
+  - mapdamage2
+  - r-base
+  - r-ggplot2
+  - r-inline
+  - r-rcpp
+  - r-gam
+  - r-rcppgsl
+  - bcftools>=1.15

@@ -1,0 +1,20 @@
+# Per-workflow Conda environment for nfcore_sarek (auto-created on first run).
+name: nfcore_sarek
+channels:
+  - conda-forge
+  - bioconda
+# Strelka2 requires python=2.7 on bioconda and therefore lives in engine/envs/strelka.yaml.
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bwa-mem2
+  - bwa
+  - samtools
+  - picard
+  - gatk4
+  - bcftools
+  - snpeff
+  - snpsift
+  - mosdepth

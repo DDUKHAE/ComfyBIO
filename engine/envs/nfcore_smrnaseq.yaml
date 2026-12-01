@@ -1,0 +1,18 @@
+# Per-workflow Conda environment for nfcore_smrnaseq (auto-created on first run).
+name: nfcore_smrnaseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - setuptools<81
+  - fastp
+  - fastqc
+  - multiqc
+  - bowtie
+  - samtools
+  - mirtrace
+  - mirdeep2
+  - mirtop
+  - seqcluster
+  - bioconductor-edger

@@ -1,0 +1,18 @@
+# Per-workflow Conda environment for nfcore_hic (auto-created on first run).
+name: nfcore_hic
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - pandas<3
+  - fastp
+  - fastqc
+  - multiqc
+  - bowtie2
+  - bwa-mem2
+  - samtools
+  - pairtools
+  - cooler
+  - cooltools
+  - chromosight

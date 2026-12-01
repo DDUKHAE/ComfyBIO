@@ -73,19 +73,85 @@ def is_probable_path(p_str: str) -> bool:
 # Upper bound on the number of files hashed per directory input. Directory scans that
 # reach this ceiling cannot prove the inputs are unchanged, so they force re-execution.
 MAX_DIR_SCAN_FILES = 20000
+HYBRID_FULL_HASH_MAX_BYTES = 50 * 1024 * 1024
+HYBRID_SAMPLE_BYTES = 64 * 1024
+NON_AFFECTING_KEYS = frozenset({"threads", "max_parallel"})
+CACHE_META_FILES = frozenset({".comfybio_cache.json"})
+CACHE_IGNORE_SUFFIXES = (".summary.json", ".summary.txt", ".comfybio_preview.svg", ".comfybio_preview.png")
 
 
-def compute_input_fingerprint(*args: Any, **kwargs: Any) -> str:
-    """Compute a deterministic input fingerprint for ComfyUI IS_CHANGED caching.
+def hybrid_file_hash(
+    path: Path,
+    *,
+    full_threshold: int = HYBRID_FULL_HASH_MAX_BYTES,
+    sample_bytes: int = HYBRID_SAMPLE_BYTES,
+) -> str:
+    """Return a hybrid content digest: full SHA-256 up to threshold, else size + head/mid/tail samples."""
+    st = path.stat()
+    size = st.st_size
+    hasher = hashlib.sha256()
+    hasher.update(f"size:{size}:".encode("utf-8"))
+    with path.open("rb") as fh:
+        if size <= full_threshold:
+            while True:
+                chunk = fh.read(1024 * 1024)
+                if not chunk:
+                    break
+                hasher.update(chunk)
+            return f"full:{hasher.hexdigest()}"
+        read_len = min(sample_bytes, size)
+        hasher.update(b"head:")
+        fh.seek(0)
+        hasher.update(fh.read(read_len))
+        hasher.update(b"mid:")
+        fh.seek(max(0, (size - read_len) // 2))
+        hasher.update(fh.read(read_len))
+        hasher.update(b"tail:")
+        fh.seek(max(0, size - read_len))
+        hasher.update(fh.read(read_len))
+        return f"sample:{hasher.hexdigest()}"
 
-    Inspects all input parameters. For file/directory paths, captures normalized path,
-    file size, and modification time (st_mtime_ns). For directories, recursively
-    inspects child file sizes and mtimes to detect internal modifications (e.g. quant.sf).
-    If any referenced input file is missing, or a directory holds more than
-    MAX_DIR_SCAN_FILES files so the scan cannot cover them all, returns a unique token to
-    force re-execution.
+
+def hybrid_dir_hash(
+    path: Path,
+    *,
+    ignore_names: frozenset[str] = CACHE_META_FILES,
+    ignore_suffixes: tuple[str, ...] = (),
+    max_files: int | None = None,
+) -> tuple[int, str, bool]:
+    """Recursively hash files in *path* via hybrid_file_hash, returning (file_count, hexdigest, truncated)."""
+    limit = MAX_DIR_SCAN_FILES if max_files is None else max_files
+    hasher = hashlib.sha256()
+    file_count = 0
+    truncated = False
+    for child in sorted(path.rglob("*")):
+        if not child.is_file():
+            continue
+        if child.name in ignore_names or (ignore_suffixes and child.name.endswith(ignore_suffixes)):
+            continue
+        rel = child.relative_to(path)
+        hasher.update(f"f:{rel}:{hybrid_file_hash(child)};".encode("utf-8"))
+        file_count += 1
+        if file_count >= limit:
+            truncated = True
+            break
+    return file_count, hasher.hexdigest(), truncated
+
+
+def compute_input_fingerprint(
+    *args: Any,
+    ignore_keys: tuple[str, ...] | frozenset[str] = NON_AFFECTING_KEYS,
+    **kwargs: Any,
+) -> str:
+    """Compute a deterministic input fingerprint for ComfyUI IS_CHANGED & disk caching.
+
+    Uses hybrid content hashing (independent of file mtime) for files and directories,
+    ignoring keys in *ignore_keys* (by default ``threads`` and ``max_parallel``).
+    If any referenced input file is missing or a directory scan hits MAX_DIR_SCAN_FILES,
+    returns a randomized digest to force re-execution.
     """
     hasher = hashlib.sha256()
+    ignored = frozenset(ignore_keys)
 
     def process_item(key: str, val: Any):
         if val is None:
@@ -105,27 +171,19 @@ def compute_input_fingerprint(*args: Any, **kwargs: Any) -> str:
                     try:
                         resolved = (Path.cwd() / p_str).resolve() if (Path.cwd() / p_str).exists() else resolve_input_path(p_str)
                         if resolved.is_file():
-                            st = resolved.stat()
-                            hasher.update(f"{key}:file:{resolved}:{st.st_size}:{st.st_mtime_ns};".encode("utf-8"))
+                            hasher.update(f"{key}:file:{resolved.name}:{hybrid_file_hash(resolved)};".encode("utf-8"))
                         elif resolved.is_dir():
-                            st = resolved.stat()
-                            hasher.update(f"{key}:dir:{resolved}:{st.st_mtime_ns};".encode("utf-8"))
-                            # Recursively inspect files inside directory to track content/size/mtime changes
-                            file_count = 0
-                            for child in sorted(resolved.rglob("*")):
-                                if child.is_file():
-                                    c_st = child.stat()
-                                    rel = child.relative_to(resolved)
-                                    hasher.update(f"f:{rel}:{c_st.st_size}:{c_st.st_mtime_ns};".encode("utf-8"))
-                                    file_count += 1
-                                    if file_count >= MAX_DIR_SCAN_FILES:
-                                        # Scan ceiling reached: the fingerprint no longer covers every
-                                        # input file, so force re-execution instead of silently
-                                        # reusing a cache entry that may be stale.
-                                        hasher.update(
-                                            f"{key}:dir_scan_truncated:{resolved}:{os.urandom(8).hex()};".encode("utf-8")
-                                        )
-                                        break
+                            file_count, dhash, truncated = hybrid_dir_hash(
+                                resolved,
+                                ignore_names=CACHE_META_FILES,
+                                ignore_suffixes=CACHE_IGNORE_SUFFIXES,
+                                max_files=MAX_DIR_SCAN_FILES,
+                            )
+                            hasher.update(f"{key}:dir:{resolved.name}:{file_count}:{dhash};".encode("utf-8"))
+                            if truncated:
+                                hasher.update(
+                                    f"{key}:dir_scan_truncated:{resolved}:{os.urandom(8).hex()};".encode("utf-8")
+                                )
                         else:
                             # Missing file: mark non-existent to avoid false caching
                             hasher.update(f"{key}:missing:{p_str}:{os.urandom(8).hex()};".encode("utf-8"))
@@ -152,6 +210,8 @@ def compute_input_fingerprint(*args: Any, **kwargs: Any) -> str:
         process_item(f"arg_{idx}", arg)
 
     for k, v in sorted(kwargs.items()):
+        if k in ignored:
+            continue
         process_item(k, v)
 
     return hasher.hexdigest()

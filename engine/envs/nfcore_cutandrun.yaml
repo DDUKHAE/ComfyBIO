@@ -1,0 +1,18 @@
+# Per-workflow Conda environment for nfcore_cutandrun (auto-created on first run).
+name: nfcore_cutandrun
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - trim-galore
+  - fastqc
+  - multiqc
+  - bowtie2
+  - samtools
+  - picard
+  - bedtools
+  - ucsc-bedgraphtobigwig
+  - seacr
+  - macs3
+  - deeptools

@@ -1,0 +1,18 @@
+# Per-workflow Conda environment for nfcore_dualrnaseq (auto-created on first run).
+name: nfcore_dualrnaseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - cutadapt
+  - fastp
+  - fastqc
+  - multiqc
+  - star
+  - salmon=2.8.0
+  - samtools
+  - subread
+  - bioconductor-tximport
+  - r-jsonlite
+  - bioconductor-deseq2

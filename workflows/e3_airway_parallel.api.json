@@ -2,7 +2,7 @@
   "1": {
     "class_type": "SalmonIndex",
     "inputs": {
-      "transcripts_fasta": "data/airway_gse52778_e3/transcriptome.fasta.gz",
+      "transcripts_fasta": "custom_nodes/ComfyBIO/data/airway_gse52778_e3/transcriptome.fasta.gz",
       "output_dir": "",
       "decoys_file": "",
       "kmer_len": 31,
@@ -21,9 +21,9 @@
         "1",
         0
       ],
-      "reads_fwd": "data/airway_gse52778_e3/SRR1039508_1.fastq.gz,data/airway_gse52778_e3/SRR1039509_1.fastq.gz,data/airway_gse52778_e3/SRR1039512_1.fastq.gz,data/airway_gse52778_e3/SRR1039513_1.fastq.gz,data/airway_gse52778_e3/SRR1039516_1.fastq.gz,data/airway_gse52778_e3/SRR1039517_1.fastq.gz,data/airway_gse52778_e3/SRR1039520_1.fastq.gz,data/airway_gse52778_e3/SRR1039521_1.fastq.gz",
+      "reads_fwd": "custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039508_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039509_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039512_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039513_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039516_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039517_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039520_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039521_1.fastq.gz",
       "output_dir": "",
-      "reads_rev": "data/airway_gse52778_e3/SRR1039508_2.fastq.gz,data/airway_gse52778_e3/SRR1039509_2.fastq.gz,data/airway_gse52778_e3/SRR1039512_2.fastq.gz,data/airway_gse52778_e3/SRR1039513_2.fastq.gz,data/airway_gse52778_e3/SRR1039516_2.fastq.gz,data/airway_gse52778_e3/SRR1039517_2.fastq.gz,data/airway_gse52778_e3/SRR1039520_2.fastq.gz,data/airway_gse52778_e3/SRR1039521_2.fastq.gz",
+      "reads_rev": "custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039508_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039509_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039512_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039513_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039516_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039517_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039520_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039521_2.fastq.gz",
       "strandedness": "unstranded",
       "validate_mappings": true,
       "gc_bias": true,
@@ -44,7 +44,7 @@
         0
       ],
       "output_dir": "",
-      "tx2gene_tsv": "data/airway_gse52778_e3/tx2gene.tsv",
+      "tx2gene_tsv": "custom_nodes/ComfyBIO/data/airway_gse52778_e3/tx2gene.tsv",
       "sample_names": "",
       "counts_from_abundance": "lengthScaledTPM",
       "quant_type": "auto",
@@ -64,7 +64,7 @@
         "3",
         0
       ],
-      "sample_metadata_csv": "data/airway_gse52778_e3/sample_metadata.csv",
+      "sample_metadata_csv": "custom_nodes/ComfyBIO/data/airway_gse52778_e3/sample_metadata.csv",
       "output_dir": "",
       "condition_col": "dex",
       "contrast_reference": "untreated",

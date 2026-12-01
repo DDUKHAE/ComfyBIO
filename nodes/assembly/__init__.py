@@ -1,0 +1,1 @@
+"""ComfyBIO assembly stage nodes."""

@@ -1,0 +1,824 @@
+{
+  "last_node_id": 13,
+  "last_link_id": 14,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/metatdenovo: FastQC, Fastp, MEGAHIT assembly, QUAST, Prodigal ORF prediction, BWA-MEM2 mapping, Samtools sort/index/stats, featureCounts & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/metatdenovo",
+      "conda_env": "nfcore_metatdenovo",
+      "conda_env_spec": "engine/envs/nfcore_metatdenovo.yaml",
+      "test_dataset_branch": "metatdenovo",
+      "domain": "Metagenomics",
+      "branch": "metatdenovo"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing",
+      "bounding": [
+        44,
+        24,
+        432,
+        996
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Genome Assembly",
+      "bounding": [
+        544,
+        24,
+        432,
+        640
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Alignment & Genome Assembly",
+      "bounding": [
+        1044,
+        24,
+        432,
+        1788
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Alignment",
+      "bounding": [
+        1544,
+        24,
+        432,
+        720
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Alignment Processing",
+      "bounding": [
+        2044,
+        24,
+        432,
+        672
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Step 6 \u00b7 Quantification & Alignment Processing",
+      "bounding": [
+        2544,
+        24,
+        432,
+        1848
+      ],
+      "color": "#48567a",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Step 7 \u00b7 Summary Preview",
+      "bounding": [
+        3044,
+        24,
+        432,
+        296
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        596
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1,
+            7
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            2,
+            8
+          ]
+        },
+        {
+          "name": "json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "html",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Fastp"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_metatdenovo",
+        "",
+        "",
+        15,
+        40,
+        5,
+        15,
+        false,
+        false,
+        false,
+        false,
+        4,
+        20,
+        3,
+        1,
+        ""
+      ],
+      "title": "Fastp"
+    },
+    {
+      "id": 3,
+      "type": "MegahitAssemble",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contigs_fasta",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MegahitAssemble"
+      },
+      "widgets_values": [
+        "",
+        "",
+        200,
+        4,
+        1,
+        "",
+        ""
+      ],
+      "title": "MegahitAssemble"
+    },
+    {
+      "id": 4,
+      "type": "QuastQC",
+      "pos": [
+        1080,
+        1244
+      ],
+      "size": [
+        360,
+        312
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "assemblies_fasta",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "assemblies_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "report_html",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "report_dir",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QuastQC"
+      },
+      "widgets_values": [
+        "",
+        "",
+        500,
+        4,
+        "",
+        ""
+      ],
+      "title": "QuastQC"
+    },
+    {
+      "id": 5,
+      "type": "ProdigalPredict",
+      "pos": [
+        1080,
+        644
+      ],
+      "size": [
+        360,
+        288
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "assembly_fasta",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "assembly_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "proteins_faa",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "genes_fna",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "annotation_gff",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ProdigalPredict"
+      },
+      "widgets_values": [
+        "",
+        "meta",
+        1,
+        "",
+        ""
+      ],
+      "title": "ProdigalPredict"
+    },
+    {
+      "id": 6,
+      "type": "BwaMem2Index",
+      "pos": [
+        1080,
+        120
+      ],
+      "size": [
+        360,
+        224
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_fasta",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "reference_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "indexed_reference",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BwaMem2Index"
+      },
+      "widgets_values": [
+        "",
+        1,
+        "",
+        ""
+      ],
+      "title": "BwaMem2Index"
+    },
+    {
+      "id": 7,
+      "type": "BwaMem2Align",
+      "pos": [
+        1580,
+        120
+      ],
+      "size": [
+        360,
+        360
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "indexed_reference",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "indexed_reference"
+          }
+        },
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BwaMem2Align"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        19,
+        100,
+        30,
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "BwaMem2Align"
+    },
+    {
+      "id": 8,
+      "type": "SamtoolsSort",
+      "pos": [
+        2080,
+        120
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sorted_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            10,
+            11,
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsSort"
+      },
+      "widgets_values": [
+        "",
+        "coordinate",
+        "768M",
+        0,
+        1,
+        "",
+        "BAM",
+        ""
+      ],
+      "title": "SamtoolsSort"
+    },
+    {
+      "id": 9,
+      "type": "SamtoolsIndex",
+      "pos": [
+        2580,
+        780
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 10,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bam_file",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "bai_index",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsIndex"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsIndex"
+    },
+    {
+      "id": 10,
+      "type": "SamtoolsStats",
+      "pos": [
+        2580,
+        1356
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 11,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "flagstat_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsStats"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsStats"
+    },
+    {
+      "id": 11,
+      "type": "FeatureCounts",
+      "pos": [
+        2580,
+        120
+      ],
+      "size": [
+        360,
+        340
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bams",
+          "type": "STRING",
+          "link": 12,
+          "widget": {
+            "name": "input_bams"
+          }
+        },
+        {
+          "name": "annotation_gtf",
+          "type": "STRING",
+          "link": 13,
+          "widget": {
+            "name": "annotation_gtf"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "counts_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "summary_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FeatureCounts"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "CDS",
+        "ID",
+        true,
+        "0",
+        4,
+        "",
+        ""
+      ],
+      "title": "FeatureCounts"
+    },
+    {
+      "id": 13,
+      "type": "PreviewAny",
+      "pos": [
+        3080,
+        120
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 14
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "ORF Counts"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      1,
+      3,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      3,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      3,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      2,
+      0,
+      7,
+      1,
+      "STRING"
+    ],
+    [
+      8,
+      2,
+      1,
+      7,
+      2,
+      "STRING"
+    ],
+    [
+      9,
+      7,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      8,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      11,
+      8,
+      0,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      8,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      13,
+      5,
+      2,
+      11,
+      1,
+      "STRING"
+    ],
+    [
+      14,
+      11,
+      0,
+      13,
+      0,
+      "STRING"
+    ]
+  ]
+}

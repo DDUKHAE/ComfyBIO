@@ -1,0 +1,13 @@
+# Per-workflow Conda environment for nfcore_detaxizer (auto-created on first run).
+name: nfcore_detaxizer
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - kraken2
+  - bbmap
+  - seqkit

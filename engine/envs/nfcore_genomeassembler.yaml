@@ -1,0 +1,17 @@
+# Per-workflow Conda environment for nfcore_genomeassembler (auto-created on first run).
+name: nfcore_genomeassembler
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastqc
+  - multiqc
+  - porechop
+  - flye
+  - hifiasm
+  - minimap2
+  - racon
+  - medaka
+  - quast
+  - busco

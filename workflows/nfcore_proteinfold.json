@@ -1,0 +1,161 @@
+{
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/proteinfold: Biopython sequence inspection & ColabFold AlphaFold2 structure prediction",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/proteinfold",
+      "conda_env": "nfcore_proteinfold",
+      "conda_env_spec": "engine/envs/nfcore_proteinfold.yaml",
+      "test_dataset_branch": "proteinfold",
+      "domain": "Structural Biology",
+      "branch": "proteinfold"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Structural & Comparative",
+      "bounding": [
+        44,
+        24,
+        432,
+        1164
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Summary Preview",
+      "bounding": [
+        544,
+        548,
+        432,
+        296
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "type": "BiopythonSeqIOStats",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        224
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "stats_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BiopythonSeqIOStats"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_proteinfold",
+        "",
+        ""
+      ],
+      "title": "BiopythonSeqIOStats"
+    },
+    {
+      "id": 2,
+      "type": "ColabFoldPredict",
+      "pos": [
+        80,
+        644
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "predicted_pdb",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "output_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ColabFoldPredict"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_proteinfold",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "ColabFoldPredict"
+    },
+    {
+      "id": 3,
+      "type": "PreviewAny",
+      "pos": [
+        580,
+        644
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 1
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "ColabFold PDB"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ]
+  ]
+}

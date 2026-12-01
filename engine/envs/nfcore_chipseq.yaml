@@ -1,0 +1,22 @@
+# Per-workflow Conda environment for nfcore_chipseq (auto-created on first run).
+name: nfcore_chipseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - trim-galore
+  - fastqc
+  - multiqc
+  - bwa
+  - bowtie2
+  - samtools
+  - picard
+  - bamtools
+  - bedtools
+  - ucsc-bedgraphtobigwig
+  - macs3
+  - homer
+  - deeptools
+  - subread
+  - bioconductor-deseq2

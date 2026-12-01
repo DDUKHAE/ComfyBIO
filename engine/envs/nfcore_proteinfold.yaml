@@ -1,0 +1,16 @@
+# Per-workflow Conda environment for nfcore_proteinfold (auto-created on first run).
+name: nfcore_proteinfold
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.10,<3.11
+  - colabfold=1.5.5
+  - dm-haiku=0.0.10
+  - jax=0.4.23
+  - jaxlib=0.4.23
+  - numpy<2
+  - pandas<2
+  - chex
+  - immutabledict
+  - fair-esm

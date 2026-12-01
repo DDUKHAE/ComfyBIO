@@ -1,0 +1,30 @@
+# Per-workflow Conda environment for nfcore_rnaseq (auto-created on first run).
+name: nfcore_rnaseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - trim-galore
+  - cutadapt
+  - trimmomatic
+  - sortmerna
+  - star
+  - hisat2
+  - salmon=2.8.0
+  - rsem
+  - stringtie
+  - samtools
+  - bedtools
+  - ucsc-bedgraphtobigwig
+  - rseqc
+  - preseq
+  - bioconductor-dupradar
+  - qualimap
+  - subread
+  - fastqc
+  - multiqc
+  - bioconductor-tximport
+  - r-jsonlite
+  - bioconductor-deseq2

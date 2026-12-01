@@ -26,18 +26,84 @@
       "limitation": "Parallelism is per sample inside one batch node, not across nodes or hosts."
     }
   },
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 RNA-seq",
+      "bounding": [
+        44,
+        24,
+        432,
+        672
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 RNA-seq",
+      "bounding": [
+        544,
+        24,
+        432,
+        780
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 RNA-seq",
+      "bounding": [
+        1044,
+        24,
+        432,
+        776
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 RNA-Seq & Summary Preview",
+      "bounding": [
+        1544,
+        24,
+        432,
+        1172
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Summary Preview",
+      "bounding": [
+        2044,
+        24,
+        432,
+        296
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
   "nodes": [
     {
       "id": 1,
       "type": "SalmonIndex",
       "pos": [
         80,
-        80
+        120
       ],
       "size": [
-        340,
-        194
+        360,
+        320
       ],
       "flags": {},
       "order": 0,
@@ -57,7 +123,7 @@
         "Node name for S&R": "SalmonIndex"
       },
       "widgets_values": [
-        "data/airway_gse52778_e3/transcriptome.fasta.gz",
+        "custom_nodes/ComfyBIO/data/airway_gse52778_e3/transcriptome.fasta.gz",
         "",
         "",
         31,
@@ -71,12 +137,12 @@
       "id": 2,
       "type": "SalmonQuantReads",
       "pos": [
-        480,
-        80
+        580,
+        120
       ],
       "size": [
-        340,
-        290
+        360,
+        412
       ],
       "flags": {},
       "order": 1,
@@ -112,9 +178,9 @@
       },
       "widgets_values": [
         "",
-        "data/airway_gse52778_e3/SRR1039508_1.fastq.gz,data/airway_gse52778_e3/SRR1039509_1.fastq.gz,data/airway_gse52778_e3/SRR1039512_1.fastq.gz,data/airway_gse52778_e3/SRR1039513_1.fastq.gz,data/airway_gse52778_e3/SRR1039516_1.fastq.gz,data/airway_gse52778_e3/SRR1039517_1.fastq.gz,data/airway_gse52778_e3/SRR1039520_1.fastq.gz,data/airway_gse52778_e3/SRR1039521_1.fastq.gz",
+        "custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039508_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039509_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039512_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039513_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039516_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039517_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039520_1.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039521_1.fastq.gz",
         "",
-        "data/airway_gse52778_e3/SRR1039508_2.fastq.gz,data/airway_gse52778_e3/SRR1039509_2.fastq.gz,data/airway_gse52778_e3/SRR1039512_2.fastq.gz,data/airway_gse52778_e3/SRR1039513_2.fastq.gz,data/airway_gse52778_e3/SRR1039516_2.fastq.gz,data/airway_gse52778_e3/SRR1039517_2.fastq.gz,data/airway_gse52778_e3/SRR1039520_2.fastq.gz,data/airway_gse52778_e3/SRR1039521_2.fastq.gz",
+        "custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039508_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039509_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039512_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039513_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039516_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039517_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039520_2.fastq.gz,custom_nodes/ComfyBIO/data/airway_gse52778_e3/SRR1039521_2.fastq.gz",
         "unstranded",
         true,
         true,
@@ -129,12 +195,12 @@
       "id": 3,
       "type": "Tximport",
       "pos": [
-        880,
-        80
+        1080,
+        120
       ],
       "size": [
-        340,
-        266
+        360,
+        408
       ],
       "flags": {},
       "order": 2,
@@ -178,7 +244,7 @@
       "widgets_values": [
         "",
         "",
-        "data/airway_gse52778_e3/tx2gene.tsv",
+        "custom_nodes/ComfyBIO/data/airway_gse52778_e3/tx2gene.tsv",
         "",
         "lengthScaledTPM",
         "auto",
@@ -193,12 +259,12 @@
       "id": 4,
       "type": "DESeq2",
       "pos": [
-        1280,
-        80
+        1580,
+        120
       ],
       "size": [
-        340,
-        362
+        360,
+        524
       ],
       "flags": {},
       "order": 3,
@@ -246,7 +312,7 @@
       },
       "widgets_values": [
         "",
-        "data/airway_gse52778_e3/sample_metadata.csv",
+        "custom_nodes/ComfyBIO/data/airway_gse52778_e3/sample_metadata.csv",
         "",
         "dex",
         "untreated",
@@ -266,15 +332,15 @@
       "id": 5,
       "type": "PreviewAny",
       "pos": [
-        1680,
-        80
+        2080,
+        120
       ],
       "size": [
-        340,
-        50
+        360,
+        140
       ],
       "flags": {},
-      "order": 4,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -294,15 +360,15 @@
       "id": 6,
       "type": "PreviewAny",
       "pos": [
-        1280,
-        340
+        1580,
+        996
       ],
       "size": [
-        340,
-        50
+        360,
+        140
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {

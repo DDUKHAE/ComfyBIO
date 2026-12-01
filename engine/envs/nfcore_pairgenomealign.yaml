@@ -1,0 +1,10 @@
+# Per-workflow Conda environment for nfcore_pairgenomealign (auto-created on first run).
+name: nfcore_pairgenomealign
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - last
+  - minimap2
+  - samtools

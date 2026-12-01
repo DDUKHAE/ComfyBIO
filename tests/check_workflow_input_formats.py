@@ -93,7 +93,8 @@ def main():
                         check(value, cls, port, extensions)
                         literal_count += sum(bool(x.strip()) for x in value.split(','))
         for module, name, cls, port in UPSTREAM:
-            assert name in (ROOT / 'nodes' / f'{module}.py').read_text(), (module, name)
+            mod_path = Path(importlib.import_module(f'nodes.{module}').__file__)
+            assert name in mod_path.read_text(), (module, name)
             check(name, cls, port, checked[cls][port])
         # Both spellings are used for coverage tracks; metadata comes from workflow sample sheets.
         for name in ('sample.bedGraph', 'sample.bedgraph'):

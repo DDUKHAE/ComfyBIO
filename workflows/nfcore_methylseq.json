@@ -1,0 +1,780 @@
+{
+  "last_node_id": 14,
+  "last_link_id": 12,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/methylseq: FastQC, TrimGalore, Bismark genome prep/align/dedup/methylation extraction, Samtools sort/index/stats, Qualimap BamQC, Preseq & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/methylseq",
+      "conda_env": "nfcore_methylseq",
+      "conda_env_spec": "engine/envs/nfcore_methylseq.yaml",
+      "test_dataset_branch": "methylseq",
+      "domain": "Epigenomics",
+      "branch": "methylseq"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Read Preprocessing & Epigenomics",
+      "bounding": [
+        44,
+        363,
+        432,
+        1468
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Epigenomics",
+      "bounding": [
+        544,
+        1243,
+        432,
+        636
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Epigenomics & Alignment Processing",
+      "bounding": [
+        1044,
+        782,
+        432,
+        1594
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Alignment Processing, Epigenomics +1",
+      "bounding": [
+        1544,
+        464,
+        432,
+        1996
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Alignment Processing, Quality Control +1",
+      "bounding": [
+        2044,
+        464,
+        432,
+        2052
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "TrimGalore",
+      "pos": [
+        80,
+        459
+      ],
+      "size": [
+        360,
+        528
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "report",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TrimGalore"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_methylseq",
+        "",
+        "",
+        20,
+        20,
+        "",
+        "",
+        1,
+        0.1,
+        false,
+        "unspecified",
+        1,
+        1,
+        ""
+      ],
+      "title": "TrimGalore"
+    },
+    {
+      "id": 3,
+      "type": "BismarkGenomePreparation",
+      "pos": [
+        80,
+        1339
+      ],
+      "size": [
+        360,
+        248
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bismark_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BismarkGenomePreparation"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_methylseq",
+        true,
+        "",
+        ""
+      ],
+      "title": "BismarkGenomePreparation"
+    },
+    {
+      "id": 4,
+      "type": "BismarkAlign",
+      "pos": [
+        580,
+        1339
+      ],
+      "size": [
+        360,
+        288
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bismark_index_dir",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "bismark_index_dir"
+          }
+        },
+        {
+          "name": "reads_fwd",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "reads_fwd"
+          }
+        },
+        {
+          "name": "reads_rev",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "reads_rev"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "aligned_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4,
+            6
+          ]
+        },
+        {
+          "name": "report_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BismarkAlign"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        2,
+        1,
+        "",
+        ""
+      ],
+      "title": "BismarkAlign"
+    },
+    {
+      "id": 5,
+      "type": "SamtoolsSort",
+      "pos": [
+        1080,
+        1800
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sorted_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsSort"
+      },
+      "widgets_values": [
+        "",
+        "coordinate",
+        "768M",
+        0,
+        1,
+        "",
+        "BAM",
+        ""
+      ],
+      "title": "SamtoolsSort"
+    },
+    {
+      "id": 6,
+      "type": "Preseq",
+      "pos": [
+        1580,
+        1800
+      ],
+      "size": [
+        360,
+        392
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Preseq"
+      },
+      "widgets_values": [
+        "",
+        "bam",
+        "paired",
+        10000000000.0,
+        1000000.0,
+        100,
+        0.95,
+        1000000,
+        1,
+        "",
+        ""
+      ],
+      "title": "Preseq"
+    },
+    {
+      "id": 7,
+      "type": "BismarkDeduplicate",
+      "pos": [
+        1080,
+        878
+      ],
+      "size": [
+        360,
+        248
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dedup_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            7,
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BismarkDeduplicate"
+      },
+      "widgets_values": [
+        "",
+        true,
+        1,
+        "",
+        ""
+      ],
+      "title": "BismarkDeduplicate"
+    },
+    {
+      "id": 8,
+      "type": "SamtoolsSort",
+      "pos": [
+        1580,
+        560
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sorted_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsSort"
+      },
+      "widgets_values": [
+        "",
+        "coordinate",
+        "768M",
+        0,
+        1,
+        "",
+        "BAM",
+        ""
+      ],
+      "title": "SamtoolsSort"
+    },
+    {
+      "id": 9,
+      "type": "SamtoolsIndex",
+      "pos": [
+        2080,
+        560
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bam_file",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "bai_index",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsIndex"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsIndex"
+    },
+    {
+      "id": 10,
+      "type": "SamtoolsStats",
+      "pos": [
+        2080,
+        1136
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "flagstat_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsStats"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsStats"
+    },
+    {
+      "id": 11,
+      "type": "QualimapBamQC",
+      "pos": [
+        2080,
+        1712
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 10,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "genome_results_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QualimapBamQC"
+      },
+      "widgets_values": [
+        "",
+        4,
+        "4G",
+        1,
+        "",
+        ""
+      ],
+      "title": "QualimapBamQC"
+    },
+    {
+      "id": 12,
+      "type": "BismarkMethylationExtractor",
+      "pos": [
+        1580,
+        1196
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 11,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bedgraph_gz",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "cov_gz",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BismarkMethylationExtractor"
+      },
+      "widgets_values": [
+        "",
+        true,
+        2,
+        1,
+        "",
+        ""
+      ],
+      "title": "BismarkMethylationExtractor"
+    },
+    {
+      "id": 14,
+      "type": "PreviewAny",
+      "pos": [
+        2080,
+        2316
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 12
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Methylation BedGraph"
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      1,
+      4,
+      2,
+      "STRING"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      4,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      7,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      8,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      8,
+      0,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      8,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      11,
+      7,
+      0,
+      12,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      12,
+      0,
+      14,
+      0,
+      "STRING"
+    ]
+  ]
+}

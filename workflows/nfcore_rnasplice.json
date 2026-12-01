@@ -1,0 +1,997 @@
+{
+  "last_node_id": 16,
+  "last_link_id": 16,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/rnasplice: FastQC, Fastp, STAR alignment, Samtools sort/index/stats, featureCounts, Bedtools/BigWig, Salmon quant, tximport, SUPPA2 PSI & MultiQC",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/rnasplice",
+      "conda_env": "nfcore_rnasplice",
+      "conda_env_spec": "engine/envs/nfcore_rnasplice.yaml",
+      "test_dataset_branch": "rnasplice",
+      "domain": "Transcriptomics",
+      "branch": "rnasplice"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 RNA-seq, Read Preprocessing +1",
+      "bounding": [
+        44,
+        24,
+        432,
+        2268
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 RNA-seq & RNA Alignment",
+      "bounding": [
+        544,
+        342,
+        432,
+        1590
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 RNA-seq & Alignment Processing",
+      "bounding": [
+        1044,
+        342,
+        432,
+        1470
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Quantification & Alignment Processing",
+      "bounding": [
+        1544,
+        342,
+        432,
+        3474
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Summary Preview & Alignment Processing",
+      "bounding": [
+        2044,
+        342,
+        432,
+        1382
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        80,
+        756
+      ],
+      "size": [
+        360,
+        596
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            2,
+            12
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            3,
+            13
+          ]
+        },
+        {
+          "name": "json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "html",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Fastp"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_rnasplice/reads",
+        "",
+        "",
+        15,
+        40,
+        5,
+        15,
+        false,
+        false,
+        false,
+        false,
+        4,
+        20,
+        3,
+        1,
+        ""
+      ],
+      "title": "Fastp"
+    },
+    {
+      "id": 3,
+      "type": "STARGenomeGenerate",
+      "pos": [
+        80,
+        1716
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "star_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1,
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "STARGenomeGenerate"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_rnasplice/reference",
+        "custom_nodes/ComfyBIO/data/nf_core_rnasplice/reference",
+        100,
+        8,
+        1,
+        "",
+        ""
+      ],
+      "title": "STARGenomeGenerate"
+    },
+    {
+      "id": 4,
+      "type": "STARAlignReads",
+      "pos": [
+        580,
+        1236
+      ],
+      "size": [
+        360,
+        420
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "star_index_dir",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "star_index_dir"
+          }
+        },
+        {
+          "name": "reads_fwd",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "reads_fwd"
+          }
+        },
+        {
+          "name": "reads_rev",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "reads_rev"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "aligned_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "transcriptome_bam",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "gene_counts_tab",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "splice_junctions",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "log_final",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": []
+        },
+        {
+          "name": "unmapped_reads_fwd",
+          "type": "STRING",
+          "slot_index": 5,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "STARAlignReads"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        1,
+        "-",
+        "None",
+        false,
+        1,
+        "",
+        ""
+      ],
+      "title": "STARAlignReads"
+    },
+    {
+      "id": 5,
+      "type": "SamtoolsSort",
+      "pos": [
+        1080,
+        1236
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sorted_bam",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsSort"
+      },
+      "widgets_values": [
+        "",
+        "coordinate",
+        "768M",
+        0,
+        1,
+        "",
+        "BAM",
+        ""
+      ],
+      "title": "SamtoolsSort"
+    },
+    {
+      "id": 6,
+      "type": "SamtoolsIndex",
+      "pos": [
+        1580,
+        2036
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bam_file",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "bai_index",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsIndex"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsIndex"
+    },
+    {
+      "id": 7,
+      "type": "SamtoolsStats",
+      "pos": [
+        1580,
+        2612
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bam",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "input_bam"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stats_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "flagstat_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamtoolsStats"
+      },
+      "widgets_values": [
+        "",
+        1,
+        1,
+        "",
+        ""
+      ],
+      "title": "SamtoolsStats"
+    },
+    {
+      "id": 8,
+      "type": "FeatureCounts",
+      "pos": [
+        1580,
+        3188
+      ],
+      "size": [
+        360,
+        364
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_bams",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "input_bams"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "counts_txt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "summary_txt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FeatureCounts"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_rnasplice/reference",
+        "exon",
+        "gene_id",
+        true,
+        "0",
+        4,
+        "",
+        ""
+      ],
+      "title": "FeatureCounts"
+    },
+    {
+      "id": 9,
+      "type": "BedtoolsGenomeCoverage",
+      "pos": [
+        1580,
+        1236
+      ],
+      "size": [
+        360,
+        460
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bam_file",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "bam_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fwd_bedgraph",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "rev_bedgraph",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BedtoolsGenomeCoverage"
+      },
+      "widgets_values": [
+        "",
+        true,
+        "",
+        "none",
+        1,
+        "",
+        "",
+        false,
+        false,
+        false,
+        1.0,
+        "",
+        ""
+      ],
+      "title": "BedtoolsGenomeCoverage"
+    },
+    {
+      "id": 10,
+      "type": "BedGraphToBigWig",
+      "pos": [
+        2080,
+        1236
+      ],
+      "size": [
+        360,
+        244
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bedgraph_file",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "bedgraph_file"
+          }
+        },
+        {
+          "name": "chrom_sizes",
+          "type": "STRING",
+          "link": 10,
+          "widget": {
+            "name": "chrom_sizes"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bigwig_file",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BedGraphToBigWig"
+      },
+      "widgets_values": [
+        "",
+        "",
+        1,
+        "",
+        ""
+      ],
+      "title": "BedGraphToBigWig"
+    },
+    {
+      "id": 11,
+      "type": "SalmonIndex",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        320
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "salmon_index_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SalmonIndex"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_rnasplice/transcriptome",
+        "",
+        "",
+        31,
+        0,
+        1,
+        ""
+      ],
+      "title": "SalmonIndex"
+    },
+    {
+      "id": 12,
+      "type": "SalmonQuantReads",
+      "pos": [
+        580,
+        438
+      ],
+      "size": [
+        360,
+        384
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "salmon_index_dir",
+          "type": "STRING",
+          "link": 11,
+          "widget": {
+            "name": "salmon_index_dir"
+          }
+        },
+        {
+          "name": "reads_fwd",
+          "type": "STRING",
+          "link": 12,
+          "widget": {
+            "name": "reads_fwd"
+          }
+        },
+        {
+          "name": "reads_rev",
+          "type": "STRING",
+          "link": 13,
+          "widget": {
+            "name": "reads_rev"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "quant_sf",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "salmon_out_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SalmonQuantReads"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "reverse",
+        false,
+        false,
+        false,
+        0,
+        1,
+        ""
+      ],
+      "title": "SalmonQuantReads"
+    },
+    {
+      "id": 13,
+      "type": "Tximport",
+      "pos": [
+        1080,
+        438
+      ],
+      "size": [
+        360,
+        408
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "quant_files",
+          "type": "STRING",
+          "link": 14,
+          "widget": {
+            "name": "quant_files"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gene_counts_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "gene_tpm_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "summary_json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Tximport"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "no",
+        "auto",
+        true,
+        false,
+        false,
+        ""
+      ],
+      "title": "Tximport"
+    },
+    {
+      "id": 14,
+      "type": "Suppa2Events",
+      "pos": [
+        1580,
+        438
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "tpm_expression_tsv",
+          "type": "STRING",
+          "link": 15,
+          "widget": {
+            "name": "tpm_expression_tsv"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "events_ioe",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "psi_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Suppa2Events"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_rnasplice/reference",
+        "",
+        "SE SS MX RI FL",
+        "",
+        ""
+      ],
+      "title": "Suppa2Events"
+    },
+    {
+      "id": 16,
+      "type": "PreviewAny",
+      "pos": [
+        2080,
+        438
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 16
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "SUPPA2 PSI"
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      1,
+      4,
+      2,
+      "STRING"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      5,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      5,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      5,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      9,
+      0,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      3,
+      0,
+      10,
+      1,
+      "STRING"
+    ],
+    [
+      11,
+      11,
+      0,
+      12,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      2,
+      0,
+      12,
+      1,
+      "STRING"
+    ],
+    [
+      13,
+      2,
+      1,
+      12,
+      2,
+      "STRING"
+    ],
+    [
+      14,
+      12,
+      0,
+      13,
+      0,
+      "STRING"
+    ],
+    [
+      15,
+      13,
+      1,
+      14,
+      0,
+      "STRING"
+    ],
+    [
+      16,
+      14,
+      1,
+      16,
+      0,
+      "STRING"
+    ]
+  ]
+}

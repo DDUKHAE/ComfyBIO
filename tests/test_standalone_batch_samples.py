@@ -571,3 +571,214 @@ def test_stringtie_star_bams_get_separate_outputs(tmp_path, monkeypatch):
                                           strandedness="unstranded", max_parallel=2)
     for port in (gtfs, abundances):
         assert [Path(p).read_text() for p in port.split(",")] == ["r1", "r2"]
+
+
+def test_common_sample_names_preserve_dots_and_illumina_tags(tmp_path):
+    from nodes.common import discover_samples, resolve_paired_inputs, resolve_single_inputs, sample_name
+
+    # Dotted sample names and numeric suffixes remain distinct across FASTQ and BAM stages.
+    for name in (
+        "Patient1.pre_R1.fastq.gz",
+        "Patient1.pre_R2.fastq.gz",
+        "Patient1.post_R1.fastq.gz",
+        "Patient1.post_R2.fastq.gz",
+        "Sample_1_R1.fastq.gz",
+        "Sample_1_R2.fastq.gz",
+        "Sample_2_R1.fastq.gz",
+        "Sample_2_R2.fastq.gz",
+        "z.filtered.R1.fastq.gz",
+    ):
+        (tmp_path / name).touch()
+    for name in (
+        "WT.rep1.sorted.bam",
+        "WT.rep2.sorted.bam",
+        "Rep_1.sorted.bam",
+        "Rep_2.sorted.bam",
+        "z.aligned.sam",
+    ):
+        (tmp_path / name).touch()
+
+    assert sample_name(tmp_path / "Patient1.pre_R1.fastq.gz") == "Patient1.pre"
+    assert sample_name(tmp_path / "Patient1.post_R1.fastq.gz") == "Patient1.post"
+    assert sample_name(tmp_path / "Sample_1_R1.fastq.gz") == "Sample_1"
+    assert sample_name(tmp_path / "Sample_2_R1.fastq.gz") == "Sample_2"
+    assert sample_name(tmp_path / "z.filtered.R1.fastq.gz") == "z"
+    assert sample_name(tmp_path / "WT.rep1.sorted.bam") == "WT.rep1"
+    assert sample_name(tmp_path / "WT.rep2.sorted.bam") == "WT.rep2"
+    assert sample_name(tmp_path / "Rep_1.sorted.bam") == "Rep_1"
+    assert sample_name(tmp_path / "Rep_2.sorted.bam") == "Rep_2"
+    assert sample_name(tmp_path / "z.aligned.sam") == "z"
+
+    paired = resolve_paired_inputs(
+        f"{tmp_path / 'Patient1.pre_R1.fastq.gz'},{tmp_path / 'Patient1.post_R1.fastq.gz'}",
+        f"{tmp_path / 'Patient1.pre_R2.fastq.gz'},{tmp_path / 'Patient1.post_R2.fastq.gz'}",
+    )
+    assert [sid for sid, _, _ in paired] == ["Patient1.pre", "Patient1.post"]
+
+    bam_samples = resolve_single_inputs(
+        f"{tmp_path / 'WT.rep1.sorted.bam'},{tmp_path / 'WT.rep2.sorted.bam'}",
+        "input_bam",
+        (".bam",),
+    )
+    assert [sid for sid, _ in bam_samples] == ["WT.rep1", "WT.rep2"]
+
+    illumina_dir = tmp_path / "illumina"
+    illumina_dir.mkdir()
+    r1 = illumina_dir / "SampleA_S1_L001_R1_001.fastq.gz"
+    r2 = illumina_dir / "SampleA_S1_L001_R2_001.fastq.gz"
+    r1.touch()
+    r2.touch()
+
+    assert discover_samples(str(r1), str(r2)) == [("SampleA", r1.resolve(), r2.resolve())]
+    assert discover_samples(str(illumina_dir)) == [("SampleA", r1.resolve(), r2.resolve())]
+
+
+def test_common_resolve_output_dir_isolates_repeated_nodes(tmp_path, monkeypatch):
+    import sys
+    from nodes.common import resolve_output_dir
+
+    monkeypatch.setitem(sys.modules, "folder_paths", SimpleNamespace(get_output_directory=lambda: str(tmp_path)))
+
+    out1 = resolve_output_dir("", "Fastp")
+    assert out1 == (tmp_path / "Fastp").resolve()
+    (out1 / "commands.jsonl").write_text("{}\n", encoding="utf-8")
+
+    out2 = resolve_output_dir("", "Fastp")
+    assert out2 == (tmp_path / "Fastp_2").resolve()
+    (out2 / "Fastp.summary.json").write_text("{}\n", encoding="utf-8")
+
+    out3 = resolve_output_dir("", "Fastp")
+    assert out3 == (tmp_path / "Fastp_3").resolve()
+
+
+def test_common_extra_command_ignores_widget_duplicates(tmp_path, monkeypatch):
+    import subprocess
+    from nodes import common
+
+    extra = common.safe_extra_tokens("-o /tmp/bad -t 16 --shift -75 --keep-dup all --custom-flag", {"-o"})
+    assert [str(t) for t in extra] == ["-t", "16", "--shift", "-75", "--keep-dup", "all", "--custom-flag"]
+
+    seen = []
+
+    def fake_run(argv, **kwargs):
+        seen.append(argv)
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(common, "run_tool", fake_run)
+    argv = ["/bin/tool", "--reads", "r1.fq", "--reads", "r2.fq", "-t", "4", "--keep-dup", "1", *extra, "pos.bam"]
+    common.run_checked_command(argv, tmp_path, "tool")
+
+    assert seen[0] == [
+        "/bin/tool",
+        "--reads", "r1.fq",
+        "--reads", "r2.fq",
+        "-t", "4",
+        "--keep-dup", "1",
+        "--shift", "-75",
+        "--custom-flag",
+        "pos.bam",
+    ]
+    recorded = json.loads((tmp_path / "commands.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert recorded["argv"] == seen[0]
+
+
+def test_scan_directory_priority_fallback_and_hidden_filtering(tmp_path):
+    from nodes.common import scan_directory
+
+    exts = (".fastq", ".fastq.gz")
+    # Hidden files/dirs are ignored; top-level non-hidden match wins over nested subdir.
+    flat = tmp_path / "flat"
+    nested = flat / "nested"
+    hidden_dir = flat / ".hidden"
+    nested.mkdir(parents=True)
+    hidden_dir.mkdir(parents=True)
+    (flat / "._apple.fastq.gz").write_bytes(b"")
+    (hidden_dir / "secret.fastq.gz").write_bytes(b"")
+    (flat / "notes.txt").write_text("ignore", encoding="utf-8")
+    (flat / "top_b.fastq.gz").write_bytes(b"")
+    (flat / "top_a.fastq.gz").write_bytes(b"")
+    (nested / "deep.fastq.gz").write_bytes(b"")
+
+    assert [p.name for p in scan_directory(flat, exts)] == ["top_a.fastq.gz", "top_b.fastq.gz"]
+
+    # When no matching files exist at top level, recurse into non-hidden subdirectories.
+    sub_only = tmp_path / "sub_only"
+    (sub_only / "sub1").mkdir(parents=True)
+    (sub_only / ".git").mkdir(parents=True)
+    (sub_only / ".git" / "ignored.fastq").write_text("@r\nA\n+\nI\n", encoding="utf-8")
+    (sub_only / "readme.md").write_text("hi", encoding="utf-8")
+    (sub_only / "sub1" / "child.fastq").write_text("@r\nA\n+\nI\n", encoding="utf-8")
+    assert [p.name for p in scan_directory(sub_only, exts)] == ["child.fastq"]
+
+
+def test_discover_samples_dual_rnaseq_and_same_dir_pairing(tmp_path):
+    from nodes.common import discover_samples, resolve_paired_inputs
+    from nodes.preprocessing import fastp
+
+    dual_dir = tmp_path / "dual"
+    dual_dir.mkdir()
+    for i in range(1, 5):
+        (dual_dir / f"dual_s{i}_R1.fastq.gz").write_bytes(b"")
+        (dual_dir / f"dual_s{i}_R2.fastq.gz").write_bytes(b"")
+    (dual_dir / "._dual_s1_R1.fastq.gz").write_bytes(b"")
+    (dual_dir / "README.txt").write_text("meta", encoding="utf-8")
+
+    ds = discover_samples(str(dual_dir), extensions=(".fastq.gz",))
+    assert [(sid, fwd.name, rev.name if rev else None) for sid, fwd, rev in ds] == [
+        (f"dual_s{i}", f"dual_s{i}_R1.fastq.gz", f"dual_s{i}_R2.fastq.gz") for i in range(1, 5)
+    ]
+
+    # Passing the same folder as read1 and read2 auto-pairs R1/R2 instead of cartesian/self pairing.
+    rp = resolve_paired_inputs(str(dual_dir), str(dual_dir))
+    assert [(sid, fwd.name, rev.name if rev else None) for sid, fwd, rev in rp] == [
+        (f"dual_s{i}", f"dual_s{i}_R1.fastq.gz", f"dual_s{i}_R2.fastq.gz") for i in range(1, 5)
+    ]
+
+    fp = fastp._samples(str(dual_dir), str(dual_dir))
+    assert [(sid, fwd.name, rev.name if rev else None) for sid, fwd, rev in fp] == [
+        (f"dual_s{i}", f"dual_s{i}_R1.fastq.gz", f"dual_s{i}_R2.fastq.gz") for i in range(1, 5)
+    ]
+
+    # Single-end folder with same-dir rev or empty rev still discovers cleanly without fake mates.
+    se_dir = tmp_path / "se"
+    se_dir.mkdir()
+    (se_dir / "sampleA_R1.fastq.gz").write_bytes(b"")
+    fp_se = fastp._samples(str(se_dir), "")
+    assert [(sid, fwd.name, rev) for sid, fwd, rev in fp_se] == [
+        ("sampleA", "sampleA_R1.fastq.gz", None)
+    ]
+
+
+def test_minimap2_resolve_reads_mixed_and_fasta_modes(tmp_path):
+    from nodes.alignment import minimap2
+
+    # Mixed dir with FASTQ reads + reference FASTA prefers FASTQ reads only.
+    mixed = tmp_path / "mixed"
+    mixed.mkdir()
+    ref = mixed / "genome.fasta"
+    ref.write_text(">chr1\nACGT\n", encoding="utf-8")
+    fq = mixed / "isoseq.fastq.gz"
+    fq.write_bytes(b"")
+
+    res_mixed = minimap2._resolve_reads(str(mixed), "", ref)
+    assert [(sid, fwd.name, rev) for sid, fwd, rev in res_mixed] == [
+        ("isoseq", "isoseq.fastq.gz", None)
+    ]
+
+    # Explicit FASTA file for self-alignment still resolves as expected.
+    res_self = minimap2._resolve_reads(str(ref), "", ref)
+    assert [(sid, fwd.name, rev) for sid, fwd, rev in res_self] == [
+        ("genome", "genome.fasta", None)
+    ]
+
+    # FASTA-only reads directory resolves all FASTA reads when no FASTQ files exist.
+    fa_reads = tmp_path / "fa_reads"
+    fa_reads.mkdir()
+    (fa_reads / "tx1.fasta").write_text(">t1\nACGT\n", encoding="utf-8")
+    (fa_reads / "tx2.fasta").write_text(">t2\nTGCA\n", encoding="utf-8")
+    res_fa = minimap2._resolve_reads(str(fa_reads), "", ref)
+    assert [(sid, fwd.name, rev) for sid, fwd, rev in res_fa] == [
+        ("tx1", "tx1.fasta", None),
+        ("tx2", "tx2.fasta", None),
+    ]
+

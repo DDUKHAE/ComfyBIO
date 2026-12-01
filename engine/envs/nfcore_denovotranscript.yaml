@@ -1,0 +1,16 @@
+# Per-workflow Conda environment for nfcore_denovotranscript (auto-created on first run).
+name: nfcore_denovotranscript
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11,<3.12
+  - fastp
+  - fastqc
+  - multiqc
+  - sortmerna
+  - trinity
+  - spades
+  - salmon=2.8.0
+  - quast
+  - busco

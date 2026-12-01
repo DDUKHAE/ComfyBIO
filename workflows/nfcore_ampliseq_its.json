@@ -1,0 +1,2033 @@
+{
+  "last_node_id": 24,
+  "last_link_id": 48,
+  "version": 0.4,
+  "config": {},
+  "extra": {
+    "comfybio_case_study": "nf-core/ampliseq (ITS paired-end): FastQC, Cutadapt, DADA2 pipeline, ITSx region extraction, FilterLenASV, DADA2 Taxonomy/AddSpecies, MAFFT/FastTree Diversity, Phyloseq/TSE & MultiQC/SummaryReport",
+    "comfybio": {
+      "nfcore_pipeline": "nf-core/ampliseq",
+      "conda_env": "nfcore_ampliseq",
+      "conda_env_spec": "engine/envs/nfcore_ampliseq.yaml",
+      "test_dataset_branch": "ampliseq",
+      "domain": "Metagenomics",
+      "branch": "ampliseq_its"
+    }
+  },
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step 1 \u00b7 Quality Control & Read Preprocessing",
+      "bounding": [
+        44,
+        24,
+        432,
+        1750
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Quality Control & Metagenomics",
+      "bounding": [
+        544,
+        24,
+        432,
+        1526
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Summary Preview & Metagenomics",
+      "bounding": [
+        1044,
+        24,
+        432,
+        1582
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Metagenomics",
+      "bounding": [
+        1544,
+        914,
+        432,
+        608
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Metagenomics",
+      "bounding": [
+        2044,
+        914,
+        432,
+        608
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Step 6 \u00b7 Metagenomics",
+      "bounding": [
+        2544,
+        914,
+        432,
+        560
+      ],
+      "color": "#48567a",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Step 7 \u00b7 Metagenomics",
+      "bounding": [
+        3044,
+        914,
+        432,
+        604
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "Step 8 \u00b7 Metagenomics",
+      "bounding": [
+        3544,
+        914,
+        432,
+        604
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 9,
+      "title": "Step 9 \u00b7 Metagenomics",
+      "bounding": [
+        4044,
+        914,
+        432,
+        584
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 10,
+      "title": "Step 10 \u00b7 Metagenomics",
+      "bounding": [
+        4544,
+        914,
+        432,
+        636
+      ],
+      "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 11,
+      "title": "Step 11 \u00b7 Sequence Alignment & Metagenomics",
+      "bounding": [
+        5044,
+        628,
+        432,
+        1184
+      ],
+      "color": "#3d5a80",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 12,
+      "title": "Step 12 \u00b7 Metagenomics",
+      "bounding": [
+        5544,
+        628,
+        432,
+        1208
+      ],
+      "color": "#48567a",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 13,
+      "title": "Step 13 \u00b7 Metagenomics & Summary Preview",
+      "bounding": [
+        6044,
+        628,
+        432,
+        1956
+      ],
+      "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 14,
+      "title": "Step 14 \u00b7 Summary Preview & Metagenomics",
+      "bounding": [
+        6544,
+        628,
+        432,
+        1291
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 15,
+      "title": "Step 15 \u00b7 Summary Preview",
+      "bounding": [
+        7044,
+        1191,
+        432,
+        296
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "type": "FastQC",
+      "pos": [
+        80,
+        120
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "report_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            36
+          ]
+        },
+        {
+          "name": "html_reports",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FastQC"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_ampliseq/reads",
+        2,
+        1,
+        "",
+        ""
+      ],
+      "title": "FastQC"
+    },
+    {
+      "id": 2,
+      "type": "Cutadapt",
+      "pos": [
+        80,
+        1010
+      ],
+      "size": [
+        360,
+        480
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            2,
+            4
+          ]
+        },
+        {
+          "name": "report",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Cutadapt"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_ampliseq/reads",
+        "",
+        "",
+        "",
+        0,
+        0,
+        1,
+        1,
+        0.1,
+        3,
+        "",
+        ""
+      ],
+      "title": "Cutadapt"
+    },
+    {
+      "id": 3,
+      "type": "Dada2Quality",
+      "pos": [
+        580,
+        1010
+      ],
+      "size": [
+        360,
+        288
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "qual_stats_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "trunclen_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "qual_plot_pdf",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2Quality"
+      },
+      "widgets_values": [
+        "",
+        "",
+        20,
+        0.75,
+        "",
+        ""
+      ],
+      "title": "Dada2Quality"
+    },
+    {
+      "id": 4,
+      "type": "Dada2FiltNTrim",
+      "pos": [
+        1080,
+        1010
+      ],
+      "size": [
+        360,
+        336
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "read2"
+          }
+        },
+        {
+          "name": "trunclen_tsv",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "trunclen_tsv"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "filtered_read1",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            6,
+            8
+          ]
+        },
+        {
+          "name": "filtered_read2",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            7,
+            9
+          ]
+        },
+        {
+          "name": "filter_stats_tsv",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2FiltNTrim"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        0,
+        0,
+        2.0,
+        2,
+        "",
+        ""
+      ],
+      "title": "Dada2FiltNTrim"
+    },
+    {
+      "id": 5,
+      "type": "Dada2Err",
+      "pos": [
+        1580,
+        1010
+      ],
+      "size": [
+        360,
+        264
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "filtered_read1",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "filtered_read1"
+          }
+        },
+        {
+          "name": "filtered_read2",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "filtered_read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "errormodel_rds",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "err_plot_pdf",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "err_log",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2Err"
+      },
+      "widgets_values": [
+        "",
+        "",
+        100,
+        "",
+        ""
+      ],
+      "title": "Dada2Err"
+    },
+    {
+      "id": 6,
+      "type": "Dada2Denoising",
+      "pos": [
+        2080,
+        1010
+      ],
+      "size": [
+        360,
+        264
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "filtered_read1",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "filtered_read1"
+          }
+        },
+        {
+          "name": "filtered_read2",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "filtered_read2"
+          }
+        },
+        {
+          "name": "errormodel_rds",
+          "type": "STRING",
+          "link": 10,
+          "widget": {
+            "name": "errormodel_rds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "seqtab_rds",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "denoised_rds",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            13
+          ]
+        },
+        {
+          "name": "mergers_rds",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2Denoising"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "independent",
+        "",
+        ""
+      ],
+      "title": "Dada2Denoising"
+    },
+    {
+      "id": 7,
+      "type": "Dada2RmChimera",
+      "pos": [
+        2580,
+        1010
+      ],
+      "size": [
+        360,
+        224
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "seqtab_rds",
+          "type": "STRING",
+          "link": 11,
+          "widget": {
+            "name": "seqtab_rds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "asv_table_rds",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            15,
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2RmChimera"
+      },
+      "widgets_values": [
+        "",
+        "consensus",
+        "",
+        ""
+      ],
+      "title": "Dada2RmChimera"
+    },
+    {
+      "id": 8,
+      "type": "Dada2Stats",
+      "pos": [
+        3080,
+        1010
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "filter_stats_tsv",
+          "type": "STRING",
+          "link": 12,
+          "widget": {
+            "name": "filter_stats_tsv"
+          }
+        },
+        {
+          "name": "denoised_rds",
+          "type": "STRING",
+          "link": 13,
+          "widget": {
+            "name": "denoised_rds"
+          }
+        },
+        {
+          "name": "mergers_rds",
+          "type": "STRING",
+          "link": 14,
+          "widget": {
+            "name": "mergers_rds"
+          }
+        },
+        {
+          "name": "asv_table_rds",
+          "type": "STRING",
+          "link": 15,
+          "widget": {
+            "name": "asv_table_rds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dada2_stats_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2Stats"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "title": "Dada2Stats"
+    },
+    {
+      "id": 9,
+      "type": "Dada2Merge",
+      "pos": [
+        3580,
+        1010
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "dada2_stats_tsv",
+          "type": "STRING",
+          "link": 16,
+          "widget": {
+            "name": "dada2_stats_tsv"
+          }
+        },
+        {
+          "name": "asv_table_rds",
+          "type": "STRING",
+          "link": 17,
+          "widget": {
+            "name": "asv_table_rds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "asv_table_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            20
+          ]
+        },
+        {
+          "name": "asv_fasta",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "merged_stats_tsv",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            37
+          ]
+        },
+        {
+          "name": "counts_long_tsv",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2Merge"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "title": "Dada2Merge"
+    },
+    {
+      "id": 10,
+      "type": "ItsxCutASV",
+      "pos": [
+        4080,
+        1010
+      ],
+      "size": [
+        360,
+        244
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "asv_fasta",
+          "type": "STRING",
+          "link": 18,
+          "widget": {
+            "name": "asv_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "its_fasta",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            19
+          ]
+        },
+        {
+          "name": "its_summary_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ItsxCutASV"
+      },
+      "widgets_values": [
+        "",
+        "full",
+        "",
+        ""
+      ],
+      "title": "ItsxCutASV"
+    },
+    {
+      "id": 11,
+      "type": "FilterLenASV",
+      "pos": [
+        4580,
+        1010
+      ],
+      "size": [
+        360,
+        288
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "asv_fasta",
+          "type": "STRING",
+          "link": 19,
+          "widget": {
+            "name": "asv_fasta"
+          }
+        },
+        {
+          "name": "asv_table_tsv",
+          "type": "STRING",
+          "link": 20,
+          "widget": {
+            "name": "asv_table_tsv"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "filtered_fasta",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            21,
+            24,
+            26
+          ]
+        },
+        {
+          "name": "filtered_asv_table_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            22,
+            28,
+            30,
+            33
+          ]
+        },
+        {
+          "name": "len_stats_tsv",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            25,
+            40
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FilterLenASV"
+      },
+      "widgets_values": [
+        "",
+        "",
+        10,
+        5000,
+        "",
+        ""
+      ],
+      "title": "FilterLenASV"
+    },
+    {
+      "id": 12,
+      "type": "Dada2Taxonomy",
+      "pos": [
+        5080,
+        1296
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "asv_fasta",
+          "type": "STRING",
+          "link": 21,
+          "widget": {
+            "name": "asv_fasta"
+          }
+        },
+        {
+          "name": "asv_table_tsv",
+          "type": "STRING",
+          "link": 22,
+          "widget": {
+            "name": "asv_table_tsv"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "taxonomy_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "taxonomy_rds",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2Taxonomy"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        50,
+        "",
+        ""
+      ],
+      "title": "Dada2Taxonomy"
+    },
+    {
+      "id": 13,
+      "type": "Dada2AddSpecies",
+      "pos": [
+        5580,
+        1296
+      ],
+      "size": [
+        360,
+        288
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "taxonomy_rds",
+          "type": "STRING",
+          "link": 23,
+          "widget": {
+            "name": "taxonomy_rds"
+          }
+        },
+        {
+          "name": "asv_fasta",
+          "type": "STRING",
+          "link": 24,
+          "widget": {
+            "name": "asv_fasta"
+          }
+        },
+        {
+          "name": "len_stats_tsv",
+          "type": "STRING",
+          "link": 25,
+          "widget": {
+            "name": "len_stats_tsv"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "species_taxonomy_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            31,
+            34,
+            38,
+            45
+          ]
+        },
+        {
+          "name": "asv_annotations_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Dada2AddSpecies"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "title": "Dada2AddSpecies"
+    },
+    {
+      "id": 14,
+      "type": "MafftAlign",
+      "pos": [
+        5080,
+        724
+      ],
+      "size": [
+        360,
+        248
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_fasta",
+          "type": "STRING",
+          "link": 26,
+          "widget": {
+            "name": "input_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "aligned_fasta",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MafftAlign"
+      },
+      "widgets_values": [
+        "",
+        true,
+        4,
+        "",
+        ""
+      ],
+      "title": "MafftAlign"
+    },
+    {
+      "id": 15,
+      "type": "FastTreePhylogeny",
+      "pos": [
+        5580,
+        724
+      ],
+      "size": [
+        360,
+        248
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "alignment_fasta",
+          "type": "STRING",
+          "link": 27,
+          "widget": {
+            "name": "alignment_fasta"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "treefile_nwk",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            29,
+            32,
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FastTreePhylogeny"
+      },
+      "widgets_values": [
+        "",
+        true,
+        true,
+        "",
+        ""
+      ],
+      "title": "FastTreePhylogeny"
+    },
+    {
+      "id": 16,
+      "type": "AmpliseqDiversity",
+      "pos": [
+        6080,
+        724
+      ],
+      "size": [
+        360,
+        264
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "asv_table_tsv",
+          "type": "STRING",
+          "link": 28,
+          "widget": {
+            "name": "asv_table_tsv"
+          }
+        },
+        {
+          "name": "tree_nwk",
+          "type": "STRING",
+          "link": 29,
+          "widget": {
+            "name": "tree_nwk"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "alpha_diversity_tsv",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            39,
+            46
+          ]
+        },
+        {
+          "name": "beta_diversity_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            41
+          ]
+        },
+        {
+          "name": "pcoa_tsv",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AmpliseqDiversity"
+      },
+      "widgets_values": [
+        "",
+        "",
+        0,
+        "",
+        ""
+      ],
+      "title": "AmpliseqDiversity"
+    },
+    {
+      "id": 17,
+      "type": "PhyloseqAnalyze",
+      "pos": [
+        6080,
+        1296
+      ],
+      "size": [
+        360,
+        240
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "asv_table_tsv",
+          "type": "STRING",
+          "link": 30,
+          "widget": {
+            "name": "asv_table_tsv"
+          }
+        },
+        {
+          "name": "taxonomy_tsv",
+          "type": "STRING",
+          "link": 31,
+          "widget": {
+            "name": "taxonomy_tsv"
+          }
+        },
+        {
+          "name": "tree_nwk",
+          "type": "STRING",
+          "link": 32,
+          "widget": {
+            "name": "tree_nwk"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "phyloseq_rds",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            42
+          ]
+        },
+        {
+          "name": "community_summary_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PhyloseqAnalyze"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "title": "PhyloseqAnalyze"
+    },
+    {
+      "id": 18,
+      "type": "TreeSummarizedExperimentBuild",
+      "pos": [
+        6080,
+        1840
+      ],
+      "size": [
+        360,
+        240
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "asv_table_tsv",
+          "type": "STRING",
+          "link": 33,
+          "widget": {
+            "name": "asv_table_tsv"
+          }
+        },
+        {
+          "name": "taxonomy_tsv",
+          "type": "STRING",
+          "link": 34,
+          "widget": {
+            "name": "taxonomy_tsv"
+          }
+        },
+        {
+          "name": "tree_nwk",
+          "type": "STRING",
+          "link": 35,
+          "widget": {
+            "name": "tree_nwk"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tse_rds",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            43
+          ]
+        },
+        {
+          "name": "tse_summary_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TreeSummarizedExperimentBuild"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "title": "TreeSummarizedExperimentBuild"
+    },
+    {
+      "id": 19,
+      "type": "MultiQC",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input_paths",
+          "type": "STRING",
+          "link": 36,
+          "widget": {
+            "name": "input_paths"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report_html",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            44,
+            47
+          ]
+        },
+        {
+          "name": "data_dir",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MultiQC"
+      },
+      "widgets_values": [
+        "",
+        "ComfyBIO MultiQC Report",
+        true,
+        "",
+        ""
+      ],
+      "title": "MultiQC"
+    },
+    {
+      "id": 20,
+      "type": "AmpliseqSummaryReport",
+      "pos": [
+        6580,
+        1287
+      ],
+      "size": [
+        360,
+        364
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "dada2_stats_tsv",
+          "type": "STRING",
+          "link": 37,
+          "widget": {
+            "name": "dada2_stats_tsv"
+          }
+        },
+        {
+          "name": "species_taxonomy_tsv",
+          "type": "STRING",
+          "link": 38,
+          "widget": {
+            "name": "species_taxonomy_tsv"
+          }
+        },
+        {
+          "name": "alpha_diversity_tsv",
+          "type": "STRING",
+          "link": 39,
+          "widget": {
+            "name": "alpha_diversity_tsv"
+          }
+        },
+        {
+          "name": "len_stats_tsv",
+          "type": "STRING",
+          "link": 40,
+          "widget": {
+            "name": "len_stats_tsv"
+          }
+        },
+        {
+          "name": "beta_diversity_tsv",
+          "type": "STRING",
+          "link": 41,
+          "widget": {
+            "name": "beta_diversity_tsv"
+          }
+        },
+        {
+          "name": "phyloseq_rds",
+          "type": "STRING",
+          "link": 42,
+          "widget": {
+            "name": "phyloseq_rds"
+          }
+        },
+        {
+          "name": "tse_rds",
+          "type": "STRING",
+          "link": 43,
+          "widget": {
+            "name": "tse_rds"
+          }
+        },
+        {
+          "name": "multiqc_html",
+          "type": "STRING",
+          "link": 44,
+          "widget": {
+            "name": "multiqc_html"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report_html",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            48
+          ]
+        },
+        {
+          "name": "report_summary_tsv",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AmpliseqSummaryReport"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "title": "AmpliseqSummaryReport"
+    },
+    {
+      "id": 21,
+      "type": "PreviewAny",
+      "pos": [
+        6080,
+        2384
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 45
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "ITS Species Taxonomy"
+    },
+    {
+      "id": 22,
+      "type": "PreviewAny",
+      "pos": [
+        6580,
+        724
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 46
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Alpha Diversity"
+    },
+    {
+      "id": 23,
+      "type": "PreviewAny",
+      "pos": [
+        1080,
+        120
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 47
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "MultiQC Report"
+    },
+    {
+      "id": 24,
+      "type": "PreviewAny",
+      "pos": [
+        7080,
+        1287
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 48
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Ampliseq ITS Summary Report"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      1,
+      3,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      2,
+      1,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      5,
+      3,
+      1,
+      4,
+      2,
+      "STRING"
+    ],
+    [
+      6,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      4,
+      1,
+      5,
+      1,
+      "STRING"
+    ],
+    [
+      8,
+      4,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      4,
+      1,
+      6,
+      1,
+      "STRING"
+    ],
+    [
+      10,
+      5,
+      0,
+      6,
+      2,
+      "STRING"
+    ],
+    [
+      11,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      4,
+      2,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      13,
+      6,
+      1,
+      8,
+      1,
+      "STRING"
+    ],
+    [
+      14,
+      6,
+      2,
+      8,
+      2,
+      "STRING"
+    ],
+    [
+      15,
+      7,
+      0,
+      8,
+      3,
+      "STRING"
+    ],
+    [
+      16,
+      8,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      17,
+      7,
+      0,
+      9,
+      1,
+      "STRING"
+    ],
+    [
+      18,
+      9,
+      1,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      19,
+      10,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      20,
+      9,
+      0,
+      11,
+      1,
+      "STRING"
+    ],
+    [
+      21,
+      11,
+      0,
+      12,
+      0,
+      "STRING"
+    ],
+    [
+      22,
+      11,
+      1,
+      12,
+      1,
+      "STRING"
+    ],
+    [
+      23,
+      12,
+      1,
+      13,
+      0,
+      "STRING"
+    ],
+    [
+      24,
+      11,
+      0,
+      13,
+      1,
+      "STRING"
+    ],
+    [
+      25,
+      11,
+      2,
+      13,
+      2,
+      "STRING"
+    ],
+    [
+      26,
+      11,
+      0,
+      14,
+      0,
+      "STRING"
+    ],
+    [
+      27,
+      14,
+      0,
+      15,
+      0,
+      "STRING"
+    ],
+    [
+      28,
+      11,
+      1,
+      16,
+      0,
+      "STRING"
+    ],
+    [
+      29,
+      15,
+      0,
+      16,
+      1,
+      "STRING"
+    ],
+    [
+      30,
+      11,
+      1,
+      17,
+      0,
+      "STRING"
+    ],
+    [
+      31,
+      13,
+      0,
+      17,
+      1,
+      "STRING"
+    ],
+    [
+      32,
+      15,
+      0,
+      17,
+      2,
+      "STRING"
+    ],
+    [
+      33,
+      11,
+      1,
+      18,
+      0,
+      "STRING"
+    ],
+    [
+      34,
+      13,
+      0,
+      18,
+      1,
+      "STRING"
+    ],
+    [
+      35,
+      15,
+      0,
+      18,
+      2,
+      "STRING"
+    ],
+    [
+      36,
+      1,
+      0,
+      19,
+      0,
+      "STRING"
+    ],
+    [
+      37,
+      9,
+      2,
+      20,
+      0,
+      "STRING"
+    ],
+    [
+      38,
+      13,
+      0,
+      20,
+      1,
+      "STRING"
+    ],
+    [
+      39,
+      16,
+      0,
+      20,
+      2,
+      "STRING"
+    ],
+    [
+      40,
+      11,
+      2,
+      20,
+      3,
+      "STRING"
+    ],
+    [
+      41,
+      16,
+      1,
+      20,
+      4,
+      "STRING"
+    ],
+    [
+      42,
+      17,
+      0,
+      20,
+      5,
+      "STRING"
+    ],
+    [
+      43,
+      18,
+      0,
+      20,
+      6,
+      "STRING"
+    ],
+    [
+      44,
+      19,
+      0,
+      20,
+      7,
+      "STRING"
+    ],
+    [
+      45,
+      13,
+      0,
+      21,
+      0,
+      "STRING"
+    ],
+    [
+      46,
+      16,
+      0,
+      22,
+      0,
+      "STRING"
+    ],
+    [
+      47,
+      19,
+      0,
+      23,
+      0,
+      "STRING"
+    ],
+    [
+      48,
+      20,
+      0,
+      24,
+      0,
+      "STRING"
+    ]
+  ]
+}

@@ -79,3 +79,124 @@ def test_paper_workflow_carries_published_parameters():
     assert _widget("BedtoolsGenomeCoverage", cov, "negate_strand") == "+"
     scale_link = next(i["link"] for i in cov["inputs"] if i["name"] == "scale_factors")
     assert next(l for l in graph["links"] if l[0] == scale_link)[1] == deseq["id"]
+
+
+def test_all_workflows_have_non_overlapping_layout():
+    mod = load_module()
+    ui_files = sorted(p for p in Path("workflows").glob("*.json") if not p.name.endswith(".api.json"))
+    assert len(ui_files) == 64
+    for path in ui_files:
+        graph = json.loads(path.read_text(encoding="utf-8"))
+        mod.validate(graph)
+        cols = {}
+        for node in graph["nodes"]:
+            cols.setdefault(node["pos"][0], []).append(node)
+        for col_nodes in cols.values():
+            col_nodes.sort(key=lambda item: item["pos"][1])
+            for above, below in zip(col_nodes, col_nodes[1:]):
+                extra_h = 0 if above["type"] in (mod.PREVIEW_ANY, mod.PREVIEW_IMAGE) else mod.LOG_OPEN_EXTRA_H
+                gap = below["pos"][1] - mod.NODE_TITLE_HEIGHT - (above["pos"][1] + above["size"][1] + extra_h)
+                assert gap >= 60, (
+                    f"{path.name}: insufficient expanded vertical gap ({gap}px) between {above['type']} and {below['type']}"
+                )
+
+
+def test_nfcore_workflows_use_directory_inputs():
+    assert list(Path("workflows").glob("nfcore_*.api.json")) == []
+    assert sorted(p.name for p in Path("workflows").glob("*.api.json")) == [
+        "e3_airway_parallel.api.json",
+        "paper_gse110004_methods.api.json",
+    ]
+    ui_files = sorted(Path("workflows").glob("nfcore_*.json"))
+    assert len(ui_files) == 62
+    for path in ui_files:
+        graph = json.loads(path.read_text(encoding="utf-8"))
+        found_dirs = 0
+        for node in graph["nodes"]:
+            ntype = node["type"]
+            if ntype not in NODE_CLASS_MAPPINGS:
+                continue
+            spec = NODE_CLASS_MAPPINGS[ntype].INPUT_TYPES()
+            names = [*spec.get("required", {}), *spec.get("optional", {})]
+            for key, val in zip(names, node.get("widgets_values", [])):
+                if isinstance(val, str) and (val.startswith("data/nf_core_") or "/data/nf_core_" in val):
+                    found_dirs += 1
+                    assert val.startswith("custom_nodes/ComfyBIO/data/nf_core_"), (
+                        f"{path.name}:{key} should use ComfyUI-cwd path custom_nodes/ComfyBIO/data/nf_core_*, got {val!r}"
+                    )
+                    assert "," not in val, f"{path.name}:{key} still uses comma list {val!r}"
+                    assert "." not in Path(val).name, f"{path.name}:{key} points to file-like path {val!r}"
+                    assert "/Users/" not in val, f"{path.name}:{key} contains local /Users/ path {val!r}"
+        assert found_dirs >= 1, f"{path.name} has no nf_core directory inputs"
+
+
+def test_rnaseq_and_core_workflows_have_zero_crossings_and_stage_groups():
+    for name in (
+        "nfcore_rnaseq",
+        "nfcore_sarek",
+        "nfcore_atacseq",
+        "paper_gse110004_methods",
+        "e3_airway_parallel",
+    ):
+        graph = json.loads((Path("workflows") / f"{name}.json").read_text(encoding="utf-8"))
+        by_id = {n["id"]: n for n in graph["nodes"]}
+        cols = {n["pos"][0] for n in graph["nodes"]}
+        assert len(graph.get("groups", [])) == len(cols), f"{name}: expected one Stage Group per column"
+
+        edges = [(s, d) for _, s, _, d, _, _ in graph["links"]]
+        crossings = 0
+        for i, (s1, d1) in enumerate(edges):
+            for s2, d2 in edges[i + 1:]:
+                if s1 == s2 or d1 == d2:
+                    continue
+                if by_id[s1]["pos"][0] == by_id[s2]["pos"][0] and by_id[d1]["pos"][0] == by_id[d2]["pos"][0]:
+                    if (by_id[s1]["pos"][1] - by_id[s2]["pos"][1]) * (by_id[d1]["pos"][1] - by_id[d2]["pos"][1]) < 0:
+                        crossings += 1
+        assert crossings == 0, f"{name}: expected 0 same-column crossings, found {crossings}"
+
+    rna = json.loads(Path("workflows/nfcore_rnaseq.json").read_text(encoding="utf-8"))
+    by_title = {n["title"]: n for n in rna["nodes"]}
+    by_type = {n["type"] for n in rna["nodes"]}
+    assert not ({"FastQC", "MultiQC"} & by_type), "Disconnected FastQC/MultiQC islands should be pruned from nfcore_rnaseq"
+    assert "MultiQC Report" not in by_title
+    # Connected QC workflows preserve MultiQC / FastQC
+    ampliseq = json.loads(Path("workflows/nfcore_ampliseq.json").read_text(encoding="utf-8"))
+    assert "MultiQC" in {n["type"] for n in ampliseq["nodes"]}
+    bam2fq = json.loads(Path("workflows/nfcore_bamtofastq.json").read_text(encoding="utf-8"))
+    assert "FastQC" in {n["type"] for n in bam2fq["nodes"]}
+    spine_ys = {
+        by_title[t]["pos"][1]
+        for t in (
+            "STARGenomeGenerate",
+            "STARAlignReads",
+            "SamtoolsSort",
+            "PicardMarkDuplicates",
+            "BedtoolsGenomeCoverage",
+            "BedGraphToBigWig",
+        )
+    }
+    assert len(spine_ys) == 1, f"STAR backbone should share one horizontal Y lane, got {spine_ys}"
+
+
+def test_download_all_workflow_data_covers_every_nfcore_path():
+    import importlib.util
+
+    dl_path = Path("data/download_all_workflow_data.py")
+    spec = importlib.util.spec_from_file_location("dl_all_wf_data", str(dl_path))
+    dl_mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(dl_mod)
+
+    dests = {dest.rstrip("/") for dest, _ in dl_mod.ASSET_SPECS}
+    missing = []
+    for path in sorted(Path("workflows").glob("nfcore_*.json")):
+        graph = json.loads(path.read_text(encoding="utf-8"))
+        for node in graph["nodes"]:
+            for val in node.get("widgets_values") or ():
+                if isinstance(val, str) and "/data/" in val:
+                    for tok in val.split(","):
+                        sub = tok.strip().split("/data/", 1)[-1].rstrip("/")
+                        if sub and sub not in dests and not any(d.startswith(sub + "/") for d in dests):
+                            missing.append((path.name, sub))
+    assert not missing, f"Paths referenced by nfcore_*.json missing in ASSET_SPECS: {missing}"
+

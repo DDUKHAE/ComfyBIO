@@ -1,0 +1,18 @@
+# Per-workflow Conda environment for nfcore_scrnaseq (auto-created on first run).
+name: nfcore_scrnaseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastqc
+  - multiqc
+  - simpleaf
+  - salmon=2.8.0
+  - star
+  - kallisto
+  - cellbender
+  - anndata
+  - scanpy
+  - python-igraph
+  - leidenalg

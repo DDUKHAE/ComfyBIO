@@ -1,0 +1,12 @@
+# Per-workflow Conda environment for nfcore_genomeqc (auto-created on first run).
+name: nfcore_genomeqc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - seqkit
+  - quast
+  - busco
+  - prodigal
+  - multiqc

@@ -1,0 +1,16 @@
+# Per-workflow Conda environment for nfcore_hicar (auto-created on first run).
+name: nfcore_hicar
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.11
+  - fastp
+  - fastqc
+  - multiqc
+  - bwa-mem2
+  - samtools
+  - pairtools
+  - cooler
+  - macs3
+  - bedtools

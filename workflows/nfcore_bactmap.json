@@ -1,6 +1,6 @@
 {
-  "last_node_id": 17,
-  "last_link_id": 14,
+  "last_node_id": 14,
+  "last_link_id": 12,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Summary Preview & Alignment",
+      "title": "Step 2 \u00b7 Alignment",
       "bounding": [
         544,
-        24,
+        1136,
         432,
-        1832
+        720
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -72,7 +72,7 @@
       "title": "Step 5 \u00b7 Variant Calling",
       "bounding": [
         2044,
-        1440,
+        1136,
         432,
         672
       ],
@@ -95,12 +95,12 @@
     },
     {
       "id": 7,
-      "title": "Step 7 \u00b7 Variant Calling & Summary Preview",
+      "title": "Step 7 \u00b7 Variant Calling",
       "bounding": [
         3044,
         1136,
         432,
-        904
+        560
       ],
       "color": "#264653",
       "font_size": 22,
@@ -224,7 +224,7 @@
         360
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -291,7 +291,7 @@
         320
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -343,7 +343,7 @@
         268
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -393,7 +393,7 @@
         268
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -443,7 +443,7 @@
         336
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -501,7 +501,7 @@
         320
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -543,14 +543,14 @@
       "type": "BcftoolsCall",
       "pos": [
         2080,
-        1536
+        1232
       ],
       "size": [
         360,
         320
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -600,7 +600,7 @@
         296
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -648,7 +648,7 @@
         224
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -691,7 +691,7 @@
         248
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -708,9 +708,7 @@
           "name": "consensus_fasta",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            13
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -745,9 +743,7 @@
           "name": "treefile_nwk",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            14
-          ]
+          "links": []
         },
         {
           "name": "iqtree_log",
@@ -768,62 +764,6 @@
         ""
       ],
       "title": "IqTreePhylogeny"
-    },
-    {
-      "id": 16,
-      "type": "PreviewAny",
-      "pos": [
-        3080,
-        1840
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 14,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 13
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Consensus FASTA"
-    },
-    {
-      "id": 17,
-      "type": "PreviewAny",
-      "pos": [
-        580,
-        120
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 14
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "ML Tree"
     }
   ],
   "links": [
@@ -920,22 +860,6 @@
       10,
       0,
       13,
-      0,
-      "STRING"
-    ],
-    [
-      13,
-      13,
-      0,
-      16,
-      0,
-      "STRING"
-    ],
-    [
-      14,
-      14,
-      0,
-      17,
       0,
       "STRING"
     ]

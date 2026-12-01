@@ -1,6 +1,6 @@
 {
-  "last_node_id": 4,
-  "last_link_id": 2,
+  "last_node_id": 3,
+  "last_link_id": 1,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -38,19 +38,6 @@
         588
       ],
       "color": "#2a5c6b",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 3,
-      "title": "Step 3 \u00b7 Summary Preview",
-      "bounding": [
-        1044,
-        604,
-        432,
-        296
-      ],
-      "color": "#2f6678",
       "font_size": 22,
       "flags": {}
     }
@@ -156,9 +143,7 @@
           "name": "alignment_maf",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            2
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -172,34 +157,6 @@
         ""
       ],
       "title": "LastAl"
-    },
-    {
-      "id": 4,
-      "type": "PreviewAny",
-      "pos": [
-        1080,
-        700
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 2
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Pairwise Alignment MAF"
     }
   ],
   "links": [
@@ -208,14 +165,6 @@
       2,
       0,
       3,
-      0,
-      "STRING"
-    ],
-    [
-      2,
-      3,
-      0,
-      4,
       0,
       "STRING"
     ]

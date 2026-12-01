@@ -1,6 +1,6 @@
 {
-  "last_node_id": 11,
-  "last_link_id": 8,
+  "last_node_id": 9,
+  "last_link_id": 7,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -56,7 +56,7 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Quantification & Alignment Processing",
+      "title": "Step 4 \u00b7 Alignment Processing & Quantification",
       "bounding": [
         1544,
         300,
@@ -64,19 +64,6 @@
         1768
       ],
       "color": "#355c7d",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 5,
-      "title": "Step 5 \u00b7 Summary Preview",
-      "bounding": [
-        2044,
-        300,
-        432,
-        296
-      ],
-      "color": "#3d5a80",
       "font_size": 22,
       "flags": {}
     }
@@ -351,14 +338,14 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        976
+        396
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -401,14 +388,14 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        1552
+        972
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -451,14 +438,14 @@
       "type": "MirtopQuant",
       "pos": [
         1580,
-        396
+        1548
       ],
       "size": [
         360,
         272
       ],
       "flags": {},
-      "order": 5,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -475,9 +462,7 @@
           "name": "mirtop_gff",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            8
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -492,34 +477,6 @@
         ""
       ],
       "title": "MirtopQuant"
-    },
-    {
-      "id": 11,
-      "type": "PreviewAny",
-      "pos": [
-        2080,
-        396
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 8
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "mirtop GFF"
     }
   ],
   "links": [
@@ -576,14 +533,6 @@
       6,
       0,
       9,
-      0,
-      "STRING"
-    ],
-    [
-      8,
-      9,
-      0,
-      11,
       0,
       "STRING"
     ]

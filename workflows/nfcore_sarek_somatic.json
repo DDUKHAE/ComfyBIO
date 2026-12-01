@@ -1,6 +1,6 @@
 {
-  "last_node_id": 15,
-  "last_link_id": 12,
+  "last_node_id": 13,
+  "last_link_id": 11,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -108,12 +108,12 @@
     },
     {
       "id": 8,
-      "title": "Step 8 \u00b7 Variant Calling & Summary Preview",
+      "title": "Step 8 \u00b7 Variant Calling",
       "bounding": [
         3544,
         504,
         432,
-        820
+        560
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -619,8 +619,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            11,
-            12
+            11
           ]
         }
       ],
@@ -680,34 +679,6 @@
         ""
       ],
       "title": "BcftoolsStats"
-    },
-    {
-      "id": 15,
-      "type": "PreviewAny",
-      "pos": [
-        3580,
-        1124
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 11,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 12
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Somatic Mutect2 VCF"
     }
   ],
   "links": [
@@ -796,14 +767,6 @@
       12,
       0,
       13,
-      0,
-      "STRING"
-    ],
-    [
-      12,
-      12,
-      0,
-      15,
       0,
       "STRING"
     ]

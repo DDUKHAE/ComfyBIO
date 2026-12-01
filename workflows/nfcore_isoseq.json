@@ -1,6 +1,6 @@
 {
-  "last_node_id": 8,
-  "last_link_id": 5,
+  "last_node_id": 6,
+  "last_link_id": 4,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -43,7 +43,7 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 Single-Cell & Alignment Processing",
+      "title": "Step 3 \u00b7 Alignment Processing & Single-Cell",
       "bounding": [
         1044,
         24,
@@ -51,19 +51,6 @@
         1820
       ],
       "color": "#2f6678",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 4,
-      "title": "Step 4 \u00b7 Summary Preview",
-      "bounding": [
-        1544,
-        24,
-        432,
-        296
-      ],
-      "color": "#355c7d",
       "font_size": 22,
       "flags": {}
     }
@@ -166,14 +153,14 @@
       "type": "SamtoolsIndex",
       "pos": [
         1080,
-        752
+        120
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -216,14 +203,14 @@
       "type": "SamtoolsStats",
       "pos": [
         1080,
-        1328
+        696
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -266,14 +253,14 @@
       "type": "IsoQuantLongRead",
       "pos": [
         1080,
-        120
+        1272
       ],
       "size": [
         360,
         316
       ],
       "flags": {},
-      "order": 2,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -296,9 +283,7 @@
           "name": "transcript_models_gtf",
           "type": "STRING",
           "slot_index": 1,
-          "links": [
-            5
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -314,34 +299,6 @@
         ""
       ],
       "title": "IsoQuantLongRead"
-    },
-    {
-      "id": 8,
-      "type": "PreviewAny",
-      "pos": [
-        1580,
-        120
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 5
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Isoform Models GTF"
     }
   ],
   "links": [
@@ -374,14 +331,6 @@
       3,
       0,
       6,
-      0,
-      "STRING"
-    ],
-    [
-      5,
-      6,
-      1,
-      8,
       0,
       "STRING"
     ]

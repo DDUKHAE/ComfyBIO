@@ -1,6 +1,6 @@
 {
-  "last_node_id": 7,
-  "last_link_id": 4,
+  "last_node_id": 5,
+  "last_link_id": 3,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -64,19 +64,6 @@
         696
       ],
       "color": "#355c7d",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 5,
-      "title": "Step 5 \u00b7 Summary Preview",
-      "bounding": [
-        2044,
-        24,
-        432,
-        296
-      ],
-      "color": "#3d5a80",
       "font_size": 22,
       "flags": {}
     }
@@ -263,9 +250,7 @@
           "name": "bracken_tsv",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            4
-          ]
+          "links": []
         },
         {
           "name": "bracken_report",
@@ -288,34 +273,6 @@
         ""
       ],
       "title": "BrackenAbundance"
-    },
-    {
-      "id": 7,
-      "type": "PreviewAny",
-      "pos": [
-        2080,
-        120
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 4
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Long-Read Bracken Abundance"
     }
   ],
   "links": [
@@ -340,14 +297,6 @@
       4,
       0,
       5,
-      0,
-      "STRING"
-    ],
-    [
-      4,
-      5,
-      0,
-      7,
       0,
       "STRING"
     ]

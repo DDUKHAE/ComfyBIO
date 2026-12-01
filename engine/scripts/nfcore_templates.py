@@ -8,8 +8,6 @@ uses relative `data/nf_core_<name>/...` folder placeholder inputs matching `nf-c
 and specifies a per-workflow Conda environment (`engine/envs/nfcore_<name>.yaml`).
 """
 
-PREVIEW_ANY = "PreviewAny"
-
 
 def _d(pipeline: str, sub: str = "") -> str:
     return f"data/nf_core_{pipeline}/{sub}" if sub else f"data/nf_core_{pipeline}"
@@ -27,11 +25,9 @@ NFCORE_WORKFLOWS = [
             {"id": 18, "type": "SalmonIndex", "w": {"transcripts_fasta": _d("rnaseq", "transcriptome")}},
             {"id": 19, "type": "SalmonQuantReads", "w": {"strandedness": "reverse"}, "i": {"salmon_index_dir": (18, "salmon_index_dir"), "reads_fwd": (2, "read1"), "reads_rev": (2, "read2")}},
             {"id": 20, "type": "Tximport", "w": {"counts_from_abundance": "lengthScaledTPM", "tx_out": True}, "i": {"quant_files": (19, "quant_sf")}},
-            {"id": 21, "type": "DESeq2SampleQC", "i": {"count_matrix": (20, "gene_counts_tsv")}},
             {"id": 22, "type": "DESeq2", "w": {"sample_metadata_csv": _d("rnaseq", "metadata"), "condition_col": "condition", "contrast_reference": "WT", "contrast_target": "RAP1_IAA_30M", "use_tximport": False}, "i": {"count_matrix_csv": (20, "gene_counts_tsv")}},
+            {"id": 21, "type": "DESeq2SampleQC", "i": {"count_matrix": (20, "gene_counts_tsv")}},
             {"id": 23, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 24, "type": PREVIEW_ANY, "title": "DESeq2 Summary", "i": {"source": (22, "deg_summary_json")}},
-            {"id": 25, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (23, "report_html")}},
         ],
     ),
     (
@@ -51,7 +47,6 @@ NFCORE_WORKFLOWS = [
             {"id": 11, "type": "GatkVariantFiltration", "w": {"reference_fasta": _d("sarek")}, "i": {"input_vcf": (10, "variants_vcf")}},
             {"id": 15, "type": "BcftoolsStats", "i": {"input_vcf": (11, "filtered_vcf")}},
             {"id": 16, "type": "MultiQC", "i": {"input_paths": (15, "stats_txt")}},
-            {"id": 17, "type": PREVIEW_ANY, "title": "Filtered Germline VCF", "i": {"source": (11, "filtered_vcf")}},
         ],
     ),
     (
@@ -72,7 +67,6 @@ NFCORE_WORKFLOWS = [
             {"id": 12, "type": "BcftoolsNorm", "w": {"reference_fasta": _d("sarek")}, "i": {"input_vcf": (11, "filtered_vcf")}},
             {"id": 13, "type": "BcftoolsStats", "i": {"input_vcf": (12, "norm_vcf")}},
             {"id": 14, "type": "MultiQC", "i": {"input_paths": (13, "stats_txt")}},
-            {"id": 15, "type": PREVIEW_ANY, "title": "Somatic Mutect2 VCF", "i": {"source": (12, "norm_vcf")}},
         ],
     ),
     (
@@ -93,8 +87,6 @@ NFCORE_WORKFLOWS = [
             {"id": 14, "type": "MACS3Callpeak", "w": {"format": "BAMPE", "genome_size": "50000", "nomodel": True, "keep_dup": "all", "extra_command": "--pvalue 0.05 --extsize 150 --shift -75"}, "i": {"treatment_bam": (9, "filtered_bam")}},
             {"id": 15, "type": "HomerAnnotatePeaks", "w": {"genome_fasta": _d("atacseq")}, "i": {"peaks_file": (14, "peaks_bed")}},
             {"id": 19, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 20, "type": PREVIEW_ANY, "title": "MACS3 Peaks", "i": {"source": (14, "peaks_bed")}},
-            {"id": 21, "type": PREVIEW_ANY, "title": "Annotated Peaks", "i": {"source": (15, "annotated_peaks_tsv")}},
         ],
     ),
     (
@@ -115,8 +107,6 @@ NFCORE_WORKFLOWS = [
             {"id": 14, "type": "MACS3Callpeak", "w": {"format": "BAMPE"}, "i": {"treatment_bam": (9, "filtered_bam")}},
             {"id": 15, "type": "HomerAnnotatePeaks", "w": {"genome_fasta": _d("chipseq")}, "i": {"peaks_file": (14, "peaks_bed")}},
             {"id": 19, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 20, "type": PREVIEW_ANY, "title": "ChIP-seq Peaks", "i": {"source": (14, "peaks_bed")}},
-            {"id": 21, "type": PREVIEW_ANY, "title": "Annotated Peaks", "i": {"source": (15, "annotated_peaks_tsv")}},
         ],
     ),
     (
@@ -135,8 +125,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "BedtoolsGenomeCoverage", "w": {"split_strands": False, "strand": "unstranded", "paired_fragments": True}, "i": {"bam_file": (8, "marked_bam")}},
             {"id": 12, "type": "SEACRCallpeak", "i": {"target_bedgraph": (10, "fwd_bedgraph")}},
             {"id": 16, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 17, "type": PREVIEW_ANY, "title": "SEACR Peaks", "i": {"source": (12, "peaks_bed")}},
-            {"id": 18, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (16, "report_html")}},
         ],
     ),
     (
@@ -154,8 +142,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "SamtoolsStats", "i": {"input_bam": (8, "sorted_bam")}},
             {"id": 12, "type": "BismarkMethylationExtractor", "i": {"input_bam": (7, "dedup_bam")}},
             {"id": 13, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 14, "type": PREVIEW_ANY, "title": "Methylation BedGraph", "i": {"source": (12, "bedgraph_gz")}},
-            {"id": 15, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (13, "report_html")}},
         ],
     ),
     (
@@ -172,8 +158,6 @@ NFCORE_WORKFLOWS = [
             {"id": 7, "type": "SamtoolsStats", "i": {"input_bam": (5, "sorted_bam")}},
             {"id": 10, "type": "BismarkMethylationExtractor", "i": {"input_bam": (4, "aligned_bam")}},
             {"id": 11, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 12, "type": PREVIEW_ANY, "title": "RRBS Methylation BedGraph", "i": {"source": (10, "bedgraph_gz")}},
-            {"id": 13, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (11, "report_html")}},
         ],
     ),
     (
@@ -193,8 +177,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "CooltoolsInsulation", "i": {"cool_file": (9, "balanced_cool")}},
             {"id": 11, "type": "ChromosightDetect", "i": {"cool_file": (9, "balanced_cool")}},
             {"id": 12, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 13, "type": PREVIEW_ANY, "title": "TAD Insulation", "i": {"source": (10, "insulation_tsv")}},
-            {"id": 14, "type": PREVIEW_ANY, "title": "Chromatin Loops", "i": {"source": (11, "loops_tsv")}},
         ],
     ),
     (
@@ -208,7 +190,6 @@ NFCORE_WORKFLOWS = [
             {"id": 4, "type": "Kraken2Classify", "w": {"kraken2_db_dir": _d("taxprofiler", "kraken2_db")}, "i": {"read1": (2, "read1"), "read2": (2, "read2")}},
             {"id": 5, "type": "BrackenAbundance", "w": {"bracken_db_dir": _d("taxprofiler", "bracken_db")}, "i": {"kraken_report": (4, "kraken_report")}},
             {"id": 6, "type": "MultiQC", "i": {"input_paths": (4, "kraken_report")}},
-            {"id": 7, "type": PREVIEW_ANY, "title": "Bracken Abundance", "i": {"source": (5, "bracken_tsv")}},
         ],
     ),
     (
@@ -222,7 +203,6 @@ NFCORE_WORKFLOWS = [
             {"id": 4, "type": "Kraken2Classify", "w": {"kraken2_db_dir": _d("taxprofiler", "kraken2_db")}, "i": {"read1": (3, "filtered_fastq")}},
             {"id": 5, "type": "BrackenAbundance", "w": {"bracken_db_dir": _d("taxprofiler", "bracken_db")}, "i": {"kraken_report": (4, "kraken_report")}},
             {"id": 6, "type": "MultiQC", "i": {"input_paths": (4, "kraken_report")}},
-            {"id": 7, "type": PREVIEW_ANY, "title": "Long-Read Bracken Abundance", "i": {"source": (5, "bracken_tsv")}},
         ],
     ),
     (
@@ -242,8 +222,6 @@ NFCORE_WORKFLOWS = [
             {"id": 11, "type": "MetaBat2Binning", "w": {"threads": 8}, "i": {"contigs_fasta": (3, "contigs_fasta"), "input_bams": (8, "sorted_bam")}},
             {"id": 12, "type": "ProkkaAnnotate", "w": {"metagenome": True, "threads": 8}, "i": {"assembly_fasta": (3, "contigs_fasta")}},
             {"id": 14, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 15, "type": PREVIEW_ANY, "title": "MAG Bins Dir", "i": {"source": (11, "bins_dir")}},
-            {"id": 16, "type": PREVIEW_ANY, "title": "QUAST Report", "i": {"source": (4, "report_tsv")}},
         ],
     ),
     (
@@ -259,8 +237,6 @@ NFCORE_WORKFLOWS = [
             {"id": 6, "type": "QuastQC", "w": {"threads": 8}, "i": {"assemblies_fasta": (5, "polished_fasta")}},
             {"id": 8, "type": "ProkkaAnnotate", "w": {"metagenome": True, "threads": 8}, "i": {"assembly_fasta": (5, "polished_fasta")}},
             {"id": 9, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 10, "type": PREVIEW_ANY, "title": "Polished QUAST", "i": {"source": (6, "report_tsv")}},
-            {"id": 11, "type": PREVIEW_ANY, "title": "Prokka GFF", "i": {"source": (8, "annotation_gff")}},
         ],
     ),
     (
@@ -288,10 +264,6 @@ NFCORE_WORKFLOWS = [
             {"id": 18, "type": "PhyloseqAnalyze", "i": {"asv_table_tsv": (12, "filtered_asv_table_tsv"), "taxonomy_tsv": (14, "species_taxonomy_tsv"), "tree_nwk": (16, "treefile_nwk")}},
             {"id": 20, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
             {"id": 21, "type": "AmpliseqSummaryReport", "i": {"dada2_stats_tsv": (9, "merged_stats_tsv"), "species_taxonomy_tsv": (14, "species_taxonomy_tsv"), "alpha_diversity_tsv": (17, "alpha_diversity_tsv"), "barrnap_summary_tsv": (11, "barrnap_summary_tsv"), "len_stats_tsv": (12, "len_stats_tsv"), "beta_diversity_tsv": (17, "beta_diversity_tsv"), "phyloseq_rds": (18, "phyloseq_rds"), "multiqc_html": (20, "report_html")}},
-            {"id": 22, "type": PREVIEW_ANY, "title": "ASV Species Taxonomy", "i": {"source": (14, "species_taxonomy_tsv")}},
-            {"id": 23, "type": PREVIEW_ANY, "title": "Alpha Diversity", "i": {"source": (17, "alpha_diversity_tsv")}},
-            {"id": 24, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (20, "report_html")}},
-            {"id": 25, "type": PREVIEW_ANY, "title": "Ampliseq Summary Report", "i": {"source": (21, "report_html")}},
         ],
     ),
     (
@@ -318,10 +290,6 @@ NFCORE_WORKFLOWS = [
             {"id": 17, "type": "PhyloseqAnalyze", "i": {"asv_table_tsv": (11, "filtered_asv_table_tsv"), "taxonomy_tsv": (13, "species_taxonomy_tsv"), "tree_nwk": (15, "treefile_nwk")}},
             {"id": 19, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
             {"id": 20, "type": "AmpliseqSummaryReport", "i": {"dada2_stats_tsv": (9, "merged_stats_tsv"), "species_taxonomy_tsv": (13, "species_taxonomy_tsv"), "alpha_diversity_tsv": (16, "alpha_diversity_tsv"), "len_stats_tsv": (11, "len_stats_tsv"), "beta_diversity_tsv": (16, "beta_diversity_tsv"), "phyloseq_rds": (17, "phyloseq_rds"), "multiqc_html": (19, "report_html")}},
-            {"id": 21, "type": PREVIEW_ANY, "title": "ITS Species Taxonomy", "i": {"source": (13, "species_taxonomy_tsv")}},
-            {"id": 22, "type": PREVIEW_ANY, "title": "Alpha Diversity", "i": {"source": (16, "alpha_diversity_tsv")}},
-            {"id": 23, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (19, "report_html")}},
-            {"id": 24, "type": PREVIEW_ANY, "title": "Ampliseq ITS Summary Report", "i": {"source": (20, "report_html")}},
         ],
     ),
     (
@@ -349,10 +317,6 @@ NFCORE_WORKFLOWS = [
             {"id": 18, "type": "PhyloseqAnalyze", "i": {"asv_table_tsv": (12, "filtered_asv_table_tsv"), "taxonomy_tsv": (14, "species_taxonomy_tsv"), "tree_nwk": (16, "treefile_nwk")}},
             {"id": 20, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
             {"id": 21, "type": "AmpliseqSummaryReport", "i": {"dada2_stats_tsv": (9, "merged_stats_tsv"), "species_taxonomy_tsv": (14, "species_taxonomy_tsv"), "alpha_diversity_tsv": (17, "alpha_diversity_tsv"), "barrnap_summary_tsv": (11, "barrnap_summary_tsv"), "len_stats_tsv": (12, "len_stats_tsv"), "beta_diversity_tsv": (17, "beta_diversity_tsv"), "phyloseq_rds": (18, "phyloseq_rds"), "multiqc_html": (20, "report_html")}},
-            {"id": 22, "type": PREVIEW_ANY, "title": "SE Species Taxonomy", "i": {"source": (14, "species_taxonomy_tsv")}},
-            {"id": 23, "type": PREVIEW_ANY, "title": "Alpha Diversity", "i": {"source": (17, "alpha_diversity_tsv")}},
-            {"id": 24, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (20, "report_html")}},
-            {"id": 25, "type": PREVIEW_ANY, "title": "Ampliseq SE Summary Report", "i": {"source": (21, "report_html")}},
         ],
     ),
     (
@@ -382,10 +346,6 @@ NFCORE_WORKFLOWS = [
             {"id": 20, "type": "PhyloseqAnalyze", "i": {"asv_table_tsv": (14, "filtered_asv_table_tsv"), "taxonomy_tsv": (16, "species_taxonomy_tsv"), "tree_nwk": (18, "treefile_nwk")}},
             {"id": 22, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
             {"id": 23, "type": "AmpliseqSummaryReport", "i": {"dada2_stats_tsv": (11, "merged_stats_tsv"), "species_taxonomy_tsv": (16, "species_taxonomy_tsv"), "alpha_diversity_tsv": (19, "alpha_diversity_tsv"), "barrnap_summary_tsv": (13, "barrnap_summary_tsv"), "len_stats_tsv": (14, "len_stats_tsv"), "beta_diversity_tsv": (19, "beta_diversity_tsv"), "phyloseq_rds": (20, "phyloseq_rds"), "multiqc_html": (22, "report_html")}},
-            {"id": 24, "type": PREVIEW_ANY, "title": "Nanopore Species Taxonomy", "i": {"source": (16, "species_taxonomy_tsv")}},
-            {"id": 25, "type": PREVIEW_ANY, "title": "Alpha Diversity", "i": {"source": (19, "alpha_diversity_tsv")}},
-            {"id": 26, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (22, "report_html")}},
-            {"id": 27, "type": PREVIEW_ANY, "title": "Ampliseq Nanopore Report", "i": {"source": (23, "report_html")}},
         ],
     ),
     (
@@ -400,8 +360,6 @@ NFCORE_WORKFLOWS = [
             {"id": 5, "type": "BuscoAssess", "i": {"assembly_fasta": (3, "assembly_fasta")}},
             {"id": 6, "type": "ProkkaAnnotate", "i": {"assembly_fasta": (3, "assembly_fasta")}},
             {"id": 7, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 8, "type": PREVIEW_ANY, "title": "QUAST Report", "i": {"source": (4, "report_tsv")}},
-            {"id": 9, "type": PREVIEW_ANY, "title": "Prokka GFF", "i": {"source": (6, "annotation_gff")}},
         ],
     ),
     (
@@ -418,8 +376,6 @@ NFCORE_WORKFLOWS = [
             {"id": 7, "type": "BuscoAssess", "i": {"assembly_fasta": (5, "polished_fasta")}},
             {"id": 8, "type": "ProkkaAnnotate", "i": {"assembly_fasta": (5, "polished_fasta")}},
             {"id": 9, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 10, "type": PREVIEW_ANY, "title": "Long-Read QUAST", "i": {"source": (6, "report_tsv")}},
-            {"id": 11, "type": PREVIEW_ANY, "title": "Prokka GFF", "i": {"source": (8, "annotation_gff")}},
         ],
     ),
     (
@@ -442,7 +398,6 @@ NFCORE_WORKFLOWS = [
             {"id": 15, "type": "QuastQC", "w": {"reference_fasta": _d("viralrecon", "reference")}, "i": {"assemblies_fasta": (14, "consensus_fasta")}},
             {"id": 16, "type": "NextcladeClassify", "i": {"consensus_fasta": (14, "consensus_fasta")}},
             {"id": 18, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 19, "type": PREVIEW_ANY, "title": "Nextclade TSV", "i": {"source": (16, "nextclade_tsv")}},
         ],
     ),
     (
@@ -465,7 +420,6 @@ NFCORE_WORKFLOWS = [
             {"id": 13, "type": "QuastQC", "w": {"reference_fasta": _d("viralrecon", "reference")}, "i": {"assemblies_fasta": (12, "consensus_fasta")}},
             {"id": 14, "type": "NextcladeClassify", "i": {"consensus_fasta": (12, "consensus_fasta")}},
             {"id": 16, "type": "MultiQC", "i": {"input_paths": (11, "stats_txt")}},
-            {"id": 17, "type": PREVIEW_ANY, "title": "Consensus FASTA", "i": {"source": (12, "consensus_fasta")}},
         ],
     ),
     (
@@ -486,7 +440,6 @@ NFCORE_WORKFLOWS = [
             {"id": 12, "type": "BcftoolsConsensus", "w": {"reference_fasta": _d("viralrecon", "reference")}, "i": {"input_vcf": (10, "norm_vcf")}},
             {"id": 13, "type": "NextcladeClassify", "i": {"consensus_fasta": (12, "consensus_fasta")}},
             {"id": 15, "type": "MultiQC", "i": {"input_paths": (11, "stats_txt")}},
-            {"id": 16, "type": PREVIEW_ANY, "title": "Nanopore Consensus", "i": {"source": (12, "consensus_fasta")}},
         ],
     ),
     (
@@ -502,8 +455,6 @@ NFCORE_WORKFLOWS = [
             {"id": 6, "type": "ScanpyNormalize", "i": {"h5ad_file": (5, "qc_h5ad")}},
             {"id": 7, "type": "ScanpyCluster", "i": {"h5ad_file": (6, "norm_h5ad")}},
             {"id": 8, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 9, "type": PREVIEW_ANY, "title": "Clustered H5AD", "i": {"source": (7, "clustered_h5ad")}},
-            {"id": 10, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (8, "report_html")}},
         ],
     ),
     (
@@ -521,7 +472,6 @@ NFCORE_WORKFLOWS = [
             {"id": 8, "type": "SamtoolsStats", "i": {"input_bam": (6, "sorted_bam")}},
             {"id": 9, "type": "MirtopQuant", "w": {"hairpin_fasta": _d("smrnaseq"), "gtf_file": _d("smrnaseq")}, "i": {"aligned_bams": (6, "sorted_bam")}},
             {"id": 10, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 11, "type": PREVIEW_ANY, "title": "mirtop GFF", "i": {"source": (9, "mirtop_gff")}},
         ],
     ),
     (
@@ -538,8 +488,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "ArribaFusion", "w": {"genome_fasta": _d("rnafusion"), "gtf_file": _d("rnafusion")}, "i": {"input_bam": (4, "aligned_bam")}},
             {"id": 11, "type": "FusionReport", "w": {"db_dir": _d("rnafusion", "fusion_report_db")}, "i": {"arriba_fusions_tsv": (10, "fusions_tsv")}},
             {"id": 12, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 13, "type": PREVIEW_ANY, "title": "Arriba Fusions", "i": {"source": (10, "fusions_tsv")}},
-            {"id": 14, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (12, "report_html")}},
         ],
     ),
     (
@@ -550,8 +498,6 @@ NFCORE_WORKFLOWS = [
             {"id": 1, "type": "DESeq2SampleQC", "w": {"count_matrix": _d("differentialabundance", "counts")}},
             {"id": 2, "type": "DESeq2", "w": {"count_matrix_csv": _d("differentialabundance", "counts"), "sample_metadata_csv": _d("differentialabundance", "metadata"), "condition_col": "condition", "contrast_reference": "control", "contrast_target": "treated", "use_tximport": False}},
             {"id": 3, "type": "GSEAPathway", "i": {"deg_or_ranked_file": (2, "deseq2_results_csv")}},
-            {"id": 4, "type": PREVIEW_ANY, "title": "DESeq2 Summary", "i": {"source": (2, "deg_summary_json")}},
-            {"id": 5, "type": PREVIEW_ANY, "title": "GSEA Enrichment", "i": {"source": (3, "enrichment_tsv")}},
         ],
     ),
     (
@@ -571,7 +517,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "Mosdepth", "i": {"input_bam": (6, "sorted_bam")}},
             {"id": 11, "type": "Preseq", "w": {"paired_end": "paired", "seg_len": 1000000}, "i": {"input_bam": (6, "sorted_bam")}},
             {"id": 12, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 13, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (12, "report_html")}},
         ],
     ),
     (
@@ -584,7 +529,6 @@ NFCORE_WORKFLOWS = [
             {"id": 3, "type": "SamtoolsFastq", "i": {"input_bam": (2, "sorted_bam")}},
             {"id": 4, "type": "FastQC", "i": {"reads": (3, "read1")}},
             {"id": 5, "type": "MultiQC", "i": {"input_paths": (4, "report_dir")}},
-            {"id": 6, "type": PREVIEW_ANY, "title": "Extracted R1", "i": {"source": (3, "read1")}},
         ],
     ),
     # ------------------------------------------------------------------ 19-33: Tier 2 Extended NGS
@@ -600,8 +544,6 @@ NFCORE_WORKFLOWS = [
             {"id": 13, "type": "Tximport", "w": {"tx_out": True}, "i": {"quant_files": (12, "quant_sf")}},
             {"id": 14, "type": "Suppa2Events", "w": {"gtf_file": _d("rnasplice", "reference")}, "i": {"tpm_expression_tsv": (13, "gene_tpm_tsv")}},
             {"id": 15, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 16, "type": PREVIEW_ANY, "title": "SUPPA2 PSI", "i": {"source": (14, "psi_tsv")}},
-            {"id": 17, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (15, "report_html")}},
         ],
     ),
     (
@@ -622,7 +564,6 @@ NFCORE_WORKFLOWS = [
             {"id": 11, "type": "GatkVariantFiltration", "w": {"reference_fasta": _d("rnavar")}, "i": {"input_vcf": (10, "variants_vcf")}},
             {"id": 12, "type": "BcftoolsStats", "i": {"input_vcf": (11, "filtered_vcf")}},
             {"id": 13, "type": "MultiQC", "i": {"input_paths": (12, "stats_txt")}},
-            {"id": 14, "type": PREVIEW_ANY, "title": "Filtered RNA Variants VCF", "i": {"source": (11, "filtered_vcf")}},
         ],
     ),
     (
@@ -641,7 +582,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "FeatureCounts", "w": {"annotation_gtf": _d("riboseq", "reference"), "paired_end": False}, "i": {"input_bams": (7, "sorted_bam")}},
             {"id": 12, "type": "RiboTishPredict", "w": {"genome_fasta": _d("riboseq", "reference"), "gtf_file": _d("riboseq", "reference")}, "i": {"input_bam": (7, "sorted_bam")}},
             {"id": 13, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 14, "type": PREVIEW_ANY, "title": "Predicted ORFs", "i": {"source": (12, "predicted_orfs_tsv")}},
         ],
     ),
     (
@@ -661,7 +601,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "BedtoolsGenomeCoverage", "w": {"split_strands": True, "strand": ""}, "i": {"bam_file": (7, "dedup_bam")}},
             {"id": 11, "type": "PureClipPeak", "w": {"genome_fasta": _d("clipseq")}, "i": {"input_bam": (8, "bam_file"), "bai_index": (8, "bai_index")}},
             {"id": 12, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 13, "type": PREVIEW_ANY, "title": "PureCLIP Crosslink Sites", "i": {"source": (11, "crosslink_sites_bed")}},
         ],
     ),
     (
@@ -681,7 +620,6 @@ NFCORE_WORKFLOWS = [
             {"id": 12, "type": "HomerMakeTagDirectory", "i": {"input_alignment": (8, "marked_bam")}},
             {"id": 13, "type": "HomerFindPeaks", "w": {"style": "groseq"}, "i": {"tag_dir": (12, "tag_dir")}},
             {"id": 14, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 15, "type": PREVIEW_ANY, "title": "Forward Coverage", "i": {"source": (10, "fwd_bedgraph")}},
         ],
     ),
     (
@@ -700,7 +638,6 @@ NFCORE_WORKFLOWS = [
             {"id": 9, "type": "BedtoolsGenomeCoverage", "w": {"split_strands": True, "strand": ""}, "i": {"bam_file": (6, "sorted_bam")}},
             {"id": 10, "type": "ParacluCluster", "w": {"ctss_bed": _d("cageseq", "reference")}},
             {"id": 11, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 12, "type": PREVIEW_ANY, "title": "CAGE TSS Clusters", "i": {"source": (10, "clusters_tsv")}},
         ],
     ),
     (
@@ -712,7 +649,6 @@ NFCORE_WORKFLOWS = [
             {"id": 2, "type": "TrimGalore", "w": {"reads_fwd": _d("slamseq")}},
             {"id": 3, "type": "SlamdunkAll", "w": {"genome_fasta": _d("slamseq"), "utr_bed": _d("slamseq")}, "i": {"reads": (2, "read1")}},
             {"id": 4, "type": "MultiQC", "i": {"input_paths": (3, "output_folder")}},
-            {"id": 5, "type": PREVIEW_ANY, "title": "SLAM-DUNK Counts", "i": {"source": (3, "count_tsv")}},
         ],
     ),
     (
@@ -728,8 +664,6 @@ NFCORE_WORKFLOWS = [
             {"id": 6, "type": "DESeq2SampleQC", "i": {"count_matrix": (5, "gene_counts_tsv")}},
             {"id": 7, "type": "DESeq2", "w": {"sample_metadata_csv": _d("dualrnaseq"), "contrast_reference": "control", "contrast_target": "treated", "use_tximport": False}, "i": {"count_matrix_csv": (5, "gene_counts_tsv")}},
             {"id": 8, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 9, "type": PREVIEW_ANY, "title": "Dual RNA-seq DEG", "i": {"source": (7, "deg_summary_json")}},
-            {"id": 10, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (8, "report_html")}},
         ],
     ),
     (
@@ -746,7 +680,6 @@ NFCORE_WORKFLOWS = [
             {"id": 7, "type": "SalmonQuantReads", "w": {"strandedness": "unstranded"}, "i": {"salmon_index_dir": (6, "salmon_index_dir"), "reads_fwd": (2, "read1"), "reads_rev": (2, "read2")}},
             {"id": 8, "type": "BuscoAssess", "w": {"mode": "transcriptome"}, "i": {"assembly_fasta": (3, "transcripts_fasta")}},
             {"id": 9, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 10, "type": PREVIEW_ANY, "title": "BUSCO Summary", "i": {"source": (8, "short_summary_txt")}},
         ],
     ),
     (
@@ -769,8 +702,6 @@ NFCORE_WORKFLOWS = [
             {"id": 13, "type": "BcftoolsConsensus", "w": {"reference_fasta": _d("bactmap", "reference")}, "i": {"input_vcf": (10, "raw_vcf")}},
             {"id": 14, "type": "IqTreePhylogeny", "w": {"alignment_fasta": _d("bactmap", "alignment")}},
             {"id": 15, "type": "MultiQC", "i": {"input_paths": (12, "stats_txt")}},
-            {"id": 16, "type": PREVIEW_ANY, "title": "Consensus FASTA", "i": {"source": (13, "consensus_fasta")}},
-            {"id": 17, "type": PREVIEW_ANY, "title": "ML Tree", "i": {"source": (14, "treefile_nwk")}},
         ],
     ),
     (
@@ -782,7 +713,6 @@ NFCORE_WORKFLOWS = [
             {"id": 2, "type": "Fastp", "w": {"read1": _d("crisprseq")}},
             {"id": 3, "type": "CRISPresso2", "w": {"amplicon_seq": "GCTCCAGGAAATGGGGGTGTGTCACCAGATAAGGAATCTGCCTAACAGGAGGTGGGGGTTAGACCCAATATCAGGAGACTAGGAAGGAGGAGGCCTAAGGATGGGGCTTTTCTGTCACCAATCCTGTCCCTAGTGGCCCCACTGTGGGGTGGAGGGGACAGATAAAAGTACCCAGAACCAGAGCCACATTAACCGGCCCTGGGAATATAAGGTGGTCCCAGCTCGGGGACACAGGATCCCTGGAGGCAGCAAACATGCTGTCCT", "guide_seq": "GGGGCCACTAGGGACAGGAT"}, "i": {"read1": (2, "read1"), "read2": (2, "read2")}},
             {"id": 4, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 5, "type": PREVIEW_ANY, "title": "CRISPResso2 Dir", "i": {"source": (3, "report_dir")}},
         ],
     ),
     (
@@ -794,7 +724,6 @@ NFCORE_WORKFLOWS = [
             {"id": 2, "type": "Fastp", "w": {"read1": _d("crisprseq")}},
             {"id": 3, "type": "MageckTest", "w": {"count_table": _d("crisprseq"), "treatment_samples": "treat1", "control_samples": "ctrl1"}},
             {"id": 4, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 5, "type": PREVIEW_ANY, "title": "MAGeCK Gene Summary", "i": {"source": (3, "gene_summary_txt")}},
         ],
     ),
     (
@@ -806,8 +735,6 @@ NFCORE_WORKFLOWS = [
             {"id": 2, "type": "ProkkaAnnotate", "w": {"assembly_fasta": _d("funcscan")}},
             {"id": 3, "type": "AmrFinderPlus", "w": {"nucleotide_fasta": _d("funcscan")}},
             {"id": 4, "type": "MultiQC", "i": {"input_paths": (2, "summary_txt")}},
-            {"id": 5, "type": PREVIEW_ANY, "title": "AMRFinderPlus TSV", "i": {"source": (3, "amr_tsv")}},
-            {"id": 6, "type": PREVIEW_ANY, "title": "Prokka GFF", "i": {"source": (2, "annotation_gff")}},
         ],
     ),
     (
@@ -820,7 +747,6 @@ NFCORE_WORKFLOWS = [
             {"id": 3, "type": "MetaPhlAnProfile", "w": {"db_dir": _d("funcprofiler", "metaphlan_db")}, "i": {"read1": (2, "read1"), "read2": (2, "read2")}},
             {"id": 4, "type": "HumannPathway", "w": {"nucleotide_db": _d("funcprofiler", "chocophlan_db"), "protein_db": _d("funcprofiler", "uniref_db")}, "i": {"reads": (2, "read1"), "taxonomic_profile": (3, "profile_txt")}},
             {"id": 5, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 6, "type": PREVIEW_ANY, "title": "HUMAnN Pathways", "i": {"source": (4, "pathabundance_tsv")}},
         ],
     ),
     (
@@ -840,7 +766,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "SamtoolsStats", "i": {"input_bam": (8, "sorted_bam")}},
             {"id": 11, "type": "FeatureCounts", "w": {"feature_type": "CDS", "attribute_type": "ID"}, "i": {"input_bams": (8, "sorted_bam"), "annotation_gtf": (5, "annotation_gff")}},
             {"id": 12, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 13, "type": PREVIEW_ANY, "title": "ORF Counts", "i": {"source": (11, "counts_txt")}},
         ],
     ),
     (
@@ -854,7 +779,6 @@ NFCORE_WORKFLOWS = [
             {"id": 4, "type": "Kraken2Classify", "w": {"kraken2_db_dir": _d("detaxizer", "kraken2_db")}, "i": {"read1": (3, "clean_read1"), "read2": (3, "clean_read2")}},
             {"id": 5, "type": "SeqKitStats", "i": {"sequences": (3, "clean_read1")}},
             {"id": 6, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 7, "type": PREVIEW_ANY, "title": "Decontaminated Stats", "i": {"source": (5, "stats_tsv")}},
         ],
     ),
     # ------------------------------------------------------------------ 34-48: Tier 3 Long-read, Structural, Comparative
@@ -873,7 +797,6 @@ NFCORE_WORKFLOWS = [
             {"id": 8, "type": "Mosdepth", "i": {"input_bam": (5, "sorted_bam")}},
             {"id": 9, "type": "Sniffles2SV", "w": {"reference_fasta": _d("nanoseq")}, "i": {"input_bam": (5, "sorted_bam")}},
             {"id": 10, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 11, "type": PREVIEW_ANY, "title": "Long-Read SVs", "i": {"source": (9, "sv_vcf")}},
         ],
     ),
     (
@@ -889,7 +812,6 @@ NFCORE_WORKFLOWS = [
             {"id": 6, "type": "SamtoolsStats", "i": {"input_bam": (4, "sorted_bam")}},
             {"id": 7, "type": "StringTie", "w": {"read_mode": "long", "strandedness": "unstranded"}, "i": {"input_bam": (4, "sorted_bam")}},
             {"id": 8, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 9, "type": PREVIEW_ANY, "title": "Long-Read Transcripts GTF", "i": {"source": (7, "gtf")}},
         ],
     ),
     (
@@ -909,7 +831,6 @@ NFCORE_WORKFLOWS = [
             {"id": 10, "type": "ScanpyNormalize", "i": {"h5ad_file": (9, "qc_h5ad")}},
             {"id": 11, "type": "ScanpyCluster", "w": {"n_pcs": 5, "n_neighbors": 3}, "i": {"h5ad_file": (10, "norm_h5ad")}},
             {"id": 12, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 13, "type": PREVIEW_ANY, "title": "IsoQuant Counts", "i": {"source": (8, "transcript_counts_tsv")}},
         ],
     ),
     (
@@ -924,7 +845,6 @@ NFCORE_WORKFLOWS = [
             {"id": 5, "type": "SamtoolsStats", "i": {"input_bam": (3, "sorted_bam")}},
             {"id": 6, "type": "IsoQuantLongRead", "w": {"genome_fasta": _d("isoseq", "reference"), "gtf_file": _d("isoseq", "reference"), "data_type": "pacbio_ccs"}, "i": {"input_bam": (3, "sorted_bam")}},
             {"id": 7, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 8, "type": PREVIEW_ANY, "title": "Isoform Models GTF", "i": {"source": (6, "transcript_models_gtf")}},
         ],
     ),
     (
@@ -941,7 +861,6 @@ NFCORE_WORKFLOWS = [
             {"id": 7, "type": "QuastQC", "i": {"assemblies_fasta": (6, "polished_fasta")}},
             {"id": 8, "type": "BuscoAssess", "i": {"assembly_fasta": (6, "polished_fasta")}},
             {"id": 9, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 10, "type": PREVIEW_ANY, "title": "Polished Assembly QUAST", "i": {"source": (7, "report_tsv")}},
         ],
     ),
     (
@@ -955,7 +874,6 @@ NFCORE_WORKFLOWS = [
             {"id": 4, "type": "QuastQC", "i": {"assemblies_fasta": (3, "primary_contigs_fasta")}},
             {"id": 5, "type": "BuscoAssess", "i": {"assembly_fasta": (3, "primary_contigs_fasta")}},
             {"id": 6, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 7, "type": PREVIEW_ANY, "title": "Hifiasm QUAST", "i": {"source": (4, "report_tsv")}},
         ],
     ),
     (
@@ -968,8 +886,6 @@ NFCORE_WORKFLOWS = [
             {"id": 3, "type": "QuastQC", "w": {"assemblies_fasta": _d("genomeqc")}},
             {"id": 4, "type": "BuscoAssess", "w": {"assembly_fasta": _d("genomeqc")}},
             {"id": 5, "type": "MultiQC", "i": {"input_paths": (3, "report_dir")}},
-            {"id": 6, "type": PREVIEW_ANY, "title": "SeqKit Stats", "i": {"source": (1, "stats_tsv")}},
-            {"id": 7, "type": PREVIEW_ANY, "title": "BUSCO Summary", "i": {"source": (4, "short_summary_txt")}},
         ],
     ),
     (
@@ -990,7 +906,6 @@ NFCORE_WORKFLOWS = [
             {"id": 13, "type": "BcftoolsCall", "i": {"mpileup_bcf": (12, "mpileup_bcf")}},
             {"id": 14, "type": "BcftoolsStats", "i": {"input_vcf": (13, "raw_vcf")}},
             {"id": 15, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 16, "type": PREVIEW_ANY, "title": "mapDamage2 Dir", "i": {"source": (11, "report_dir")}},
         ],
     ),
     (
@@ -1011,7 +926,6 @@ NFCORE_WORKFLOWS = [
             {"id": 13, "type": "BcftoolsCall", "i": {"mpileup_bcf": (12, "mpileup_bcf")}},
             {"id": 14, "type": "BcftoolsStats", "i": {"input_vcf": (13, "raw_vcf")}},
             {"id": 15, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 16, "type": PREVIEW_ANY, "title": "mapDamage2 Dir", "i": {"source": (11, "report_dir")}},
         ],
     ),
     (
@@ -1030,8 +944,6 @@ NFCORE_WORKFLOWS = [
             {"id": 11, "type": "DanposDpos", "i": {"input_bam": (8, "marked_bam")}},
             {"id": 12, "type": "DeepToolsBamCoverage", "i": {"input_bam": (8, "marked_bam")}},
             {"id": 13, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 14, "type": PREVIEW_ANY, "title": "Nucleosome Positions", "i": {"source": (11, "positions_xls")}},
-            {"id": 15, "type": PREVIEW_ANY, "title": "MultiQC Report", "i": {"source": (13, "report_html")}},
         ],
     ),
     (
@@ -1053,8 +965,6 @@ NFCORE_WORKFLOWS = [
             {"id": 12, "type": "MACS3Callpeak", "i": {"treatment_bam": (8, "sorted_bam")}},
             {"id": 13, "type": "HomerAnnotatePeaks", "w": {"genome_fasta": _d("hicar")}, "i": {"peaks_file": (12, "peaks_bed")}},
             {"id": 14, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 15, "type": PREVIEW_ANY, "title": "HiCAR Cool Matrix", "i": {"source": (7, "balanced_cool")}},
-            {"id": 16, "type": PREVIEW_ANY, "title": "HiCAR Peaks", "i": {"source": (12, "peaks_bed")}},
         ],
     ),
     (
@@ -1067,7 +977,6 @@ NFCORE_WORKFLOWS = [
             {"id": 3, "type": "SeqwishInduce", "w": {"sequences_fasta": _d("pangenome")}, "i": {"alignments_paf": (2, "alignments_paf")}},
             {"id": 4, "type": "SmoothxgPolish", "i": {"graph_gfa": (3, "graph_gfa")}},
             {"id": 5, "type": "OdgiStats", "i": {"graph_gfa": (4, "smoothed_gfa")}},
-            {"id": 6, "type": PREVIEW_ANY, "title": "Pangenome Stats", "i": {"source": (5, "stats_tsv")}},
         ],
     ),
     (
@@ -1078,7 +987,6 @@ NFCORE_WORKFLOWS = [
             {"id": 1, "type": "SeqKitStats", "w": {"sequences": _d("pairgenomealign", "query")}},
             {"id": 2, "type": "LastDb", "w": {"target_fasta": _d("pairgenomealign", "target")}},
             {"id": 3, "type": "LastAl", "w": {"query_fasta": _d("pairgenomealign", "query")}, "i": {"lastdb_dir": (2, "lastdb_dir")}},
-            {"id": 4, "type": PREVIEW_ANY, "title": "Pairwise Alignment MAF", "i": {"source": (3, "alignment_maf")}},
         ],
     ),
     (
@@ -1089,7 +997,6 @@ NFCORE_WORKFLOWS = [
             {"id": 1, "type": "BiopythonSeqIOStats", "w": {"sequence_file": _d("multiplesequencealign")}},
             {"id": 2, "type": "MafftAlign", "w": {"input_fasta": _d("multiplesequencealign")}},
             {"id": 3, "type": "IqTreePhylogeny", "w": {"bootstrap": 0}, "i": {"alignment_fasta": (2, "aligned_fasta")}},
-            {"id": 4, "type": PREVIEW_ANY, "title": "IQ-TREE Newick", "i": {"source": (3, "treefile_nwk")}},
         ],
     ),
     (
@@ -1099,7 +1006,6 @@ NFCORE_WORKFLOWS = [
         [
             {"id": 1, "type": "BiopythonSeqIOStats", "w": {"sequence_file": _d("proteinfold")}},
             {"id": 2, "type": "ColabFoldPredict", "w": {"protein_fasta": _d("proteinfold"), "num_models": 1, "num_recycle": 1}},
-            {"id": 3, "type": PREVIEW_ANY, "title": "ColabFold PDB", "i": {"source": (2, "predicted_pdb")}},
         ],
     ),
     (
@@ -1112,7 +1018,6 @@ NFCORE_WORKFLOWS = [
             {"id": 3, "type": "SourmashSketch", "i": {"sequences": (2, "read1")}},
             {"id": 4, "type": "SourmashCompare", "i": {"signatures": (3, "signature_sig")}},
             {"id": 5, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
-            {"id": 6, "type": PREVIEW_ANY, "title": "Sourmash Similarity", "i": {"source": (4, "similarity_csv")}},
         ],
     ),
     (
@@ -1123,7 +1028,6 @@ NFCORE_WORKFLOWS = [
             {"id": 1, "type": "InSilicoSeqSimulate", "w": {"genomes_fasta": _d("readsimulator"), "n_reads": 10000}},
             {"id": 2, "type": "FastQC", "i": {"reads": (1, "read1")}},
             {"id": 3, "type": "MultiQC", "i": {"input_paths": (2, "report_dir")}},
-            {"id": 4, "type": PREVIEW_ANY, "title": "Simulated Reads R1", "i": {"source": (1, "read1")}},
         ],
     ),
     (
@@ -1135,7 +1039,6 @@ NFCORE_WORKFLOWS = [
             {"id": 2, "type": "SeqKitStats", "i": {"sequences": (1, "read1")}},
             {"id": 3, "type": "FastQC", "i": {"reads": (1, "read1")}},
             {"id": 4, "type": "MultiQC", "i": {"input_paths": (3, "report_dir")}},
-            {"id": 5, "type": PREVIEW_ANY, "title": "Repaired Stats", "i": {"source": (2, "stats_tsv")}},
         ],
     ),
 ]

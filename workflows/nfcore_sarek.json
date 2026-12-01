@@ -1,6 +1,6 @@
 {
-  "last_node_id": 17,
-  "last_link_id": 11,
+  "last_node_id": 15,
+  "last_link_id": 10,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -95,12 +95,12 @@
     },
     {
       "id": 7,
-      "title": "Step 7 \u00b7 Variant Calling & Summary Preview",
+      "title": "Step 7 \u00b7 Variant Calling",
       "bounding": [
         3044,
         504,
         432,
-        820
+        560
       ],
       "color": "#264653",
       "font_size": 22,
@@ -558,8 +558,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            10,
-            11
+            10
           ]
         }
       ],
@@ -619,34 +618,6 @@
         ""
       ],
       "title": "BcftoolsStats"
-    },
-    {
-      "id": 17,
-      "type": "PreviewAny",
-      "pos": [
-        3080,
-        1124
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 10,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 11
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Filtered Germline VCF"
     }
   ],
   "links": [
@@ -727,14 +698,6 @@
       11,
       0,
       15,
-      0,
-      "STRING"
-    ],
-    [
-      11,
-      11,
-      0,
-      17,
       0,
       "STRING"
     ]

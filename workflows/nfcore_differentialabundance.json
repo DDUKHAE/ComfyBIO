@@ -1,6 +1,6 @@
 {
-  "last_node_id": 5,
-  "last_link_id": 3,
+  "last_node_id": 3,
+  "last_link_id": 1,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -30,27 +30,14 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Differential Expression & Summary Preview",
+      "title": "Step 2 \u00b7 Differential Expression",
       "bounding": [
         544,
         572,
         432,
-        900
+        640
       ],
       "color": "#2a5c6b",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 3,
-      "title": "Step 3 \u00b7 Summary Preview",
-      "bounding": [
-        1044,
-        572,
-        432,
-        296
-      ],
-      "color": "#2f6678",
       "font_size": 22,
       "flags": {}
     }
@@ -129,9 +116,7 @@
           "name": "deg_summary_json",
           "type": "STRING",
           "slot_index": 2,
-          "links": [
-            2
-          ]
+          "links": []
         },
         {
           "name": "coverage_scale_factors",
@@ -190,9 +175,7 @@
           "name": "enrichment_tsv",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            3
-          ]
+          "links": []
         },
         {
           "name": "report_dir",
@@ -213,62 +196,6 @@
         ""
       ],
       "title": "GSEAPathway"
-    },
-    {
-      "id": 4,
-      "type": "PreviewAny",
-      "pos": [
-        580,
-        1272
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 2
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "DESeq2 Summary"
-    },
-    {
-      "id": 5,
-      "type": "PreviewAny",
-      "pos": [
-        1080,
-        668
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 3
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "GSEA Enrichment"
     }
   ],
   "links": [
@@ -277,22 +204,6 @@
       2,
       0,
       3,
-      0,
-      "STRING"
-    ],
-    [
-      2,
-      2,
-      2,
-      4,
-      0,
-      "STRING"
-    ],
-    [
-      3,
-      3,
-      0,
-      5,
       0,
       "STRING"
     ]

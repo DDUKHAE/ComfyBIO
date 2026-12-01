@@ -1,6 +1,6 @@
 {
-  "last_node_id": 14,
-  "last_link_id": 9,
+  "last_node_id": 12,
+  "last_link_id": 8,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -69,7 +69,7 @@
     },
     {
       "id": 5,
-      "title": "Step 5 \u00b7 Quantification & Alignment Processing",
+      "title": "Step 5 \u00b7 Alignment Processing & Quantification",
       "bounding": [
         2044,
         392,
@@ -77,19 +77,6 @@
         2456
       ],
       "color": "#3d5a80",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 6,
-      "title": "Step 6 \u00b7 Summary Preview",
-      "bounding": [
-        2544,
-        392,
-        432,
-        296
-      ],
-      "color": "#48567a",
       "font_size": 22,
       "flags": {}
     }
@@ -404,14 +391,14 @@
       "type": "SamtoolsIndex",
       "pos": [
         2080,
-        1068
+        488
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -454,14 +441,14 @@
       "type": "SamtoolsStats",
       "pos": [
         2080,
-        1644
+        1064
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -504,14 +491,14 @@
       "type": "FeatureCounts",
       "pos": [
         2080,
-        2220
+        1640
       ],
       "size": [
         360,
         364
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -558,14 +545,14 @@
       "type": "RiboTishPredict",
       "pos": [
         2080,
-        488
+        2328
       ],
       "size": [
         360,
         272
       ],
       "flags": {},
-      "order": 5,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -582,9 +569,7 @@
           "name": "predicted_orfs_tsv",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            9
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -599,34 +584,6 @@
         ""
       ],
       "title": "RiboTishPredict"
-    },
-    {
-      "id": 14,
-      "type": "PreviewAny",
-      "pos": [
-        2580,
-        488
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 9
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Predicted ORFs"
     }
   ],
   "links": [
@@ -691,14 +648,6 @@
       7,
       0,
       12,
-      0,
-      "STRING"
-    ],
-    [
-      9,
-      12,
-      0,
-      14,
       0,
       "STRING"
     ]

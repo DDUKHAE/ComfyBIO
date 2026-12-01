@@ -1,6 +1,6 @@
 {
-  "last_node_id": 21,
-  "last_link_id": 13,
+  "last_node_id": 15,
+  "last_link_id": 11,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -95,27 +95,14 @@
     },
     {
       "id": 7,
-      "title": "Step 7 \u00b7 Epigenomics & Summary Preview",
+      "title": "Step 7 \u00b7 Epigenomics",
       "bounding": [
         3044,
         464,
         432,
-        848
+        588
       ],
       "color": "#264653",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 8,
-      "title": "Step 8 \u00b7 Summary Preview",
-      "bounding": [
-        3544,
-        464,
-        432,
-        296
-      ],
-      "color": "#2a5c6b",
       "font_size": 22,
       "flags": {}
     }
@@ -615,8 +602,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            11,
-            12
+            11
           ]
         },
         {
@@ -679,9 +665,7 @@
           "name": "annotated_peaks_tsv",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            13
-          ]
+          "links": []
         }
       ],
       "properties": {
@@ -695,62 +679,6 @@
         ""
       ],
       "title": "HomerAnnotatePeaks"
-    },
-    {
-      "id": 20,
-      "type": "PreviewAny",
-      "pos": [
-        3080,
-        1112
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 11,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 12
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "ChIP-seq Peaks"
-    },
-    {
-      "id": 21,
-      "type": "PreviewAny",
-      "pos": [
-        3580,
-        560
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 12,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 13
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Annotated Peaks"
     }
   ],
   "links": [
@@ -839,22 +767,6 @@
       14,
       0,
       15,
-      0,
-      "STRING"
-    ],
-    [
-      12,
-      14,
-      0,
-      20,
-      0,
-      "STRING"
-    ],
-    [
-      13,
-      15,
-      0,
-      21,
       0,
       "STRING"
     ]

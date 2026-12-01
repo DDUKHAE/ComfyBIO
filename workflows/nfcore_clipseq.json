@@ -1,6 +1,6 @@
 {
-  "last_node_id": 13,
-  "last_link_id": 11,
+  "last_node_id": 11,
+  "last_link_id": 10,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -103,19 +103,6 @@
         612
       ],
       "color": "#264653",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 8,
-      "title": "Step 8 \u00b7 Summary Preview",
-      "bounding": [
-        3544,
-        352,
-        432,
-        296
-      ],
-      "color": "#2a5c6b",
       "font_size": 22,
       "flags": {}
     }
@@ -668,9 +655,7 @@
           "name": "crosslink_sites_bed",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            11
-          ]
+          "links": []
         },
         {
           "name": "binding_regions_bed",
@@ -691,34 +676,6 @@
         ""
       ],
       "title": "PureClipPeak"
-    },
-    {
-      "id": 13,
-      "type": "PreviewAny",
-      "pos": [
-        3580,
-        448
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 10,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 11
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "PureCLIP Crosslink Sites"
     }
   ],
   "links": [
@@ -800,14 +757,6 @@
       1,
       11,
       1,
-      "STRING"
-    ],
-    [
-      11,
-      11,
-      0,
-      13,
-      0,
       "STRING"
     ]
   ]

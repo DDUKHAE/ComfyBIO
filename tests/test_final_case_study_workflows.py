@@ -114,8 +114,10 @@ def test_nfcore_workflows_use_directory_inputs():
         found_dirs = 0
         for node in graph["nodes"]:
             ntype = node["type"]
-            if ntype not in NODE_CLASS_MAPPINGS:
-                continue
+            assert ntype in NODE_CLASS_MAPPINGS, (
+                f"{path.name}: unexpected non-analysis utility node {ntype!r}; "
+                "standalone path-preview nodes are omitted because all outputs appear in the All Results modal"
+            )
             spec = NODE_CLASS_MAPPINGS[ntype].INPUT_TYPES()
             names = [*spec.get("required", {}), *spec.get("optional", {})]
             for key, val in zip(names, node.get("widgets_values", [])):
@@ -189,7 +191,6 @@ def test_rnaseq_and_core_workflows_have_zero_crossings_and_stage_groups():
             "SalmonQuantReads",
             "Tximport",
             "DESeq2",
-            "DESeq2 Summary",
         )
     }
     assert len(spine_ys) == 1, f"Salmon->DESeq2 main spine should share one horizontal Y lane, got {spine_ys}"

@@ -1,6 +1,6 @@
 {
-  "last_node_id": 15,
-  "last_link_id": 10,
+  "last_node_id": 13,
+  "last_link_id": 9,
   "version": 0.4,
   "config": {},
   "extra": {
@@ -69,7 +69,7 @@
     },
     {
       "id": 5,
-      "title": "Step 5 \u00b7 Alignment Processing & Epigenomics",
+      "title": "Step 5 \u00b7 Epigenomics & Alignment Processing",
       "bounding": [
         2044,
         504,
@@ -82,12 +82,12 @@
     },
     {
       "id": 6,
-      "title": "Step 6 \u00b7 Summary Preview & Epigenomics",
+      "title": "Step 6 \u00b7 Epigenomics",
       "bounding": [
         2544,
         504,
         432,
-        1388
+        588
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -487,14 +487,14 @@
       "type": "BedtoolsGenomeCoverage",
       "pos": [
         2080,
-        600
+        1124
       ],
       "size": [
         360,
         460
       ],
       "flags": {},
-      "order": 7,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -511,9 +511,7 @@
           "name": "fwd_bedgraph",
           "type": "STRING",
           "slot_index": 0,
-          "links": [
-            10
-          ]
+          "links": []
         },
         {
           "name": "rev_bedgraph",
@@ -547,14 +545,14 @@
       "type": "HomerMakeTagDirectory",
       "pos": [
         2080,
-        1400
+        600
       ],
       "size": [
         360,
         224
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -592,14 +590,14 @@
       "type": "HomerFindPeaks",
       "pos": [
         2580,
-        1400
+        600
       ],
       "size": [
         360,
         248
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -630,34 +628,6 @@
         ""
       ],
       "title": "HomerFindPeaks"
-    },
-    {
-      "id": 15,
-      "type": "PreviewAny",
-      "pos": [
-        2580,
-        600
-      ],
-      "size": [
-        360,
-        140
-      ],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "STRING",
-          "link": 10
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "title": "Forward Coverage"
     }
   ],
   "links": [
@@ -730,14 +700,6 @@
       12,
       0,
       13,
-      0,
-      "STRING"
-    ],
-    [
-      10,
-      10,
-      0,
-      15,
       0,
       "STRING"
     ]

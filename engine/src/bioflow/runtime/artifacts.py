@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 import shlex
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,12 +34,28 @@ def get_project_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
+_REPO_DATA_PATH_RE = re.compile(r"^(?:\./)?(?:custom_nodes/[^/]+/)?(data/.+)$")
+
+
 def resolve_input_path(path_str: str) -> Path:
     """Resolve an input file or directory path against the project root if relative."""
-    p = Path(path_str).expanduser()
-    if not p.is_absolute():
-        p = get_project_root() / p
-    return p.resolve()
+    raw = str(path_str).strip()
+    p = Path(raw).expanduser()
+    if p.is_absolute():
+        return p.resolve()
+    cwd_candidate = Path.cwd() / p
+    if cwd_candidate.exists():
+        return cwd_candidate.resolve()
+    root = get_project_root()
+    root_candidate = root / p
+    if root_candidate.exists():
+        return root_candidate.resolve()
+    m = _REPO_DATA_PATH_RE.match(raw)
+    if m:
+        data_candidate = root / m.group(1)
+        if data_candidate.exists() or (raw.startswith(("custom_nodes/", "./custom_nodes/")) and (root / "data").is_dir()):
+            return data_candidate.resolve()
+    return root_candidate.resolve()
 
 
 COMMON_BIO_EXTENSIONS = {

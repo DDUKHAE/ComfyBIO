@@ -127,8 +127,8 @@ ASSET_SPECS: list[tuple[str, tuple]] = [
     # 9. crisprseq
     ("nf_core_crisprseq/crispr_R1.fastq.gz", ("url", nfc("crisprseq", "testdata/SRR23101364_1.small.fastq.gz"))),
     ("nf_core_crisprseq/crispr_R2.fastq.gz", ("url", nfc("crisprseq", "testdata/SRR23101364_2.small.fastq.gz"))),
-    ("nf_core_crisprseq/sgrna_counts.raw.tsv", ("url", nfc("crisprseq", "testdata/count_table.tsv"))),
-    ("nf_core_crisprseq/sgrna_counts.txt", ("derive", "crispr_counts", "nf_core_crisprseq/sgrna_counts.raw.tsv")),
+    ("nf_core_crisprseq/.sgrna_counts.raw.tsv", ("url", nfc("crisprseq", "testdata/count_table.tsv"))),
+    ("nf_core_crisprseq/sgrna_counts.txt", ("derive", "crispr_counts", "nf_core_crisprseq/.sgrna_counts.raw.tsv")),
     # 10. cutandrun
     ("nf_core_cutandrun/cut_R1.fastq.gz", ("url", nfc("cutandrun", "testdata/GSE145187/h3k27me3_rep1_r1.fastq.gz"))),
     ("nf_core_cutandrun/cut_R2.fastq.gz", ("url", nfc("cutandrun", "testdata/GSE145187/h3k27me3_rep1_r2.fastq.gz"))),
@@ -143,13 +143,17 @@ ASSET_SPECS: list[tuple[str, tuple]] = [
     ("nf_core_detaxizer/kraken2_db", ("extract_tar", nfc("detaxizer", "test_data/minigut_kraken.tgz"))),
     # 13. differentialabundance
     ("nf_core_differentialabundance/gene_counts.tsv", ("url", nfc("modules", "data/genomics/mus_musculus/rnaseq_expression/SRP254919.salmon.merged.gene_counts.top1000cov.tsv"))),
-    ("nf_core_differentialabundance/samplesheet.raw.csv", ("url", nfc("modules", "data/genomics/mus_musculus/rnaseq_expression/SRP254919.samplesheet.csv"))),
-    ("nf_core_differentialabundance/samplesheet.csv", ("derive", "diff_abundance_meta", "nf_core_differentialabundance/gene_counts.tsv", "nf_core_differentialabundance/samplesheet.raw.csv")),
+    ("nf_core_differentialabundance/.samplesheet.raw.csv", ("url", nfc("modules", "data/genomics/mus_musculus/rnaseq_expression/SRP254919.samplesheet.csv"))),
+    ("nf_core_differentialabundance/samplesheet.csv", ("derive", "diff_abundance_meta", "nf_core_differentialabundance/gene_counts.tsv", "nf_core_differentialabundance/.samplesheet.raw.csv")),
     # 14. dualrnaseq
     ("nf_core_dualrnaseq/combined_transcriptome.fasta", ("url", nfc("dualrnaseq", "references/host_pathogen_transcriptome.fasta"))),
-    ("nf_core_dualrnaseq/dual_R1.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R1_1.fq.gz"))),
-    ("nf_core_dualrnaseq/dual_R2.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R1_2.fq.gz"))),
-    ("nf_core_dualrnaseq/sample_metadata.csv", ("derive", "write_text", "sample_id,condition\ndual_R1,treated\nsample_R1,treated\nsample_R2,control\n")),
+    ("nf_core_dualrnaseq/dual_s1_R1.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R1_1.fq.gz"))),
+    ("nf_core_dualrnaseq/dual_s1_R2.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R1_2.fq.gz"))),
+    ("nf_core_dualrnaseq/dual_s2_R1.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R2_1.fq.gz"))),
+    ("nf_core_dualrnaseq/dual_s2_R2.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R2_2.fq.gz"))),
+    ("nf_core_dualrnaseq/dual_s3_R1.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R3_1.fq.gz"))),
+    ("nf_core_dualrnaseq/dual_s3_R2.fastq.gz", ("url", nfc("dualrnaseq", "PE_reads/sample_R3_2.fq.gz"))),
+    ("nf_core_dualrnaseq/sample_metadata.csv", ("derive", "dualrnaseq_meta")),
     # 15. eager
     ("nf_core_eager/adna_R1.fastq.gz", ("url", nfc("eager", "testdata/Mammoth/fastq/JK2782_TGGCCGATCAACGA_L007_R1_001.fastq.gz.tengrand.fq.gz"))),
     ("nf_core_eager/adna_R2.fastq.gz", ("url", nfc("eager", "testdata/Mammoth/fastq/JK2782_TGGCCGATCAACGA_L007_R2_001.fastq.gz.tengrand.fq.gz"))),
@@ -225,8 +229,8 @@ ASSET_SPECS: list[tuple[str, tuple]] = [
     # 37. rnafusion
     ("nf_core_rnafusion/fusion_R1.fastq.gz", ("url", nfc("rnafusion", "testdata/human/reads_1.fq.gz"))),
     ("nf_core_rnafusion/fusion_R2.fastq.gz", ("url", nfc("rnafusion", "testdata/human/reads_2.fq.gz"))),
-    ("nf_core_rnafusion/genome.fasta", ("url", nfc("modules", "data/genomics/homo_sapiens/genome/genome.fasta"))),
-    ("nf_core_rnafusion/genes.gtf", ("url", nfc("modules", "data/genomics/homo_sapiens/genome/genome.gtf"))),
+    ("nf_core_rnafusion/genome.fasta", ("url", nfc("rnafusion", "testdata/reference/ensembl/Homo_sapiens.GRCh38.102.chr4.1700000-54900000.fa"))),
+    ("nf_core_rnafusion/genes.gtf", ("url", nfc("rnafusion", "testdata/reference/ensembl/Homo_sapiens.GRCh38.102.chr4.gtf"))),
     ("nf_core_rnafusion/fusion_report_db/README.txt", ("derive", "write_text", "FusionReport runs offline with --no-cosmic --no-fusiongdb2 --no-mitelman unless external SQLite databases are supplied.\n")),
     # 38. rnaseq base assets + derived BED12 and metadata
     ("nf_core_rnaseq/genome.fasta", ("url", nfc("rnaseq", "reference/genome.fasta"))),
@@ -549,6 +553,7 @@ def _derive_crispr_counts(raw_tsv: Path, out_txt: Path) -> int:
     hdr = lines[0].split("\t")
     renamed = ["ctrl1" if c == "control1" else ("treat1" if c == "treatment1" else c) for c in hdr]
     out_txt.write_text("\n".join(["\t".join(renamed)] + lines[1:]) + "\n", encoding="utf-8")
+    (out_txt.parent / "sgrna_counts.raw.tsv").unlink(missing_ok=True)
     return out_txt.stat().st_size
 
 
@@ -569,6 +574,16 @@ def _derive_diff_abundance_meta(counts_tsv: Path, raw_csv: Path, out_csv: Path) 
         cond = cond_by_sample.get(sid) or ("control" if idx < len(count_samples) // 2 else "treated")
         rows.append(f"{sid},{cond}")
     out_csv.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (out_csv.parent / "samplesheet.raw.csv").unlink(missing_ok=True)
+    return out_csv.stat().st_size
+
+
+def _derive_dualrnaseq_meta(out_csv: Path) -> int:
+    content = "sample_id,condition\ndual_s1,control\ndual_s2,treated\ndual_s3,treated\n"
+    out_csv.write_text(content, encoding="utf-8")
+    if (out_csv.parent / "dual_s1_R1.fastq.gz").exists():
+        for legacy in ("dual_R1.fastq.gz", "dual_R2.fastq.gz"):
+            (out_csv.parent / legacy).unlink(missing_ok=True)
     return out_csv.stat().st_size
 
 
@@ -586,6 +601,8 @@ def _run_derive(spec: tuple, dest: Path) -> int:
         return _derive_crispr_counts(DATA_DIR / spec[2], dest)
     if kind == "diff_abundance_meta":
         return _derive_diff_abundance_meta(DATA_DIR / spec[2], DATA_DIR / spec[3], dest)
+    if kind == "dualrnaseq_meta":
+        return _derive_dualrnaseq_meta(dest)
     if kind == "write_text":
         dest.write_text(spec[2], encoding="utf-8")
         return dest.stat().st_size
@@ -733,7 +750,7 @@ def main() -> None:
     state["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     _write_status(state)
     print(f"[done] completed={state['completed']} skipped={state['skipped']} failed={len(state['failed'])}", flush=True)
-    if state["failed"] or missing:
+    if state["failed"] or (not args.filter and missing):
         sys.exit(1)
 
 

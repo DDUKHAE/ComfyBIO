@@ -218,3 +218,66 @@ def test_download_all_workflow_data_covers_every_nfcore_path():
                             missing.append((path.name, sub))
     assert not missing, f"Paths referenced by nfcore_*.json missing in ASSET_SPECS: {missing}"
 
+
+def test_download_all_workflow_data_materialized_discovery_and_metadata(tmp_path):
+    import csv
+    import importlib.util
+    from nodes.common import discover_files, discover_samples
+
+    dl_path = Path("data/download_all_workflow_data.py")
+    spec = importlib.util.spec_from_file_location("dl_all_wf_data_mat", str(dl_path))
+    dl_mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(dl_mod)
+
+    data_root = tmp_path / "data"
+    for rel_dest, asset_spec in dl_mod.ASSET_SPECS:
+        dest = data_root / rel_dest
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        kind = asset_spec[0]
+        if kind == "extract_tar":
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / "hash.k2d").write_text("db\n", encoding="utf-8")
+        elif kind == "symlink":
+            dest.symlink_to(asset_spec[1])
+        elif kind == "derive":
+            if asset_spec[1] == "crispr_counts":
+                (data_root / asset_spec[2]).write_text("sgRNA\tGene\tcontrol1\ttreatment1\ng1\tTP53\t10\t5\n", encoding="utf-8")
+                dl_mod._derive_crispr_counts(data_root / asset_spec[2], dest)
+            elif asset_spec[1] == "dualrnaseq_meta":
+                dl_mod._derive_dualrnaseq_meta(dest)
+            elif asset_spec[1] == "write_text":
+                dest.write_text(asset_spec[2], encoding="utf-8")
+            else:
+                dest.write_text("derived\n", encoding="utf-8")
+        else:
+            dest.write_text("placeholder\n", encoding="utf-8")
+
+    # 1. Hidden .sgrna_counts.raw.tsv must be ignored so MageckTest receives sgrna_counts.txt
+    crispr_tabs = discover_files(str(data_root / "nf_core_crisprseq"), "count_table", (".txt", ".tsv", ".csv"))
+    assert [p.name for p in crispr_tabs] == ["sgrna_counts.txt"]
+
+    # 2. DualRNA-seq reads and metadata share exact sample IDs and balanced contrast levels
+    dual_samples = discover_samples(str(data_root / "nf_core_dualrnaseq"), extensions=(".fastq.gz", ".fq.gz"))
+    dual_ids = [sid for sid, _, rev in dual_samples if rev is not None]
+    assert dual_ids == ["dual_s1", "dual_s2", "dual_s3"]
+    with open(data_root / "nf_core_dualrnaseq" / "sample_metadata.csv", encoding="utf-8") as fh:
+        meta_rows = list(csv.DictReader(fh))
+    assert [r["sample_id"] for r in meta_rows] == dual_ids
+    assert {r["condition"] for r in meta_rows} == {"control", "treated"}
+
+    # 3. Every path widget in all 62 nfcore_*.json resolves cleanly against materialized tree
+    for wf_path in sorted(Path("workflows").glob("nfcore_*.json")):
+        graph = json.loads(wf_path.read_text(encoding="utf-8"))
+        for node in graph["nodes"]:
+            for val in node.get("widgets_values") or ():
+                if isinstance(val, str) and "/data/" in val:
+                    for tok in val.split(","):
+                        rel = tok.strip().split("/data/", 1)[-1]
+                        target = data_root / rel
+                        assert target.exists(), f"{wf_path.name}: missing target {target}"
+                        if target.is_dir():
+                            for child in target.iterdir():
+                                if child.is_symlink():
+                                    assert child.exists(), f"{wf_path.name}: broken symlink {child}"
+

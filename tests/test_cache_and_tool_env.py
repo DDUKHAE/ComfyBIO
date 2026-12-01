@@ -1698,17 +1698,24 @@ def test_resolve_repo_relative_path_handles_repo_names_and_cwd(tmp_path, monkeyp
     from pathlib import Path
     from nodes import common
 
-    expected = (Path(__file__).resolve().parents[1] / "data" / "download_all_workflow_data.py").resolve()
+    repo_root = Path(__file__).resolve().parents[1]
+    expected = (repo_root / "data" / "download_all_workflow_data.py").resolve()
     assert expected.is_file()
 
     monkeypatch.chdir(tmp_path)
     for raw in (
         "custom_nodes/ComfyBIO/data/download_all_workflow_data.py",
+        "./custom_nodes/ComfyBIO/data/download_all_workflow_data.py",
         "custom_nodes/ComfyBioWMS/data/download_all_workflow_data.py",
         "data/download_all_workflow_data.py",
+        "./data/download_all_workflow_data.py",
     ):
         resolved = common.resolve_repo_relative_path(raw)
         assert Path(resolved).resolve() == expected
+
+    # Missing repo-relative custom_nodes/<repo>/data/... also normalizes to this checkout's data/ dir.
+    missing = common.resolve_repo_relative_path("custom_nodes/ComfyBIO/data/nonexistent_dataset/reads")
+    assert Path(missing) == (repo_root / "data" / "nonexistent_dataset" / "reads")
 
     # Comma-separated list preserves non-empty resolution across tokens
     multi = common.resolve_repo_relative_path(
@@ -1718,3 +1725,26 @@ def test_resolve_repo_relative_path_handles_repo_names_and_cwd(tmp_path, monkeyp
     assert len(parts) == 2
     assert Path(parts[0]).resolve() == expected
     assert Path(parts[1]).name == "download_case_study_data.py" and Path(parts[1]).is_file()
+
+
+def test_is_changed_and_resolve_input_path_handle_repo_relative_data_paths(tmp_path, monkeypatch):
+    from pathlib import Path
+    from bioflow.runtime.artifacts import resolve_input_path
+
+    expected = (Path(__file__).resolve().parents[1] / "data" / "download_all_workflow_data.py").resolve()
+    assert expected.is_file()
+
+    monkeypatch.chdir(tmp_path)
+    fastp_is_changed = NODE_CLASS_MAPPINGS["Fastp"].IS_CHANGED
+    fingerprints = []
+    for raw in (
+        "custom_nodes/ComfyBIO/data/download_all_workflow_data.py",
+        "custom_nodes/ComfyBioWMS/data/download_all_workflow_data.py",
+        "./custom_nodes/ComfyBIO/data/download_all_workflow_data.py",
+        "data/download_all_workflow_data.py",
+    ):
+        assert resolve_input_path(raw) == expected
+        fingerprints.append(fastp_is_changed(read1=raw))
+
+    assert len(set(fingerprints)) == 1
+    assert fastp_is_changed(read1="custom_nodes/ComfyBIO/data/download_all_workflow_data.py") == fingerprints[0]

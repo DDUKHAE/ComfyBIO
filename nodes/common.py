@@ -43,7 +43,7 @@ CACHE_FILENAME = ".comfybio_cache.json"
 _CACHE_SUMMARY_IGNORE_SUFFIXES = CACHE_IGNORE_SUFFIXES
 _CACHE_SUMMARY_IGNORE_NAMES = frozenset({CACHE_FILENAME, "commands.jsonl"})
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_REPO_DATA_PATH_RE = re.compile(r"^(?:custom_nodes/[^/]+/)?(data/.+)$")
+_REPO_DATA_PATH_RE = re.compile(r"^(?:\./)?(?:custom_nodes/[^/]+/)?(data/.+)$")
 
 
 def resolve_repo_relative_path(value: str) -> str:
@@ -63,7 +63,10 @@ def resolve_repo_relative_path(value: str) -> str:
         m = _REPO_DATA_PATH_RE.match(tok)
         if m:
             candidate = _REPO_ROOT / m.group(1)
-            if candidate.exists():
+            if candidate.exists() or (
+                tok.startswith(("custom_nodes/", "./custom_nodes/"))
+                and (_REPO_ROOT / "data").is_dir()
+            ):
                 parts.append(str(candidate))
                 changed = True
                 continue

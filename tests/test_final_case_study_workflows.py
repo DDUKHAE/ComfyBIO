@@ -15,76 +15,60 @@ def load_module():
     return module
 
 
-def _node(graph, title):
-    return next(n for n in graph["nodes"] if n["title"] == title)
-
-
-def _widget(node_type, graph_node, name):
-    api = json.loads(Path("workflows/paper_gse110004_methods.api.json").read_text())
-    saved_node = api[str(graph_node["id"])]
-    assert saved_node["class_type"] == node_type
-    # The API export retains the input order used to serialize the saved UI widgets.
-    names = list(saved_node["inputs"])
+def _widget_value(node_type: str, graph_node: dict, name: str):
+    spec = NODE_CLASS_MAPPINGS[node_type].INPUT_TYPES()
+    names = [*spec.get("required", {}), *spec.get("optional", {})]
     return graph_node["widgets_values"][names.index(name)]
 
 
-def test_committed_workflows_match_generator():
+def test_committed_nfcore_workflows_match_generator():
     mod = load_module()
-    assert [w[0] for w in mod.WORKFLOWS] == ["paper_gse110004_methods", "e3_airway_parallel"]
-    for name, steps, title, benchmark in mod.WORKFLOWS:
-        graph = mod.build(steps, title, benchmark)
+    assert len(mod.NFCORE_WORKFLOWS) == 62
+    for name, domain, title, steps in mod.NFCORE_WORKFLOWS:
+        raw_branch = name.removeprefix("nfcore_")
+        base_pipeline = raw_branch.split("_", 1)[0]
+        env_name = name if (Path("engine/envs") / f"{name}.yaml").is_file() else f"nfcore_{base_pipeline}"
+        meta = {
+            "nfcore_pipeline": f"nf-core/{base_pipeline}",
+            "conda_env": env_name,
+            "conda_env_spec": f"engine/envs/{env_name}.yaml",
+            "test_dataset_branch": base_pipeline,
+            "domain": domain,
+            "branch": raw_branch,
+        }
+        rewritten = mod._prune_disconnected_qc_steps(mod._rewrite_nfcore_steps(steps, mod.DEFAULT_DATA_ROOT))
+        graph = mod.build(rewritten, title, comfybio_meta=meta)
         mod.validate(graph)
         assert "/Users/" not in str(graph)
-        committed = json.loads(Path(f"workflows/{name}.json").read_text())
-        committed_api = json.loads(Path(f"workflows/{name}.api.json").read_text())
-        # Compare saved widget values by name when the live UI input order changes.
-        for node in committed["nodes"]:
-            if node["type"] not in NODE_CLASS_MAPPINGS:
-                continue
-            saved_names = list(committed_api[str(node["id"])]["inputs"])
-            assert len(saved_names) == len(node["widgets_values"])
-            saved_values = dict(zip(saved_names, node["widgets_values"]))
-            spec = NODE_CLASS_MAPPINGS[node["type"]].INPUT_TYPES()
-            names = [*spec.get("required", {}), *spec.get("optional", {})]
-            assert set(saved_names) == set(names)
-            node["widgets_values"] = [saved_values[key] for key in names]
-        assert committed == json.loads(json.dumps(graph)), f"{name}.json is stale; rerun the generator"
-        assert committed_api == json.loads(json.dumps(mod.build_api(steps))), f"{name}.api.json is stale"
+        committed = json.loads((Path("workflows") / f"{name}.json").read_text(encoding="utf-8"))
+        assert committed == json.loads(json.dumps(graph)), f"{name}.json is stale; rerun generate_case_study_workflows.py"
 
 
-def test_paper_workflow_carries_published_parameters():
-    """GEO GSM2879618 Methods: the parameters live in the workflow, not in node defaults."""
-    graph = json.loads(Path("workflows/paper_gse110004_methods.json").read_text())
+def test_rnaseq_default_workflow_carries_clean_quant_and_deseq2_parameters():
+    graph = json.loads(Path("workflows/nfcore_rnaseq.json").read_text(encoding="utf-8"))
+    by_type = {n["type"]: n for n in graph["nodes"]}
 
-    cut = _node(graph, "cutadapt 1.9.1 (paper parameters)")
-    assert _widget("Cutadapt", cut, "quality_cutoff") == 20
-    assert _widget("Cutadapt", cut, "minimum_length") == 25
+    trim = by_type["TrimGalore"]
+    assert _widget_value("TrimGalore", trim, "quality") == 20
+    assert _widget_value("TrimGalore", trim, "length") == 20
 
-    star = _node(graph, "STAR 2.5.2a (RSEM --star parameters)")
-    assert _widget("STARAlignReads", star, "twopass_mode") == "None"
-    assert _widget("STARAlignReads", star, "quant_mode") == "TranscriptomeSAM"
-    assert "--outFilterType BySJout" in _widget("STARAlignReads", star, "extra_command")
+    salmon = by_type["SalmonQuantReads"]
+    assert _widget_value("SalmonQuantReads", salmon, "strandedness") == "reverse"
 
-    rsem = _node(graph, "RSEM 1.3.0 (--forward-prob 0)")
-    assert _widget("RSEMCalculateExpression", rsem, "strandedness") == "reverse"
+    tx = by_type["Tximport"]
+    assert _widget_value("Tximport", tx, "counts_from_abundance") == "lengthScaledTPM"
 
-    deseq = _node(graph, "DESeq2 1.12 (padj <= 0.01)")
-    assert _widget("DESeq2", deseq, "alpha") == 0.01
-    assert _widget("DESeq2", deseq, "contrast_reference") == "WT"
-
-    view = _node(graph, "BamTools-equivalent filter")
-    assert [_widget("SamtoolsView", view, k) for k in ("min_mapq", "require_flags", "exclude_flags")] == [255, 3, 268]
-
-    cov = _node(graph, "genomeCoverageBed -bg -split -du -scale")
-    assert _widget("BedtoolsGenomeCoverage", cov, "negate_strand") == "+"
-    scale_link = next(i["link"] for i in cov["inputs"] if i["name"] == "scale_factors")
-    assert next(l for l in graph["links"] if l[0] == scale_link)[1] == deseq["id"]
+    deseq = by_type["DESeq2"]
+    assert _widget_value("DESeq2", deseq, "alpha") == 0.1
+    assert _widget_value("DESeq2", deseq, "contrast_reference") == "WT"
+    assert _widget_value("DESeq2", deseq, "contrast_target") == "RAP1_IAA_30M"
+    assert _widget_value("DESeq2", deseq, "use_tximport") is False
 
 
 def test_all_workflows_have_non_overlapping_layout():
     mod = load_module()
     ui_files = sorted(p for p in Path("workflows").glob("*.json") if not p.name.endswith(".api.json"))
-    assert len(ui_files) == 64
+    assert len(ui_files) == 62
     for path in ui_files:
         graph = json.loads(path.read_text(encoding="utf-8"))
         mod.validate(graph)
@@ -102,11 +86,7 @@ def test_all_workflows_have_non_overlapping_layout():
 
 
 def test_nfcore_workflows_use_directory_inputs():
-    assert list(Path("workflows").glob("nfcore_*.api.json")) == []
-    assert sorted(p.name for p in Path("workflows").glob("*.api.json")) == [
-        "e3_airway_parallel.api.json",
-        "paper_gse110004_methods.api.json",
-    ]
+    assert list(Path("workflows").glob("*.api.json")) == []
     ui_files = sorted(Path("workflows").glob("nfcore_*.json"))
     assert len(ui_files) == 62
     for path in ui_files:
@@ -137,8 +117,8 @@ def test_rnaseq_and_core_workflows_have_zero_crossings_and_stage_groups():
         "nfcore_rnaseq",
         "nfcore_sarek",
         "nfcore_atacseq",
-        "paper_gse110004_methods",
-        "e3_airway_parallel",
+        "nfcore_ampliseq",
+        "nfcore_mag",
     ):
         graph = json.loads((Path("workflows") / f"{name}.json").read_text(encoding="utf-8"))
         by_id = {n["id"]: n for n in graph["nodes"]}

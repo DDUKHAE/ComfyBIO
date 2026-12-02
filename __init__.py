@@ -55,8 +55,9 @@ except (ImportError, ValueError):
     )
 
 try:
-    from bioflow.runtime.command_runner import set_active_workflow_env
+    from bioflow.runtime.command_runner import extract_workflow_conda_env, set_active_workflow_env
 except Exception:
+    extract_workflow_conda_env = None  # type: ignore[assignment]
     set_active_workflow_env = None  # type: ignore[assignment]
 
 WEB_DIRECTORY = "./web"
@@ -239,25 +240,8 @@ def _clean_download_name(target: Path) -> str:
 
 def _extract_workflow_conda_env(payload: Any) -> Optional[str]:
     """Extract workflow metadata `extra.comfybio.conda_env` from a ComfyUI prompt payload."""
-    if not isinstance(payload, dict):
-        return None
-    extra_data = payload.get("extra_data")
-    if not isinstance(extra_data, dict):
-        return None
-    candidates = []
-    extra_png = extra_data.get("extra_pnginfo")
-    if isinstance(extra_png, dict):
-        wf = extra_png.get("workflow")
-        if isinstance(wf, dict):
-            candidates.append(wf.get("extra"))
-    candidates.append(extra_data)
-    for holder in candidates:
-        if isinstance(holder, dict):
-            cb = holder.get("comfybio")
-            if isinstance(cb, dict):
-                env = str(cb.get("conda_env") or "").strip()
-                if env:
-                    return env
+    if callable(extract_workflow_conda_env):
+        return extract_workflow_conda_env(payload)
     return None
 
 
@@ -535,6 +519,8 @@ def _register_summary_route(server_instance=None) -> None:
             return web.json_response(payload, headers={"Cache-Control": "no-store"})
 
         if callable(getattr(inst, "add_on_prompt_handler", None)) and callable(set_active_workflow_env):
+            # Prompt-time fallback; active execution nodes further isolate per-prompt Conda envs via
+            # PromptServer.prompt_queue lookup + ContextVar scoping so queued runs do not race.
             def _on_prompt_conda_env(json_data):
                 try:
                     set_active_workflow_env(_extract_workflow_conda_env(json_data))

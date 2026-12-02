@@ -224,7 +224,10 @@ def test_missing_mate_tags_is_actionable(data, tmp_path):
 
 
 def test_existing_workflow(base, tmp_path):
-    graph = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
+    wf = Path('workflows/paper_gse110004_methods.api.json')
+    if not wf.is_file():
+        pytest.skip('Archival paper workflow removed in 62-workflow release')
+    graph = json.loads(wf.read_text())
     try:
         response = _api(base, '/prompt', {'prompt': graph})
     except urllib.error.HTTPError as error:

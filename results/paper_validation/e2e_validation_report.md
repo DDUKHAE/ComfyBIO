@@ -1,137 +1,94 @@
 # End-to-End ComfyBIO Workflow Execution Report
 
-**Execution Host:** Linux x86_64 workstation (`<REPO>`)
-**Runner:** [`results/paper_validation/run_all_workflows_e2e.py`](run_all_workflows_e2e.py) executing `.api.json` / `.json` graphs through live ComfyUI HTTP API (`127.0.0.1:8188`)
+**Execution Host:** Linux x86_64 workstation (`<REPO>`)  
+**Execution Mode:** Cold run (`COMFYBIO_DISABLE_DISK_CACHE=1`, `0` cached nodes) with prompt-level Conda binding (`--use-prompt-env` -> `extra.comfybio.conda_env`) across 4 parallel ComfyUI HTTP API shards (`ports 8191–8194`)  
+**Runner:** [`results/paper_validation/run_all_workflows_e2e.py`](run_all_workflows_e2e.py) executing finalized streamlined `workflows/nfcore_*.json` templates against bundled test datasets (`data/download_all_workflow_data.py`)  
 **Extra Conda Environment Search Path:** `--extra-envs-dirs <CONDA_ENVS_DIR>`
 
 ---
 
-## Overall Verification Status (`64 / 64 PASS`)
+## Overall Verification Status (`62 / 62 PASS`)
 
-Across the entire ComfyBIO catalog (**62 `nf-core` workflows + 2 paper case-study workflows = 64 workflows / 128 JSON files**):
-
-- **Phase-2 Reorganized, 1:1 Expanded & Branched Workflows**: **40 / 40 PASS** (`_runs/e2e_phase2_reorg`)
-- **Phase-1 Reorganized, Data-Branched & Remediated Workflows (Unchanged in Phase 2)**: **18 / 18 PASS** (`_runs/e2e_phase1_reorg`)
-- **Unmodified Baseline & Paper Case-Study Workflows**: **6 / 6 PASS** (`nfcore_ampliseq`, `nfcore_fastqrepair`, `nfcore_genomeqc`, `nfcore_readsimulator`, `paper_gse110004_methods`, `e3_airway_parallel` in `_runs/e2e_all_workflows`)
-- **Total Verified**: **64 / 64 PASS** (**62 / 62 `nf-core` workflows PASS**, **0 failed**, **0 missing**)
-
----
-
-## 1. Phase-2 Reorganized, 1:1 Expanded & Data-Branched E2E Verification (`40 / 40 PASS`)
-
-| Workflow | Batch / Category | Nodes | Status | Wall (s) | Peak RSS (MB) | Output Location |
-|---|---|---:|---|---:|---:|---|
-| `nfcore_hic` | Batch 1 (Epigenomics) | 14 | **PASS** | 196.61 | 2011.7 | `_runs/e2e_phase2_reorg/nfcore_hic` |
-| `nfcore_hicar` | Batch 1 (Epigenomics) | 16 | **PASS** | 304.92 | 2776.6 | `_runs/e2e_phase2_reorg/nfcore_hicar` |
-| `nfcore_cutandrun` | Batch 1 (Epigenomics) | 18 | **PASS** | 1051.69 | 2341.7 | `_runs/e2e_phase2_reorg/nfcore_cutandrun` |
-| `nfcore_mnaseseq` | Batch 1 (Epigenomics) | 15 | **PASS** | 40.10 | 1788.8 | `_runs/e2e_phase2_reorg/nfcore_mnaseseq` |
-| `nfcore_methylseq` | Batch 1 (Epigenomics) | 15 | **PASS** | 20.27 | 1047.6 | `_runs/e2e_phase2_reorg/nfcore_methylseq` |
-| `nfcore_methylseq_rrbs` | Batch 1 (Rule-3 RRBS Branch) | 13 | **PASS** | 20.09 | 1031.6 | `_runs/e2e_phase2_reorg/nfcore_methylseq_rrbs` |
-| `nfcore_slamseq` | Batch 2 (Transcriptomics) | 5 | **PASS** | 120.47 | 2957.8 | `_runs/e2e_phase2_reorg/nfcore_slamseq` |
-| `nfcore_smrnaseq` | Batch 2 (Transcriptomics) | 11 | **PASS** | 44.14 | 2558.3 | `_runs/e2e_phase2_reorg/nfcore_smrnaseq` |
-| `nfcore_cageseq` | Batch 2 (Transcriptomics) | 12 | **PASS** | 24.17 | 1069.0 | `_runs/e2e_phase2_reorg/nfcore_cageseq` |
-| `nfcore_clipseq` | Batch 2 (Transcriptomics) | 13 | **PASS** | 180.56 | 2860.8 | `_runs/e2e_phase2_reorg/nfcore_clipseq` |
-| `nfcore_riboseq` | Batch 2 (Transcriptomics) | 14 | **PASS** | 148.46 | 2841.5 | `_runs/e2e_phase2_reorg/nfcore_riboseq` |
-| `nfcore_rnafusion` | Batch 2 (Transcriptomics) | 14 | **PASS** | 278.96 | 2633.7 | `_runs/e2e_phase2_reorg/nfcore_rnafusion` |
-| `nfcore_nascent` | Batch 2 (Transcriptomics) | 15 | **PASS** | 74.22 | 1069.6 | `_runs/e2e_phase2_reorg/nfcore_nascent` |
-| `nfcore_rnasplice` | Batch 2 (Transcriptomics) | 17 | **PASS** | 36.12 | 1069.0 | `_runs/e2e_phase2_reorg/nfcore_rnasplice` |
-| `nfcore_denovotranscript` | Batch 2 (Transcriptomics) | 10 | **PASS** | 395.79 | 4996.9 | `_runs/e2e_phase2_reorg/nfcore_denovotranscript` |
-| `nfcore_dualrnaseq` | Batch 2 (Transcriptomics) | 10 | **PASS** | 98.30 | 3117.4 | `_runs/e2e_phase2_reorg/nfcore_dualrnaseq` |
-| `nfcore_funcprofiler` | Batch 3 (Metagenomics) | 6 | **PASS** | 114.38 | 4010.8 | `_runs/e2e_phase2_reorg/nfcore_funcprofiler` |
-| `nfcore_funcscan` | Batch 3 (Metagenomics) | 6 | **PASS** | 24.09 | 1205.2 | `_runs/e2e_phase2_reorg/nfcore_funcscan` |
-| `nfcore_kmermaid` | Batch 3 (Metagenomics) | 6 | **PASS** | 22.06 | 1040.3 | `_runs/e2e_phase2_reorg/nfcore_kmermaid` |
-| `nfcore_detaxizer` | Batch 3 (Metagenomics) | 7 | **PASS** | 32.10 | 10534.3 | `_runs/e2e_phase2_reorg/nfcore_detaxizer` |
-| `nfcore_taxprofiler` | Batch 3 (Metagenomics) | 7 | **PASS** | 44.13 | 2032.6 | `_runs/e2e_phase2_reorg/nfcore_taxprofiler` |
-| `nfcore_taxprofiler_longread` | Batch 3 (Rule-3 Long-Read Branch) | 7 | **PASS** | 212.87 | 2268.5 | `_runs/e2e_phase2_reorg/nfcore_taxprofiler_longread` |
-| `nfcore_metatdenovo` | Batch 3 (Metagenomics) | 13 | **PASS** | 34.10 | 1058.2 | `_runs/e2e_phase2_reorg/nfcore_metatdenovo` |
-| `nfcore_rnavar` | Batch 3 (Variant Calling) | 14 | **PASS** | 144.51 | 8633.7 | `_runs/e2e_phase2_reorg/nfcore_rnavar` |
-| `nfcore_bactmap` | Batch 3 (Variant Calling) | 17 | **PASS** | 226.68 | 1107.2 | `_runs/e2e_phase2_reorg/nfcore_bactmap` |
-| `nfcore_eager` | Batch 3 (Variant Calling) | 16 | **PASS** | 323.08 | 1378.4 | `_runs/e2e_phase2_reorg/nfcore_eager` |
-| `nfcore_eager_se` | Batch 3 (Rule-3 SE Branch) | 16 | **PASS** | 317.09 | 1372.8 | `_runs/e2e_phase2_reorg/nfcore_eager_se` |
-| `nfcore_pairgenomealign` | Batch 4 (Comparative Genomics) | 4 | **PASS** | 10.03 | 872.9 | `_runs/e2e_phase2_reorg/nfcore_pairgenomealign` |
-| `nfcore_bamtofastq` | Batch 4 (Read Preprocessing) | 6 | **PASS** | 16.05 | 1061.3 | `_runs/e2e_phase2_reorg/nfcore_bamtofastq` |
-| `nfcore_pangenome` | Batch 4 (Comparative Genomics) | 6 | **PASS** | 34.31 | 1059.5 | `_runs/e2e_phase2_reorg/nfcore_pangenome` |
-| `nfcore_genomeassembler_hifi` | Batch 4 (Rule-3 HiFi Branch) | 7 | **PASS** | 708.92 | 17278.4 | `_runs/e2e_phase2_reorg/nfcore_genomeassembler_hifi` |
-| `nfcore_bacass` | Batch 4 (Genome Assembly) | 9 | **PASS** | 1642.38 | 11356.3 | `_runs/e2e_phase2_reorg/nfcore_bacass` |
-| `nfcore_nanoseq_rna` | Batch 4 (Rule-3 cDNA/RNA Branch) | 9 | **PASS** | 26.08 | 1045.7 | `_runs/e2e_phase2_reorg/nfcore_nanoseq_rna` |
-| `nfcore_genomeassembler` | Batch 4 (Genome Assembly) | 10 | **PASS** | 871.42 | 2138.0 | `_runs/e2e_phase2_reorg/nfcore_genomeassembler` |
-| `nfcore_bacass_longread` | Batch 4 (Rule-3 Long-Read Branch) | 11 | **PASS** | 939.84 | 2437.8 | `_runs/e2e_phase2_reorg/nfcore_bacass_longread` |
-| `nfcore_nanoseq` | Batch 4 (Long-Read DNA SV) | 11 | **PASS** | 24.07 | 1089.0 | `_runs/e2e_phase2_reorg/nfcore_nanoseq` |
-| `nfcore_seqinspector` | Batch 4 (Quality Control) | 13 | **PASS** | 56.16 | 1998.0 | `_runs/e2e_phase2_reorg/nfcore_seqinspector` |
-| `nfcore_isoseq` | Batch 4 (Long-Read & Genomics) | 8 | **PASS** | 985.80 | 4146.2 | `_runs/e2e_phase2_reorg/nfcore_isoseq` |
-| `nfcore_multiplesequencealign` | Batch 4 (Comparative Genomics) | 4 | **PASS** | 202.78 | 894.0 | `_runs/e2e_phase2_reorg/nfcore_multiplesequencealign` |
-| `nfcore_scnanoseq` | Batch 4 (Single-Cell) | 13 | **PASS** | 766.84 | 4728.3 | `_runs/e2e_phase2_reorg/nfcore_scnanoseq` |
+- **Total Verified:** **62 / 62 PASS** (`0` failed, `0` skipped, **`cached_nodes = 0`** across all 62 runs, `summary_count == node_count` for all 62 runs, `use_prompt_env == true` for all 62 runs)
+- **Wall-Clock Time Range:** **12.0 s** (`nfcore_methylseq_rrbs`) to **2617.4 s** (`nfcore_proteinfold`), **median 74.4 s**
+- **Peak RSS Range (MiB, `psutil` tree):** **874.2 MB** (`nfcore_methylseq`) to **17197.6 MB** (16.79 GiB; `nfcore_genomeassembler_hifi`), **median 1892.8 MB** (1.85 GiB)
+- **Clean-Directory Onboarding Rehearsal:** Isolated checkout without `data/nf_core_*` or `_runs/` ran `python3 data/download_all_workflow_data.py --filter nf_core_rnaseq` (`26 / 26 OK`, `0` failed) followed by cold `nfcore_rnaseq` HTTP API execution (`PASS` in `32.13 s`, peak RSS `1,590.0 MB`, `6 / 6` summaries, `0` cached nodes).
+- **Offline Unit & Contract Suite:** `COMFYBIO_CREATE_ENVS=0 pytest` across 12 test suites passed **166 / 166 checks** (`0` failed).
 
 ---
 
-## 2. Phase-1 Reorganized & Branched Workflows Retained (`18 / 18 PASS`, `_runs/e2e_phase1_reorg`)
+## 1. Per-Workflow Cold-Run Verification Table (`62 / 62 PASS`)
 
-| Workflow | Category | Nodes | Status | Wall (s) | Peak RSS (MB) |
-|---|---|---:|---|---:|---:|
-| `nfcore_rnaseq` | Phase-1 1:1 Expanded Default | 25 | **PASS** | 309.08 | 2721.3 |
-| `nfcore_atacseq` | Phase-1 1:1 Expanded Default | 21 | **PASS** | 24.06 | 1628.0 |
-| `nfcore_chipseq` | Phase-1 1:1 Expanded Default | 21 | **PASS** | 48.14 | 1933.9 |
-| `nfcore_viralrecon` | Phase-1 1:1 Expanded Default | 20 | **PASS** | 78.27 | 1549.1 |
-| `nfcore_viralrecon_metagenomic` | Rule-3 Data Branch (Metagenomic) | 17 | **PASS** | 78.27 | 1909.3 |
-| `nfcore_viralrecon_nanopore` | Rule-3 Data Branch (Nanopore) | 16 | **PASS** | 128.29 | 1455.4 |
-| `nfcore_sarek` | Phase-1 1:1 Expanded Default | 17 | **PASS** | 38.11 | 6433.7 |
-| `nfcore_sarek_somatic` | Rule-3 Data Branch (Somatic) | 15 | **PASS** | 46.10 | 8793.4 |
-| `nfcore_mag` | Phase-1 1:1 Expanded Default | 17 | **PASS** | 440.05 | 2881.7 |
-| `nfcore_mag_longread` | Rule-3 Data Branch (Long-Read) | 11 | **PASS** | 232.88 | 1842.4 |
-| `nfcore_ampliseq_its` | Rule-3 Data Branch (ITS PE) | 24 | **PASS** | 136.36 | 2535.6 |
-| `nfcore_ampliseq_se` | Rule-3 Data Branch (SE/PacBio/IonTorrent) | 25 | **PASS** | 140.38 | 1784.4 |
-| `nfcore_ampliseq_nanopore` | Rule-3 Data Branch (Nanopore) | 27 | **PASS** | 156.70 | 2308.8 |
-| `nfcore_scrnaseq` | Phase-1 1:1 Expanded Default | 10 | **PASS** | 58.11 | 1880.2 |
-| `nfcore_crisprseq` | Phase-1 Default (Targeted) | 5 | **PASS** | 48.23 | 1515.0 |
-| `nfcore_crisprseq_screening` | Rule-3 Data Branch (MAGeCK Screen) | 5 | **PASS** | 22.04 | 1906.9 |
-| `nfcore_differentialabundance` | Rule-1 Cleaned | 5 | **PASS** | 24.13 | 1687.8 |
-| `nfcore_proteinfold` | Rule-1 Cleaned & Env Remediated | 3 | **PASS** | 2997.61 | 4630.6 |
+| Workflow | Domain | Nodes | Summaries | Cached | Conda Env | Status | Wall (s) | Peak RSS (MB) |
+|---|---|---:|---:|---:|---|---|---:|---:|
+| `nfcore_ampliseq` | Metagenomics | 20 | 20 | 0 | `nfcore_ampliseq` | **PASS** | 192.50 | 2542.1 |
+| `nfcore_ampliseq_its` | Metagenomics | 19 | 19 | 0 | `nfcore_ampliseq` | **PASS** | 184.45 | 2539.5 |
+| `nfcore_ampliseq_nanopore` | Metagenomics | 22 | 22 | 0 | `nfcore_ampliseq` | **PASS** | 220.69 | 2380.0 |
+| `nfcore_ampliseq_se` | Metagenomics | 20 | 20 | 0 | `nfcore_ampliseq` | **PASS** | 180.44 | 2377.7 |
+| `nfcore_atacseq` | Epigenomics | 11 | 11 | 0 | `nfcore_atacseq` | **PASS** | 18.05 | 1084.8 |
+| `nfcore_bacass` | Genome Assembly | 5 | 5 | 0 | `nfcore_bacass` | **PASS** | 2556.13 | 12482.1 |
+| `nfcore_bacass_longread` | Genome Assembly | 7 | 7 | 0 | `nfcore_bacass` | **PASS** | 1653.20 | 2648.4 |
+| `nfcore_bactmap` | Variant Calling | 13 | 13 | 0 | `nfcore_bactmap` | **PASS** | 228.74 | 997.9 |
+| `nfcore_bamtofastq` | Read Preprocessing | 4 | 4 | 0 | `nfcore_bamtofastq` | **PASS** | 14.04 | 971.1 |
+| `nfcore_cageseq` | Transcriptomics | 9 | 9 | 0 | `nfcore_cageseq` | **PASS** | 18.04 | 970.1 |
+| `nfcore_chipseq` | Epigenomics | 11 | 11 | 0 | `nfcore_chipseq` | **PASS** | 42.11 | 1947.3 |
+| `nfcore_clipseq` | Transcriptomics | 10 | 10 | 0 | `nfcore_clipseq` | **PASS** | 198.43 | 2868.7 |
+| `nfcore_crisprseq` | Epigenomics | 2 | 2 | 0 | `nfcore_crisprseq` | **PASS** | 44.11 | 2134.1 |
+| `nfcore_crisprseq_screening` | Epigenomics | 2 | 2 | 0 | `nfcore_crisprseq` | **PASS** | 14.04 | 933.5 |
+| `nfcore_cutandrun` | Epigenomics | 9 | 9 | 0 | `nfcore_cutandrun` | **PASS** | 1378.00 | 2350.4 |
+| `nfcore_denovotranscript` | Transcriptomics | 7 | 7 | 0 | `nfcore_denovotranscript` | **PASS** | 704.05 | 4999.8 |
+| `nfcore_detaxizer` | Metagenomics | 4 | 4 | 0 | `nfcore_detaxizer` | **PASS** | 22.06 | 8733.9 |
+| `nfcore_differentialabundance` | Transcriptomics | 3 | 3 | 0 | `nfcore_differentialabundance` | **PASS** | 30.08 | 1649.1 |
+| `nfcore_dualrnaseq` | Transcriptomics | 6 | 6 | 0 | `nfcore_dualrnaseq` | **PASS** | 28.09 | 1738.5 |
+| `nfcore_eager` | Variant Calling | 11 | 11 | 0 | `nfcore_eager` | **PASS** | 413.02 | 1394.6 |
+| `nfcore_eager_se` | Variant Calling | 11 | 11 | 0 | `nfcore_eager` | **PASS** | 348.99 | 1350.3 |
+| `nfcore_fastqrepair` | Read Preprocessing | 3 | 3 | 0 | `nfcore_fastqrepair` | **PASS** | 12.07 | 875.0 |
+| `nfcore_funcprofiler` | Metagenomics | 3 | 3 | 0 | `nfcore_funcprofiler` | **PASS** | 122.38 | 4186.1 |
+| `nfcore_funcscan` | Metagenomics | 3 | 3 | 0 | `nfcore_funcscan` | **PASS** | 22.15 | 964.9 |
+| `nfcore_genomeassembler` | Genome Assembly | 7 | 7 | 0 | `nfcore_genomeassembler` | **PASS** | 1209.87 | 1859.0 |
+| `nfcore_genomeassembler_hifi` | Genome Assembly | 4 | 4 | 0 | `nfcore_genomeassembler` | **PASS** | 1095.86 | 17197.6 |
+| `nfcore_genomeqc` | Genome Assembly | 4 | 4 | 0 | `nfcore_genomeqc` | **PASS** | 204.91 | 1890.6 |
+| `nfcore_hic` | Epigenomics | 10 | 10 | 0 | `nfcore_hic` | **PASS** | 228.56 | 2014.9 |
+| `nfcore_hicar` | Epigenomics | 12 | 12 | 0 | `nfcore_hicar` | **PASS** | 332.76 | 2773.8 |
+| `nfcore_isoseq` | Long-Read & Genomics | 5 | 5 | 0 | `nfcore_isoseq` | **PASS** | 1124.16 | 4291.5 |
+| `nfcore_kmermaid` | Metagenomics | 3 | 3 | 0 | `nfcore_kmermaid` | **PASS** | 16.05 | 1100.1 |
+| `nfcore_mag` | Metagenomics | 10 | 10 | 0 | `nfcore_mag` | **PASS** | 118.57 | 1888.2 |
+| `nfcore_mag_longread` | Metagenomics | 6 | 6 | 0 | `nfcore_mag` | **PASS** | 230.98 | 1894.9 |
+| `nfcore_metatdenovo` | Metagenomics | 10 | 10 | 0 | `nfcore_metatdenovo` | **PASS** | 30.08 | 980.7 |
+| `nfcore_methylseq` | Epigenomics | 8 | 8 | 0 | `nfcore_methylseq` | **PASS** | 14.05 | 874.2 |
+| `nfcore_methylseq_rrbs` | Epigenomics | 7 | 7 | 0 | `nfcore_methylseq` | **PASS** | 12.02 | 875.8 |
+| `nfcore_mnaseseq` | Epigenomics | 9 | 9 | 0 | `nfcore_mnaseseq` | **PASS** | 28.05 | 1843.3 |
+| `nfcore_multiplesequencealign` | Comparative Genomics | 3 | 3 | 0 | `nfcore_multiplesequencealign` | **PASS** | 224.53 | 896.2 |
+| `nfcore_nanoseq` | Long-Read & Genomics | 8 | 8 | 0 | `nfcore_nanoseq` | **PASS** | 18.06 | 967.8 |
+| `nfcore_nanoseq_rna` | Long-Read & Genomics | 6 | 6 | 0 | `nfcore_nanoseq` | **PASS** | 20.04 | 988.7 |
+| `nfcore_nascent` | Transcriptomics | 10 | 10 | 0 | `nfcore_nascent` | **PASS** | 84.61 | 1846.5 |
+| `nfcore_pairgenomealign` | Comparative Genomics | 3 | 3 | 0 | `nfcore_pairgenomealign` | **PASS** | 12.03 | 876.0 |
+| `nfcore_pangenome` | Comparative Genomics | 5 | 5 | 0 | `nfcore_pangenome` | **PASS** | 46.23 | 1800.0 |
+| `nfcore_proteinfold` | Structural Biology | 2 | 2 | 0 | `nfcore_proteinfold` | **PASS** | 2617.43 | 4623.1 |
+| `nfcore_readsimulator` | Read Preprocessing | 2 | 2 | 0 | `nfcore_readsimulator` | **PASS** | 24.05 | 1448.3 |
+| `nfcore_riboseq` | Transcriptomics | 9 | 9 | 0 | `nfcore_riboseq` | **PASS** | 182.56 | 2877.6 |
+| `nfcore_rnafusion` | Transcriptomics | 7 | 7 | 0 | `nfcore_rnafusion` | **PASS** | 297.17 | 2529.8 |
+| `nfcore_rnaseq` | Transcriptomics | 6 | 6 | 0 | `nfcore_rnaseq` | **PASS** | 32.12 | 1588.7 |
+| `nfcore_rnasplice` | Transcriptomics | 5 | 5 | 0 | `nfcore_rnasplice` | **PASS** | 22.05 | 1136.0 |
+| `nfcore_rnavar` | Variant Calling | 11 | 11 | 0 | `nfcore_rnavar` | **PASS** | 166.50 | 9382.2 |
+| `nfcore_sarek` | Variant Calling | 10 | 10 | 0 | `nfcore_sarek` | **PASS** | 32.31 | 7402.4 |
+| `nfcore_sarek_somatic` | Variant Calling | 11 | 11 | 0 | `nfcore_sarek` | **PASS** | 36.09 | 9748.9 |
+| `nfcore_scnanoseq` | Single-Cell | 10 | 10 | 0 | `nfcore_scnanoseq` | **PASS** | 855.26 | 4075.5 |
+| `nfcore_scrnaseq` | Single-Cell | 6 | 6 | 0 | `nfcore_scrnaseq` | **PASS** | 64.23 | 1737.1 |
+| `nfcore_seqinspector` | Quality Control | 10 | 10 | 0 | `nfcore_seqinspector` | **PASS** | 48.17 | 2000.6 |
+| `nfcore_slamseq` | Transcriptomics | 2 | 2 | 0 | `nfcore_slamseq` | **PASS** | 120.66 | 2956.2 |
+| `nfcore_smrnaseq` | Transcriptomics | 8 | 8 | 0 | `nfcore_smrnaseq` | **PASS** | 32.08 | 2574.6 |
+| `nfcore_taxprofiler` | Metagenomics | 4 | 4 | 0 | `nfcore_taxprofiler` | **PASS** | 30.28 | 2033.9 |
+| `nfcore_taxprofiler_longread` | Metagenomics | 4 | 4 | 0 | `nfcore_taxprofiler` | **PASS** | 210.90 | 2268.7 |
+| `nfcore_viralrecon` | Metagenomics | 13 | 13 | 0 | `nfcore_viralrecon` | **PASS** | 50.14 | 1099.3 |
+| `nfcore_viralrecon_metagenomic` | Metagenomics | 13 | 13 | 0 | `nfcore_viralrecon` | **PASS** | 46.15 | 1898.8 |
+| `nfcore_viralrecon_nanopore` | Metagenomics | 11 | 11 | 0 | `nfcore_viralrecon` | **PASS** | 114.30 | 1314.7 |
 
 ---
 
-## 3. Baseline & Paper Case-Study Workflows (`6 / 6 PASS`, `_runs/e2e_all_workflows`)
+## 2. Verified Runtime & Engineering Fixes
 
-| Workflow | Nodes | Status | Wall (s) | Peak RSS (MB) |
-|---|---:|---|---:|---:|
-| `paper_gse110004_methods` | 17 | **PASS** | 296.89 | 1700.5 |
-| `e3_airway_parallel` | 6 | **PASS** | 1399.35 | 3672.5 |
-| `nfcore_ampliseq` | 25 | **PASS** | 152.45 | 2536.4 |
-| `nfcore_fastqrepair` | 5 | **PASS** | 16.06 | 988.8 |
-| `nfcore_genomeqc` | 7 | **PASS** | 184.58 | 2025.8 |
-| `nfcore_readsimulator` | 4 | **PASS** | 46.14 | 2548.9 |
-
----
-
-## 4. Runtime & Environment Fixes Verified During E2E
-
-1. **Picard 3.5.0 Read Group & Plot Fixes (`nodes/bam_processing/picard.py`)**:
-   - Added `PicardMarkDuplicates._ensure_read_group` (auto-runs `picard AddOrReplaceReadGroups` when `@RG\t` is absent) and passed `--DO_NOT_CREATE_PLOTS true` in `PicardCollectMultipleMetrics`.
-2. **Multi-Instance `Samtools*` & Legacy `samtools 0.1.19` Guard (`nodes/bam_processing/samtools.py`, `engine/envs/nfcore_mnaseseq.yaml`)**:
-   - Passed `target_names` to `_out(...)` in `SamtoolsIndex`, `SamtoolsFastq`, `SamtoolsStats`, and `SamtoolsConsensus` to isolate multi-instance node outputs; added `_resolve_samtools()` validating `--version` (`rc == 0`) with fallback to `bulk_rna_seq` / `samtools` / `PATH` when legacy `samtools 0.1.19` shadows modern flags, and pinned `samtools>=1.10` in `nfcore_mnaseseq.yaml`.
-3. **`Preseq` CLI Flag, Pre-Dedup Wiring & `c_curve` Fallback (`nodes/qc/preseq.py`, `engine/scripts/nfcore_templates.py`)**:
-   - Wired `Preseq` in `nfcore_atacseq`, `nfcore_chipseq`, and `nfcore_methylseq` to pre-dedup coordinate-sorted BAMs, configured `rrbs_library="directional"` on `nfcore_methylseq_rrbs`, detected `preseq 3.2.0` `-bootstraps` vs `-boots` via `lc_extrap -help`, and matched `'max count before zero'` / `'sample not sufficiently deep'` for `preseq c_curve` fallback on shallow libraries.
-4. **`DupRadar`, `StringTie`, `DESeq2SampleQC`, `Qualimap`, `GATK4` & `deepTools`/BWA Hardening**:
-   - Fixed `bioconductor-dupradar` in [`engine/envs/nfcore_rnaseq.yaml`](../../engine/envs/nfcore_rnaseq.yaml), set `r-base` resolution + base-R fallback in [`DupRadar`](../../nodes/qc/dupradar.py), configured `strandedness="rf"` on `StringTie`, added zero-variance row guard in [`DESeq2SampleQC`](../../nodes/differential_expression/rnaseq_pca.py), normalized non-BED6 strand fields (e.g., SEACR `.stringent.bed`) in `DeepToolsComputeMatrix` (`nodes/bam_processing/deeptools.py`), added `.truncated.gz`/`.collapsed.gz` FASTQ suffixes in `nodes/alignment/bwa.py`, and hardened `QualimapRNASeq`, `GatkMutect2`, and `GatkVariantFiltration`.
-5. **`AMRFinderPlus` DB Resolution (`nodes/metagenomics/amr_tools.py`)**:
-   - Added `database_dir` optional input, env/`share/amrfinderplus/data/latest`/cache DB resolution, and automatic `amrfinder_update` cache population when absent; installed official DB (`2024-07-22.1`) on remote.
-6. **`MetaPhlAn 4.2.5` & `HUMAnN3` Flag/DB Wiring (`nodes/metagenomics/metaphlan.py`, `nodes/metagenomics/humann.py`, `engine/envs/nfcore_funcprofiler.yaml`)**:
-   - Pinned `python>=3.11,<3.13` so `humann` (`v3.9`) and `metaphlan` (`4.2.5`) run under Python 3.12; added automatic detection of MetaPhlAn 4.2 flags (`--db_dir`, `--mapout`, `-x`, `--offline`) and `--index` detection; added `--taxonomic-profile` + `--bypass-prescreen` fallback in `HumannPathway`; installed official `nf-core/test-datasets` MetaPhlAn4 & HUMAnN3 demo DBs.
-7. **`Arriba` + `FusionReport` (`nodes/quantification/rnafusion_tools.py`, `engine/envs/nfcore_rnafusion.yaml`)**:
-   - Pinned `python>=3.13,<3.14` and `fusion-report=4.0.1`; updated `ArribaFusion` (`-i *`), STAR chimeric flags (`--chimOutType WithinBAM`), and matched official `nf-core/test-datasets` `chr4` reference (`Homo_sapiens.GRCh38.102.chr4`); added `sqlite3` empty-table initialization for `fusiongdb2.db` alongside `mitelman.db` and `--no-cosmic` handling to bypass upstream `fusion-report 4.0.1` swapped checks.
-8. **`ColabFold` (`engine/envs/nfcore_proteinfold.yaml`)**:
-   - Pinned `python>=3.10,<3.11`, `colabfold=1.5.5`, `dm-haiku=0.0.10`, `jax=0.4.23`, `jaxlib=0.4.23`, `numpy<2`, `pandas<2`, `chex`, `immutabledict`, and `fair-esm` (`num_models=1`, `num_recycle=1` in template).
-9. **Long-Read `MAG` (`engine/envs/nfcore_mag.yaml`, `engine/scripts/nfcore_templates.py`)**:
-   - Added `porechop`, `flye`, `minimap2`, `racon` to `nfcore_mag.yaml` and wired `nfcore_mag_longread` to real Nanopore reads (`data/nf_core_genomeassembler/ont.fastq.gz`).
-10. **Sample ID Regex Refinement (`nodes/common.py`)**:
-    - Restricted `_S\d+` stripping inside `_UNAMBIGUOUS_MATE_RE` and `_NUMERIC_MATE_RE` to `(?:(?:_S\d+)?_L\d{3})?` so sample names like `dual_s1`..`dual_s4` in `nfcore_dualrnaseq` are preserved while Illumina `SampleA_S1_L001_R1_001` tags still strip cleanly.
-11. **`QUAST` Python 3.13 `distutils` Guard (`nodes/assembly/quast.py`, `engine/envs/nfcore_denovotranscript.yaml`)**:
-    - Pinned `python>=3.11,<3.12` in `nfcore_denovotranscript.yaml` and added `_resolve_quast()` checking `quast.py --version` (`rc == 0`) with fallback to `nfcore_genomeqc` / `nfcore_bacass` / `nfcore_mag` / `genome_assembly`.
-12. **`Biopython` & `Scanpy`/`leidenalg` Runtime Resolution (`nodes/structural_biology/biopython.py`, `nodes/single_cell/scanpy.py`, `engine/envs/nfcore_multiplesequencealign.yaml`, `engine/envs/nfcore_scnanoseq.yaml`)**:
-    - Added `- biopython` to `nfcore_multiplesequencealign.yaml` and `_resolve_biopython()` verifying `import Bio`; added `- leidenalg` and `- python-igraph` to `nfcore_scnanoseq.yaml`, `_resolve_scanpy(need_leiden=...)` verifying `scanpy`/`leidenalg`/`igraph`, and set `min_genes=5, min_cells=1` on `nfcore_scnanoseq` `ScanpyQC`.
-
----
-
-## 5. Local Unit Test & Manuscript Audit Status
-
-- `pytest tests/test_standalone_batch_samples.py tests/test_standalone_preseq.py tests/test_standalone_samtools.py tests/test_node_mappings.py tests/test_final_case_study_workflows.py tests/test_rnaseq_nodes_comfyui_contract.py tests/test_no_absolute_paths.py -q`: **120 passed, 20 skipped** (live API tests skipped when `COMFYBIO_TEST_API_URL` is unset).
-- `python3 results/paper_validation/audit_manuscript_numbers.py`: **0 mismatches of 92**.
+1. **Portable Repo-Relative Paths (`nodes/common.py`, `engine/src/bioflow/runtime/artifacts.py`):** Dynamically resolves `custom_nodes/<repo>/data/...` relative to checkout root regardless of directory name and preserves `IS_CHANGED` determinism.
+2. **Execution-Scoped Prompt Conda Binding (`engine/src/bioflow/runtime/command_runner.py`, `nodes/common.py`, `__init__.py`):** Binds `extra.comfybio.conda_env` per `exec_ctx.prompt_id` via `PromptServer` queue lookup and `ContextVar` scoping (propagated through `run_per_sample` thread pools), eliminating async queue race conditions across concurrently queued prompts.
+3. **Preview Deduplication & MultiQC Modal Layout (`nodes/preview_plots.py`, `web/js/comfybio_main.js`):** Suppresses duplicate static `sample_pca.png` when interactive SVG PCA renders, differentiates abundance vs. DEG heatmaps, and lays out `Stage Highlights` in a non-clipping responsive grid.
+4. **Complete Workflow Test-Data Fetcher (`data/download_all_workflow_data.py`):** Covers `74 / 74` unique `data/*` asset references across all 62 streamlined `workflows/nfcore_*.json` templates.

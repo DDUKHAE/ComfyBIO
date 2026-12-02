@@ -622,15 +622,6 @@ def check_workflow_coverage() -> tuple[list[str], list[str]]:
     if not WORKFLOWS_DIR.is_dir():
         return present, missing
     refs = set()
-    for f in sorted(WORKFLOWS_DIR.glob("*.api.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        for node in d.values():
-            for v in node.get("inputs", {}).values():
-                if isinstance(v, str):
-                    for tok in v.split(","):
-                        part = _strip_data_prefix(tok)
-                        if part.startswith("data/"):
-                            refs.add(part.rstrip("/"))
     for f in sorted(WORKFLOWS_DIR.glob("nfcore_*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         for node in d.get("nodes", []):

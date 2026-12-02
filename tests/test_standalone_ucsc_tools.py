@@ -163,7 +163,10 @@ def test_live_connection(base, tmp_path):
 
 
 def test_live_unmodified_paper_workflow(base, tmp_path):
-    graph = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
+    wf = Path('workflows/paper_gse110004_methods.api.json')
+    if not wf.is_file():
+        pytest.skip('Archival paper workflow removed in 62-workflow release')
+    graph = json.loads(wf.read_text())
     root = Path.cwd().resolve()
     for node in graph.values():
         for value in node['inputs'].values():

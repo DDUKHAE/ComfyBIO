@@ -365,14 +365,19 @@ def test_tximport_invalid_length_actionable_error(rsem_counts, tmp_path, bad_len
     assert len(pd.read_csv(result[0])) == 120
 
 
-def test_paper_workflow_uses_expected_counts_without_length_correction():
-    graph = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
-    assert graph['6']['inputs']['counts_from_abundance'] == 'no'
-    assert graph['7']['inputs']['use_tximport'] is False
-    ui = json.loads(Path('workflows/paper_gse110004_methods.json').read_text())
-    node = next(n for n in ui['nodes'] if n['id'] == 7)
-    assert node['widgets_values'][-2] is False  # use_tximport, just before extra_command
-    assert list(DESeq2.INPUT_TYPES()['optional'])[-1] == 'extra_command'
+def test_rnaseq_workflow_uses_count_matrix_mode():
+    from nodes.differential_expression import DESeq2
+    from nodes.quantification import Tximport
+
+    graph = json.loads(Path('workflows/nfcore_rnaseq.json').read_text(encoding='utf-8'))
+    nodes = {n['type']: n for n in graph['nodes']}
+    tx_names = [*Tximport.INPUT_TYPES()['required'], *Tximport.INPUT_TYPES()['optional']]
+    de_names = [*DESeq2.INPUT_TYPES()['required'], *DESeq2.INPUT_TYPES()['optional']]
+    tx_vals = dict(zip(tx_names, nodes['Tximport']['widgets_values']))
+    de_vals = dict(zip(de_names, nodes['DESeq2']['widgets_values']))
+    assert tx_vals['counts_from_abundance'] == 'lengthScaledTPM'
+    assert de_vals['use_tximport'] is False
+    assert de_names[-1] == 'extra_command'
 
 
 @pytest.mark.skipif(not os.environ.get('COMFYBIO_TEST_API'), reason='Set COMFYBIO_TEST_API to a running ComfyUI API')
@@ -383,12 +388,30 @@ def test_comfyui_rsem_zero_length_counts_only(rsem_counts, tmp_path):
         frame = pd.read_csv(path, sep='\t')
         frame.loc[0, ['effective_length', 'expected_count', 'TPM', 'FPKM']] = 0
         frame.to_csv(path, sep='\t', index=False)
-    paper = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
-    graph = {k: paper[k] for k in ('6', '7', '12')}
-    graph['6']['inputs'].update(quant_files=','.join(map(str, quant_files)), output_dir=str(tmp_path / 'api_tximport'))
-    graph['7']['inputs'].update(sample_metadata_csv=str(meta), contrast_reference='untreated',
-                                contrast_target='treated', output_dir=str(tmp_path / 'api_deseq2'))
-    _prompt(graph, tmp_path, 'paper_rsem_fixture')
+    graph = {
+        '6': {
+            'class_type': 'Tximport',
+            'inputs': {
+                'quant_files': ','.join(map(str, quant_files)),
+                'counts_from_abundance': 'no',
+                'quant_type': 'rsem',
+                'output_dir': str(tmp_path / 'api_tximport'),
+            },
+        },
+        '7': {
+            'class_type': 'DESeq2',
+            'inputs': {
+                'count_matrix_csv': ['6', 0],
+                'sample_metadata_csv': str(meta),
+                'condition_col': 'condition',
+                'contrast_reference': 'untreated',
+                'contrast_target': 'treated',
+                'use_tximport': False,
+                'output_dir': str(tmp_path / 'api_deseq2'),
+            },
+        },
+    }
+    _prompt(graph, tmp_path, 'rsem_fixture')
     lengths = pd.read_csv(tmp_path / 'api_tximport/gene_length.tsv', sep='\t', index_col=0)
     assert (lengths.iloc[0] == 0).all()
     result = pd.read_csv(tmp_path / 'api_deseq2/deseq2_results.csv')

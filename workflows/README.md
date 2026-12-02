@@ -1,10 +1,10 @@
 # ComfyBIO Workflow Catalog
 
-This directory contains **62 ready-to-run ComfyBIO workflows constructed by referencing `nf-core` pipeline templates** (48 base defaults + 14 data/protocol branches in `workflows/nfcore_*.json`) together with **2 archival paper case-study validation workflows** (`paper_gse110004_methods`, `e3_airway_parallel`, provided in both `.json` and `.api.json` formats = **66 JSON files total**), backed by **201 registered ComfyBIO analysis nodes** (`nodes/registry.py`: 141 wired in default paths + 60 alternative/auxiliary nodes).
+This directory contains **62 ready-to-run ComfyBIO workflows constructed by referencing `nf-core` pipeline templates** (`48` base defaults + `14` protocol/read-type branches in `workflows/nfcore_*.json`), backed by **201 registered ComfyBIO analysis nodes** (`nodes/registry.py`: `141` wired in default paths + `60` alternative/auxiliary nodes).
 
 All JSONs are generated deterministically by [`engine/scripts/generate_case_study_workflows.py`](../engine/scripts/generate_case_study_workflows.py) from the specifications in [`engine/scripts/nfcore_templates.py`](../engine/scripts/nfcore_templates.py) and use repo-relative paths (`custom_nodes/ComfyBIO/data/...`) resolved automatically at runtime regardless of installation directory name.
 
-> **Node Count Convention:** Every workflow in Section 2 and Section 3 (`workflows/nfcore_*.json`) contains **only** registered ComfyBIO analysis nodes (**Nodes** matches `Supplementary Table S1` 1:1). Standalone path-preview utility nodes (`PreviewAny`) have been omitted because every ComfyBIO analysis node sets `OUTPUT_NODE = True` and exposes its output files directly inside the canvas **All Results** modal.
+> **Node Count Convention:** Every workflow in Section 1 and Section 2 (`workflows/nfcore_*.json`) contains **only** registered ComfyBIO analysis nodes (**Nodes** matches `Supplementary Table S1` 1:1). Standalone path-preview utility nodes (`PreviewAny`) have been omitted because every ComfyBIO analysis node sets `OUTPUT_NODE = True` and exposes its output files directly inside the canvas **All Results** modal. When a workflow instantiates the same node class in multiple stages (e.g., `SamtoolsSort (×2)`), `Actual Nodes in Graph` notes the multiplicity (`×N`).
 
 ---
 
@@ -20,7 +20,6 @@ All JSONs are generated deterministically by [`engine/scripts/generate_case_stud
 
 - **Directory-First Entry Inputs (`62` workflows)**: All 62 `nfcore_*.json` workflows supply directory paths (`custom_nodes/ComfyBIO/data/nf_core_<pipeline>/` or role subfolders) directly in widget inputs rather than separate `.api.json` exports, hardcoded single filenames, or comma-separated lists. Nodes resolve repo-relative paths automatically across any repository folder name, scan input directories for supported file extensions (prioritizing top-level non-hidden files with recursive fallback), and auto-pair R1/R2 FASTQ reads, while staying backward-compatible with explicit file paths and comma-separated path lists.
 - **Multi-Role & Branched Role Subfolders (`12` datasets)**: Pipelines with same-extension roles across distinct inputs (e.g., reference vs. transcriptome vs. rRNA FASTAs, or PE vs. SE/long-read FASTQs) isolate inputs into clean role subfolders (`reads/`, `reads_se/`, `reads_longread/`, `reads_nanopore/`, `reference/`, `transcriptome/`, `rrna/`, `metadata/`, `counts/`, `target/`, `query/`, `alignment/`): `nf_core_rnaseq`, `nf_core_rnasplice`, `nf_core_cageseq`, `nf_core_riboseq`, `nf_core_bactmap`, `nf_core_pairgenomealign`, `nf_core_differentialabundance`, `nf_core_ampliseq`, `nf_core_eager`, `nf_core_taxprofiler`, `nf_core_viralrecon`, and `nf_core_isoseq`.
-- **Manuscript Reproducibility Preservation (`2` paper workflows)**: `paper_gse110004_methods` and `e3_airway_parallel` (plus their `.api.json` graphs) retain their exact explicit file inputs unchanged.
 
 ---
 
@@ -32,16 +31,7 @@ python3 engine/scripts/generate_case_study_workflows.py --nfcore-data-root custo
 
 ---
 
-## 1. Paper Case-Study Workflows (2)
-
-| Workflow | Nodes | Links | Summary |
-|---|---:|---:|---|
-| `paper_gse110004_methods` | 17 | 20 | End-to-end GSE110004 bulk RNA-seq reproduction (Cutadapt, STAR, RSEM, tximport, DESeq2, Samtools, Bedtools, bedGraphToBigWig, Previews) |
-| `e3_airway_parallel` | 6 | 5 | Parallel Salmon + tximport + DESeq2 airway RNA-seq benchmark (`max_parallel` scaling case study) |
-
----
-
-## 2. Data-Branched `nf-core` Workflows (14)
+## 1. Data-Branched `nf-core` Workflows (14)
 
 | Workflow | Base Pipeline | Conda Env | Nodes | Links | Actual Nodes in Graph |
 |---|---|---|---:|---:|---|
@@ -61,7 +51,7 @@ python3 engine/scripts/generate_case_study_workflows.py --nfcore-data-root custo
 | `nfcore_viralrecon_nanopore` | `nf-core/viralrecon` | `nfcore_viralrecon` | 11 | 10 | Porechop, Minimap2Align, SamtoolsSort, BcftoolsMpileup, SamtoolsIndex, SamtoolsStats, BcftoolsCall, BcftoolsNorm, BcftoolsConsensus, BcftoolsStats, NextcladeClassify |
 ---
 
-## 3. Base Default `nf-core` Workflows (48)
+## 2. Base Default `nf-core` Workflows (48)
 
 ### Transcriptomics (12)
 
@@ -114,7 +104,7 @@ python3 engine/scripts/generate_case_study_workflows.py --nfcore-data-root custo
 | `nfcore_mag` | `nf-core/mag` | `5.5.0` | `nfcore_mag` | 10 | 13 | Fastp, MegahitAssemble, Bowtie2Build, QuastQC, ProkkaAnnotate, Bowtie2Align, SamtoolsSort, SamtoolsIndex, SamtoolsStats, MetaBat2Binning |
 | `nfcore_metatdenovo` | `nf-core/metatdenovo` | `2.0.0` | `nfcore_metatdenovo` | 10 | 13 | Fastp, MegahitAssemble, BwaMem2Index, ProdigalPredict, QuastQC, BwaMem2Align, SamtoolsSort, SamtoolsIndex, SamtoolsStats, FeatureCounts |
 | `nfcore_taxprofiler` | `nf-core/taxprofiler` | `2.0.1` | `nfcore_taxprofiler` | 4 | 4 | Fastp, Kraken2Classify, SeqKitStats, BrackenAbundance |
-| `nfcore_viralrecon` | `nf-core/viralrecon` | `3.0.0` | `nfcore_viralrecon` | 13 | 13 | Fastp, Bowtie2Build, Bowtie2Align, SamtoolsSort, IvarTrim, SamtoolsIndex, IvarConsensus, SamtoolsStats, IvarVariants, QuastQC, NextcladeClassify |
+| `nfcore_viralrecon` | `nf-core/viralrecon` | `3.0.0` | `nfcore_viralrecon` | 13 | 13 | Fastp, Bowtie2Build, Bowtie2Align, SamtoolsSort (×2), IvarTrim, SamtoolsIndex (×2), IvarConsensus, SamtoolsStats, IvarVariants, QuastQC, NextcladeClassify |
 
 ### Genome Assembly, Comparative, Single-Cell, Long-Read, QC & Preprocessing, Structural Biology (15)
 

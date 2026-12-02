@@ -265,10 +265,8 @@ def _missing_tools_for_workflow(wf_path: Path, conda_base: Path | None) -> list[
 
 
 def _order_workflows(workflows: list[Path], conda_base: Path | None) -> tuple[list[tuple[Path, int, list[str]]], list[tuple[Path, int, list[str]]]]:
-    paper_first = {"paper_gse110004_methods": 0, "e3_airway_parallel": 1}
     wave1, wave2 = [], []
     for wf in workflows:
-        stem = _wf_stem(wf)
         n_nodes = len(_load_workflow_prompt(wf))
         missing = _missing_tools_for_workflow(wf, conda_base)
         entry = (wf, n_nodes, missing)
@@ -277,9 +275,95 @@ def _order_workflows(workflows: list[Path], conda_base: Path | None) -> tuple[li
         else:
             wave2.append(entry)
 
-    wave1.sort(key=lambda x: (paper_first.get(_wf_stem(x[0]), 10), x[1], x[0].name))
+    wave1.sort(key=lambda x: (x[1], x[0].name))
     wave2.sort(key=lambda x: (len(x[2]), x[1], x[0].name))
     return wave1, wave2
+
+
+def _select_shard(
+    queue: list[tuple[int, Path, list[str]]],
+    shard_spec: str,
+) -> list[tuple[int, Path, list[str]]]:
+    """Deterministically partition workflows across N shards (K/N, 1-indexed) with heavy outliers first."""
+    if not shard_spec:
+        return queue
+    k_str, n_str = shard_spec.split("/", 1)
+    k, n = int(k_str), int(n_str)
+    if k < 1 or k > n or n < 1:
+        raise ValueError(f"Invalid --shard {shard_spec!r}; expected K/N with 1 <= K <= N")
+
+    heavy_weights = {
+        "nfcore_proteinfold": 20,
+        "nfcore_bacass": 11,
+        "nfcore_cutandrun": 7,
+        "nfcore_bacass_longread": 6,
+        "nfcore_genomeassembler": 6,
+        "nfcore_genomeassembler_hifi": 5,
+    }
+    buckets: list[list[tuple[int, Path, list[str]]]] = [[] for _ in range(n)]
+    loads = [0] * n
+
+    prioritized = sorted(
+        queue,
+        key=lambda item: (-heavy_weights.get(_wf_stem(item[1]), 1), _wf_stem(item[1])),
+    )
+    for item in prioritized:
+        w = heavy_weights.get(_wf_stem(item[1]), 1)
+        idx = min(range(n), key=lambda i: (loads[i], len(buckets[i]), i))
+        buckets[idx].append(item)
+        loads[idx] += w
+
+    # Run heaviest workflow first within each shard so long runs overlap concurrently across shards.
+    chosen = buckets[k - 1]
+    chosen.sort(key=lambda item: (-heavy_weights.get(_wf_stem(item[1]), 1), item[0], _wf_stem(item[1])))
+    return chosen
+
+
+def _extract_wf_conda_env(wf_path: Path) -> str:
+    """Resolve workflow conda_env from embedded metadata or engine/envs/*.yaml."""
+    wf_name = _wf_stem(wf_path)
+    try:
+        raw = json.loads(wf_path.read_text(encoding="utf-8"))
+        cb = ((raw.get("extra") or {}).get("comfybio") or {}) if isinstance(raw, dict) else {}
+        env_meta = str(cb.get("conda_env") or "").strip()
+        if env_meta and (REPO_ROOT / "engine" / "envs" / f"{env_meta}.yaml").is_file():
+            return env_meta
+    except Exception:
+        pass
+    wf_yaml = REPO_ROOT / "engine" / "envs" / f"{wf_name}.yaml"
+    if wf_yaml.is_file():
+        return wf_name
+    if wf_name.startswith("nfcore_"):
+        base_env = "nfcore_" + wf_name.removeprefix("nfcore_").split("_", 1)[0]
+        if (REPO_ROOT / "engine" / "envs" / f"{base_env}.yaml").is_file():
+            return base_env
+    return ""
+
+
+def _merge_shards(shard_dirs: list[Path], out_dir: Path) -> None:
+    """Merge per-shard e2e_summary.json outputs into one unified e2e_summary.{json,tsv}."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    merged: dict[str, dict[str, Any]] = {}
+    for sdir in shard_dirs:
+        sfile = sdir / "e2e_summary.json"
+        if sfile.is_file():
+            data = json.loads(sfile.read_text(encoding="utf-8"))
+            for r in data.get("results", []):
+                merged[r["workflow"]] = r
+        else:
+            for rfile in sorted(sdir.glob("*/result.json")):
+                r = json.loads(rfile.read_text(encoding="utf-8"))
+                merged[r["workflow"]] = r
+    ordered = {k: merged[k] for k in sorted(merged)}
+    meta = {
+        "merged_from": [str(d) for d in shard_dirs],
+        "total_queued": len(ordered),
+        "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    _write_reports(out_dir, ordered, meta)
+    passed = sum(1 for r in ordered.values() if r["status"] == "PASS")
+    cached_hits = sum(r.get("cached_nodes", 0) for r in ordered.values())
+    print(f"[merged] {passed}/{len(ordered)} PASS, cached_nodes={cached_hits} -> {out_dir}")
 
 
 def _extract_error(record: dict[str, Any]) -> str:
@@ -389,6 +473,8 @@ def run_one_workflow(
     conda_base: Path | None,
     extra_envs_dirs: str,
     create_envs: bool,
+    disable_disk_cache: bool = False,
+    use_prompt_env: bool = False,
 ) -> dict[str, Any]:
     wf_name = _wf_stem(wf_path)
     wf_dir = out_root / wf_name
@@ -401,6 +487,10 @@ def run_one_workflow(
     env = os.environ.copy()
     env["COMFYBIO_PREFER_EXISTING_ENVS"] = "1"
     env["COMFYBIO_CREATE_ENVS"] = "1" if create_envs else "0"
+    if disable_disk_cache:
+        env["COMFYBIO_DISABLE_DISK_CACHE"] = "1"
+    else:
+        env.pop("COMFYBIO_DISABLE_DISK_CACHE", None)
     if conda_base:
         env["CONDA_PREFIX"] = str(conda_base)
         env["PATH"] = f"{conda_base / 'bin'}:{env.get('PATH', '')}"
@@ -412,21 +502,12 @@ def run_one_workflow(
             env["CONDA_EXE"] = str(conda)
     if extra_envs_dirs:
         env["COMFYBIO_EXTRA_ENVS_DIRS"] = extra_envs_dirs
-    wf_yaml = REPO_ROOT / "engine" / "envs" / f"{wf_name}.yaml"
-    if not wf_yaml.is_file() and wf_name.startswith("nfcore_"):
-        base_env = "nfcore_" + wf_name.removeprefix("nfcore_").split("_", 1)[0]
-        base_yaml = REPO_ROOT / "engine" / "envs" / f"{base_env}.yaml"
-        if base_yaml.is_file():
-            wf_yaml = base_yaml
-            wf_env = base_env
-        else:
-            wf_env = ""
-    else:
-        wf_env = wf_name
-    if wf_yaml.is_file() and wf_env:
-        env["COMFYBIO_WORKFLOW_ENV"] = wf_env
-    else:
+
+    wf_env = _extract_wf_conda_env(wf_path)
+    if use_prompt_env or not wf_env:
         env.pop("COMFYBIO_WORKFLOW_ENV", None)
+    else:
+        env["COMFYBIO_WORKFLOW_ENV"] = wf_env
 
     prompt = _load_workflow_prompt(wf_path)
     node_count = len(prompt)
@@ -469,9 +550,12 @@ def run_one_workflow(
                 "error": f"ComfyUI failed to start on port {port}; see {server_log.name}",
             }
 
+        prompt_payload: dict[str, Any] = {"prompt": prompt, "client_id": str(uuid.uuid4())}
+        if use_prompt_env and wf_env:
+            prompt_payload["extra_data"] = {"comfybio": {"conda_env": wf_env}}
         queued = _http_json(
             f"http://127.0.0.1:{port}/prompt",
-            {"prompt": prompt, "client_id": str(uuid.uuid4())},
+            prompt_payload,
             timeout=30,
         )
         if queued.get("node_errors"):
@@ -543,6 +627,10 @@ def run_one_workflow(
         status_str = history_rec.get("status", {}).get("status_str", "error")
         passed = status_str == "success"
         err = "" if passed else _extract_error(history_rec)
+        summary_map = summaries.get("summaries", summaries) if isinstance(summaries, dict) else {}
+        cached_nodes = sum(
+            1 for v in summary_map.values() if isinstance(v, dict) and v.get("status") == "CACHED"
+        )
         result = {
             "workflow": wf_name,
             "wave": wave,
@@ -551,7 +639,11 @@ def run_one_workflow(
             "peak_rss_mb": round(peak_rss, 1),
             "missing_tools_pre": missing_pre,
             "node_count": node_count,
-            "summary_count": len(summaries.get("summaries", {})),
+            "summary_count": len(summary_map),
+            "cached_nodes": cached_nodes,
+            "conda_env": wf_env,
+            "disable_disk_cache": disable_disk_cache,
+            "use_prompt_env": use_prompt_env,
             "outputs_produced": len(history_rec.get("outputs", {})),
             "error": err,
         }
@@ -574,8 +666,17 @@ def main() -> None:
     ap.add_argument("--exclude", default="", help="Comma-separated workflow names (without .json/.api.json) to skip")
     ap.add_argument("--timeout", type=int, default=1800, help="Per-workflow timeout in seconds (<= 0 disables timeout)")
     ap.add_argument("--no-create-envs", action="store_true")
+    ap.add_argument("--disable-disk-cache", action="store_true", help="Force cold run via COMFYBIO_DISABLE_DISK_CACHE=1")
+    ap.add_argument("--use-prompt-env", action="store_true", help="Bind Conda env via POST /prompt extra_data instead of COMFYBIO_WORKFLOW_ENV")
+    ap.add_argument("--shard", default="", help="Partition queue into K/N shards (e.g. 1/4)")
+    ap.add_argument("--merge-shards", default="", help="Comma-separated shard output directories to merge")
     ap.add_argument("--force", action="store_true", help="Rerun workflows that already passed")
     args = ap.parse_args()
+
+    if args.merge_shards:
+        shard_dirs = [Path(p.strip()).resolve() for p in args.merge_shards.split(",") if p.strip()]
+        _merge_shards(shard_dirs, args.out_dir.resolve())
+        return
 
     out_root = args.out_dir.resolve()
     out_root.mkdir(parents=True, exist_ok=True)
@@ -585,7 +686,7 @@ def main() -> None:
         os.environ["COMFYBIO_EXTRA_ENVS_DIRS"] = args.extra_envs_dirs
     conda_base = get_conda_base()
 
-    ui_wfs = sorted(p for p in (REPO_ROOT / "workflows").glob("*.json") if not p.name.endswith(".api.json"))
+    ui_wfs = sorted(p for p in (REPO_ROOT / "workflows").glob("nfcore_*.json") if not p.name.endswith(".api.json"))
     all_wfs = [p.with_suffix(".api.json") if p.with_suffix(".api.json").is_file() else p for p in ui_wfs]
     if args.only:
         selected = {_wf_stem(Path(x.strip())) for x in args.only.split(",") if x.strip()}
@@ -600,6 +701,7 @@ def main() -> None:
         queue.extend((1, wf, m) for wf, _, m in wave1)
     if args.wave in ("all", "2"):
         queue.extend((2, wf, m) for wf, _, m in wave2)
+    queue = _select_shard(queue, args.shard)
 
     results: dict[str, dict[str, Any]] = {}
     summary_file = out_root / "e2e_summary.json"
@@ -644,6 +746,8 @@ def main() -> None:
             conda_base=conda_base,
             extra_envs_dirs=args.extra_envs_dirs,
             create_envs=not args.no_create_envs,
+            disable_disk_cache=args.disable_disk_cache,
+            use_prompt_env=args.use_prompt_env,
         )
         results[wf_name] = res
         _write_reports(out_root, results, meta)

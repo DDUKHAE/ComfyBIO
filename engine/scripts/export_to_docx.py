@@ -162,13 +162,34 @@ def convert_markdown_to_docx(md_path: Path, docx_path: Path):
         if img_match:
             alt_text, img_rel_path = img_match.groups()
             img_path = Path(img_rel_path)
+            if not img_path.exists():
+                img_path = md_path.parent / img_rel_path
             if img_path.exists():
+                from PIL import Image as PILImage
+                with PILImage.open(img_path) as pil_img:
+                    w_px, h_px = pil_img.size
+                max_w_in, max_h_in = 6.2, 7.35
+                scale = min(max_w_in / max(w_px, 1), max_h_in / max(h_px, 1))
+                pic_w = Inches(w_px * scale)
                 p_img = doc.add_paragraph()
                 p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p_img.paragraph_format.space_before = Pt(8)
                 p_img.paragraph_format.space_after = Pt(4)
+                p_img.paragraph_format.keep_with_next = True
                 run = p_img.add_run()
-                run.add_picture(str(img_path), width=Inches(6.0))
+                run.add_picture(str(img_path), width=pic_w)
+            continue
+
+        if re.match(r'^\*\*(?:그림|Fig\.|Figure)\s*\d+\.?\*\*', line.strip()):
+            p_cap = doc.add_paragraph()
+            p_cap.paragraph_format.space_before = Pt(3)
+            p_cap.paragraph_format.space_after = Pt(10)
+            p_cap.paragraph_format.line_spacing = 1.15
+            add_formatted_text(p_cap, line.strip())
+            for run in p_cap.runs:
+                run.font.size = Pt(9.5)
+                if run.font.name != 'Consolas':
+                    run.font.color.rgb = RGBColor(0x2D, 0x37, 0x48)
             continue
         
         caption_match = re.match(r'^\*((?:그림|Fig\.|Figure)\s*\d+.*?)\*$', line.strip())

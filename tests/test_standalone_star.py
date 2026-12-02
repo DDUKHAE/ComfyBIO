@@ -235,7 +235,10 @@ def test_existing_workflow_submission(tmp_path):
     base = os.environ.get('COMFYBIO_TEST_API_URL')
     if not base:
         pytest.skip('Set COMFYBIO_TEST_API_URL')
-    graph = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
+    wf = Path('workflows/paper_gse110004_methods.api.json')
+    if not wf.is_file():
+        pytest.skip('Archival paper workflow removed in 62-workflow release')
+    graph = json.loads(wf.read_text())
     try:
         result = _api(base, '/prompt', {'prompt': graph})
     except urllib.error.HTTPError as error:

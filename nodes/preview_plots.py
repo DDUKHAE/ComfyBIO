@@ -1657,7 +1657,13 @@ def _generate_heatmap_preview(
                 {"key": "palette", "label": "Palette", "type": "select", "options": ["RdBu", "Viridis", "Warm"], "default": "RdBu"},
             ],
         }
-        return _write_svg(tdir, f"{_safe_sample_id(p)}_heatmap", "Expression Heatmap", svg, interactive=interactive)
+        return _write_svg(
+            tdir,
+            f"{_safe_sample_id(p)}_heatmap",
+            "Normalized DEG Heatmap" if aux_deg is not None else "Abundance Heatmap",
+            svg,
+            interactive=interactive,
+        )
     return None
 
 
@@ -1686,7 +1692,7 @@ def _generate_pca_preview(
                 {"key": "pad", "label": "Margin", "type": "range", "min": 0.05, "max": 0.45, "step": 0.05, "default": 0.18},
             ],
         }
-        return _write_svg(tdir, f"{_safe_sample_id(p)}_pca", "Sample PCA (Interactive)", svg, interactive=interactive)
+        return _write_svg(tdir, f"{_safe_sample_id(p)}_pca", "Sample PCA", svg, interactive=interactive)
     return None
 
 
@@ -2070,8 +2076,9 @@ def collect_node_previews(
             else:
                 previews.append(item)
 
-    # Interactive PCA goes first (before static sample_pca.png) when sample_pca.tsv is present
-    _add_preview(_generate_pca_preview(all_files, out_dir), prepend=True)
+    # Interactive PCA goes first (suppressing static sample_pca.png duplicate when sample_pca.tsv is present)
+    pca_preview = _generate_pca_preview(all_files, out_dir)
+    _add_preview(pca_preview, prepend=True)
 
     # Tier 1A: Native images (prefer explicit outputs first, then sorted scanned images)
     exp_imgs = [p for p in explicit_files if p.suffix.lower() in IMAGE_EXTENSIONS]
@@ -2080,7 +2087,15 @@ def collect_node_previews(
         key=_priority_sort_key,
     )
     for img in (exp_imgs + scan_imgs)[:12]:
-        label = img.parent.name if img.stem.lower() in ("profile", "heatmap", "sample_pca") else img.stem
+        stem_l = img.stem.lower()
+        if pca_preview is not None and stem_l == "sample_pca":
+            continue
+        if stem_l == "sample_pca":
+            label = "Sample PCA"
+        elif stem_l in ("profile", "heatmap"):
+            label = img.parent.name
+        else:
+            label = img.stem
         _add_preview(_make_preview_item(label, "image", img))
 
     # Tier 1B: FastQC ZIP extracted PNGs

@@ -208,7 +208,10 @@ def test_live_existing_workflow(tmp_path):
     base = os.environ.get("COMFYBIO_TEST_API_URL")
     if not base:
         pytest.skip("Set COMFYBIO_TEST_API_URL")
-    graph = json.loads(Path("workflows/paper_gse110004_methods.api.json").read_text())
+    wf = Path("workflows/paper_gse110004_methods.api.json")
+    if not wf.is_file():
+        pytest.skip("Archival paper workflow removed in 62-workflow release")
+    graph = json.loads(wf.read_text())
     available = _api(base, "/object_info")
     missing = sorted({n["class_type"] for n in graph.values()} - available.keys())
     if missing:

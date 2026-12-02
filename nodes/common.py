@@ -21,10 +21,18 @@ from pathlib import Path
 from typing import Any, List, Optional, Tuple
 
 try:
-    from bioflow.runtime.command_runner import resolve_tool_environment
+    from bioflow.runtime.command_runner import (
+        extract_workflow_conda_env,
+        resolve_tool_environment,
+        scoped_workflow_env,
+    )
 except ImportError:
     sys.path.append(str(Path(__file__).resolve().parents[1] / "engine" / "src"))
-    from bioflow.runtime.command_runner import resolve_tool_environment
+    from bioflow.runtime.command_runner import (
+        extract_workflow_conda_env,
+        resolve_tool_environment,
+        scoped_workflow_env,
+    )
 
 from bioflow.runtime.artifacts import (
     CACHE_IGNORE_SUFFIXES,
@@ -1008,6 +1016,30 @@ def _get_comfyui_executing_context():
         return None
 
 
+def _resolve_prompt_workflow_env(prompt_id: str) -> Optional[str]:
+    """Look up `extra.comfybio.conda_env` for a running or queued ComfyUI prompt_id."""
+    if not prompt_id:
+        return None
+    try:
+        from server import PromptServer  # type: ignore
+
+        inst = getattr(PromptServer, "instance", None)
+        pq = getattr(inst, "prompt_queue", None) if inst is not None else None
+        if pq is None or not callable(getattr(pq, "get_current_queue_volatile", None)):
+            return None
+        running, queued = pq.get_current_queue_volatile()
+        target = str(prompt_id)
+        for bucket in (running or (), queued or ()):
+            for item in bucket:
+                if isinstance(item, (tuple, list)) and len(item) >= 4 and str(item[1]) == target:
+                    env = extract_workflow_conda_env(item[3])
+                    if env:
+                        return env
+    except Exception:
+        pass
+    return None
+
+
 def _emit_summary_event(data: dict[str, Any]) -> None:
     """Publish execution summary to ComfyUI frontend websocket if PromptServer is active."""
     try:
@@ -1038,6 +1070,8 @@ def wrap_node_run_with_summary(cls):
         }
         exec_ctx = _get_comfyui_executing_context()
         node_id = str(getattr(exec_ctx, "node_id", "") or "")
+        prompt_id = str(getattr(exec_ctx, "prompt_id", "") or "")
+        prompt_env = _resolve_prompt_workflow_env(prompt_id) if prompt_id else None
         summary_key = f"{cls.__name__}#{node_id}" if node_id else cls.__name__
 
         def _record_summary(summary_data: dict[str, Any]) -> None:
@@ -1074,7 +1108,8 @@ def wrap_node_run_with_summary(cls):
             prog_token = _CURRENT_PROGRESS.set(tracker)
             tracker.emit(force=True)
         try:
-            raw = orig_fn(self, *args, **kwargs)
+            with scoped_workflow_env(prompt_env):
+                raw = orig_fn(self, *args, **kwargs)
             tracked_out = _CURRENT_NODE_OUT_DIR.get()
         except Exception as exc:
             dt = time.perf_counter() - t0

@@ -435,13 +435,15 @@ def collect_workflow_rows() -> list[dict]:
 
         analysis_nodes = [n for n in (data.get("nodes") or []) if n.get("type") in NODE_CLASS_MAPPINGS]
         bio_nodes = [n.get("type") for n in analysis_nodes]
+        type_counts = Counter(bio_nodes)
         ordered_nodes: list[str] = []
         seen_nodes: set[str] = set()
         for node in sorted(analysis_nodes, key=_node_pos_key):
             ntype = node.get("type")
             if ntype and ntype not in seen_nodes:
                 seen_nodes.add(ntype)
-                ordered_nodes.append(ntype)
+                cnt = type_counts[ntype]
+                ordered_nodes.append(f"{ntype} (×{cnt})" if cnt > 1 else ntype)
 
         conda_env_spec = cb["conda_env_spec"]
         steps = ", ".join(ordered_nodes)
@@ -645,7 +647,7 @@ def write_markdown_tables(wf_rows: list[dict], node_rows: list[dict], ref_rows: 
     s1_en_lines.extend(
         [
             "",
-            "> **Summary:** 62 nf-core-derived workflows across 11 analysis domains (**48 Base** pipelines and **14 Branch** protocol/read-type variants), covering all 48 base nf-core repositories via peer-reviewed pipeline papers, preprints, framework citations and Zenodo software archives.",
+            "> **Summary:** 62 nf-core-derived workflows across 11 analysis domains (**48 Base** pipelines and **14 Branch** protocol/read-type variants), covering all 48 base nf-core repositories via peer-reviewed pipeline papers, preprints, framework citations and Zenodo software archives. When a node class appears more than once in the same workflow (e.g., pre- and post-processing stages), its multiplicity is shown as `(×N)`. Across 12 workflows (`bactmap`, `bamtofastq`, `cageseq`, `crisprseq_screening`, `differentialabundance`, `funcscan`, `genomeassembler_hifi`, `genomeqc`, `multiplesequencealign`, `pairgenomealign`, `pangenome`, `proteinfold`), 19 standalone parallel QC/summary/utility nodes intentionally have zero edges and execute independently on the shared folder input.",
             "",
             "## Supplementary References: Modularized nf-core Workflows",
             "",
@@ -685,7 +687,7 @@ def write_markdown_tables(wf_rows: list[dict], node_rows: list[dict], ref_rows: 
     s1_ko_lines.extend(
         [
             "",
-            "> **요약:** 11개 분석 도메인에 걸친 62종 nf-core 기반 워크플로우 (**기본 48종** + **프로토콜·리드 유형 분기 14종**). 48개 기반 파이프라인 전체에 대해 동료심사 논문, 프리프린트, 프레임워크 문헌 및 Zenodo 소프트웨어 DOI를 함께 수록하였다.",
+            "> **요약:** 11개 분석 도메인에 걸친 62종 nf-core 기반 워크플로우 (**기본 48종** + **프로토콜·리드 유형 분기 14종**). 48개 기반 파이프라인 전체에 대해 동료심사 논문, 프리프린트, 프레임워크 문헌 및 Zenodo 소프트웨어 DOI를 함께 수록하였다. 동일 워크플로우 내에서 두 번 이상 배치된 노드 클래스는 `(×N)`으로 표기하였으며, 12종 워크플로우(`bactmap`, `bamtofastq`, `cageseq`, `crisprseq_screening`, `differentialabundance`, `funcscan`, `genomeassembler_hifi`, `genomeqc`, `multiplesequencealign`, `pairgenomealign`, `pangenome`, `proteinfold`)의 19개 독립 병렬 QC·요약 노드는 의도적으로 엣지 없이 동일 입력 폴더에서 병렬 실행된다.",
             "",
             "## 보충 참고문헌: 모듈화한 nf-core 워크플로우 전체 서지 (Supplementary References)",
             "",
@@ -874,7 +876,7 @@ def write_excel_workbook(wf_rows: list[dict], node_rows: list[dict], ref_rows: l
         s1_headers,
         s1_data,
         col_widths=[28, 30, 22, 13, 10, 9, 34, 58, 42, 26],
-        footnote="Note: All 62 graphs include relative paths to bundled lightweight test datasets (data/download_all_workflow_data.py). Full citations and URLs for all 48 base pipelines appear on the Workflow_References sheet.",
+        footnote="Note: All 62 graphs include relative paths to bundled lightweight test datasets (data/download_all_workflow_data.py). Repeated node classes within a graph are annotated with (×N). Nineteen standalone parallel QC/summary/utility nodes across 12 workflows intentionally have degree 0 and execute concurrently on the shared input folder. Full citations and URLs for all 48 base pipelines appear on the Workflow_References sheet.",
         center_cols={4, 5, 6},
         bold_cols={1},
     )

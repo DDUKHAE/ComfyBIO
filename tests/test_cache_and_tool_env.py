@@ -450,7 +450,7 @@ def test_preview_plots_native_zip_and_svg_generators_and_cache_invariance(tmp_pa
         b"\x00\x00\x03\x01\x01\x00\xc9\xfe\x92\xef\x00\x00\x00\x00IEND\xaeB`\x82"
     )
 
-    # 1) Tier 1A native image
+    # 1) Tier 1A native image (fallback when sample_pca.tsv is absent still gives clean title, not folder name)
     pca_dir = tmp_path / "pca"
     pca_dir.mkdir()
     pca_png = pca_dir / "sample_pca.png"
@@ -458,6 +458,7 @@ def test_preview_plots_native_zip_and_svg_generators_and_cache_invariance(tmp_pa
     pca_previews, pca_html = collect_node_previews("DESeq2SampleQC", (str(pca_png),), pca_dir)
     assert len(pca_previews) == 1
     assert pca_previews[0]["kind"] == "image"
+    assert pca_previews[0]["title"] == "Sample PCA"
     assert "/comfybio/preview?path=" in pca_previews[0]["url"]
     assert pca_previews[0]["download_url"].endswith("&download=1")
     assert pca_previews[0]["filename"] == "sample_pca.png"
@@ -833,20 +834,24 @@ def test_interactive_preview_sliders_render_and_route_security(tmp_path, monkeyp
     fp_before = compute_input_fingerprint("DESeq2", {"dir": str(de_dir)})
     de_prevs, _ = collect_node_previews("DESeq2", (str(de_csv), str(norm_csv)), de_dir)
     assert [p.get("interactive", {}).get("renderer") for p in de_prevs] == ["volcano", "heatmap", "ma"]
+    assert de_prevs[1]["title"] == "Normalized DEG Heatmap"
     assert de_prevs[1]["interactive"]["aux_source"] == str(de_csv.resolve())
     assert compute_input_fingerprint("DESeq2", {"dir": str(de_dir)}) == fp_before
 
     tx_prevs, _ = collect_node_previews("Tximport", (str(tx_dir / "gene_counts.tsv"),), tx_dir)
     assert [p.get("interactive", {}).get("renderer") for p in tx_prevs] == ["heatmap"]
+    assert tx_prevs[0]["title"] == "Abundance Heatmap"
 
     fc_prevs, _ = collect_node_previews(
         "FeatureCounts", (str(fc_dir / "featureCounts.txt"), str(fc_dir / "featureCounts.txt.summary")), fc_dir
     )
     assert [p.get("interactive", {}).get("renderer") for p in fc_prevs] == ["heatmap", None]
 
+    # When sample_pca.tsv is present, static sample_pca.png is suppressed so Sample PCA appears only once
     pca_prevs, _ = collect_node_previews("DESeq2SampleQC", (str(pca_tsv), str(pca_dir / "sample_pca.png")), pca_dir)
+    assert len(pca_prevs) == 1
     assert pca_prevs[0]["interactive"]["renderer"] == "pca"
-    assert pca_prevs[1]["kind"] == "image"
+    assert pca_prevs[0]["title"] == "Sample PCA"
 
     dr_prevs, _ = collect_node_previews("DupRadar", (str(dr_tsv),), dr_dir)
     assert dr_prevs[0]["interactive"]["renderer"] == "dupradar"
@@ -1748,3 +1753,56 @@ def test_is_changed_and_resolve_input_path_handle_repo_relative_data_paths(tmp_p
 
     assert len(set(fingerprints)) == 1
     assert fastp_is_changed(read1="custom_nodes/ComfyBIO/data/download_all_workflow_data.py") == fingerprints[0]
+
+
+def test_scoped_prompt_workflow_env_beats_async_queue_race(monkeypatch, tmp_path):
+    """Running Workflow A keeps its prompt_queue Conda env even after Workflow B is queued."""
+    import sys
+    from types import SimpleNamespace
+    from bioflow.runtime import command_runner as cr
+    from nodes.common import run_per_sample, wrap_node_run_with_summary
+
+    monkeypatch.delenv("COMFYBIO_WORKFLOW_ENV", raising=False)
+    cr.set_active_workflow_env(None)
+
+    fake_queue = SimpleNamespace(
+        get_current_queue_volatile=lambda: (
+            [(0, "prompt-A", {}, {"comfybio": {"conda_env": "nfcore_rnaseq"}}, [])],
+            [(1, "prompt-B", {}, {"comfybio": {"conda_env": "nfcore_sarek"}}, [])],
+        )
+    )
+    fake_server_mod = SimpleNamespace(
+        PromptServer=SimpleNamespace(instance=SimpleNamespace(prompt_queue=fake_queue))
+    )
+    fake_exec_mod = SimpleNamespace(
+        get_executing_context=lambda: SimpleNamespace(prompt_id="prompt-A", node_id="1", list_index=0)
+    )
+    monkeypatch.setitem(sys.modules, "server", fake_server_mod)
+    monkeypatch.setitem(sys.modules, "comfy_execution", SimpleNamespace(utils=fake_exec_mod))
+    monkeypatch.setitem(sys.modules, "comfy_execution.utils", fake_exec_mod)
+
+    observed_envs: list[str | None] = []
+
+    class DummyScopedNode:
+        OUTPUT_NODE = True
+        FUNCTION = "run"
+        RETURN_TYPES = ("STRING",)
+        RETURN_NAMES = ("out",)
+
+        def run(self, out_dir):
+            # Simulate queued Workflow B mutating the module-global fallback mid-flight.
+            cr.set_active_workflow_env("nfcore_sarek")
+            observed_envs.append(cr.get_active_workflow_env())
+            # Also verify ContextVar propagation across run_per_sample worker threads.
+            worker_envs = run_per_sample(lambda _s: cr.get_active_workflow_env(), ["s1", "s2"], max_parallel=2)
+            observed_envs.extend(worker_envs)
+            return (str(out_dir),)
+
+    wrap_node_run_with_summary(DummyScopedNode)
+    res = DummyScopedNode().run(out_dir=str(tmp_path))
+    assert res["ui"]["comfybio_summary"][0]["status"] == "SUCCESS"
+    assert observed_envs == ["nfcore_rnaseq", "nfcore_rnaseq", "nfcore_rnaseq"]
+    # Outside Workflow A execution, module fallback resumes cleanly.
+    assert cr.get_active_workflow_env() == "nfcore_sarek"
+    cr.set_active_workflow_env(None)
+

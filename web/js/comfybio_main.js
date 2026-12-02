@@ -274,19 +274,47 @@ function renderMultiqcTableHTML(data, compact = true) {
 
     if (stages.length > 0 && (!compact || rows.length === 0)) {
         const shownStages = compact ? stages.slice(-6) : stages;
-        parts.push(`<div style="margin-top:${rows.length ? "10px" : "0"}; display:flex; flex-direction:column; gap:4px;">`);
-        parts.push(`<div style="font-size:${compact ? "9.5px" : "11px"}; font-weight:700; color:#475569;">Stage Highlights (${stages.length})</div>`);
-        for (const st of shownStages) {
-            const hlText = Array.isArray(st.highlights) && st.highlights.length
-                ? st.highlights.map((x) => escHtml(x)).join("<br>")
-                : `<span style="color:#94a3b8">${escHtml(st.status || "OK")}</span>`;
-            parts.push(
-                `<div style="padding:${compact ? "4px 6px" : "6px 10px"}; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:${compact ? "9px" : "10.5px"}; color:#1e293b;">` +
-                `<strong style="color:#0369a1;">${escHtml(st.node_class)}</strong>` +
-                `<div style="margin-top:2px; font-family:monospace;">${hlText}</div></div>`
-            );
+        if (compact) {
+            parts.push(`<div style="margin-top:${rows.length ? "10px" : "0"}; display:flex; flex-direction:column; gap:4px;">`);
+            parts.push(`<div style="font-size:9.5px; font-weight:700; color:#475569;">Stage Highlights (${stages.length})</div>`);
+            for (const st of shownStages) {
+                const hlText = Array.isArray(st.highlights) && st.highlights.length
+                    ? st.highlights.map((x) => escHtml(x)).join("<br>")
+                    : `<span style="color:#94a3b8">${escHtml(st.status || "OK")}</span>`;
+                parts.push(
+                    `<div style="padding:4px 6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:9px; color:#1e293b;">` +
+                    `<strong style="color:#0369a1;">${escHtml(st.node_class)}</strong>` +
+                    `<div style="margin-top:2px; font-family:monospace;">${hlText}</div></div>`
+                );
+            }
+            parts.push("</div>");
+        } else {
+            parts.push(`<div style="padding:8px 10px 10px; ${rows.length ? "border-top:1px solid #e2e8f0;" : ""} background:#fcfdff;">`);
+            parts.push(`<div style="font-size:11px; font-weight:700; color:#475569; margin-bottom:6px;">Stage Highlights (${stages.length})</div>`);
+            parts.push(`<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:6px;">`);
+            for (const st of shownStages) {
+                const rawHls = Array.isArray(st.highlights) ? st.highlights.filter(Boolean) : [];
+                let hlHtml;
+                if (rawHls.length > 0) {
+                    const shownLines = rawHls.slice(0, 2).map((x) => {
+                        const clean = String(x).trim().replace(/^📊\s*/, "");
+                        return `<div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escHtml(clean)}">${escHtml(clean)}</div>`;
+                    });
+                    if (rawHls.length > 2) {
+                        shownLines.push(`<div style="color:#64748b; font-size:9.5px;">+${rawHls.length - 2} more entries (open node tab to inspect all)</div>`);
+                    }
+                    hlHtml = shownLines.join("");
+                } else {
+                    hlHtml = `<span style="color:#94a3b8">${escHtml(st.status || "OK")}</span>`;
+                }
+                parts.push(
+                    `<div style="padding:6px 9px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:10.5px; color:#1e293b; min-width:0;">` +
+                    `<strong style="color:#0369a1; font-size:11px;">${escHtml(st.node_class)}</strong>` +
+                    `<div style="margin-top:2px; font-family:monospace; font-size:10px; line-height:1.4;">${hlHtml}</div></div>`
+                );
+            }
+            parts.push("</div></div>");
         }
-        parts.push("</div>");
     }
 
     return parts.join("");
@@ -1588,7 +1616,7 @@ function openNodeResultModal(initialNode = null, initialState = null, initialTab
     const mqStatus = document.createElement("div");
     mqStatus.style.cssText = "font-size:11.5px; color:#475569; flex-shrink:0;";
     const mqTableWrap = document.createElement("div");
-    mqTableWrap.style.cssText = "border:1px solid #e2e8f0; border-radius:6px; overflow:auto; max-height:46%; flex-shrink:0;";
+    mqTableWrap.style.cssText = "border:1px solid #e2e8f0; border-radius:6px; overflow-x:auto; flex-shrink:0;";
     const galleryWrap = document.createElement("div");
     overviewStage.append(mqStatus, mqTableWrap, galleryWrap);
 

@@ -8,12 +8,12 @@
 | **워크플로우 기술 방식 [b]** | DSL 스크립트 | 웹 폼 / 그래픽 파이프라인 | Python 스크립트 / CWL | Python 확장 문법 (Snakefile) | Groovy 기반 DSL | 그래픽 노드 워크플로우 (DAG) | 그래픽 위젯 연결 (DAG) | **노드 그래프 (Visual DAG)** |
 | **외부 도구 직접 실행 [c]** | 지원 (셸 프로세스) | 지원 (백엔드 워커) | 지원 (배치/컨테이너) | 지원 (BASH) | 지원 (BASH) | 지원 (Generic KNIME Nodes, CTD 기반) | 지원 (Docker 컨테이너) | **지원 (Conda 격리 서브프로세스)** |
 | **신규 도구 추가 시 래퍼 정의 [d]** | 선택 | 필수 (XML) | 선택 | 선택 | 불필요 | 필수 (Java 노드 클래스 또는 CTD XML) | 필수 (폼 기반 위젯 정의, JSON) | **필수 (Python 노드 클래스)** |
-| **GUI [e]** | 미지원 | 지원 | 미지원 | 미지원 | 미지원 | 지원 (데스크톱 워크벤치) | 지원 (noVNC로 브라우저에 표시) | **지원 (웹 캔버스, 노드 상태 배지·MultiQC 요약·파일 인스펙터 포함)** |
-| **대화형 DAG 조작 [f]** | 정적 렌더링 | 지원 | 정적 렌더링 | 정적 출력 (Graphviz) | 정적 렌더링 | 지원 (드래그 앤 드롭, 노드 대화상자) | 지원 (드래그 앤 드롭, 위젯 파라미터 폼) | **지원 (시각 그래프 연결 및 노드 위젯 파라미터 조작)** |
+| **GUI [e]** | CLI 중심 (외부 웹 UI Seqera Platform / nf-core launch 제공) | 지원 (공개·로컬 웹 UI) | 미지원 | CLI 중심 (외부 모니터 Panoptes / 리포트 UI 제공) | 미지원 | 지원 (데스크톱 워크벤치) | 지원 (noVNC로 브라우저에 표시) | **지원 (웹 캔버스, 노드 상태 배지·MultiQC 요약·파일 인스펙터 포함)** |
+| **대화형 DAG 조작 [f]** | 정적 렌더링 (웹 실행 폼) | 지원 | 정적 렌더링 | 정적 출력 (Graphviz) | 정적 렌더링 | 지원 (드래그 앤 드롭, 노드 대화상자) | 지원 (드래그 앤 드롭, 위젯 파라미터 폼) | **지원 (시각 그래프 연결 및 노드 위젯 파라미터 조작)** |
 | **태스크 병렬 실행** | 지원 (채널 병렬) | 지원 (백엔드 큐) | 지원 (분산) | 지원 (멀티코어) | 지원 (단계별 스레드) | 지원 (실행 가능한 노드를 병렬 스레드에 분배) | 컨테이너 안 래퍼 스크립트로 구현 (2019년 기준) | **부분 지원 (배치 노드 안 샘플 단위 동시 실행, `max_parallel`)** |
-| **소프트웨어 환경 격리 [g]** | Docker / Singularity / Conda | Tool Shed / Conda | Docker / Singularity | Conda / Docker / Apptainer | 수동 구성 | Docker (Generic KNIME Nodes 실행기) | Docker (명시적 버전 태그) | **워크플로우·도메인별 Conda 환경 (`engine/envs/*.yaml` 첫 실행 자동 생성 + `.condarc` / `CONDA_ENVS_PATH` 탐색)** |
+| **소프트웨어 환경 격리 [g]** | Docker / Singularity / Conda | Tool Shed / Conda | Docker / Singularity | Conda / Docker / Apptainer | 수동 구성 | Docker (Generic KNIME Nodes 실행기) | Docker (명시적 버전 태그) | **53종 워크플로우·도메인별 Conda YAML 명세 (`engine/envs/*.yaml` 첫 실행 자동 생성 + `.condarc` / `CONDA_ENVS_PATH` 탐색)** |
 | **캐시와 재실행 제어 [h]** | 체크섬 기반 resume | Job Cache / 히스토리 | Job store 복원 | 타임스탬프 / 체크섬 | 출력 타임스탬프 | 노드별 결과 저장, 리셋 시 하위 노드도 리셋 | — | **하이브리드 내용 해시 (`IS_CHANGED` + `.comfybio_cache.json`: SHA-256 / 샘플링 해시 + 출력 매니페스트 검증)** |
-| **워크플로우 이식성** | Nextflow DSL / 컨테이너 | Galaxy 형식 / CWL | CWL / WDL | Snakefile / CWL | Bpipe DSL | .knwf 파일 | Bwb 형식 (XML·JSON 디렉터리) / 셸 스크립트 내보내기 | **ComfyUI JSON 전용 (워크플로우가 내장된 PNG로 공유)** |
+| **워크플로우 이식성** | Nextflow DSL / 컨테이너 | Galaxy 형식 / CWL | CWL / WDL | Snakefile / CWL | Bpipe DSL | .knwf 파일 | Bwb 형식 (XML·JSON 디렉터리) / 셸 스크립트 내보내기 | **ComfyUI JSON (이식 가능 그래프 파일; ComfyUI 워크플로우 내장 PNG 내보내기 선택 지원)** |
 | **실행 기록 [i]** | .nextflow 로그 | 데이터셋 히스토리 | Job store 메타데이터 | Snakemake 메타데이터 | Bpipe 로그 | knime.log | 위젯 콘솔, Docker 명령 스크립트 (테스트 모드) | **노드별 실행 명령과 실행 파일 경로(`commands.jsonl`), ComfyUI 실행 이력** |
 | **주요 운용 환경 [j]** | HPC / 클라우드 | 웹 서버 / 클라우드 | 클라우드 | HPC / 워크스테이션 | 단일 서버 / HPC | 데스크톱 / 서버 (KNIME Server) | 로컬 / 원격 서버 / 클라우드 | **개인 워크스테이션 / 단일 서버** |
 

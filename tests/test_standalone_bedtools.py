@@ -247,7 +247,10 @@ def test_live_batch_connection(base, inputs, tmp_path):
 
 
 def test_live_unmodified_paper_workflow(base, tmp_path):
-    graph = json.loads(Path('workflows/paper_gse110004_methods.api.json').read_text())
+    wf = Path('workflows/paper_gse110004_methods.api.json')
+    if not wf.is_file():
+        pytest.skip('Archival paper workflow removed in 62-workflow release')
+    graph = json.loads(wf.read_text())
     try:
         _execute(base, graph, tmp_path/'paper_api')
     except urllib.error.HTTPError as error:

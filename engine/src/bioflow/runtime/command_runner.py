@@ -1,3 +1,5 @@
+import contextlib
+import contextvars
 import datetime
 import json
 import os
@@ -189,18 +191,72 @@ PACKAGE_ENV_MAPPINGS: dict[str, str] = {
 }
 
 _ACTIVE_WORKFLOW_ENV: str | None = None
+_SCOPED_WORKFLOW_ENV: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "_comfybio_workflow_env",
+    default=None,
+)
+
+
+def _normalize_env_name(env_name: str | None) -> str | None:
+    if not env_name:
+        return None
+    clean = str(env_name).strip()
+    return clean or None
 
 
 def set_active_workflow_env(env_name: str | None) -> None:
-    """Pin tool resolution to a per-workflow Conda environment (e.g. 'nfcore_rnaseq')."""
+    """Pin tool resolution fallback to a per-workflow Conda environment (e.g. 'nfcore_rnaseq')."""
     global _ACTIVE_WORKFLOW_ENV
-    _ACTIVE_WORKFLOW_ENV = env_name.strip() if env_name and env_name.strip() else None
+    _ACTIVE_WORKFLOW_ENV = _normalize_env_name(env_name)
+
+
+@contextlib.contextmanager
+def scoped_workflow_env(env_name: str | None):
+    """Bind a per-workflow Conda environment to the current execution context without global races."""
+    normalized = _normalize_env_name(env_name)
+    if not normalized:
+        yield
+        return
+    token = _SCOPED_WORKFLOW_ENV.set(normalized)
+    try:
+        yield
+    finally:
+        _SCOPED_WORKFLOW_ENV.reset(token)
 
 
 def get_active_workflow_env() -> str | None:
-    """Return active per-workflow Conda environment from COMFYBIO_WORKFLOW_ENV or module state."""
+    """Return active workflow Conda env: COMFYBIO_WORKFLOW_ENV > scoped ContextVar > module fallback."""
     env = os.environ.get("COMFYBIO_WORKFLOW_ENV", "").strip()
-    return env or _ACTIVE_WORKFLOW_ENV
+    if env:
+        return env
+    scoped = _SCOPED_WORKFLOW_ENV.get()
+    if scoped:
+        return scoped
+    return _ACTIVE_WORKFLOW_ENV
+
+
+def extract_workflow_conda_env(payload: Any) -> str | None:
+    """Extract workflow metadata `extra.comfybio.conda_env` from a ComfyUI prompt payload or extra_data."""
+    if not isinstance(payload, dict):
+        return None
+    extra_data = payload.get("extra_data") if "extra_data" in payload else payload
+    if not isinstance(extra_data, dict):
+        return None
+    candidates = []
+    extra_png = extra_data.get("extra_pnginfo")
+    if isinstance(extra_png, dict):
+        wf = extra_png.get("workflow")
+        if isinstance(wf, dict):
+            candidates.append(wf.get("extra"))
+    candidates.append(extra_data)
+    for holder in candidates:
+        if isinstance(holder, dict):
+            cb = holder.get("comfybio")
+            if isinstance(cb, dict):
+                env = str(cb.get("conda_env") or "").strip()
+                if env:
+                    return env
+    return None
 
 
 def get_conda_base() -> Path | None:

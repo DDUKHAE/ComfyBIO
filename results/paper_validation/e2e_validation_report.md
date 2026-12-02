@@ -11,15 +11,15 @@
 
 - **Total Verified:** **62 / 62 PASS** (`0` failed, `0` skipped, **`cached_nodes = 0`** across all 62 runs, `summary_count == node_count` for all 62 runs, `use_prompt_env == true` for all 62 runs)
 - **Wall-Clock Time Range:** **12.0 s** (`nfcore_methylseq_rrbs`) to **2617.4 s** (`nfcore_proteinfold`), **median 74.4 s**
-- **Peak RSS Range (MiB, `psutil` tree):** **874.2 MB** (`nfcore_methylseq`) to **17197.6 MB** (16.79 GiB; `nfcore_genomeassembler_hifi`), **median 1892.8 MB** (1.85 GiB)
-- **Clean-Directory Onboarding Rehearsal:** Isolated checkout without `data/nf_core_*` or `_runs/` ran `python3 data/download_all_workflow_data.py --filter nf_core_rnaseq` (`26 / 26 OK`, `0` failed) followed by cold `nfcore_rnaseq` HTTP API execution (`PASS` in `32.13 s`, peak RSS `1,590.0 MB`, `6 / 6` summaries, `0` cached nodes).
+- **Peak RSS Range (MiB, `psutil` tree):** **874.2 MiB** (`nfcore_methylseq`) to **17,197.6 MiB** (16.79 GiB; `nfcore_genomeassembler_hifi`), **median 1,892.8 MiB** (1.85 GiB)
+- **Clean-Directory Onboarding Rehearsal:** Isolated checkout without `data/nf_core_*` or `_runs/` ran `python3 data/download_all_workflow_data.py --filter nf_core_rnaseq` (`26 / 26 OK`, `0` failed) followed by cold `nfcore_rnaseq` HTTP API execution (`PASS` in `32.13 s`, peak RSS `1.55 GiB` / `1,590.0 MiB`, `6 / 6` summaries, `0` cached nodes).
 - **Offline Unit & Contract Suite:** `COMFYBIO_CREATE_ENVS=0 pytest` across 12 test suites passed **166 / 166 checks** (`0` failed).
 
 ---
 
 ## 1. Per-Workflow Cold-Run Verification Table (`62 / 62 PASS`)
 
-| Workflow | Domain | Nodes | Summaries | Cached | Conda Env | Status | Wall (s) | Peak RSS (MB) |
+| Workflow | Domain | Nodes | Summaries | Cached | Conda Env | Status | Wall (s) | Peak RSS (MiB) |
 |---|---|---:|---:|---:|---|---|---:|---:|
 | `nfcore_ampliseq` | Metagenomics | 20 | 20 | 0 | `nfcore_ampliseq` | **PASS** | 192.50 | 2542.1 |
 | `nfcore_ampliseq_its` | Metagenomics | 19 | 19 | 0 | `nfcore_ampliseq` | **PASS** | 184.45 | 2539.5 |

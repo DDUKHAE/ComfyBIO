@@ -102,13 +102,16 @@ def main() -> None:
         "Unified All Results & MultiQC Overview modal (nfcore_rnaseq: Salmon + DESeq2, 4 samples)",
     )
 
+    out_tif = repo / "figures" / "fig1_comfybio_interface.tif"
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png, dpi=400, facecolor="#FFFFFF")
     fig.savefig(out_pdf, dpi=400, facecolor="#FFFFFF")
     plt.close(fig)
+    with Image.open(out_png) as tif_src:
+        tif_src.convert("RGB").save(out_tif, format="TIFF", compression="tiff_lzw", dpi=(400, 400))
     print(
-        f"Saved {out_png} ({out_png.stat().st_size:,} B, {fig_w:.2f}x{fig_h:.2f} in @400dpi) "
-        f"and {out_pdf} ({out_pdf.stat().st_size:,} B)"
+        f"Saved {out_png} ({out_png.stat().st_size:,} B, {fig_w:.2f}x{fig_h:.2f} in @400dpi), "
+        f"{out_pdf} ({out_pdf.stat().st_size:,} B), and {out_tif} ({out_tif.stat().st_size:,} B)"
     )
 
 

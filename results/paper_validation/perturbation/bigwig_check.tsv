@@ -1,9 +1,0 @@
-run	strand	intervals_a	intervals_b	same_intervals	max_abs_diff
-SRR6357070	forward	11449	11449	True	0.0
-SRR6357070	reverse	8595	8595	True	0.0
-SRR6357072	forward	11815	11815	True	0.0
-SRR6357072	reverse	9232	9232	True	0.0
-SRR6357076	forward	13121	13121	True	0.0
-SRR6357076	reverse	10560	10560	True	0.0
-SRR6357077	forward	13268	13268	True	0.0
-SRR6357077	reverse	10804	10804	True	0.0

@@ -1724,12 +1724,12 @@ def test_resolve_repo_relative_path_handles_repo_names_and_cwd(tmp_path, monkeyp
 
     # Comma-separated list preserves non-empty resolution across tokens
     multi = common.resolve_repo_relative_path(
-        "custom_nodes/ComfyBIO/data/download_all_workflow_data.py,data/download_case_study_data.py"
+        "custom_nodes/ComfyBIO/data/download_all_workflow_data.py,./data/download_all_workflow_data.py"
     )
     parts = multi.split(",")
     assert len(parts) == 2
     assert Path(parts[0]).resolve() == expected
-    assert Path(parts[1]).name == "download_case_study_data.py" and Path(parts[1]).is_file()
+    assert Path(parts[1]).resolve() == expected
 
 
 def test_is_changed_and_resolve_input_path_handle_repo_relative_data_paths(tmp_path, monkeypatch):

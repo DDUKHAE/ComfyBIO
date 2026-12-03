@@ -455,7 +455,7 @@ def test_preview_plots_native_zip_and_svg_generators_and_cache_invariance(tmp_pa
     pca_dir.mkdir()
     pca_png = pca_dir / "sample_pca.png"
     pca_png.write_bytes(tiny_png)
-    pca_previews, pca_html = collect_node_previews("DESeq2SampleQC", (str(pca_png),), pca_dir)
+    pca_previews, pca_html = collect_node_previews("SamplePCA", (str(pca_png),), pca_dir)
     assert len(pca_previews) == 1
     assert pca_previews[0]["kind"] == "image"
     assert pca_previews[0]["title"] == "Sample PCA"
@@ -848,7 +848,7 @@ def test_interactive_preview_sliders_render_and_route_security(tmp_path, monkeyp
     assert [p.get("interactive", {}).get("renderer") for p in fc_prevs] == ["heatmap", None]
 
     # When sample_pca.tsv is present, static sample_pca.png is suppressed so Sample PCA appears only once
-    pca_prevs, _ = collect_node_previews("DESeq2SampleQC", (str(pca_tsv), str(pca_dir / "sample_pca.png")), pca_dir)
+    pca_prevs, _ = collect_node_previews("SamplePCA", (str(pca_tsv), str(pca_dir / "sample_pca.png")), pca_dir)
     assert len(pca_prevs) == 1
     assert pca_prevs[0]["interactive"]["renderer"] == "pca"
     assert pca_prevs[0]["title"] == "Sample PCA"

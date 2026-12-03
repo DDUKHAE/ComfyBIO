@@ -1,6 +1,6 @@
 # ComfyBIO Workflow Catalog
 
-This directory contains **62 ready-to-run ComfyBIO workflows constructed by referencing `nf-core` pipeline templates** (`48` base defaults + `14` protocol/read-type branches in `workflows/nfcore_*.json`), backed by **201 registered ComfyBIO analysis nodes** (`nodes/registry.py`: `141` wired in default paths + `60` alternative/auxiliary nodes).
+This directory contains **62 ready-to-run ComfyBIO workflows constructed by referencing `nf-core` pipeline templates** (`48` base defaults + `14` protocol/read-type branches in `workflows/nfcore_*.json`), backed by **201 registered ComfyBIO analysis nodes** (`nodes/registry.py`: `140` wired in default paths + `61` alternative/standby nodes across `12` analysis modules and `1` standby `Visualization` module).
 
 All JSONs are generated deterministically by [`engine/scripts/generate_case_study_workflows.py`](../engine/scripts/generate_case_study_workflows.py) from the specifications in [`engine/scripts/nfcore_templates.py`](../engine/scripts/nfcore_templates.py) and use repo-relative paths (`custom_nodes/ComfyBIO/data/...`) resolved automatically at runtime regardless of installation directory name.
 
@@ -60,12 +60,12 @@ python3 engine/scripts/generate_case_study_workflows.py --nfcore-data-root custo
 | `nfcore_cageseq` | `nf-core/cageseq` | `1.0.2` | `nfcore_cageseq` | 9 | 7 | ParacluCluster, Cutadapt, SortMeRNA, STARGenomeGenerate, STARAlignReads, SamtoolsSort, SamtoolsIndex, SamtoolsStats, BedtoolsGenomeCoverage |
 | `nfcore_clipseq` | `nf-core/clipseq` | `1.0.0` | `nfcore_clipseq` | 10 | 10 | Cutadapt, UmiToolsExtract, STARGenomeGenerate, STARAlignReads, SamtoolsSort, UmiToolsDedup, SamtoolsIndex, SamtoolsStats, BedtoolsGenomeCoverage, PureClipPeak |
 | `nfcore_denovotranscript` | `nf-core/denovotranscript` | `1.2.1` | `nfcore_denovotranscript` | 7 | 9 | Fastp, RnaSpadesAssemble, SalmonIndex, SeqKitStats, QuastQC, BuscoAssess, SalmonQuantReads |
-| `nfcore_differentialabundance` | `nf-core/differentialabundance` | `2.0.0` | `nfcore_differentialabundance` | 3 | 1 | DESeq2SampleQC, DESeq2, GSEAPathway |
-| `nfcore_dualrnaseq` | `nf-core/dualrnaseq` | `1.0.0` | `nfcore_dualrnaseq` | 6 | 6 | Fastp, SalmonIndex, SalmonQuantReads, Tximport, DESeq2SampleQC, DESeq2 |
+| `nfcore_differentialabundance` | `nf-core/differentialabundance` | `2.0.0` | `nfcore_differentialabundance` | 2 | 1 | DESeq2, GSEAPathway |
+| `nfcore_dualrnaseq` | `nf-core/dualrnaseq` | `1.0.0` | `nfcore_dualrnaseq` | 5 | 5 | Fastp, SalmonIndex, SalmonQuantReads, Tximport, DESeq2 |
 | `nfcore_nascent` | `nf-core/nascent` | `2.3.0` | `nfcore_nascent` | 10 | 9 | Fastp, HISAT2Build, HISAT2Align, SamtoolsSort, PicardMarkDuplicates, SamtoolsIndex, SamtoolsStats, HomerMakeTagDirectory, BedtoolsGenomeCoverage, HomerFindPeaks |
 | `nfcore_riboseq` | `nf-core/riboseq` | `2.0.0` | `nfcore_riboseq` | 9 | 8 | Cutadapt, SortMeRNA, STARGenomeGenerate, STARAlignReads, SamtoolsSort, SamtoolsIndex, SamtoolsStats, FeatureCounts, RiboTishPredict |
 | `nfcore_rnafusion` | `nf-core/rnafusion` | `4.2.0` | `nfcore_rnafusion` | 7 | 7 | Fastp, STARGenomeGenerate, STARAlignReads, ArribaFusion, SamtoolsIndex, SamtoolsStats, FusionReport |
-| `nfcore_rnaseq` | `nf-core/rnaseq` | `3.28.0` | `nfcore_rnaseq` | 6 | 6 | TrimGalore, SalmonIndex, SalmonQuantReads, Tximport, DESeq2, DESeq2SampleQC |
+| `nfcore_rnaseq` | `nf-core/rnaseq` | `3.28.0` | `nfcore_rnaseq` | 5 | 5 | TrimGalore, SalmonIndex, SalmonQuantReads, Tximport, DESeq2 |
 | `nfcore_rnasplice` | `nf-core/rnasplice` | `2.0.1` | `nfcore_rnasplice` | 5 | 5 | Fastp, SalmonIndex, SalmonQuantReads, Tximport, Suppa2Events |
 | `nfcore_slamseq` | `nf-core/slamseq` | `1.0.0` | `nfcore_slamseq` | 2 | 1 | TrimGalore, SlamdunkAll |
 | `nfcore_smrnaseq` | `nf-core/smrnaseq` | `2.4.1` | `nfcore_smrnaseq` | 8 | 7 | BowtieBuild, Fastp, BowtieAlign, MiRTraceQC, SamtoolsSort, SamtoolsIndex, SamtoolsStats, MirtopQuant |

@@ -18,7 +18,7 @@ NFCORE_WORKFLOWS = [
     (
         "nfcore_rnaseq",
         "Transcriptomics",
-        "nf-core/rnaseq: FastQC, TrimGalore, Salmon quant, tximport, DESeq2 Sample QC, DESeq2 & MultiQC",
+        "nf-core/rnaseq: TrimGalore, Salmon quant, tximport & DESeq2 (with integrated Sample PCA & Distance QC)",
         [
             {"id": 1, "type": "FastQC", "w": {"reads": _d("rnaseq", "reads")}},
             {"id": 2, "type": "TrimGalore", "w": {"reads_fwd": _d("rnaseq", "reads")}},
@@ -26,7 +26,6 @@ NFCORE_WORKFLOWS = [
             {"id": 19, "type": "SalmonQuantReads", "w": {"strandedness": "reverse"}, "i": {"salmon_index_dir": (18, "salmon_index_dir"), "reads_fwd": (2, "read1"), "reads_rev": (2, "read2")}},
             {"id": 20, "type": "Tximport", "w": {"counts_from_abundance": "lengthScaledTPM", "tx_out": True}, "i": {"quant_files": (19, "quant_sf")}},
             {"id": 22, "type": "DESeq2", "w": {"sample_metadata_csv": _d("rnaseq", "metadata"), "condition_col": "condition", "contrast_reference": "WT", "contrast_target": "RAP1_IAA_30M", "use_tximport": False}, "i": {"count_matrix_csv": (20, "gene_counts_tsv")}},
-            {"id": 21, "type": "DESeq2SampleQC", "i": {"count_matrix": (20, "gene_counts_tsv")}},
             {"id": 23, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
         ],
     ),
@@ -493,9 +492,8 @@ NFCORE_WORKFLOWS = [
     (
         "nfcore_differentialabundance",
         "Transcriptomics",
-        "nf-core/differentialabundance: Sample PCA QC, DESeq2 differential expression, GSEApy pathway enrichment",
+        "nf-core/differentialabundance: DESeq2 differential expression (with integrated Sample PCA & Distance QC) & GSEApy pathway enrichment",
         [
-            {"id": 1, "type": "DESeq2SampleQC", "w": {"count_matrix": _d("differentialabundance", "counts")}},
             {"id": 2, "type": "DESeq2", "w": {"count_matrix_csv": _d("differentialabundance", "counts"), "sample_metadata_csv": _d("differentialabundance", "metadata"), "condition_col": "condition", "contrast_reference": "control", "contrast_target": "treated", "use_tximport": False}},
             {"id": 3, "type": "GSEAPathway", "i": {"deg_or_ranked_file": (2, "deseq2_results_csv")}},
         ],
@@ -654,14 +652,13 @@ NFCORE_WORKFLOWS = [
     (
         "nfcore_dualrnaseq",
         "Transcriptomics",
-        "nf-core/dualrnaseq: FastQC, Fastp, Salmon host-pathogen quantification, tximport, DESeq2 Sample QC, DESeq2 & MultiQC",
+        "nf-core/dualrnaseq: Fastp, Salmon host-pathogen quantification, tximport & DESeq2 (with integrated Sample PCA & Distance QC)",
         [
             {"id": 1, "type": "FastQC", "w": {"reads": _d("dualrnaseq")}},
             {"id": 2, "type": "Fastp", "w": {"read1": _d("dualrnaseq")}},
             {"id": 3, "type": "SalmonIndex", "w": {"transcripts_fasta": _d("dualrnaseq")}},
             {"id": 4, "type": "SalmonQuantReads", "w": {"strandedness": "reverse"}, "i": {"salmon_index_dir": (3, "salmon_index_dir"), "reads_fwd": (2, "read1"), "reads_rev": (2, "read2")}},
             {"id": 5, "type": "Tximport", "w": {"tx_out": True}, "i": {"quant_files": (4, "quant_sf")}},
-            {"id": 6, "type": "DESeq2SampleQC", "i": {"count_matrix": (5, "gene_counts_tsv")}},
             {"id": 7, "type": "DESeq2", "w": {"sample_metadata_csv": _d("dualrnaseq"), "contrast_reference": "control", "contrast_target": "treated", "use_tximport": False}, "i": {"count_matrix_csv": (5, "gene_counts_tsv")}},
             {"id": 8, "type": "MultiQC", "i": {"input_paths": (1, "report_dir")}},
         ],

@@ -1,4 +1,4 @@
-# Supplementary Table S2. Complete catalog of all 201 ComfyBIO analysis nodes across 12 functional modules
+# Supplementary Table S2. Complete catalog of all 201 ComfyBIO nodes across 12 functional modules plus standby Visualization
 
 | Functional Module | Node Class | Display Name | Wrapped Tool / Runtime | Default Conda Environment | Used in Workflows (of 62) |
 | --- | --- | --- | --- | --- | ---: |
@@ -53,8 +53,6 @@
 | Alignment Processing | `BedtoolsGenomeCoverage` | bedtools genomecov: Genome Coverage | `bedtools` | `bulk_rna_seq` | 4 |
 | Alignment Processing | `DeepToolsBamCoverage` | deepTools: BAM to BigWig Coverage | `bamCoverage` | `nfcore_atacseq` | 4 |
 | Alignment Processing | `DeepToolsComputeMatrix` | deepTools: Compute Signal Matrix | `computeMatrix` | `nfcore_atacseq` | 0 |
-| Alignment Processing | `DeepToolsPlotHeatmap` | deepTools: Plot Signal Heatmap | `plotHeatmap` | `nfcore_atacseq` | 0 |
-| Alignment Processing | `DeepToolsPlotProfile` | deepTools: Plot Signal Profile | `plotProfile` | `nfcore_atacseq` | 0 |
 | Alignment Processing | `PicardCollectMultipleMetrics` | Picard: Collect Multiple Metrics | `picard` | `nfcore_sarek` | 1 |
 | Alignment Processing | `PicardMarkDuplicates` | Picard: Mark Duplicates | `samtools, picard` | `bulk_rna_seq, nfcore_sarek` | 9 |
 | Alignment Processing | `SamtoolsConsensus` | samtools: Call Consensus FASTA | `samtools` | `bulk_rna_seq` | 0 |
@@ -86,7 +84,6 @@
 | Quantification | `Suppa2Events` | SUPPA2: Alternative Splicing PSI | `suppa.py` | `nfcore_rnasplice` | 1 |
 | Quantification | `Tximport` | tximport: Import Count and TPM Matrices | `Rscript (bioconductor-tximport)` | `bulk_rna_seq` | 3 |
 | Differential Expression | `DESeq2` | DESeq2: Differential Expression | `Rscript (bioconductor-deseq2)` | `bulk_rna_seq` | 3 |
-| Differential Expression | `DESeq2SampleQC` | DESeq2 Sample QC: PCA & Clustering | `Rscript (bioconductor-deseq2)` | `bulk_rna_seq` | 3 |
 | Differential Expression | `DEXSeqExonUsage` | DEXSeq: Differential Exon Usage | `Rscript (bioconductor-dexseq)` | `nfcore_rnasplice` | 0 |
 | Differential Expression | `EdgeRDifferential` | edgeR: Differential Expression | `Rscript (bioconductor-edger)` | `nfcore_differentialabundance` | 0 |
 | Differential Expression | `GSEAPathway` | GSEApy: Pathway Enrichment | `gseapy` | `nfcore_differentialabundance` | 1 |
@@ -203,5 +200,8 @@
 | Structural & Comparative | `BiopythonSeqTransform` | Biopython: Transform Sequences | `python (biopython)` | `nfcore_multiplesequencealign` | 0 |
 | Structural & Comparative | `ColabFoldPredict` | ColabFold: AlphaFold2 Structure Prediction | `colabfold_batch` | `nfcore_proteinfold` | 1 |
 | Structural & Comparative | `ESMFoldPredict` | ESMFold: Language-Model Structure Prediction | `esm-fold, python (fair-esm)` | `nfcore_proteinfold` | 0 |
+| Visualization (Standby) | `DeepToolsPlotHeatmap` | deepTools: Plot Signal Heatmap | `plotHeatmap` | `nfcore_atacseq` | 0 |
+| Visualization (Standby) | `DeepToolsPlotProfile` | deepTools: Plot Signal Profile | `plotProfile` | `nfcore_atacseq` | 0 |
+| Visualization (Standby) | `SamplePCA` | Sample PCA & Distance QC | `Rscript (bioconductor-deseq2)` | `bulk_rna_seq` | 0 |
 
 > **Footnote:** During workflow execution, ComfyBIO first resolves tools within the active workflow's Conda environment and falls back to the node's default Conda environment specification (`engine/envs/<env>.yaml`) when executed standalone or outside a workflow-bound environment. Nodes implemented purely in Python (`CatFastq`, `ChopperFilter`, `AmpliseqSummaryReport`) run directly in ComfyUI's host Python runtime without external binaries.

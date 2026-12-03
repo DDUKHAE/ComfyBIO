@@ -4,7 +4,7 @@
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/differentialabundance: Sample PCA QC, DESeq2 differential expression, GSEApy pathway enrichment",
+    "comfybio_case_study": "nf-core/differentialabundance: DESeq2 differential expression (with integrated Sample PCA & Distance QC) & GSEApy pathway enrichment",
     "comfybio": {
       "nfcore_pipeline": "nf-core/differentialabundance",
       "conda_env": "nfcore_differentialabundance",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Differential Expression & RNA-Seq",
+      "title": "Step 1 \u00b7 RNA-Seq",
       "bounding": [
         44,
         24,
         432,
-        1488
+        940
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,7 +33,7 @@
       "title": "Step 2 \u00b7 Differential Expression",
       "bounding": [
         544,
-        572,
+        24,
         432,
         640
       ],
@@ -44,57 +44,18 @@
   ],
   "nodes": [
     {
-      "id": 1,
-      "type": "DESeq2SampleQC",
+      "id": 2,
+      "type": "DESeq2",
       "pos": [
         80,
         120
       ],
       "size": [
         360,
-        244
-      ],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "pca_tsv",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "pca_png",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "DESeq2SampleQC"
-      },
-      "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_differentialabundance/counts",
-        "",
-        ""
-      ],
-      "title": "DESeq2SampleQC"
-    },
-    {
-      "id": 2,
-      "type": "DESeq2",
-      "pos": [
-        80,
-        668
-      ],
-      "size": [
-        360,
         548
       ],
       "flags": {},
-      "order": 1,
+      "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -151,14 +112,14 @@
       "type": "GSEAPathway",
       "pos": [
         580,
-        668
+        120
       ],
       "size": [
         360,
         292
       ],
       "flags": {},
-      "order": 2,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {

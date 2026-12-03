@@ -80,6 +80,41 @@ if "pct_counts_mt" in adata.obs:
 if adata.n_obs == 0 or adata.n_vars == 0:
     raise ValueError(f"ScanpyQC filtered out all cells/genes (shape={adata.shape}); lower min_genes={min_g} or min_cells={min_c}")
 adata.write_h5ad(out_p)
+try:
+    import os
+    import numpy as np
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    metrics = [
+        ("n_genes_by_counts", "Detected Genes / Cell", float(min_g), "#2563eb"),
+        ("total_counts", "Total UMI Counts", None, "#10b981"),
+        ("pct_counts_mt", "Mitochondrial %", float(max_mt), "#f59e0b"),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.6))
+    for ax, (col, label, cutoff, colr) in zip(axes, metrics):
+        vals = np.asarray(adata.obs[col].dropna(), dtype=float) if col in adata.obs else np.asarray([], dtype=float)
+        if vals.size >= 3 and np.nanstd(vals) > 0:
+            parts = ax.violinplot(vals, showmedians=True, showextrema=True)
+            for pc in parts["bodies"]:
+                pc.set_facecolor(colr)
+                pc.set_alpha(0.45)
+        elif vals.size >= 1:
+            rng = np.random.default_rng(0)
+            ax.scatter(np.ones_like(vals) + rng.uniform(-0.08, 0.08, size=vals.size), vals, color=colr, s=16, alpha=0.8)
+        if cutoff is not None:
+            ax.axhline(cutoff, color="#ef4444", linestyle="--", linewidth=1.1, label=f"cutoff={cutoff:g}")
+            ax.legend(fontsize=8, frameon=False)
+        ax.set_title(label, fontsize=10, fontweight="bold")
+        ax.set_xticks([])
+        ax.grid(axis="y", linestyle=":", alpha=0.45)
+    fig.suptitle(f"Scanpy QC Metrics ({adata.n_obs} cells, {adata.n_vars} genes)", fontsize=11.5, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(os.path.join(os.path.dirname(out_p), "scanpy_qc_metrics.png"), dpi=150, bbox_inches="tight")
+    plt.close(fig)
+except Exception:
+    pass
 """
 
 _NORM_PY = r"""

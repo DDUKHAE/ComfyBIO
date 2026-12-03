@@ -281,7 +281,6 @@ err_obj <- tryCatch({
 saveRDS(err_obj, out_rds)
 
 pdf(out_pdf, width = 8, height = 6)
-on.exit(dev.off(), add = TRUE)
 rendered <- FALSE
 tryCatch({
   print(plotErrors(err_obj$errF, nominalQ = TRUE))
@@ -294,6 +293,20 @@ if (!is.null(err_obj$errR)) {
   }, error = function(e) NULL)
 }
 if (!rendered) plot.new()
+dev.off()
+
+tryCatch({
+  png(file.path(dirname(out_pdf), "err_plot_F.png"), width = 900, height = 700, res = 120)
+  print(plotErrors(err_obj$errF, nominalQ = TRUE))
+  dev.off()
+}, error = function(e) try(dev.off(), silent = TRUE))
+if (!is.null(err_obj$errR)) {
+  tryCatch({
+    png(file.path(dirname(out_pdf), "err_plot_R.png"), width = 900, height = 700, res = 120)
+    print(plotErrors(err_obj$errR, nominalQ = TRUE))
+    dev.off()
+  }, error = function(e) try(dev.off(), silent = TRUE))
+}
 """
 
 _DADA2_DENOISING_R = r"""

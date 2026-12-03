@@ -70,7 +70,6 @@ STAGE_MODULES = {
         "edger",
         "dexseq",
         "gseapy",
-        "rnaseq_pca",
     ],
     "variant_calling": [
         "bcftools",
@@ -130,6 +129,10 @@ STAGE_MODULES = {
         "esmfold",
         "autodock_vina",
         "biopython",
+    ],
+    "visualization": [
+        "sample_pca",
+        "deeptools_plots",
     ],
 }
 

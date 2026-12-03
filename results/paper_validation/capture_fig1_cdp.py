@@ -202,7 +202,7 @@ def main() -> None:
             cdp.call("Runtime.enable")
             cdp.call(
                 "Emulation.setDeviceMetricsOverride",
-                {"width": 1760, "height": 920, "deviceScaleFactor": 2, "mobile": False},
+                {"width": 1760, "height": 1020, "deviceScaleFactor": 2, "mobile": False},
             )
             cdp.call("Page.navigate", {"url": args.url})
 
@@ -243,7 +243,7 @@ def main() -> None:
                         }}
                     }}
                     // Align stacked columns cleanly with tight gap
-                    for (const colX of [40, 1465]) {{
+                    for (const colX of [40]) {{
                         const col = (g._nodes || []).filter(n => Math.abs(n.pos[0] - colX) < 5).sort((a,b) => a.pos[1] - b.pos[1]);
                         if (col.length >= 1) col[0].pos[1] = 110;
                         if (col.length === 2) col[1].pos[1] = col[0].pos[1] + col[0].size[1] + 54;
@@ -252,7 +252,7 @@ def main() -> None:
                     const col1 = (g._nodes || []).filter(n => Math.abs(n.pos[0] - 40) < 5);
                     const totalMinY = Math.min(...col1.map(n => n.pos[1]));
                     const totalMaxY = Math.max(...col1.map(n => n.pos[1] + n.size[1]));
-                    for (const midX of [515, 990]) {{
+                    for (const midX of [515, 990, 1465]) {{
                         const m = (g._nodes || []).filter(n => Math.abs(n.pos[0] - midX) < 5);
                         if (m.length === 1) {{
                             m[0].pos[1] = Math.round((totalMinY + totalMaxY) / 2 - m[0].size[1] / 2) - 40;
@@ -371,30 +371,32 @@ def main() -> None:
                         hdr.style.boxSizing = 'border-box';
                         card.style.width = '1500px';
                         card.style.height = 'auto';
-                        card.style.maxHeight = '890px';
+                        card.style.maxHeight = '980px';
                         card.style.flex = '0 0 auto';
                     }
                     // Tighten MultiQC table cells & overview stage padding vertically
-                    ov.querySelectorAll('th, td').forEach(cell => { cell.style.padding = '4px 10px'; });
+                    ov.querySelectorAll('th, td').forEach(cell => { cell.style.padding = '3px 10px'; });
                     if (card?.children?.[1]?.children?.[0]) {
-                        card.children[1].children[0].style.padding = '8px 12px';
-                        card.children[1].children[0].style.gap = '6px';
+                        card.children[1].children[0].style.padding = '6px 12px';
+                        card.children[1].children[0].style.gap = '5px';
                     }
-                    // Force galleryWrap into a single balanced 6-column row matching SVG ~1.45 aspect (eliminates 270px side whitespace per card & shrinks height <= 6.3 in)
+                    // Arrange gallery plots cleanly (single row up to 6 plots; balanced 2-row grid for 7-8 plots)
                     const grids = Array.from(ov.querySelectorAll('div')).filter(el => {
                         const st = getComputedStyle(el);
                         return st.display === 'grid' && el.querySelectorAll('img').length >= 4;
                     });
                     for (const gr of grids) {
-                        gr.style.gridTemplateColumns = 'repeat(6, minmax(0, 1fr))';
-                        gr.style.gap = '7px';
+                        const nImgs = gr.querySelectorAll('img').length;
+                        const cols = nImgs <= 6 ? Math.max(nImgs, 1) : Math.ceil(nImgs / 2);
+                        gr.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                        gr.style.gap = '6px';
                         gr.querySelectorAll('img').forEach(im => {
-                            im.style.maxHeight = '160px';
+                            im.style.maxHeight = nImgs > 6 ? '128px' : '160px';
                             im.style.width = '100%';
                             im.style.objectFit = 'contain';
                         });
                         Array.from(gr.children).forEach(cardEl => {
-                            cardEl.style.padding = '5px 6px';
+                            cardEl.style.padding = '4px 6px';
                             const titleDiv = cardEl.querySelector('div');
                             if (titleDiv) {
                                 titleDiv.style.fontSize = '9.5px';

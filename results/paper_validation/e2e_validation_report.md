@@ -10,10 +10,11 @@
 ## Overall Verification Status (`62 / 62 PASS`)
 
 - **Total Verified:** **62 / 62 PASS** (`0` failed, `0` skipped, **`cached_nodes = 0`** across all 62 runs, `summary_count == node_count` for all 62 runs, `use_prompt_env == true` for all 62 runs)
-- **Wall-Clock Time Range:** **12.0 s** (`nfcore_methylseq_rrbs`) to **2617.4 s** (`nfcore_proteinfold`), **median 74.4 s**
+- **Wall-Clock Time Range:** **12.0 s** (`nfcore_methylseq_rrbs`) to **2617.4 s** (`nfcore_proteinfold`), **median 73.4 s**
 - **Peak RSS Range (MiB, `psutil` tree):** **874.2 MiB** (`nfcore_methylseq`) to **17,197.6 MiB** (16.79 GiB; `nfcore_genomeassembler_hifi`), **median 1,892.8 MiB** (1.85 GiB)
-- **Clean-Directory Onboarding Rehearsal:** Isolated checkout without `data/nf_core_*` or `_runs/` ran `python3 data/download_all_workflow_data.py --filter nf_core_rnaseq` (`26 / 26 OK`, `0` failed) followed by cold `nfcore_rnaseq` HTTP API execution (`PASS` in `32.13 s`, peak RSS `1.55 GiB` / `1,590.0 MiB`, `6 / 6` summaries, `0` cached nodes).
-- **Offline Unit & Contract Suite:** `COMFYBIO_CREATE_ENVS=0 pytest` across 12 test suites passed **166 / 166 checks** (`0` failed).
+- **Clean-Directory Onboarding Rehearsal:** Isolated checkout without `data/nf_core_*` or `_runs/` ran `python3 data/download_all_workflow_data.py --filter nf_core_rnaseq` (`26 / 26 OK`, `0` failed) followed by cold 5-node `nfcore_rnaseq` HTTP API execution (`PASS` in `30.11 s`, peak RSS `1.55 GiB` / `1,589.6 MiB`, `5 / 5` summaries, `0` cached nodes).
+- **Offline Unit & Contract Suite:** `COMFYBIO_CREATE_ENVS=0 pytest` across 14 test suites passed **178 / 178 checks** (`0` failed).
+- **All-Domain Visualization Audit:** Evaluation across all 62 cold-run workflow output trees verified automated domain-specific previews for **62 / 62 workflows across 11 / 11 domains** (`0` errors, `0` plot-free workflows).
 
 ---
 
@@ -21,7 +22,7 @@
 
 | Workflow | Domain | Nodes | Summaries | Cached | Conda Env | Status | Wall (s) | Peak RSS (MiB) |
 |---|---|---:|---:|---:|---|---|---:|---:|
-| `nfcore_ampliseq` | Metagenomics | 20 | 20 | 0 | `nfcore_ampliseq` | **PASS** | 192.50 | 2542.1 |
+| `nfcore_ampliseq` | Metagenomics | 20 | 20 | 0 | `nfcore_ampliseq` | **PASS** | 164.47 | 1934.9 |
 | `nfcore_ampliseq_its` | Metagenomics | 19 | 19 | 0 | `nfcore_ampliseq` | **PASS** | 184.45 | 2539.5 |
 | `nfcore_ampliseq_nanopore` | Metagenomics | 22 | 22 | 0 | `nfcore_ampliseq` | **PASS** | 220.69 | 2380.0 |
 | `nfcore_ampliseq_se` | Metagenomics | 20 | 20 | 0 | `nfcore_ampliseq` | **PASS** | 180.44 | 2377.7 |
@@ -38,8 +39,8 @@
 | `nfcore_cutandrun` | Epigenomics | 9 | 9 | 0 | `nfcore_cutandrun` | **PASS** | 1378.00 | 2350.4 |
 | `nfcore_denovotranscript` | Transcriptomics | 7 | 7 | 0 | `nfcore_denovotranscript` | **PASS** | 704.05 | 4999.8 |
 | `nfcore_detaxizer` | Metagenomics | 4 | 4 | 0 | `nfcore_detaxizer` | **PASS** | 22.06 | 8733.9 |
-| `nfcore_differentialabundance` | Transcriptomics | 3 | 3 | 0 | `nfcore_differentialabundance` | **PASS** | 30.08 | 1649.1 |
-| `nfcore_dualrnaseq` | Transcriptomics | 6 | 6 | 0 | `nfcore_dualrnaseq` | **PASS** | 28.09 | 1738.5 |
+| `nfcore_differentialabundance` | Transcriptomics | 2 | 2 | 0 | `nfcore_differentialabundance` | **PASS** | 28.22 | 1724.2 |
+| `nfcore_dualrnaseq` | Transcriptomics | 5 | 5 | 0 | `nfcore_dualrnaseq` | **PASS** | 28.08 | 1807.1 |
 | `nfcore_eager` | Variant Calling | 11 | 11 | 0 | `nfcore_eager` | **PASS** | 413.02 | 1394.6 |
 | `nfcore_eager_se` | Variant Calling | 11 | 11 | 0 | `nfcore_eager` | **PASS** | 348.99 | 1350.3 |
 | `nfcore_fastqrepair` | Read Preprocessing | 3 | 3 | 0 | `nfcore_fastqrepair` | **PASS** | 12.07 | 875.0 |
@@ -68,13 +69,13 @@
 | `nfcore_readsimulator` | Read Preprocessing | 2 | 2 | 0 | `nfcore_readsimulator` | **PASS** | 24.05 | 1448.3 |
 | `nfcore_riboseq` | Transcriptomics | 9 | 9 | 0 | `nfcore_riboseq` | **PASS** | 182.56 | 2877.6 |
 | `nfcore_rnafusion` | Transcriptomics | 7 | 7 | 0 | `nfcore_rnafusion` | **PASS** | 297.17 | 2529.8 |
-| `nfcore_rnaseq` | Transcriptomics | 6 | 6 | 0 | `nfcore_rnaseq` | **PASS** | 32.12 | 1588.7 |
+| `nfcore_rnaseq` | Transcriptomics | 5 | 5 | 0 | `nfcore_rnaseq` | **PASS** | 28.07 | 1589.6 |
 | `nfcore_rnasplice` | Transcriptomics | 5 | 5 | 0 | `nfcore_rnasplice` | **PASS** | 22.05 | 1136.0 |
 | `nfcore_rnavar` | Variant Calling | 11 | 11 | 0 | `nfcore_rnavar` | **PASS** | 166.50 | 9382.2 |
 | `nfcore_sarek` | Variant Calling | 10 | 10 | 0 | `nfcore_sarek` | **PASS** | 32.31 | 7402.4 |
 | `nfcore_sarek_somatic` | Variant Calling | 11 | 11 | 0 | `nfcore_sarek` | **PASS** | 36.09 | 9748.9 |
 | `nfcore_scnanoseq` | Single-Cell | 10 | 10 | 0 | `nfcore_scnanoseq` | **PASS** | 855.26 | 4075.5 |
-| `nfcore_scrnaseq` | Single-Cell | 6 | 6 | 0 | `nfcore_scrnaseq` | **PASS** | 64.23 | 1737.1 |
+| `nfcore_scrnaseq` | Single-Cell | 6 | 6 | 0 | `nfcore_scrnaseq` | **PASS** | 62.20 | 1628.8 |
 | `nfcore_seqinspector` | Quality Control | 10 | 10 | 0 | `nfcore_seqinspector` | **PASS** | 48.17 | 2000.6 |
 | `nfcore_slamseq` | Transcriptomics | 2 | 2 | 0 | `nfcore_slamseq` | **PASS** | 120.66 | 2956.2 |
 | `nfcore_smrnaseq` | Transcriptomics | 8 | 8 | 0 | `nfcore_smrnaseq` | **PASS** | 32.08 | 2574.6 |
@@ -90,5 +91,5 @@
 
 1. **Portable Repo-Relative Paths (`nodes/common.py`, `engine/src/bioflow/runtime/artifacts.py`):** Dynamically resolves `custom_nodes/<repo>/data/...` relative to checkout root regardless of directory name and preserves `IS_CHANGED` determinism.
 2. **Execution-Scoped Prompt Conda Binding (`engine/src/bioflow/runtime/command_runner.py`, `nodes/common.py`, `__init__.py`):** Binds `extra.comfybio.conda_env` per `exec_ctx.prompt_id` via `PromptServer` queue lookup and `ContextVar` scoping (propagated through `run_per_sample` thread pools), eliminating async queue race conditions across concurrently queued prompts.
-3. **Preview Deduplication & MultiQC Modal Layout (`nodes/preview_plots.py`, `web/js/comfybio_main.js`):** Suppresses duplicate static `sample_pca.png` when interactive SVG PCA renders, differentiates abundance vs. DEG heatmaps, and lays out `Stage Highlights` in a non-clipping responsive grid.
+3. **Main-Node Integrated Visualizations & All-11-Domain Previews (`nodes/differential_expression/deseq2.py`, `nodes/single_cell/scanpy.py`, `nodes/metagenomics/ampliseq_tools.py`, `nodes/preview_plots.py`, `nodes/domain_preview_plots.py`, `nodes/visualization/`):** Integrates sample PCA (`sample_pca.tsv` with group labels and variance %) and sample-to-sample distance matrix (`sample_distance.tsv`) directly inside `DESeq2`, adds native QC metric plots inside `ScanpyQC` and `Dada2Err`, moves standby visualization-only nodes (`SamplePCA`, `DeepToolsPlotProfile`, `DeepToolsPlotHeatmap`) to `ComfyBIO/Visualization`, and generates zero-dependency Pure-SVG previews across all 11 domains without duplicate or raw folder titles.
 4. **Complete Workflow Test-Data Fetcher (`data/download_all_workflow_data.py`):** Covers `74 / 74` unique `data/*` asset references across all 62 streamlined `workflows/nfcore_*.json` templates.

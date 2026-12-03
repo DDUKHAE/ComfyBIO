@@ -41,7 +41,7 @@ Software dependencies are isolated in `engine/envs/*.yaml` (**53 Conda specifica
 - **Unit & Contract Tests**:
 
 ```bash
-COMFYBIO_CREATE_ENVS=0 pytest tests/test_cache_and_tool_env.py tests/test_env_autocreate.py tests/test_env_specs_integrity.py tests/test_execution_contract.py tests/test_final_case_study_workflows.py tests/test_graph_checks.py tests/test_input_format.py tests/test_no_absolute_paths.py tests/test_node_mappings.py tests/test_rnaseq_nodes_comfyui_contract.py tests/test_standalone_batch_samples.py tests/test_web_directory.py -q
+COMFYBIO_CREATE_ENVS=0 pytest tests/test_cache_and_tool_env.py tests/test_comparator_fault_injection.py tests/test_domain_preview_plots.py tests/test_env_autocreate.py tests/test_env_specs_integrity.py tests/test_execution_contract.py tests/test_final_case_study_workflows.py tests/test_graph_checks.py tests/test_input_format.py tests/test_no_absolute_paths.py tests/test_node_mappings.py tests/test_rnaseq_nodes_comfyui_contract.py tests/test_standalone_batch_samples.py tests/test_web_directory.py -q
 ```
 
 ## License

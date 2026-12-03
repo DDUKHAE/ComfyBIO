@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import tximport as tx
 from tests.official_data import fetch_official_data
@@ -47,7 +48,7 @@ def test_contract_and_discovery(tmp_path):
     from nodes.registry import NODE_CLASS_MAPPINGS
     assert NODE_CLASS_MAPPINGS['Tximport'] is tx.Tximport
     assert tx.Tximport.RETURN_NAMES == ('gene_counts_tsv', 'gene_tpm_tsv', 'summary_json')
-    assert tx.Tximport.RETURN_TYPES == ('STRING',) * 3
+    assert len(tx.Tximport.RETURN_TYPES) == 3 and all(is_bio_or_string_type(t) for t in tx.Tximport.RETURN_TYPES)
     assert tx.Tximport.INPUT_TYPES()['optional']['counts_from_abundance'][1]['default'] == 'no'
     for sid in ('z', 'a'):
         (tmp_path / sid).mkdir()

@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        996
+        1024
       ],
       "color": "#264653",
       "font_size": 22,
@@ -65,7 +65,7 @@
       ],
       "size": [
         360,
-        596
+        620
       ],
       "flags": {},
       "order": 0,
@@ -74,7 +74,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1,
@@ -83,7 +83,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             3
@@ -109,6 +109,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_taxprofiler/reads",
         "",
         "",
+        "merge",
         15,
         40,
         5,
@@ -142,7 +143,7 @@
       "inputs": [
         {
           "name": "sequences",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 1,
           "widget": {
             "name": "sequences"
@@ -152,7 +153,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -186,7 +187,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 2,
           "widget": {
             "name": "read1"
@@ -194,7 +195,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 3,
           "widget": {
             "name": "read2"
@@ -204,7 +205,7 @@
       "outputs": [
         {
           "name": "kraken_report",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             4
@@ -218,7 +219,7 @@
         },
         {
           "name": "unclassified_reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 2,
           "links": []
         }
@@ -255,7 +256,7 @@
       "inputs": [
         {
           "name": "kraken_report",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 4,
           "widget": {
             "name": "kraken_report"
@@ -265,13 +266,13 @@
       "outputs": [
         {
           "name": "bracken_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "bracken_report",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -299,7 +300,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -307,7 +308,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -315,7 +316,7 @@
       1,
       4,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -323,7 +324,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ]
   ]
 }

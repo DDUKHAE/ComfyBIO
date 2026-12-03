@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing & DNA Alignment",
+      "title": "Step 1 \u00b7 Read Preprocessing & Sequence Alignment",
       "bounding": [
         44,
         24,
         432,
-        1468
+        1496
       ],
       "color": "#264653",
       "font_size": 22,
@@ -30,10 +30,10 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 DNA Alignment",
+      "title": "Step 2 \u00b7 Sequence Alignment",
       "bounding": [
         544,
-        464,
+        478,
         432,
         828
       ],
@@ -46,7 +46,7 @@
       "title": "Step 3 \u00b7 Alignment Processing",
       "bounding": [
         1044,
-        464,
+        478,
         432,
         672
       ],
@@ -59,7 +59,7 @@
       "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
-        464,
+        478,
         432,
         1792
       ],
@@ -72,7 +72,7 @@
       "title": "Step 5 \u00b7 Alignment Processing",
       "bounding": [
         2044,
-        464,
+        478,
         432,
         700
       ],
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Epigenomics & Alignment Processing",
       "bounding": [
         2544,
-        464,
+        478,
         432,
-        1412
+        1440
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,7 +98,7 @@
       "title": "Step 7 \u00b7 Epigenomics",
       "bounding": [
         3044,
-        464,
+        478,
         432,
         588
       ],
@@ -117,7 +117,7 @@
       ],
       "size": [
         360,
-        528
+        552
       ],
       "flags": {},
       "order": 0,
@@ -126,7 +126,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             2
@@ -134,7 +134,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             3
@@ -142,7 +142,7 @@
         },
         {
           "name": "report",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -154,6 +154,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_atacseq",
         "",
         "",
+        "merge",
         20,
         20,
         "",
@@ -173,7 +174,7 @@
       "type": "Bowtie2Build",
       "pos": [
         80,
-        1000
+        1028
       ],
       "size": [
         360,
@@ -186,7 +187,7 @@
       "outputs": [
         {
           "name": "bowtie2_index",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
             1
@@ -209,7 +210,7 @@
       "type": "Bowtie2Align",
       "pos": [
         580,
-        560
+        574
       ],
       "size": [
         360,
@@ -221,7 +222,7 @@
       "inputs": [
         {
           "name": "bowtie2_index",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "link": 1,
           "widget": {
             "name": "bowtie2_index"
@@ -229,7 +230,7 @@
         },
         {
           "name": "reads_fwd",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "reads_fwd"
@@ -237,7 +238,7 @@
         },
         {
           "name": "reads_rev",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 3,
           "widget": {
             "name": "reads_rev"
@@ -247,7 +248,7 @@
       "outputs": [
         {
           "name": "sam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             4
@@ -255,19 +256,19 @@
         },
         {
           "name": "summary",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "unmapped_reads_fwd",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 2,
           "links": []
         },
         {
           "name": "unmapped_reads_rev",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 3,
           "links": []
         }
@@ -297,7 +298,7 @@
       "type": "SamtoolsSort",
       "pos": [
         1080,
-        560
+        574
       ],
       "size": [
         360,
@@ -309,7 +310,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 4,
           "widget": {
             "name": "input_bam"
@@ -319,7 +320,7 @@
       "outputs": [
         {
           "name": "sorted_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             5,
@@ -348,7 +349,7 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        1164
+        1178
       ],
       "size": [
         360,
@@ -360,7 +361,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 5,
           "widget": {
             "name": "input_bam"
@@ -370,13 +371,13 @@
       "outputs": [
         {
           "name": "bam_file",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "bai_index",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 1,
           "links": []
         }
@@ -398,7 +399,7 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        1740
+        1754
       ],
       "size": [
         360,
@@ -410,7 +411,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 6,
           "widget": {
             "name": "input_bam"
@@ -420,13 +421,13 @@
       "outputs": [
         {
           "name": "stats_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "flagstat_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -448,7 +449,7 @@
       "type": "PicardMarkDuplicates",
       "pos": [
         1580,
-        560
+        574
       ],
       "size": [
         360,
@@ -460,7 +461,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 7,
           "widget": {
             "name": "input_bam"
@@ -470,7 +471,7 @@
       "outputs": [
         {
           "name": "marked_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             8
@@ -478,7 +479,7 @@
         },
         {
           "name": "metrics_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -501,7 +502,7 @@
       "type": "SamtoolsView",
       "pos": [
         2080,
-        560
+        574
       ],
       "size": [
         360,
@@ -513,7 +514,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 8,
           "widget": {
             "name": "input_bam"
@@ -523,7 +524,7 @@
       "outputs": [
         {
           "name": "filtered_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             9,
@@ -552,7 +553,7 @@
       "type": "DeepToolsBamCoverage",
       "pos": [
         2580,
-        1328
+        1370
       ],
       "size": [
         360,
@@ -564,7 +565,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 9,
           "widget": {
             "name": "input_bam"
@@ -574,7 +575,7 @@
       "outputs": [
         {
           "name": "bigwig_file",
-          "type": "STRING",
+          "type": "BIO_TRACK",
           "slot_index": 0,
           "links": []
         }
@@ -598,11 +599,11 @@
       "type": "MACS3Callpeak",
       "pos": [
         2580,
-        560
+        574
       ],
       "size": [
         360,
-        432
+        456
       ],
       "flags": {},
       "order": 8,
@@ -610,7 +611,7 @@
       "inputs": [
         {
           "name": "treatment_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT,BIO_ANNOTATION",
           "link": 10,
           "widget": {
             "name": "treatment_bam"
@@ -620,7 +621,7 @@
       "outputs": [
         {
           "name": "peaks_bed",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 0,
           "links": [
             11
@@ -628,13 +629,13 @@
         },
         {
           "name": "summits_bed",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "peaks_xls",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 2,
           "links": []
         }
@@ -643,6 +644,7 @@
         "Node name for S&R": "MACS3Callpeak"
       },
       "widgets_values": [
+        "",
         "",
         "",
         "50000",
@@ -662,7 +664,7 @@
       "type": "HomerAnnotatePeaks",
       "pos": [
         3080,
-        560
+        574
       ],
       "size": [
         360,
@@ -674,7 +676,7 @@
       "inputs": [
         {
           "name": "peaks_file",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "link": 11,
           "widget": {
             "name": "peaks_file"
@@ -684,7 +686,7 @@
       "outputs": [
         {
           "name": "annotated_peaks_tsv",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 0,
           "links": []
         }
@@ -709,7 +711,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_INDEX"
     ],
     [
       2,
@@ -717,7 +719,7 @@
       0,
       4,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -725,7 +727,7 @@
       1,
       4,
       2,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -733,7 +735,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       5,
@@ -741,7 +743,7 @@
       0,
       6,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       6,
@@ -749,7 +751,7 @@
       0,
       7,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       7,
@@ -757,7 +759,7 @@
       0,
       8,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       8,
@@ -765,7 +767,7 @@
       0,
       9,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       9,
@@ -773,7 +775,7 @@
       0,
       13,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       10,
@@ -781,7 +783,7 @@
       0,
       14,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       11,
@@ -789,7 +791,7 @@
       0,
       15,
       0,
-      "STRING"
+      "BIO_ANNOTATION"
     ]
   ]
 }

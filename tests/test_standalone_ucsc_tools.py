@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import ucsc_tools as ucsc
 from tests.official_data import fetch_official_data
@@ -25,7 +26,7 @@ def test_contract():
     cls = ucsc.BedGraphToBigWig
     assert NODE_CLASS_MAPPINGS['BedGraphToBigWig'] is cls
     assert cls.RETURN_NAMES == ('bigwig_file',)
-    assert cls.RETURN_TYPES == ('STRING',)
+    assert len(cls.RETURN_TYPES) == 1 and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     assert set(cls.INPUT_TYPES()['required']) == {'bedgraph_file', 'chrom_sizes'}
 
 

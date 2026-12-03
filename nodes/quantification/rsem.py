@@ -86,7 +86,7 @@ def _extra(value, prepare=False):
 
 class RSEMPrepareReference:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('rsem_reference_dir',)
@@ -141,7 +141,7 @@ class RSEMPrepareReference:
 
 class RSEMCalculateExpression:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING', 'STRING')
     RETURN_NAMES = ('genes_results_tsv', 'isoforms_results_tsv')

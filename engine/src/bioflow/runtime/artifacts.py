@@ -70,9 +70,16 @@ def is_probable_path(p_str: str) -> bool:
     """Determine if a string represents a file or directory path."""
     if not p_str or len(p_str) > 4096:
         return False
-    if any(sep in p_str for sep in ("/", "\\")):
-        return True
+    # Numeric decimals like ".05" or CLI flag strings with spaces are scalars unless existing on disk.
     if p_str.startswith("."):
+        if len(p_str) > 1 and p_str[1:].isdigit():
+            return False
+        if not ("/" in p_str or "\\" in p_str):
+            return (Path.cwd() / p_str).exists() or Path(p_str).suffix.lower() in COMMON_BIO_EXTENSIONS
+        return True
+    if any(sep in p_str for sep in ("/", "\\")):
+        if " " in p_str and not (Path.cwd() / p_str).exists() and not resolve_input_path(p_str).exists():
+            return False
         return True
     p = Path(p_str)
     if p.suffix.lower() in COMMON_BIO_EXTENSIONS:
@@ -93,7 +100,7 @@ MAX_DIR_SCAN_FILES = 20000
 HYBRID_FULL_HASH_MAX_BYTES = 50 * 1024 * 1024
 HYBRID_SAMPLE_BYTES = 64 * 1024
 NON_AFFECTING_KEYS = frozenset({"threads", "max_parallel"})
-CACHE_META_FILES = frozenset({".comfybio_cache.json"})
+CACHE_META_FILES = frozenset({".comfybio_cache.json", ".comfybio_batch_state.json"})
 CACHE_IGNORE_SUFFIXES = (".summary.json", ".summary.txt", ".comfybio_preview.svg", ".comfybio_preview.png")
 
 
@@ -181,6 +188,9 @@ def compute_input_fingerprint(
 
         if isinstance(val, str):
             val_str = val.strip()
+            if key in ("extra_command", "design_formula", "gene_sets", "filter_expression"):
+                hasher.update(f"{key}:str:{val_str};".encode("utf-8"))
+                return
             # Check if this string looks like a path or comma-separated list of paths
             tokens = [p.strip() for p in val_str.split(",") if p.strip()]
             if tokens and all(is_probable_path(t) for t in tokens):
@@ -234,14 +244,26 @@ def compute_input_fingerprint(
     return hasher.hexdigest()
 
 
+def _safe_rel_segment(value: str, label: str) -> str:
+    seg = value.strip()
+    if not seg:
+        return ""
+    if ".." in Path(seg).parts or "/" in seg or "\\" in seg:
+        raise ValueError(f"{label}: invalid path segment {value!r}")
+    return seg
+
+
 def get_run_output_dir(base_dir: str | Path, node_name: str, sample_id: str = "", run_id: str = "") -> Path:
     """Construct an isolated output directory path: base / [run_id] / node_name / [sample_id]."""
     out = Path(base_dir).expanduser().resolve()
-    if run_id.strip():
-        out = out / run_id.strip()
-    out = out / node_name
-    if sample_id.strip():
-        out = out / sample_id.strip()
+    safe_run = _safe_rel_segment(run_id, "run_id")
+    safe_node = _safe_rel_segment(node_name, "node_name")
+    safe_sample = _safe_rel_segment(sample_id, "sample_id")
+    if safe_run:
+        out = out / safe_run
+    out = out / safe_node
+    if safe_sample:
+        out = out / safe_sample
     out.mkdir(parents=True, exist_ok=True)
     return out
 

@@ -78,7 +78,7 @@ def _run(argv, out, sid, expected):
 
 class KallistoIndex:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('kallisto_index',)
@@ -116,7 +116,7 @@ class KallistoIndex:
 
 class KallistoQuant:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING', 'STRING')
     RETURN_NAMES = ('abundance_tsv', 'abundance_h5')
@@ -183,7 +183,7 @@ class KallistoQuant:
 
 class KallistoH5Dump:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('abundance_tsv',)

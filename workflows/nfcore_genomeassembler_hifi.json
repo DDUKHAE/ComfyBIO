@@ -61,7 +61,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -96,7 +96,7 @@
       "outputs": [
         {
           "name": "primary_contigs_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             1,
@@ -105,7 +105,7 @@
         },
         {
           "name": "primary_gfa",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 1,
           "links": []
         }
@@ -140,7 +140,7 @@
       "inputs": [
         {
           "name": "assemblies_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 1,
           "widget": {
             "name": "assemblies_fasta"
@@ -150,19 +150,19 @@
       "outputs": [
         {
           "name": "report_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "report_html",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "report_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -197,7 +197,7 @@
       "inputs": [
         {
           "name": "assembly_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 2,
           "widget": {
             "name": "assembly_fasta"
@@ -207,13 +207,13 @@
       "outputs": [
         {
           "name": "short_summary_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "busco_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -241,7 +241,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       2,
@@ -249,7 +249,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_FASTA"
     ]
   ]
 }

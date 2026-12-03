@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing & RNA-seq",
+      "title": "Step 1 \u00b7 Read Preprocessing & Quantification",
       "bounding": [
         44,
         24,
         432,
-        1552
+        1580
       ],
       "color": "#264653",
       "font_size": 22,
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 RNA-seq",
+      "title": "Step 2 \u00b7 Quantification",
       "bounding": [
         544,
-        464,
+        478,
         432,
-        748
+        776
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -43,10 +43,10 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 RNA-seq",
+      "title": "Step 3 \u00b7 Quantification",
       "bounding": [
         1044,
-        464,
+        478,
         432,
         776
       ],
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 RNA-Seq",
+      "title": "Step 4 \u00b7 Differential Expression",
       "bounding": [
         1544,
-        464,
+        478,
         432,
-        912
+        1068
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -78,7 +78,7 @@
       ],
       "size": [
         360,
-        528
+        552
       ],
       "flags": {},
       "order": 0,
@@ -87,7 +87,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             2
@@ -95,7 +95,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             3
@@ -103,7 +103,7 @@
         },
         {
           "name": "report",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -115,6 +115,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_rnaseq/reads",
         "",
         "",
+        "merge",
         20,
         20,
         "",
@@ -134,7 +135,7 @@
       "type": "SalmonIndex",
       "pos": [
         80,
-        1000
+        1028
       ],
       "size": [
         360,
@@ -147,7 +148,7 @@
       "outputs": [
         {
           "name": "salmon_index_dir",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
             1
@@ -173,11 +174,11 @@
       "type": "SalmonQuantReads",
       "pos": [
         580,
-        560
+        574
       ],
       "size": [
         360,
-        384
+        408
       ],
       "flags": {},
       "order": 2,
@@ -185,7 +186,7 @@
       "inputs": [
         {
           "name": "salmon_index_dir",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "link": 1,
           "widget": {
             "name": "salmon_index_dir"
@@ -193,7 +194,7 @@
         },
         {
           "name": "reads_fwd",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "reads_fwd"
@@ -201,7 +202,7 @@
         },
         {
           "name": "reads_rev",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 3,
           "widget": {
             "name": "reads_rev"
@@ -211,7 +212,7 @@
       "outputs": [
         {
           "name": "quant_sf",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             4
@@ -219,7 +220,7 @@
         },
         {
           "name": "salmon_out_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -232,7 +233,8 @@
         "",
         "",
         "",
-        "reverse",
+        "merge",
+        "auto",
         false,
         false,
         false,
@@ -247,7 +249,7 @@
       "type": "Tximport",
       "pos": [
         1080,
-        560
+        574
       ],
       "size": [
         360,
@@ -259,7 +261,7 @@
       "inputs": [
         {
           "name": "quant_files",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 4,
           "widget": {
             "name": "quant_files"
@@ -269,7 +271,7 @@
       "outputs": [
         {
           "name": "gene_counts_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             5
@@ -277,13 +279,13 @@
         },
         {
           "name": "gene_tpm_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "summary_json",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -310,11 +312,11 @@
       "type": "DESeq2",
       "pos": [
         1580,
-        560
+        574
       ],
       "size": [
         360,
-        524
+        660
       ],
       "flags": {},
       "order": 4,
@@ -322,7 +324,7 @@
       "inputs": [
         {
           "name": "count_matrix_csv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 5,
           "widget": {
             "name": "count_matrix_csv"
@@ -332,25 +334,25 @@
       "outputs": [
         {
           "name": "deseq2_results_csv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "normalized_counts_csv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "deg_summary_json",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         },
         {
           "name": "coverage_scale_factors",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 3,
           "links": []
         }
@@ -372,6 +374,9 @@
         "ratio",
         1,
         false,
+        "",
+        "none",
+        "",
         ""
       ],
       "title": "DESeq2"
@@ -384,7 +389,7 @@
       0,
       19,
       0,
-      "STRING"
+      "BIO_INDEX"
     ],
     [
       2,
@@ -392,7 +397,7 @@
       0,
       19,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -400,7 +405,7 @@
       1,
       19,
       2,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -408,7 +413,7 @@
       0,
       20,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       5,
@@ -416,7 +421,7 @@
       0,
       22,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ]
   ]
 }

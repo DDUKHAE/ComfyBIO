@@ -22,7 +22,7 @@
         44,
         320,
         432,
-        1464
+        1492
       ],
       "color": "#264653",
       "font_size": 22,
@@ -217,7 +217,7 @@
       "outputs": [
         {
           "name": "report_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 0,
           "links": [
             33
@@ -225,7 +225,7 @@
         },
         {
           "name": "html_reports",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -251,7 +251,7 @@
       ],
       "size": [
         360,
-        480
+        504
       ],
       "flags": {},
       "order": 1,
@@ -260,7 +260,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1,
@@ -269,7 +269,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             2,
@@ -278,7 +278,7 @@
         },
         {
           "name": "report",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -289,6 +289,7 @@
       "widgets_values": [
         "custom_nodes/ComfyBIO/data/nf_core_ampliseq/reads",
         "",
+        "merge",
         "",
         "",
         0,
@@ -319,7 +320,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 1,
           "widget": {
             "name": "read1"
@@ -327,7 +328,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "read2"
@@ -337,13 +338,13 @@
       "outputs": [
         {
           "name": "qual_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "trunclen_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": [
             5
@@ -386,7 +387,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 3,
           "widget": {
             "name": "read1"
@@ -394,7 +395,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 4,
           "widget": {
             "name": "read2"
@@ -402,7 +403,7 @@
         },
         {
           "name": "trunclen_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 5,
           "widget": {
             "name": "trunclen_tsv"
@@ -412,7 +413,7 @@
       "outputs": [
         {
           "name": "filtered_read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             6,
@@ -421,7 +422,7 @@
         },
         {
           "name": "filtered_read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             7,
@@ -430,7 +431,7 @@
         },
         {
           "name": "filter_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": [
             12
@@ -470,7 +471,7 @@
       "inputs": [
         {
           "name": "filtered_read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 6,
           "widget": {
             "name": "filtered_read1"
@@ -478,7 +479,7 @@
         },
         {
           "name": "filtered_read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 7,
           "widget": {
             "name": "filtered_read2"
@@ -488,7 +489,7 @@
       "outputs": [
         {
           "name": "errormodel_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             10
@@ -536,7 +537,7 @@
       "inputs": [
         {
           "name": "filtered_read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 8,
           "widget": {
             "name": "filtered_read1"
@@ -544,7 +545,7 @@
         },
         {
           "name": "filtered_read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 9,
           "widget": {
             "name": "filtered_read2"
@@ -552,7 +553,7 @@
         },
         {
           "name": "errormodel_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 10,
           "widget": {
             "name": "errormodel_rds"
@@ -562,7 +563,7 @@
       "outputs": [
         {
           "name": "seqtab_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             11
@@ -570,7 +571,7 @@
         },
         {
           "name": "denoised_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": [
             13
@@ -578,7 +579,7 @@
         },
         {
           "name": "mergers_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": [
             14
@@ -615,7 +616,7 @@
       "inputs": [
         {
           "name": "seqtab_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 11,
           "widget": {
             "name": "seqtab_rds"
@@ -625,7 +626,7 @@
       "outputs": [
         {
           "name": "asv_table_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             15,
@@ -661,7 +662,7 @@
       "inputs": [
         {
           "name": "filter_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 12,
           "widget": {
             "name": "filter_stats_tsv"
@@ -669,7 +670,7 @@
         },
         {
           "name": "denoised_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 13,
           "widget": {
             "name": "denoised_rds"
@@ -677,7 +678,7 @@
         },
         {
           "name": "mergers_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 14,
           "widget": {
             "name": "mergers_rds"
@@ -685,7 +686,7 @@
         },
         {
           "name": "asv_table_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 15,
           "widget": {
             "name": "asv_table_rds"
@@ -695,7 +696,7 @@
       "outputs": [
         {
           "name": "dada2_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             16
@@ -732,7 +733,7 @@
       "inputs": [
         {
           "name": "dada2_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 16,
           "widget": {
             "name": "dada2_stats_tsv"
@@ -740,7 +741,7 @@
         },
         {
           "name": "asv_table_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 17,
           "widget": {
             "name": "asv_table_rds"
@@ -750,7 +751,7 @@
       "outputs": [
         {
           "name": "asv_table_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             20
@@ -758,7 +759,7 @@
         },
         {
           "name": "asv_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 1,
           "links": [
             18
@@ -766,7 +767,7 @@
         },
         {
           "name": "merged_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": [
             34
@@ -774,7 +775,7 @@
         },
         {
           "name": "counts_long_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 3,
           "links": []
         }
@@ -807,7 +808,7 @@
       "inputs": [
         {
           "name": "asv_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 18,
           "widget": {
             "name": "asv_fasta"
@@ -817,7 +818,7 @@
       "outputs": [
         {
           "name": "its_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             19
@@ -825,7 +826,7 @@
         },
         {
           "name": "its_summary_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -858,7 +859,7 @@
       "inputs": [
         {
           "name": "asv_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 19,
           "widget": {
             "name": "asv_fasta"
@@ -866,7 +867,7 @@
         },
         {
           "name": "asv_table_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 20,
           "widget": {
             "name": "asv_table_tsv"
@@ -876,7 +877,7 @@
       "outputs": [
         {
           "name": "filtered_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             21,
@@ -886,7 +887,7 @@
         },
         {
           "name": "filtered_asv_table_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": [
             22,
@@ -896,7 +897,7 @@
         },
         {
           "name": "len_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": [
             25,
@@ -934,7 +935,7 @@
       "inputs": [
         {
           "name": "asv_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 21,
           "widget": {
             "name": "asv_fasta"
@@ -942,7 +943,7 @@
         },
         {
           "name": "asv_table_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 22,
           "widget": {
             "name": "asv_table_tsv"
@@ -952,13 +953,13 @@
       "outputs": [
         {
           "name": "taxonomy_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "taxonomy_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": [
             23
@@ -995,7 +996,7 @@
       "inputs": [
         {
           "name": "taxonomy_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 23,
           "widget": {
             "name": "taxonomy_rds"
@@ -1003,7 +1004,7 @@
         },
         {
           "name": "asv_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 24,
           "widget": {
             "name": "asv_fasta"
@@ -1011,7 +1012,7 @@
         },
         {
           "name": "len_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 25,
           "widget": {
             "name": "len_stats_tsv"
@@ -1021,7 +1022,7 @@
       "outputs": [
         {
           "name": "species_taxonomy_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             31,
@@ -1030,7 +1031,7 @@
         },
         {
           "name": "asv_annotations_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -1066,7 +1067,7 @@
       "inputs": [
         {
           "name": "input_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 26,
           "widget": {
             "name": "input_fasta"
@@ -1076,7 +1077,7 @@
       "outputs": [
         {
           "name": "aligned_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             27
@@ -1112,7 +1113,7 @@
       "inputs": [
         {
           "name": "alignment_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 27,
           "widget": {
             "name": "alignment_fasta"
@@ -1122,7 +1123,7 @@
       "outputs": [
         {
           "name": "treefile_nwk",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 0,
           "links": [
             29,
@@ -1159,7 +1160,7 @@
       "inputs": [
         {
           "name": "asv_table_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 28,
           "widget": {
             "name": "asv_table_tsv"
@@ -1167,7 +1168,7 @@
         },
         {
           "name": "tree_nwk",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "link": 29,
           "widget": {
             "name": "tree_nwk"
@@ -1177,7 +1178,7 @@
       "outputs": [
         {
           "name": "alpha_diversity_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             36
@@ -1185,7 +1186,7 @@
         },
         {
           "name": "beta_diversity_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": [
             38
@@ -1193,7 +1194,7 @@
         },
         {
           "name": "pcoa_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": []
         }
@@ -1227,7 +1228,7 @@
       "inputs": [
         {
           "name": "asv_table_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 30,
           "widget": {
             "name": "asv_table_tsv"
@@ -1235,7 +1236,7 @@
         },
         {
           "name": "taxonomy_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 31,
           "widget": {
             "name": "taxonomy_tsv"
@@ -1243,7 +1244,7 @@
         },
         {
           "name": "tree_nwk",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "link": 32,
           "widget": {
             "name": "tree_nwk"
@@ -1253,7 +1254,7 @@
       "outputs": [
         {
           "name": "phyloseq_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             39
@@ -1261,7 +1262,7 @@
         },
         {
           "name": "community_summary_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -1295,7 +1296,7 @@
       "inputs": [
         {
           "name": "input_paths",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_ALIGNMENT,BIO_VCF,BIO_FASTA,BIO_ANNOTATION,BIO_INDEX,BIO_MATRIX,BIO_H5AD,BIO_TRACK,BIO_METADATA,BIO_DIR,STRING",
           "link": 33,
           "widget": {
             "name": "input_paths"
@@ -1305,7 +1306,7 @@
       "outputs": [
         {
           "name": "report_html",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 0,
           "links": [
             40
@@ -1313,7 +1314,7 @@
         },
         {
           "name": "data_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -1347,7 +1348,7 @@
       "inputs": [
         {
           "name": "dada2_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 34,
           "widget": {
             "name": "dada2_stats_tsv"
@@ -1355,7 +1356,7 @@
         },
         {
           "name": "species_taxonomy_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 35,
           "widget": {
             "name": "species_taxonomy_tsv"
@@ -1363,7 +1364,7 @@
         },
         {
           "name": "alpha_diversity_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 36,
           "widget": {
             "name": "alpha_diversity_tsv"
@@ -1371,7 +1372,7 @@
         },
         {
           "name": "len_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 37,
           "widget": {
             "name": "len_stats_tsv"
@@ -1379,7 +1380,7 @@
         },
         {
           "name": "beta_diversity_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 38,
           "widget": {
             "name": "beta_diversity_tsv"
@@ -1387,7 +1388,7 @@
         },
         {
           "name": "phyloseq_rds",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 39,
           "widget": {
             "name": "phyloseq_rds"
@@ -1395,7 +1396,7 @@
         },
         {
           "name": "multiqc_html",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "link": 40,
           "widget": {
             "name": "multiqc_html"
@@ -1405,13 +1406,13 @@
       "outputs": [
         {
           "name": "report_html",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "report_summary_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -1442,7 +1443,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -1450,7 +1451,7 @@
       1,
       3,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -1458,7 +1459,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -1466,7 +1467,7 @@
       1,
       4,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       5,
@@ -1474,7 +1475,7 @@
       1,
       4,
       2,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       6,
@@ -1482,7 +1483,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       7,
@@ -1490,7 +1491,7 @@
       1,
       5,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       8,
@@ -1498,7 +1499,7 @@
       0,
       6,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       9,
@@ -1506,7 +1507,7 @@
       1,
       6,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       10,
@@ -1514,7 +1515,7 @@
       0,
       6,
       2,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       11,
@@ -1522,7 +1523,7 @@
       0,
       7,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       12,
@@ -1530,7 +1531,7 @@
       2,
       8,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       13,
@@ -1538,7 +1539,7 @@
       1,
       8,
       1,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       14,
@@ -1546,7 +1547,7 @@
       2,
       8,
       2,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       15,
@@ -1554,7 +1555,7 @@
       0,
       8,
       3,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       16,
@@ -1562,7 +1563,7 @@
       0,
       9,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       17,
@@ -1570,7 +1571,7 @@
       0,
       9,
       1,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       18,
@@ -1578,7 +1579,7 @@
       1,
       10,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       19,
@@ -1586,7 +1587,7 @@
       0,
       11,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       20,
@@ -1594,7 +1595,7 @@
       0,
       11,
       1,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       21,
@@ -1602,7 +1603,7 @@
       0,
       12,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       22,
@@ -1610,7 +1611,7 @@
       1,
       12,
       1,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       23,
@@ -1618,7 +1619,7 @@
       1,
       13,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       24,
@@ -1626,7 +1627,7 @@
       0,
       13,
       1,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       25,
@@ -1634,7 +1635,7 @@
       2,
       13,
       2,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       26,
@@ -1642,7 +1643,7 @@
       0,
       14,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       27,
@@ -1650,7 +1651,7 @@
       0,
       15,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       28,
@@ -1658,7 +1659,7 @@
       1,
       16,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       29,
@@ -1666,7 +1667,7 @@
       0,
       16,
       1,
-      "STRING"
+      "BIO_ANNOTATION"
     ],
     [
       30,
@@ -1674,7 +1675,7 @@
       1,
       17,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       31,
@@ -1682,7 +1683,7 @@
       0,
       17,
       1,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       32,
@@ -1690,7 +1691,7 @@
       0,
       17,
       2,
-      "STRING"
+      "BIO_ANNOTATION"
     ],
     [
       33,
@@ -1698,7 +1699,7 @@
       0,
       19,
       0,
-      "STRING"
+      "BIO_DIR"
     ],
     [
       34,
@@ -1706,7 +1707,7 @@
       2,
       20,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       35,
@@ -1714,7 +1715,7 @@
       0,
       20,
       1,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       36,
@@ -1722,7 +1723,7 @@
       0,
       20,
       2,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       37,
@@ -1730,7 +1731,7 @@
       2,
       20,
       3,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       38,
@@ -1738,7 +1739,7 @@
       1,
       20,
       4,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       39,
@@ -1746,7 +1747,7 @@
       0,
       20,
       5,
-      "STRING"
+      "BIO_MATRIX"
     ],
     [
       40,
@@ -1754,7 +1755,7 @@
       0,
       20,
       6,
-      "STRING"
+      "BIO_DIR"
     ]
   ]
 }

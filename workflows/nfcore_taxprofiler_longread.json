@@ -35,7 +35,7 @@
         544,
         24,
         432,
-        640
+        540
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -87,7 +87,7 @@
       "outputs": [
         {
           "name": "trimmed_reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1
@@ -116,7 +116,7 @@
       ],
       "size": [
         360,
-        292
+        204
       ],
       "flags": {},
       "order": 1,
@@ -124,7 +124,7 @@
       "inputs": [
         {
           "name": "reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 1,
           "widget": {
             "name": "reads"
@@ -134,7 +134,7 @@
       "outputs": [
         {
           "name": "filtered_fastq",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             2
@@ -142,7 +142,7 @@
         },
         {
           "name": "chopper_stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -155,7 +155,6 @@
         5,
         50,
         5000,
-        "",
         ""
       ],
       "title": "ChopperFilter"
@@ -177,7 +176,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 2,
           "widget": {
             "name": "read1"
@@ -187,7 +186,7 @@
       "outputs": [
         {
           "name": "kraken_report",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             3
@@ -201,7 +200,7 @@
         },
         {
           "name": "unclassified_reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 2,
           "links": []
         }
@@ -238,7 +237,7 @@
       "inputs": [
         {
           "name": "kraken_report",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 3,
           "widget": {
             "name": "kraken_report"
@@ -248,13 +247,13 @@
       "outputs": [
         {
           "name": "bracken_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "bracken_report",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -282,7 +281,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -290,7 +289,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -298,7 +297,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ]
   ]
 }

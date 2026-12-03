@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        996
+        1024
       ],
       "color": "#264653",
       "font_size": 22,
@@ -65,7 +65,7 @@
       ],
       "size": [
         360,
-        596
+        620
       ],
       "flags": {},
       "order": 0,
@@ -74,7 +74,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1
@@ -82,7 +82,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             2
@@ -108,6 +108,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_bacass",
         "",
         "",
+        "merge",
         15,
         40,
         5,
@@ -141,7 +142,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 1,
           "widget": {
             "name": "read1"
@@ -149,7 +150,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "read2"
@@ -159,7 +160,7 @@
       "outputs": [
         {
           "name": "assembly_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             3,
@@ -169,7 +170,7 @@
         },
         {
           "name": "assembly_gfa",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 1,
           "links": []
         }
@@ -206,7 +207,7 @@
       "inputs": [
         {
           "name": "assemblies_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 3,
           "widget": {
             "name": "assemblies_fasta"
@@ -216,19 +217,19 @@
       "outputs": [
         {
           "name": "report_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "report_html",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "report_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -263,7 +264,7 @@
       "inputs": [
         {
           "name": "assembly_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 4,
           "widget": {
             "name": "assembly_fasta"
@@ -273,13 +274,13 @@
       "outputs": [
         {
           "name": "short_summary_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "busco_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -316,7 +317,7 @@
       "inputs": [
         {
           "name": "assembly_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 5,
           "widget": {
             "name": "assembly_fasta"
@@ -326,7 +327,7 @@
       "outputs": [
         {
           "name": "annotation_gff",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 0,
           "links": []
         },
@@ -338,7 +339,7 @@
         },
         {
           "name": "summary_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": []
         }
@@ -365,7 +366,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -373,7 +374,7 @@
       1,
       3,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -381,7 +382,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       4,
@@ -389,7 +390,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       5,
@@ -397,7 +398,7 @@
       0,
       6,
       0,
-      "STRING"
+      "BIO_FASTA"
     ]
   ]
 }

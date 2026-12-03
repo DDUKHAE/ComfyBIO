@@ -39,7 +39,7 @@ def _samples(value, input_format):
 
 class Preseq:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/QC'
+    CATEGORY = 'ComfyBIO/Quality Control'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('report',)

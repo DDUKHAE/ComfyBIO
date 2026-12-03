@@ -8,6 +8,7 @@ import csv
 import gzip
 import json
 import math
+import re
 from pathlib import Path
 
 try:
@@ -59,7 +60,7 @@ meta[[condition]] <- relevel(meta[[condition]], ref=a[4])
 if (!is.numeric(cts) || anyNA(cts) || any(!is.finite(cts)) || any(cts < 0)) stop("count_matrix_csv: counts must be finite nonnegative numbers")
 # Estimated fragment counts from tximport are rounded as in DESeqDataSetFromTximport.
 cts <- round(cts)
-design <- reformulate(variables)
+design <- if (nzchar(a[15])) stats::as.formula(a[15]) else reformulate(variables)
 rds <- file.path(dirname(manifest$counts), "tximport.rds")
 from_txi <- basename(manifest$counts) == "gene_counts.tsv" & file.exists(rds)
 if (a[13] == "TRUE" && any(from_txi) && !all(from_txi)) stop("count_matrix_csv: do not mix tximport matrices and standalone matrices; select use_tximport=False to use counts only")
@@ -102,9 +103,39 @@ if (!"sfType" %in% names(formals(DESeq))) {
     dopts$sfType <- NULL
 }
 dds <- do.call(DESeq, c(dopts, validate(extra$deseq, DESeq, names(dopts))))
-ropts <- list(object=dds, contrast=c(condition,a[5],a[4]), alpha=as.numeric(a[6]),
-              lfcThreshold=as.numeric(a[7]), parallel=threads>1, BPPARAM=bp)
-res <- as.data.frame(do.call(results, c(ropts, validate(extra$results, results, c(names(ropts), "name", "format", "tidy")))))
+shrink_method <- if (length(a) >= 14 && nzchar(a[14])) a[14] else "none"
+run_one_contrast <- function(ref_lvl, tgt_lvl) {
+    ropts <- list(object=dds, contrast=c(condition, tgt_lvl, ref_lvl), alpha=as.numeric(a[6]),
+                  lfcThreshold=as.numeric(a[7]), parallel=threads>1, BPPARAM=bp)
+    res_obj <- do.call(results, c(ropts, validate(extra$results, results, c(names(ropts), "name", "format", "tidy"))))
+    raw_df <- as.data.frame(res_obj)
+    if (shrink_method != "none") {
+        if (shrink_method %in% c("ashr", "apeglm") && !requireNamespace(shrink_method, quietly=TRUE)) {
+            stop(paste("lfc_shrinkage package not installed in R env:", shrink_method))
+        }
+        if (shrink_method == "apeglm") {
+            coef_name <- paste0(condition, "_", make.names(tgt_lvl), "_vs_", make.names(ref_lvl))
+            if (!coef_name %in% resultsNames(dds)) coef_name <- resultsNames(dds)[length(resultsNames(dds))]
+            shrunk <- as.data.frame(lfcShrink(dds, coef=coef_name, res=res_obj, type="apeglm", quiet=TRUE))
+        } else {
+            shrunk <- as.data.frame(lfcShrink(dds, contrast=c(condition, tgt_lvl, ref_lvl), res=res_obj, type=shrink_method, quiet=TRUE))
+        }
+        raw_df$raw_log2FoldChange <- raw_df$log2FoldChange
+        raw_df$log2FoldChange <- shrunk$log2FoldChange
+        raw_df$lfcSE <- shrunk$lfcSE
+    }
+    raw_df
+}
+res <- run_one_contrast(a[4], a[5])
+if (length(a) >= 16 && nzchar(a[16]) && file.exists(a[16])) {
+    c_tbl <- read.csv(a[16], stringsAsFactors=FALSE)
+    for (ri in seq_len(nrow(c_tbl))) {
+        cname <- gsub("[^A-Za-z0-9._-]+", "_", as.character(c_tbl$contrast_name[ri]))
+        c_res <- run_one_contrast(as.character(c_tbl$reference[ri]), as.character(c_tbl$target[ri]))
+        write.csv(data.frame(gene_id=rownames(c_res), c_res, check.names=FALSE),
+                  file.path(a[2], paste0("deseq2_results_", cname, ".csv")), row.names=FALSE)
+    }
+}
 write.csv(data.frame(gene_id=rownames(res),res,check.names=FALSE), file.path(a[2],"deseq2_results.csv"), row.names=FALSE)
 write.csv(data.frame(gene_id=rownames(dds),counts(dds,normalized=TRUE),check.names=FALSE), file.path(a[2],"normalized_counts.csv"), row.names=FALSE)
 sf <- sizeFactors(dds)
@@ -176,9 +207,25 @@ def _failure_hint(stderr, fit_type):
     return f'Check counts, biological replicates, condition_col, covariate_cols, contrasts and fit_type={fit_type}; install bioconda bioconductor-deseq2 if the R package is missing.'
 
 
+_DESIGN_RE = re.compile(r"^~\s*[A-Za-z0-9_.*:+()\s-]+$")
+_FORBIDDEN_FORMULA_WORDS = ("system", "eval", "parse", "source", "unlink", "file")
+
+
+def _validate_design_formula(formula: str) -> str:
+    s = (formula or "").strip()
+    if not s:
+        return ""
+    if not _DESIGN_RE.fullmatch(s) or any(w in s.lower() for w in _FORBIDDEN_FORMULA_WORDS):
+        raise ValueError(
+            f"design_formula: invalid or unsafe formula {formula!r}; "
+            "use R formula syntax like '~ batch + condition' or '~ genotype * treatment'"
+        )
+    return s
+
+
 class DESeq2:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-Seq'
+    CATEGORY = 'ComfyBIO/Differential Expression'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',) * 4
     RETURN_NAMES = ('deseq2_results_csv', 'normalized_counts_csv', 'deg_summary_json', 'coverage_scale_factors')
@@ -199,11 +246,15 @@ class DESeq2:
             'sf_type': (['ratio', 'poscounts', 'iterate'], {'default': 'ratio'}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
             'use_tximport': ('BOOLEAN', {'default': True, 'tooltip': 'Use adjacent tximport.rds and length correction for unscaled counts. Disable to use only the rounded count matrix (DESeqDataSetFromMatrix).'}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True, 'tooltip': 'Native R arguments: deseq=list(test="LRT", reduced=~1), results=list(independentFiltering=FALSE)'})}}
+            'extra_command': ('STRING', {'default': '', 'multiline': True, 'tooltip': 'Native R arguments: deseq=list(test="LRT", reduced=~1), results=list(independentFiltering=FALSE)'}),
+            'lfc_shrinkage': (['none', 'ashr', 'apeglm', 'normal'], {'default': 'none'}),
+            'design_formula': ('STRING', {'default': ''}),
+            'contrasts_csv': ('STRING', {'default': '', 'multiline': True})}}
 
     def run(self, count_matrix_csv, sample_metadata_csv, output_dir='', condition_col='condition',
             contrast_reference='', contrast_target='', alpha=0.1, lfc_threshold=0.0,
-            fit_type='parametric', covariate_cols='', sf_type='ratio', threads=1, extra_command='', use_tximport=True):
+            fit_type='parametric', covariate_cols='', sf_type='ratio', threads=1, extra_command='', use_tximport=True,
+            lfc_shrinkage='none', design_formula='', contrasts_csv=''):
         check_input_format(count_matrix_csv, 'count_matrix_csv', ('.csv', '.csv.gz', '.tsv', '.txt', '.tsv.gz'))
         check_input_format(sample_metadata_csv, 'sample_metadata_csv', ('.csv', '.csv.gz', '.tsv', '.txt', '.tsv.gz'))
         if fit_type not in ('parametric', 'local', 'mean', 'glmGamPoi'):
@@ -227,10 +278,32 @@ class DESeq2:
             raise ValueError('sf_type must be ratio, poscounts or iterate; threads must be 1..256')
         if not math.isfinite(alpha) or not 0 < alpha <= 1 or not math.isfinite(lfc_threshold) or lfc_threshold < 0:
             raise ValueError('alpha must be in (0,1]; lfc_threshold must be finite and nonnegative')
+        if lfc_shrinkage not in ('none', 'ashr', 'apeglm', 'normal'):
+            raise ValueError(f'lfc_shrinkage: unsupported method {lfc_shrinkage!r}')
+        clean_formula = _validate_design_formula(design_formula)
         executable = _find_rscript()
         if executable is None:
             raise RuntimeError('Rscript executable not found; install bioconda package bioconductor-deseq2 and r-base')
         out = _out(output_dir, 'DESeq2')
+        contrasts_file = ''
+        raw_contrasts = (contrasts_csv or '').strip()
+        if raw_contrasts:
+            c_cand = Path(raw_contrasts).expanduser()
+            if '\n' not in raw_contrasts and c_cand.is_file():
+                contrasts_file = str(c_cand.resolve())
+            else:
+                cf = out / 'contrasts_table.csv'
+                lines = [ln.strip() for ln in raw_contrasts.splitlines() if ln.strip()]
+                if lines and not lines[0].lower().startswith('contrast_name'):
+                    norm_lines = ['contrast_name,target,reference']
+                    for i, ln in enumerate(lines, 1):
+                        parts = [x.strip() for x in (ln.split(',') if ',' in ln else ln.split('_vs_'))]
+                        if len(parts) >= 2:
+                            norm_lines.append(f'contrast_{i},{parts[0]},{parts[1]}')
+                    cf.write_text('\n'.join(norm_lines) + '\n', encoding='utf-8')
+                else:
+                    cf.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+                contrasts_file = str(cf)
         manifest = out / 'inputs.tsv'
         with manifest.open('w') as f:
             writer = csv.writer(f, delimiter='\t')
@@ -243,7 +316,8 @@ class DESeq2:
             p.unlink(missing_ok=True)
         argv = [executable, '--vanilla', str(script), str(manifest), str(out), condition_col,
                 contrast_reference, contrast_target, str(alpha), str(lfc_threshold), fit_type,
-                ','.join(variables[:-1]), sf_type, str(threads), extra_command, str(use_tximport).upper()]
+                ','.join(variables[:-1]), sf_type, str(threads), extra_command, str(use_tximport).upper(),
+                lfc_shrinkage, clean_formula, contrasts_file]
         record_command(out, argv)
         proc = run_tool(argv, capture_output=True, text=True)
         if proc.returncode:
@@ -255,7 +329,7 @@ class DESeq2:
             stats = next(csv.DictReader(f, delimiter='\t'))
         with expected[3].open() as f:
             samples = [row[0] for row in csv.reader(f, delimiter='\t')]
-        expected[2].write_text(json.dumps({'samples': samples, 'design': '~ ' + ' + '.join(variables),
+        expected[2].write_text(json.dumps({'samples': samples, 'design': clean_formula or ('~ ' + ' + '.join(variables)),
             'version': (out / 'version.txt').read_text().strip(), 'total_genes_tested': int(stats['total']),
             'significant_upregulated': int(stats['up']), 'significant_downregulated': int(stats['down']),
             'total_significant_degs': int(stats['significant']), 'alpha': alpha, 'lfc_threshold': lfc_threshold,

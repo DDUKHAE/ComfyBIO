@@ -55,6 +55,6 @@ def test_rnaseq_cli_nodes_have_extra_command_if_configurable(mod_name):
         # Nodes that take CLI options should offer extra_command
         inputs = node_cls.INPUT_TYPES()
         optional = inputs.get("optional", {})
-        # Note: CatFastq and BedGraphToBigWig have fixed syntax with no extra CLI flags needed
-        if name not in ("CatFastq", "BedGraphToBigWig", "RSeQCInferExperiment"):
+        # Note: CatFastq, DupRadar, and BedGraphToBigWig have fixed syntax with no extra CLI flags needed
+        if name not in ("CatFastq", "DupRadar", "BedGraphToBigWig", "RSeQCInferExperiment"):
             assert "extra_command" in optional, f"{name} missing extra_command in optional"

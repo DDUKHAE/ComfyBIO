@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import cutadapt
 from tests.official_data import fetch_official_data
@@ -26,7 +27,7 @@ def reads(tmp_path):
 
 def test_contract():
     cls = cutadapt.Cutadapt
-    assert cls.RETURN_TYPES == ("STRING",) * 3
+    assert len(cls.RETURN_TYPES) == 3 and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     assert cls.RETURN_NAMES == ("read1", "read2", "report")
     for key, value in (("adapter_r1", ""), ("adapter_r2", ""), ("quality_cutoff", 0),
                        ("minimum_length", 0), ("cores", 1), ("error_rate", 0.1), ("overlap", 3)):

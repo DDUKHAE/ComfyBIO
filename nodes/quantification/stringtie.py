@@ -59,7 +59,7 @@ def _executable():
 
 class StringTie:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING', 'STRING')
     RETURN_NAMES = ('gtf', 'gene_abund')
@@ -145,7 +145,7 @@ class StringTie:
 
 class StringTieMerge:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('gtf',)

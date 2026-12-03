@@ -129,6 +129,9 @@ ASSET_SPECS: list[tuple[str, tuple]] = [
     ("nf_core_crisprseq/crispr_R2.fastq.gz", ("url", nfc("crisprseq", "testdata/SRR23101364_2.small.fastq.gz"))),
     ("nf_core_crisprseq/.sgrna_counts.raw.tsv", ("url", nfc("crisprseq", "testdata/count_table.tsv"))),
     ("nf_core_crisprseq/sgrna_counts.txt", ("derive", "crispr_counts", "nf_core_crisprseq/.sgrna_counts.raw.tsv")),
+    ("nf_core_crisprseq/library/sgrna_library.csv", ("derive", "crispr_screening_assets", "nf_core_crisprseq/sgrna_counts.txt")),
+    ("nf_core_crisprseq/screening_reads/ctrl1_R1.fastq.gz", ("derive", "crispr_screening_reads", "nf_core_crisprseq/sgrna_counts.txt", "ctrl1")),
+    ("nf_core_crisprseq/screening_reads/treat1_R1.fastq.gz", ("derive", "crispr_screening_reads", "nf_core_crisprseq/sgrna_counts.txt", "treat1")),
     # 10. cutandrun
     ("nf_core_cutandrun/cut_R1.fastq.gz", ("url", nfc("cutandrun", "testdata/GSE145187/h3k27me3_rep1_r1.fastq.gz"))),
     ("nf_core_cutandrun/cut_R2.fastq.gz", ("url", nfc("cutandrun", "testdata/GSE145187/h3k27me3_rep1_r2.fastq.gz"))),
@@ -557,6 +560,70 @@ def _derive_crispr_counts(raw_tsv: Path, out_txt: Path) -> int:
     return out_txt.stat().st_size
 
 
+def _crispr_guide_seq(idx: int) -> str:
+    """Deterministic unique 20-bp guide sequence (no homopolymers) keyed by index."""
+    bases = "ACGT"
+    seq = []
+    val = idx + 12345
+    for pos in range(20):
+        seq.append(bases[(val + pos * 7) % 4])
+        val //= 2
+    return "".join(seq)
+
+
+def _derive_crispr_screening_library(counts_txt: Path, out_csv: Path) -> int:
+    lines = [ln for ln in counts_txt.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    out_lines = []
+    seen_seqs = set()
+    guide_idx = 0
+    for row_idx, ln in enumerate(lines[1:401]):
+        cols = ln.split("\t")
+        if len(cols) < 2:
+            continue
+        sgrna_id, gene = cols[0].strip(), cols[1].strip()
+        seq = _crispr_guide_seq(row_idx + guide_idx)
+        while seq in seen_seqs:
+            guide_idx += 1
+            seq = _crispr_guide_seq(row_idx + guide_idx)
+        seen_seqs.add(seq)
+        out_lines.append(f"{sgrna_id},{seq},{gene}")
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    out_csv.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+    return out_csv.stat().st_size
+
+
+def _derive_crispr_screening_reads(counts_txt: Path, sample_col: str, out_fq_gz: Path) -> int:
+    import gzip
+
+    lines = [ln for ln in counts_txt.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    hdr = lines[0].split("\t")
+    col_idx = hdr.index(sample_col) if sample_col in hdr else -1
+    scaffold = "GTTTTAGAGCTAGAAATAGCAAGTTAAAAT"
+    qual = "I" * 50
+    seen_seqs = set()
+    guide_idx = 0
+    out_fq_gz.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(out_fq_gz, "wt", encoding="utf-8") as fh:
+        read_no = 0
+        for row_idx, ln in enumerate(lines[1:401]):
+            cols = ln.split("\t")
+            seq = _crispr_guide_seq(row_idx + guide_idx)
+            while seq in seen_seqs:
+                guide_idx += 1
+                seq = _crispr_guide_seq(row_idx + guide_idx)
+            seen_seqs.add(seq)
+            try:
+                raw_cnt = int(float(cols[col_idx])) if 0 <= col_idx < len(cols) else 10
+            except ValueError:
+                raw_cnt = 10
+            n_reads = max(1, min(30, raw_cnt // 50))
+            full_seq = seq + scaffold
+            for _ in range(n_reads):
+                read_no += 1
+                fh.write(f"@{sample_col}_{read_no}\n{full_seq}\n+\n{qual}\n")
+    return out_fq_gz.stat().st_size
+
+
 def _derive_diff_abundance_meta(counts_tsv: Path, raw_csv: Path, out_csv: Path) -> int:
     import csv
 
@@ -599,6 +666,10 @@ def _run_derive(spec: tuple, dest: Path) -> int:
         return _derive_extract_transcriptome(DATA_DIR / spec[2], DATA_DIR / spec[3], dest)
     if kind == "crispr_counts":
         return _derive_crispr_counts(DATA_DIR / spec[2], dest)
+    if kind == "crispr_screening_assets":
+        return _derive_crispr_screening_library(DATA_DIR / spec[2], dest)
+    if kind == "crispr_screening_reads":
+        return _derive_crispr_screening_reads(DATA_DIR / spec[2], spec[3], dest)
     if kind == "diff_abundance_meta":
         return _derive_diff_abundance_meta(DATA_DIR / spec[2], DATA_DIR / spec[3], dest)
     if kind == "dualrnaseq_meta":

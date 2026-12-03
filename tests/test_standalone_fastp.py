@@ -16,6 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from tests.official_data import fetch_official_data
 
@@ -42,7 +43,7 @@ def test_fastp_contract(fastp_module):
     for key, default in (("qualified_quality_phred", 15), ("unqualified_percent_limit", 40),
                          ("length_required", 15), ("n_base_limit", 5), ("threads", 3)):
         assert inputs["optional"][key][1]["default"] == default
-    assert cls.RETURN_TYPES == ("STRING",) * 4
+    assert len(cls.RETURN_TYPES) == 4 and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     assert cls.RETURN_NAMES == ("read1", "read2", "json", "html")
     assert "IS_CHANGED" not in cls.__dict__
     assert set(fastp_module.NODE_CLASS_MAPPINGS) == {"Fastp"}

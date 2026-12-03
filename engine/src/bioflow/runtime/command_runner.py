@@ -526,6 +526,32 @@ def _env_looks_installed(env_dir: Path) -> bool:
     return (env_dir / "conda-meta").is_dir() or (env_dir / "bin").is_dir()
 
 
+def _emit_env_progress(env_name: str, phase: str, line: str, elapsed_s: float) -> None:
+    """Publish live Conda env provisioning progress via ComfyUI PromptServer WebSocket and active node tracker."""
+    payload = {
+        "env_name": env_name,
+        "phase": phase,
+        "line": line,
+        "elapsed_s": round(float(elapsed_s), 1),
+    }
+    try:
+        from server import PromptServer  # type: ignore
+
+        inst = getattr(PromptServer, "instance", None)
+        if inst is not None:
+            inst.send_sync("comfybio.env_progress", payload)
+    except Exception:
+        pass
+    try:
+        from nodes.common import _CURRENT_PROGRESS  # type: ignore
+
+        tracker = _CURRENT_PROGRESS.get()
+        if tracker is not None and hasattr(tracker, "set_status"):
+            tracker.set_status(f"⏳ Installing Conda env '{env_name}' ({int(elapsed_s)}s): {line[:60]}")
+    except Exception:
+        pass
+
+
 def ensure_env(env_name: str, conda_base: Path) -> None:
     """Create <conda_base>/envs/<env_name> from engine/envs/<env_name>.yaml if it is missing,
     as Snakemake does for a rule's conda env. Raises if creation fails.
@@ -552,6 +578,9 @@ def ensure_env(env_name: str, conda_base: Path) -> None:
         )
         conda = mamba or os.environ.get("CONDA_EXE") or shutil.which("conda") or str(conda_base / "bin" / "conda")
         print(f"[ComfyBIO] Creating Conda environment '{env_name}' from {spec} (first use; this can take minutes)")
+        t_start = time.monotonic()
+        last_emit = 0.0
+        _emit_env_progress(env_name, "starting", f"Creating Conda environment from {spec.name}", 0.0)
         tail: deque[str] = deque(maxlen=12)
         proc = subprocess.Popen(
             [conda, "env", "create", "-y", "-f", str(spec), "-p", str(prefix)],
@@ -566,13 +595,19 @@ def ensure_env(env_name: str, conda_base: Path) -> None:
                 stripped = line.strip()
                 if stripped:
                     tail.append(stripped)
+                    now = time.monotonic()
+                    if now - last_emit >= 0.4:
+                        last_emit = now
+                        _emit_env_progress(env_name, "installing", stripped, now - t_start)
         rc = proc.wait()
         # A zero exit code alone is not trusted: a declined or interrupted solve can leave no env behind.
         if rc or not (prefix / "conda-meta").is_dir():
             if prefix.exists() and not _env_looks_installed(prefix):
                 shutil.rmtree(prefix, ignore_errors=True)
             detail = ("\n" + "\n".join(tail)) if tail else ""
+            _emit_env_progress(env_name, "failed", f"Failed with exit code {rc}", time.monotonic() - t_start)
             raise RuntimeError(f"Creating Conda environment '{env_name}' from {spec} failed (exit {rc}).{detail}")
+        _emit_env_progress(env_name, "done", f"Environment '{env_name}' ready", time.monotonic() - t_start)
 
 
 def resolve_tool_environment(

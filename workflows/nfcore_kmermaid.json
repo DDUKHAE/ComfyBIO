@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        996
+        1024
       ],
       "color": "#264653",
       "font_size": 22,
@@ -65,7 +65,7 @@
       ],
       "size": [
         360,
-        596
+        620
       ],
       "flags": {},
       "order": 0,
@@ -74,7 +74,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1
@@ -82,7 +82,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": []
         },
@@ -106,6 +106,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_kmermaid",
         "",
         "",
+        "merge",
         15,
         40,
         5,
@@ -139,7 +140,7 @@
       "inputs": [
         {
           "name": "sequences",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 1,
           "widget": {
             "name": "sequences"
@@ -149,7 +150,7 @@
       "outputs": [
         {
           "name": "signature_sig",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             2
@@ -185,7 +186,7 @@
       "inputs": [
         {
           "name": "signatures",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 2,
           "widget": {
             "name": "signatures"
@@ -195,13 +196,13 @@
       "outputs": [
         {
           "name": "similarity_csv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "matrix_npy",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -226,7 +227,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -234,7 +235,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ]
   ]
 }

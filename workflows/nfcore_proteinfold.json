@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1164
+        1064
       ],
       "color": "#264653",
       "font_size": 22,
@@ -39,7 +39,7 @@
       ],
       "size": [
         360,
-        224
+        136
       ],
       "flags": {},
       "order": 0,
@@ -48,7 +48,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -58,7 +58,6 @@
       },
       "widgets_values": [
         "custom_nodes/ComfyBIO/data/nf_core_proteinfold",
-        "",
         ""
       ],
       "title": "BiopythonSeqIOStats"
@@ -68,7 +67,7 @@
       "type": "ColabFoldPredict",
       "pos": [
         80,
-        644
+        544
       ],
       "size": [
         360,
@@ -87,7 +86,7 @@
         },
         {
           "name": "output_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }

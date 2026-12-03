@@ -124,8 +124,55 @@ class MageckTest:
         return str(gene_txt), str(sgrna_txt)
 
 
-NODE_CLASS_MAPPINGS = {"CRISPresso2": CRISPresso2, "MageckTest": MageckTest}
+class MageckCount:
+    """Count sgRNA abundances directly from pooled CRISPR screening FASTQ reads using `mageck count`."""
+
+    OUTPUT_NODE = True
+    CATEGORY = "ComfyBIO/Epigenomics"
+    FUNCTION = "run"
+    RETURN_TYPES = ("STRING", "STRING")
+    RETURN_NAMES = ("count_table", "count_summary_txt")
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "read1": ("STRING", {"default": ""}),
+                "library_csv": ("STRING", {"default": ""}),
+            },
+            "optional": {
+                "sample_labels": ("STRING", {"default": ""}),
+                "trim_5": ("STRING", {"default": "AUTO"}),
+                "output_dir": ("STRING", {"default": ""}),
+                "extra_command": ("STRING", {"default": "", "multiline": True}),
+            },
+        }
+
+    def run(self, read1, library_csv, sample_labels="", trim_5="AUTO", output_dir="", extra_command=""):
+        check_input_format(read1, "read1", _FASTQ)
+        check_input_format(library_csv, "library_csv", (".csv", ".tsv", ".txt"))
+        fastqs = discover_files(read1, "read1", _FASTQ)
+        lib = discover_files(library_csv, "library_csv", (".csv", ".tsv", ".txt"))[0]
+        exe = require_tool("mageck", "mageck")
+        extra = safe_extra_tokens(extra_command, {"-l", "--list-seq", "-n", "--output-prefix", "--fastq"})
+        out = resolve_output_dir(output_dir, "MageckCount")
+        prefix = out / "mageck_count"
+        count_txt = out / "mageck_count.count.txt"
+        summary_txt = out / "mageck_count.countsummary.txt"
+        argv = [exe, "count", "-l", str(lib), "-n", str(prefix), "--fastq", *[str(f) for f in fastqs]]
+        if sample_labels.strip():
+            argv += ["--sample-label", sample_labels.strip()]
+        t5 = str(trim_5 or "").strip()
+        if t5 and t5.upper() != "AUTO":
+            argv += ["--trim-5", t5]
+        argv += extra
+        run_checked_command(argv, out, "mageck count", expected=[count_txt], cwd=out)
+        return str(count_txt), (str(summary_txt) if summary_txt.exists() else "")
+
+
+NODE_CLASS_MAPPINGS = {"CRISPresso2": CRISPresso2, "MageckCount": MageckCount, "MageckTest": MageckTest}
 NODE_DISPLAY_NAME_MAPPINGS = {
     "CRISPresso2": "CRISPResso2: Genome Editing Quantification",
+    "MageckCount": "MAGeCK: Count sgRNAs from FASTQ",
     "MageckTest": "MAGeCK: CRISPR Pooled Screen Analysis",
 }

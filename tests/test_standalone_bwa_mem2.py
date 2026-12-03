@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import bwa_mem2 as bwa
 from tests.official_data import fetch_official_data
@@ -27,7 +28,7 @@ def test_contract():
     assert set(bwa.NODE_CLASS_MAPPINGS) == {'BwaMem2Index', 'BwaMem2Align'}
     assert NODE_CLASS_MAPPINGS['BwaMem2Align'] is bwa.BwaMem2Align
     assert bwa.BwaMem2Align.RETURN_NAMES == ('sam',)
-    assert bwa.BwaMem2Align.RETURN_TYPES == ('STRING',)
+    assert len(bwa.BwaMem2Align.RETURN_TYPES) == 1 and all(is_bio_or_string_type(t) for t in bwa.BwaMem2Align.RETURN_TYPES)
     assert bwa.BwaMem2Index.RETURN_NAMES == ('indexed_reference',)
     options = bwa.BwaMem2Align.INPUT_TYPES()['optional']
     for key, default in [('minimum_seed_length', 19), ('band_width', 100), ('minimum_score', 30), ('threads', 1)]:

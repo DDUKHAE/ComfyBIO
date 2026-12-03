@@ -48,7 +48,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -83,7 +83,7 @@
       "outputs": [
         {
           "name": "annotation_gff",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 0,
           "links": []
         },
@@ -95,7 +95,7 @@
         },
         {
           "name": "summary_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": []
         }
@@ -132,7 +132,7 @@
       "outputs": [
         {
           "name": "amr_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }

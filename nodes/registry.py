@@ -6,10 +6,19 @@ import sys
 
 try:
     from .common import LAST_NODE_SUMMARIES, wrap_node_run_with_summary
+    from .node_docs import apply_node_docs
+    from .bio_types import apply_bio_types_to_registry
 except (ImportError, ValueError):
     from nodes.common import LAST_NODE_SUMMARIES, wrap_node_run_with_summary
+    from nodes.node_docs import apply_node_docs
+    from nodes.bio_types import apply_bio_types_to_registry
 
 STAGE_MODULES = {
+    "inputs": [
+        "workspace",
+        "reference",
+        "samplesheet",
+    ],
     "preprocessing": [
         "fastp",
         "cutadapt",
@@ -70,6 +79,7 @@ STAGE_MODULES = {
         "edger",
         "dexseq",
         "gseapy",
+        "gene_mapper",
     ],
     "variant_calling": [
         "bcftools",
@@ -178,7 +188,10 @@ def _input_fingerprint(cls, **kwargs):
 for _cls in NODE_CLASS_MAPPINGS.values():
     if not hasattr(_cls, "IS_CHANGED"):
         _cls.IS_CHANGED = classmethod(_input_fingerprint)
+    apply_node_docs(_cls)
     wrap_node_run_with_summary(_cls)
+
+apply_bio_types_to_registry(NODE_CLASS_MAPPINGS)
 
 NODE_CLASS_ALIASES = {f"{k}Node": v for k, v in NODE_CLASS_MAPPINGS.items()}
 

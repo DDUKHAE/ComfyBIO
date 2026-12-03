@@ -5,18 +5,80 @@ External binary: bioconductor-tximport (Rscript)
 """
 
 import json
+import gzip
+import re
 from pathlib import Path
 
 try:
-    from ..common import check_input_format, discover_samples, find_tool, record_command, run_tool, sample_name, scan_directory
+    from ..common import check_input_format, discover_files, discover_samples, find_tool, record_command, resolve_output_dir, run_tool, sample_name, scan_directory
     from .salmon import _out
 except (ImportError, ValueError):
     try:
-        from .common import check_input_format, discover_samples, find_tool, record_command, run_tool, sample_name, scan_directory
+        from .common import check_input_format, discover_files, discover_samples, find_tool, record_command, resolve_output_dir, run_tool, sample_name, scan_directory
         from .salmon import _out
     except (ImportError, ValueError):
-        from nodes.common import check_input_format, discover_samples, find_tool, record_command, run_tool, sample_name, scan_directory
+        from nodes.common import check_input_format, discover_files, discover_samples, find_tool, record_command, resolve_output_dir, run_tool, sample_name, scan_directory
         from nodes.salmon import _out
+
+_ATTR_RE = re.compile(r'([A-Za-z0-9_]+)\s+"([^"]*)"|([A-Za-z0-9_]+)=([^;\s]+)')
+
+
+def parse_gtf_to_tx2gene(
+    gtf_path: Path,
+    tx2gene_out: Path,
+    gene_annot_out: Path | None = None,
+    strip_version: bool = True,
+    include_gene_name: bool = True,
+) -> tuple[int, int]:
+    """Parse GTF/GFF3 attributes into transcript->gene TSV and optional gene annotation TSV."""
+    opener = gzip.open if str(gtf_path).lower().endswith(".gz") else open
+    tx_to_gene: dict[str, str] = {}
+    gene_meta: dict[str, tuple[str, str]] = {}
+
+    def _clean(val: str) -> str:
+        return val.split(".", 1)[0] if (strip_version and val.startswith(("ENS", "NM_", "NR_", "XM_", "XR_")) and "." in val) else val
+
+    with opener(gtf_path, "rt", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if not line or line.startswith("#"):
+                continue
+            parts = line.rstrip("\r\n").split("\t")
+            if len(parts) < 9:
+                continue
+            attrs: dict[str, str] = {}
+            for m in _ATTR_RE.finditer(parts[8]):
+                k = m.group(1) or m.group(3)
+                v = m.group(2) if m.group(1) else m.group(4)
+                if k:
+                    attrs[k] = v.strip('"')
+            gid = attrs.get("gene_id") or attrs.get("gene") or ""
+            tid = attrs.get("transcript_id") or attrs.get("Parent") or ""
+            gname = attrs.get("gene_name") or attrs.get("Name") or gid
+            gtype = attrs.get("gene_biotype") or attrs.get("gene_type") or ""
+            if gid and gid not in gene_meta:
+                gene_meta[_clean(gid)] = (gname or _clean(gid), gtype)
+            if tid and gid:
+                clean_tid = _clean(tid)
+                clean_gid = _clean(gid)
+                if clean_tid not in tx_to_gene:
+                    tx_to_gene[clean_tid] = clean_gid
+
+    if not tx_to_gene:
+        raise ValueError(f"GTF/GFF contains no transcript_id/gene_id pairs: {gtf_path}")
+
+    tx2gene_out.parent.mkdir(parents=True, exist_ok=True)
+    with tx2gene_out.open("w", encoding="utf-8") as fh:
+        for tid, gid in tx_to_gene.items():
+            fh.write(f"{tid}\t{gid}\n")
+
+    if gene_annot_out is not None and include_gene_name:
+        gene_annot_out.parent.mkdir(parents=True, exist_ok=True)
+        with gene_annot_out.open("w", encoding="utf-8") as fh:
+            fh.write("gene_id\tgene_name\tgene_biotype\n")
+            for gid, (gname, gtype) in gene_meta.items():
+                fh.write(f"{gid}\t{gname}\t{gtype}\n")
+
+    return len(tx_to_gene), len(gene_meta)
 
 _EXTENSIONS = ('.sf', '.sf.gz', '.tsv', '.tsv.gz', '.h5', '.genes.results',
                '.genes.results.gz', '.isoforms.results', '.isoforms.results.gz', '.ctab')
@@ -110,7 +172,7 @@ def _input_file(value, port):
 
 class Tximport:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING', 'STRING', 'STRING')
     RETURN_NAMES = ('gene_counts_tsv', 'gene_tpm_tsv', 'summary_json')
@@ -181,5 +243,45 @@ class Tximport:
         return str(expected[0]), str(expected[1]), str(summary)
 
 
-NODE_CLASS_MAPPINGS = {'Tximport': Tximport}
-NODE_DISPLAY_NAME_MAPPINGS = {'Tximport': 'tximport: Import Count and TPM Matrices'}
+class GtfToTx2Gene:
+    """Build two-column tx2gene.tsv (for tximport) and gene annotation table from a GTF/GFF3 file."""
+
+    OUTPUT_NODE = True
+    CATEGORY = "ComfyBIO/Quantification"
+    FUNCTION = "run"
+    RETURN_TYPES = ("STRING", "STRING")
+    RETURN_NAMES = ("tx2gene_tsv", "gene_annotation_tsv")
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"gtf_file": ("STRING", {"default": ""})},
+            "optional": {
+                "strip_version": ("BOOLEAN", {"default": True}),
+                "include_gene_name": ("BOOLEAN", {"default": True}),
+                "output_dir": ("STRING", {"default": ""}),
+            },
+        }
+
+    def run(self, gtf_file, strip_version=True, include_gene_name=True, output_dir=""):
+        exts = (".gtf", ".gtf.gz", ".gff", ".gff3", ".gff3.gz")
+        check_input_format(gtf_file, "gtf_file", exts)
+        gtf = discover_files(gtf_file, "gtf_file", exts)[0]
+        out = resolve_output_dir(output_dir, "GtfToTx2Gene")
+        tx2gene_tsv = out / "tx2gene.tsv"
+        annot_tsv = out / "gene_annotation.tsv"
+        parse_gtf_to_tx2gene(
+            gtf,
+            tx2gene_tsv,
+            gene_annot_out=annot_tsv if include_gene_name else None,
+            strip_version=bool(strip_version),
+            include_gene_name=bool(include_gene_name),
+        )
+        return str(tx2gene_tsv), (str(annot_tsv) if include_gene_name else "")
+
+
+NODE_CLASS_MAPPINGS = {"Tximport": Tximport, "GtfToTx2Gene": GtfToTx2Gene}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "Tximport": "tximport: Import Count and TPM Matrices",
+    "GtfToTx2Gene": "GTF to tx2gene & Gene Annotation Table",
+}

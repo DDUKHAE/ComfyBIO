@@ -4,6 +4,10 @@ Python packages: none
 External binary: iqtree2 / iqtree, FastTree
 """
 
+import json
+import logging
+from pathlib import Path
+
 try:
     from ..common import (
         check_input_format,
@@ -37,6 +41,21 @@ except (ImportError, ValueError):
         )
 
 _ALN = (".fa", ".fasta", ".aln", ".phy")
+_logger = logging.getLogger("ComfyBIO")
+
+
+def _count_alignment_sequences(aln_path: Path) -> int:
+    with aln_path.open("r", encoding="utf-8", errors="replace") as fh:
+        lines = [ln.strip() for ln in fh if ln.strip()]
+    if not lines:
+        return 0
+    if lines[0].startswith(">"):
+        return sum(1 for ln in lines if ln.startswith(">"))
+    # PHYLIP first line holds "<n_taxa> <seq_len>"
+    parts = lines[0].split()
+    if parts and parts[0].isdigit():
+        return int(parts[0])
+    return len(lines)
 
 
 class IqTreePhylogeny:
@@ -62,6 +81,20 @@ class IqTreePhylogeny:
     def run(self, alignment_fasta, model="MFP", bootstrap=1000, threads="AUTO", output_dir="", extra_command=""):
         check_input_format(alignment_fasta, "alignment_fasta", _ALN)
         aln = discover_files(alignment_fasta, "alignment_fasta", _ALN)[0]
+        seq_count = _count_alignment_sequences(aln)
+        if seq_count < 3:
+            out = resolve_output_dir(output_dir, "IqTreePhylogeny")
+            tree = out / f"{aln.stem}.treefile"
+            log = out / f"{aln.stem}.iqtree"
+            warn_msg = "Insufficient sequences (< 3) for ML phylogenetic tree reconstruction; skipping IQ-TREE"
+            _logger.warning("IqTreePhylogeny: %s (%d sequences in %s)", warn_msg, seq_count, aln)
+            tree.write_text(f"# WARN: {warn_msg}\n", encoding="utf-8")
+            log.write_text(f"WARN: {warn_msg}\n", encoding="utf-8")
+            (out / "status.json").write_text(
+                json.dumps({"status": "WARN", "skipped": True, "reason": warn_msg, "sequence_count": seq_count}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            return str(tree), str(log)
         exe = find_tool("iqtree2") or require_tool("iqtree", "iqtree")
         extra = safe_extra_tokens(extra_command, {"-s", "--prefix"})
         out = resolve_output_dir(output_dir, "IqTreePhylogeny")
@@ -98,6 +131,18 @@ class FastTreePhylogeny:
     def run(self, alignment_fasta, nucleotide=True, gtr=True, output_dir="", extra_command=""):
         check_input_format(alignment_fasta, "alignment_fasta", _ALN)
         aln = discover_files(alignment_fasta, "alignment_fasta", _ALN)[0]
+        seq_count = _count_alignment_sequences(aln)
+        if seq_count < 3:
+            out = resolve_output_dir(output_dir, "FastTreePhylogeny")
+            nwk = out / f"{aln.stem}.fasttree.nwk"
+            warn_msg = "Insufficient sequences (< 3) for phylogenetic tree construction; skipping tree"
+            _logger.warning("FastTreePhylogeny: %s (%d sequences in %s)", warn_msg, seq_count, aln)
+            nwk.write_text(f"# WARN: {warn_msg}\n", encoding="utf-8")
+            (out / "status.json").write_text(
+                json.dumps({"status": "WARN", "skipped": True, "reason": warn_msg, "sequence_count": seq_count}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            return (str(nwk),)
         exe = find_tool("FastTreeMP") or require_tool("FastTree", "fasttree")
         extra = safe_extra_tokens(extra_command)
         out = resolve_output_dir(output_dir, "FastTreePhylogeny")

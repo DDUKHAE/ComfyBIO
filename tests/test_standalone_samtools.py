@@ -12,6 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import samtools as st
 from tests.official_data import fetch_official_data
@@ -43,7 +44,7 @@ def test_contract():
         assert NODE_CLASS_MAPPINGS[name] is cls
     for name in ('SamtoolsSort', 'SamtoolsMarkdup', 'SamtoolsView'):
         cls = st.NODE_CLASS_MAPPINGS[name]
-        assert cls.RETURN_TYPES == ('STRING',)
+        assert len(cls.RETURN_TYPES) == 1 and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
         assert set(cls.INPUT_TYPES()['required']) == {'input_bam'}
         opts = cls.INPUT_TYPES()['optional']
         assert opts['threads'][1]['default'] == 0  # SAMtools uses additional worker threads.

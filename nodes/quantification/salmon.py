@@ -8,12 +8,12 @@ import shlex
 from pathlib import Path
 
 try:
-    from ..common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+    from ..common import check_input_format, discover_samples, find_tool, get_default_output_root, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
 except (ImportError, ValueError):
     try:
-        from .common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from .common import check_input_format, discover_samples, find_tool, get_default_output_root, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
     except (ImportError, ValueError):
-        from nodes.common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from nodes.common import check_input_format, discover_samples, find_tool, get_default_output_root, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
 
 _FASTA = ('.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz', '.fna.gz')
 _FASTQ = ('.fq', '.fastq', '.fq.gz', '.fastq.gz')
@@ -42,7 +42,7 @@ def _unique(samples, port):
     return samples
 
 
-def _reads(reads_fwd, reads_rev):
+def _reads(reads_fwd, reads_rev, lane_mode='error', merge_dir=None):
     if is_same_directory_pair(reads_fwd, reads_rev):
         reads_rev = ''
     fwds = _files(reads_fwd, 'reads_fwd', _FASTQ)
@@ -52,12 +52,18 @@ def _reads(reads_fwd, reads_rev):
             revs.extend(_files(raw, 'reads_rev', _FASTQ) if raw.strip() else [None])
         if len(fwds) != len(revs):
             raise ValueError(f'reads_rev: {reads_rev!r}: expected {len(fwds)} mate paths, got {len(revs)}')
-        samples = [discover_samples(str(f), str(r) if r else '', extensions=_FASTQ)[0] for f, r in zip(fwds, revs)]
+        samples = [
+            discover_samples(str(f), str(r) if r else '', extensions=_FASTQ, lane_mode=lane_mode, merge_dir=merge_dir)[0]
+            for f, r in zip(fwds, revs)
+        ]
     else:
         samples = []
         for raw in reads_fwd.split(','):
-            samples.extend(s for s in discover_samples(raw, extensions=_FASTQ) if s[1].name.lower().endswith(_FASTQ))
-        if {p for _, f, r in samples for p in (f, r) if p} != set(fwds):
+            samples.extend(
+                s for s in discover_samples(raw, extensions=_FASTQ, lane_mode=lane_mode, merge_dir=merge_dir)
+                if s[1].name.lower().endswith(_FASTQ)
+            )
+        if lane_mode != 'merge' and {p for _, f, r in samples for p in (f, r) if p} != set(fwds):
             raise ValueError(f'reads_fwd: ambiguous sample names at {reads_fwd!r}')
     return _unique([(sample_name(Path(sid)), f, r) for sid, f, r in samples], 'reads_fwd')
 
@@ -110,7 +116,7 @@ def _run(argv, out, sid, expected):
 
 class SalmonIndex:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('salmon_index_dir',)
@@ -153,7 +159,7 @@ class SalmonIndex:
 
 class SalmonQuantReads:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA-seq'
+    CATEGORY = 'ComfyBIO/Quantification'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING', 'STRING')
     RETURN_NAMES = ('quant_sf', 'salmon_out_dir')
@@ -165,6 +171,7 @@ class SalmonQuantReads:
                 'optional': {
                     'output_dir': ('STRING', {'default': ''}),
                     'reads_rev': ('STRING', {'default': ''}),
+                    'lane_mode': (['error', 'merge', 'separate'], {'default': 'merge'}),
                     'strandedness': (['', 'auto', 'unstranded', 'forward', 'reverse', 'A', 'U', 'SF', 'SR', 'IU', 'ISF', 'ISR', 'OU', 'OSF', 'OSR', 'MU', 'MSF', 'MSR'], {'default': ''}),
                     'validate_mappings': ('BOOLEAN', {'default': False, 'tooltip': 'Compatibility flag --validateMappings; Salmon 2.8 uses selective alignment by default. Use --sketch in extra_command for sketch mapping.'}),
                     'gc_bias': ('BOOLEAN', {'default': False}),
@@ -175,10 +182,15 @@ class SalmonQuantReads:
 
     def run(self, salmon_index_dir, reads_fwd, output_dir='', reads_rev='', strandedness='',
             validate_mappings=False, gc_bias=False, seq_bias=False, threads=0,
-            extra_command='', max_parallel=1):
+            extra_command='', max_parallel=1, lane_mode='merge'):
         check_input_format(reads_fwd, 'reads_fwd', _FASTQ)
         check_input_format(reads_rev, 'reads_rev', _FASTQ)
-        samples = _reads(reads_fwd, reads_rev)
+        merge_dir = (
+            Path(output_dir).expanduser().resolve() / '_merged_lanes'
+            if str(output_dir).strip()
+            else get_default_output_root() / 'SalmonQuantReads_merged_lanes'
+        )
+        samples = _reads(reads_fwd, reads_rev, lane_mode=lane_mode, merge_dir=merge_dir)
         indexes = _indexes(salmon_index_dir)
         if len(indexes) not in (1, len(samples)):
             raise ValueError(f'salmon_index_dir: {salmon_index_dir!r}: provide one index or one per sample')

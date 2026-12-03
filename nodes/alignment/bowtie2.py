@@ -131,7 +131,7 @@ def _check(paths):
 
 class Bowtie2Build:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/DNA Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('bowtie2_index',)
@@ -161,7 +161,7 @@ class Bowtie2Build:
 
 class Bowtie2Align:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/DNA Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',) * 4
     RETURN_NAMES = ('sam', 'summary', 'unmapped_reads_fwd', 'unmapped_reads_rev')

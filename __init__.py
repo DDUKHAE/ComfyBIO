@@ -33,9 +33,28 @@ logger = logging.getLogger("ComfyBIO")
 
 try:
     from .nodes.common import get_default_output_root
+    from .nodes.bio_types import BIO_ALL_WIDGET_TYPES, BIO_TYPE_METADATA
     from .nodes.multiqc_summary import _collect_scoped_scan_dirs, build_multiqc_summary, run_multiqc_html_report
     from .nodes.preview_plots import INTERACTIVE_RENDERERS, build_preview_url, render_interactive_preview
     from .nodes.result_inspector import inspect_node_results, preview_output_file, resolve_node_output_dir
+    from .nodes.server_apis import (
+        get_fs_roots_payload,
+        list_envs_status_payload,
+        list_fs_directory,
+        list_references_payload,
+        list_workflows_catalog,
+        load_workflow_payload,
+        remove_conda_env,
+        scan_fs_samples,
+        start_env_install_async,
+        start_reference_download,
+    )
+    from .nodes.interactive_data import (
+        build_plot_data,
+        export_publication_figure,
+        parse_http_range_header,
+        query_h5ad_gene_expression,
+    )
     from .nodes.registry import (
         LAST_NODE_SUMMARIES,
         NODE_CLASS_MAPPINGS,
@@ -44,9 +63,28 @@ try:
     )
 except (ImportError, ValueError):
     from nodes.common import get_default_output_root
+    from nodes.bio_types import BIO_ALL_WIDGET_TYPES, BIO_TYPE_METADATA
     from nodes.multiqc_summary import _collect_scoped_scan_dirs, build_multiqc_summary, run_multiqc_html_report
     from nodes.preview_plots import INTERACTIVE_RENDERERS, build_preview_url, render_interactive_preview
     from nodes.result_inspector import inspect_node_results, preview_output_file, resolve_node_output_dir
+    from nodes.server_apis import (
+        get_fs_roots_payload,
+        list_envs_status_payload,
+        list_fs_directory,
+        list_references_payload,
+        list_workflows_catalog,
+        load_workflow_payload,
+        remove_conda_env,
+        scan_fs_samples,
+        start_env_install_async,
+        start_reference_download,
+    )
+    from nodes.interactive_data import (
+        build_plot_data,
+        export_publication_figure,
+        parse_http_range_header,
+        query_h5ad_gene_expression,
+    )
     from nodes.registry import (
         LAST_NODE_SUMMARIES,
         NODE_CLASS_MAPPINGS,
@@ -63,7 +101,29 @@ except Exception:
 WEB_DIRECTORY = "./web"
 
 _ALLOWED_PREVIEW_EXTS = frozenset({".png", ".jpg", ".jpeg", ".webp", ".svg", ".html", ".htm"})
-_ALLOWED_DATA_SOURCE_EXTS = frozenset({".csv", ".tsv", ".txt", ".json", ".summary"})
+_ALLOWED_DATA_SOURCE_EXTS = frozenset({".csv", ".tsv", ".txt", ".json", ".summary", ".h5ad"})
+_ALLOWED_TRACK_EXTS = frozenset({
+    ".bam", ".bai", ".cram", ".crai", ".bw", ".bigwig",
+    ".bedgraph", ".bg", ".bed", ".narrowpeak", ".broadpeak",
+    ".vcf", ".vcf.gz", ".tbi", ".csi", ".gtf", ".gff3", ".fa", ".fasta", ".fai",
+})
+
+
+def _is_authorized_track_target(target: Path) -> bool:
+    name_low = target.name.lower()
+    if not any(name_low.endswith(ext) for ext in _ALLOWED_TRACK_EXTS):
+        return False
+    if _is_authorized_output_file(target):
+        return True
+    try:
+        from .nodes.server_apis import validate_browse_path
+    except (ImportError, ValueError):
+        from nodes.server_apis import validate_browse_path
+    try:
+        validate_browse_path(str(target))
+        return True
+    except Exception:
+        return False
 _PREVIEW_MIME_FALLBACK = {
     ".png": "image/png",
     ".jpg": "image/jpeg",
@@ -517,6 +577,243 @@ def _register_summary_route(server_instance=None) -> None:
                 max_rows = 100
             payload = preview_output_file(target, max_rows=max_rows)
             return web.json_response(payload, headers={"Cache-Control": "no-store"})
+
+        @inst.routes.get("/comfybio/bio_types")
+        async def _get_bio_types(_request):
+            return web.json_response(
+                {"types": BIO_TYPE_METADATA, "widget_types": list(BIO_ALL_WIDGET_TYPES)},
+                headers={"Cache-Control": "no-store"},
+            )
+
+        @inst.routes.get("/comfybio/fs/roots")
+        async def _get_fs_roots(_request):
+            return web.json_response(get_fs_roots_payload(), headers={"Cache-Control": "no-store"})
+
+        @inst.routes.get("/comfybio/fs/list")
+        async def _get_fs_list(request):
+            raw_path = (request.query.get("path") or "").strip()
+            exts = (request.query.get("exts") or "").strip()
+            include_dirs = (request.query.get("include_dirs") or "1").strip().lower() not in ("0", "false", "no")
+            try:
+                payload = list_fs_directory(raw_path, exts=exts, include_dirs=include_dirs)
+                return web.json_response(payload, headers={"Cache-Control": "no-store"})
+            except PermissionError as exc:
+                return web.json_response({"error": str(exc)}, status=403)
+            except (FileNotFoundError, NotADirectoryError) as exc:
+                return web.json_response({"error": str(exc)}, status=404)
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=400)
+
+        @inst.routes.get("/comfybio/fs/scan_samples")
+        async def _get_fs_scan_samples(request):
+            raw_path = (request.query.get("path") or "").strip()
+            lane_mode = (request.query.get("lane_mode") or "merge").strip()
+            try:
+                payload = scan_fs_samples(raw_path, lane_mode=lane_mode)
+                return web.json_response(payload, headers={"Cache-Control": "no-store"})
+            except PermissionError as exc:
+                return web.json_response({"error": str(exc)}, status=403)
+            except FileNotFoundError as exc:
+                return web.json_response({"error": str(exc)}, status=404)
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=400)
+
+        @inst.routes.get("/comfybio/workflows")
+        async def _get_workflows(_request):
+            return web.json_response(list_workflows_catalog(), headers={"Cache-Control": "no-store"})
+
+        @inst.routes.get("/comfybio/workflows/{name}")
+        async def _get_workflow_item(request):
+            name = request.match_info.get("name", "")
+            try:
+                return web.json_response(load_workflow_payload(name), headers={"Cache-Control": "no-store"})
+            except ValueError as exc:
+                return web.json_response({"error": str(exc)}, status=400)
+            except FileNotFoundError as exc:
+                return web.json_response({"error": str(exc)}, status=404)
+
+        @inst.routes.get("/comfybio/envs/status")
+        async def _get_envs_status(_request):
+            return web.json_response(list_envs_status_payload(), headers={"Cache-Control": "no-store"})
+
+        @inst.routes.post("/comfybio/envs/install")
+        async def _post_envs_install(request):
+            try:
+                body = await request.json()
+            except Exception:
+                body = {}
+            env_name = str(body.get("env_name") or "").strip() if isinstance(body, dict) else ""
+            try:
+                return web.json_response(start_env_install_async(env_name), headers={"Cache-Control": "no-store"})
+            except FileNotFoundError as exc:
+                return web.json_response({"error": str(exc)}, status=404)
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=400)
+
+        @inst.routes.delete("/comfybio/envs/{env_name}")
+        async def _delete_env(request):
+            env_name = request.match_info.get("env_name", "")
+            try:
+                body = await request.json()
+            except Exception:
+                body = {}
+            confirm_name = (
+                str(body.get("confirm_name") or "") if isinstance(body, dict) else ""
+            ) or (request.query.get("confirm_name") or "")
+            try:
+                return web.json_response(remove_conda_env(env_name, confirm_name))
+            except PermissionError as exc:
+                return web.json_response({"error": str(exc)}, status=403)
+            except FileNotFoundError as exc:
+                return web.json_response({"error": str(exc)}, status=404)
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=400)
+
+        @inst.routes.get("/comfybio/references")
+        async def _get_references(_request):
+            return web.json_response(list_references_payload(), headers={"Cache-Control": "no-store"})
+
+        @inst.routes.post("/comfybio/references/download")
+        async def _post_references_download(request):
+            try:
+                body = await request.json()
+            except Exception:
+                body = {}
+            ref_id = str(body.get("id") or "").strip() if isinstance(body, dict) else ""
+            try:
+                return web.json_response(start_reference_download(ref_id), headers={"Cache-Control": "no-store"})
+            except KeyError as exc:
+                return web.json_response({"error": str(exc)}, status=404)
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=400)
+
+        @inst.routes.get("/comfybio/plot_data")
+        async def _get_plot_data(request):
+            kind = (request.query.get("kind") or "").strip().lower()
+            raw_source = (request.query.get("source") or "").strip()
+            raw_aux = (request.query.get("aux_source") or "").strip()
+            try:
+                limit = int(request.query.get("limit") or "50000")
+            except ValueError:
+                limit = 50000
+            if not kind or not raw_source:
+                return web.json_response({"error": "Missing kind or source"}, status=400)
+            try:
+                src = Path(raw_source.split(",")[0].strip()).expanduser().resolve()
+            except (OSError, RuntimeError, ValueError):
+                return web.json_response({"error": "Invalid source path"}, status=403)
+            if not _is_authorized_data_source(src):
+                return web.json_response({"error": "Forbidden source path"}, status=403)
+            if not src.is_file():
+                return web.json_response({"error": "Source file not found"}, status=404)
+            aux_path = None
+            if raw_aux:
+                try:
+                    ap = Path(raw_aux).expanduser().resolve()
+                    if _is_authorized_data_source(ap) and ap.is_file():
+                        aux_path = ap
+                except Exception:
+                    pass
+            try:
+                payload = await asyncio.to_thread(build_plot_data, kind, src, aux_path, limit)
+                return web.json_response(payload, headers={"Cache-Control": "no-store"})
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=422)
+
+        @inst.routes.get("/comfybio/h5ad_gene")
+        async def _get_h5ad_gene(request):
+            raw_path = (request.query.get("path") or "").strip()
+            gene = (request.query.get("gene") or "").strip()
+            if not raw_path or not gene:
+                return web.json_response({"error": "Missing path or gene"}, status=400)
+            try:
+                src = Path(raw_path).expanduser().resolve()
+            except (OSError, RuntimeError, ValueError):
+                return web.json_response({"error": "Invalid path"}, status=403)
+            if not (_is_authorized_data_source(src) or _is_authorized_output_file(src)):
+                return web.json_response({"error": "Forbidden path"}, status=403)
+            if not src.is_file():
+                return web.json_response({"error": "H5AD file not found"}, status=404)
+            try:
+                payload = await asyncio.to_thread(query_h5ad_gene_expression, src, gene)
+                return web.json_response(payload, headers={"Cache-Control": "no-store"})
+            except KeyError as exc:
+                return web.json_response({"error": str(exc)}, status=404)
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=422)
+
+        async def _serve_track_file(request, head_only: bool = False):
+            raw_path = (request.query.get("path") or "").strip()
+            if not raw_path:
+                return web.Response(status=400, text="Missing 'path' query parameter")
+            try:
+                target = Path(raw_path).expanduser().resolve()
+            except (OSError, RuntimeError, ValueError):
+                return web.Response(status=403, text="Invalid track path")
+            if not _is_authorized_track_target(target):
+                return web.Response(status=403, text="Forbidden track path")
+            if not target.is_file():
+                return web.Response(status=404, text="Track file not found")
+
+            total_size = target.stat().st_size
+            range_hdr = request.headers.get("Range")
+            base_headers = {
+                "Accept-Ranges": "bytes",
+                "Cache-Control": "no-store",
+            }
+            if range_hdr:
+                try:
+                    start, end = parse_http_range_header(range_hdr, total_size)
+                except ValueError as exc:
+                    return web.Response(
+                        status=416,
+                        text=str(exc),
+                        headers={**base_headers, "Content-Range": f"bytes */{total_size}"},
+                    )
+                length = (end - start) + 1
+                headers = {
+                    **base_headers,
+                    "Content-Range": f"bytes {start}-{end}/{total_size}",
+                    "Content-Length": str(length),
+                }
+                if head_only:
+                    return web.Response(status=206, headers=headers)
+                with target.open("rb") as fh:
+                    fh.seek(start)
+                    chunk = fh.read(length)
+                return web.Response(status=206, body=chunk, content_type="application/octet-stream", headers=headers)
+
+            headers = {**base_headers, "Content-Length": str(total_size)}
+            if head_only:
+                return web.Response(status=200, headers=headers)
+            if total_size <= 25 * 1024 * 1024:
+                return web.Response(status=200, body=target.read_bytes(), content_type="application/octet-stream", headers=headers)
+            return web.FileResponse(target, headers=headers)
+
+        @inst.routes.get("/comfybio/track_file")
+        async def _get_track_file(request):
+            return await _serve_track_file(request, head_only=(request.method == "HEAD"))
+
+        @inst.routes.post("/comfybio/export_figure")
+        async def _post_export_figure(request):
+            try:
+                body = await request.json()
+            except Exception:
+                body = {}
+            if not isinstance(body, dict):
+                return web.json_response({"error": "Invalid JSON body"}, status=400)
+            try:
+                raw_bytes, mime, fname = await asyncio.to_thread(export_publication_figure, body)
+                return web.Response(
+                    body=raw_bytes,
+                    content_type=mime,
+                    headers={
+                        "Cache-Control": "no-store",
+                        "Content-Disposition": f'attachment; filename="{fname}"',
+                    },
+                )
+            except Exception as exc:
+                return web.json_response({"error": str(exc)}, status=400)
 
         if callable(getattr(inst, "add_on_prompt_handler", None)) and callable(set_active_workflow_env):
             # Prompt-time fallback; active execution nodes further isolate per-prompt Conda envs via

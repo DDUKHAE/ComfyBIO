@@ -11,6 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import bedtools as bt
 from tests.official_data import fetch_official_data
@@ -44,7 +45,7 @@ def test_contract():
     cls = bt.BedtoolsGenomeCoverage
     assert NODE_CLASS_MAPPINGS['BedtoolsGenomeCoverage'] is cls
     assert cls.RETURN_NAMES == ('fwd_bedgraph', 'rev_bedgraph')
-    assert cls.RETURN_TYPES == ('STRING', 'STRING')
+    assert len(cls.RETURN_TYPES) == 2 and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     optional = cls.INPUT_TYPES()['optional']
     assert optional['strand'][1]['default'] == ''
     for name in ('split_strands', 'split_blocks', 'paired_fragments', 'include_zero'):

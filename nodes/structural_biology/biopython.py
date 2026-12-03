@@ -118,15 +118,13 @@ class BiopythonSeqIOStats:
             "required": {"sequence_file": ("STRING", {"default": ""})},
             "optional": {
                 "output_dir": ("STRING", {"default": ""}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 
-    def run(self, sequence_file, output_dir="", extra_command=""):
+    def run(self, sequence_file, output_dir=""):
         check_input_format(sequence_file, "sequence_file", _SEQ)
         inp = discover_files(sequence_file, "sequence_file", _SEQ)[0]
         exe = _resolve_biopython()
-        safe_extra_tokens(extra_command)
         out = resolve_output_dir(output_dir, "BiopythonSeqIOStats")
         script = out / "seq_stats.py"
         script.write_text(_STATS_PY, encoding="utf-8")
@@ -148,15 +146,13 @@ class BiopythonGCContent:
             "required": {"sequence_file": ("STRING", {"default": ""})},
             "optional": {
                 "output_dir": ("STRING", {"default": ""}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 
-    def run(self, sequence_file, output_dir="", extra_command=""):
+    def run(self, sequence_file, output_dir=""):
         check_input_format(sequence_file, "sequence_file", _SEQ)
         inp = discover_files(sequence_file, "sequence_file", _SEQ)[0]
         exe = _resolve_biopython()
-        safe_extra_tokens(extra_command)
         out = resolve_output_dir(output_dir, "BiopythonGCContent")
         script = out / "gc_stats.py"
         script.write_text(_STATS_PY, encoding="utf-8")
@@ -179,15 +175,13 @@ class BiopythonSeqFilter:
             "optional": {
                 "min_length": ("INT", {"default": 100, "min": 1, "max": 1000000}),
                 "output_dir": ("STRING", {"default": ""}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 
-    def run(self, sequence_file, min_length=100, output_dir="", extra_command=""):
+    def run(self, sequence_file, min_length=100, output_dir=""):
         check_input_format(sequence_file, "sequence_file", _SEQ)
         inp = discover_files(sequence_file, "sequence_file", _SEQ)[0]
         exe = _resolve_biopython()
-        safe_extra_tokens(extra_command)
         out = resolve_output_dir(output_dir, "BiopythonSeqFilter")
         script = out / "seq_filter.py"
         script.write_text(_FILTER_PY, encoding="utf-8")
@@ -210,15 +204,13 @@ class BiopythonSeqTransform:
             "optional": {
                 "operation": (["reverse_complement", "transcribe", "translate"], {"default": "reverse_complement"}),
                 "output_dir": ("STRING", {"default": ""}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 
-    def run(self, fasta_file, operation="reverse_complement", output_dir="", extra_command=""):
+    def run(self, fasta_file, operation="reverse_complement", output_dir=""):
         check_input_format(fasta_file, "fasta_file", (".fa", ".fasta", ".fna"))
         inp = discover_files(fasta_file, "fasta_file", (".fa", ".fasta", ".fna"))[0]
         exe = _resolve_biopython()
-        safe_extra_tokens(extra_command)
         out = resolve_output_dir(output_dir, "BiopythonSeqTransform")
         script = out / "seq_transform.py"
         script.write_text(_TRANSFORM_PY, encoding="utf-8")

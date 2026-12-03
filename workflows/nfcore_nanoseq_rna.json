@@ -56,7 +56,7 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Alignment Processing & RNA-seq",
+      "title": "Step 4 \u00b7 Alignment Processing & Quantification",
       "bounding": [
         1544,
         24,
@@ -87,7 +87,7 @@
       "outputs": [
         {
           "name": "trimmed_reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1
@@ -124,7 +124,7 @@
       "inputs": [
         {
           "name": "reads_fwd",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 1,
           "widget": {
             "name": "reads_fwd"
@@ -134,7 +134,7 @@
       "outputs": [
         {
           "name": "aligned_sam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             2
@@ -174,7 +174,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 2,
           "widget": {
             "name": "input_bam"
@@ -184,7 +184,7 @@
       "outputs": [
         {
           "name": "sorted_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             3,
@@ -225,7 +225,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 3,
           "widget": {
             "name": "input_bam"
@@ -235,13 +235,13 @@
       "outputs": [
         {
           "name": "bam_file",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "bai_index",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 1,
           "links": []
         }
@@ -275,7 +275,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 4,
           "widget": {
             "name": "input_bam"
@@ -285,13 +285,13 @@
       "outputs": [
         {
           "name": "stats_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "flagstat_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -325,7 +325,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 5,
           "widget": {
             "name": "input_bam"
@@ -335,7 +335,7 @@
       "outputs": [
         {
           "name": "gtf",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 0,
           "links": []
         },
@@ -376,7 +376,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -384,7 +384,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       3,
@@ -392,7 +392,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       4,
@@ -400,7 +400,7 @@
       0,
       6,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       5,
@@ -408,7 +408,7 @@
       0,
       7,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ]
   ]
 }

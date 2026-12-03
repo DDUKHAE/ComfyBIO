@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1468
+        1496
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,7 +33,7 @@
       "title": "Step 2 \u00b7 Epigenomics",
       "bounding": [
         544,
-        464,
+        478,
         432,
         636
       ],
@@ -46,7 +46,7 @@
       "title": "Step 3 \u00b7 Alignment Processing & Epigenomics",
       "bounding": [
         1044,
-        464,
+        478,
         432,
         1276
       ],
@@ -59,7 +59,7 @@
       "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
-        464,
+        478,
         432,
         1188
       ],
@@ -78,7 +78,7 @@
       ],
       "size": [
         360,
-        528
+        552
       ],
       "flags": {},
       "order": 0,
@@ -87,7 +87,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             2
@@ -95,7 +95,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             3
@@ -103,7 +103,7 @@
         },
         {
           "name": "report",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -115,6 +115,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_methylseq",
         "",
         "",
+        "merge",
         20,
         20,
         "",
@@ -134,7 +135,7 @@
       "type": "BismarkGenomePreparation",
       "pos": [
         80,
-        1000
+        1028
       ],
       "size": [
         360,
@@ -147,7 +148,7 @@
       "outputs": [
         {
           "name": "bismark_index_dir",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
             1
@@ -170,7 +171,7 @@
       "type": "BismarkAlign",
       "pos": [
         580,
-        560
+        574
       ],
       "size": [
         360,
@@ -182,7 +183,7 @@
       "inputs": [
         {
           "name": "bismark_index_dir",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "link": 1,
           "widget": {
             "name": "bismark_index_dir"
@@ -190,7 +191,7 @@
         },
         {
           "name": "reads_fwd",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "reads_fwd"
@@ -198,7 +199,7 @@
         },
         {
           "name": "reads_rev",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 3,
           "widget": {
             "name": "reads_rev"
@@ -208,7 +209,7 @@
       "outputs": [
         {
           "name": "aligned_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             4,
@@ -217,7 +218,7 @@
         },
         {
           "name": "report_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -241,7 +242,7 @@
       "type": "SamtoolsSort",
       "pos": [
         1080,
-        560
+        574
       ],
       "size": [
         360,
@@ -253,7 +254,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 4,
           "widget": {
             "name": "input_bam"
@@ -263,7 +264,7 @@
       "outputs": [
         {
           "name": "sorted_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             5,
@@ -291,7 +292,7 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        560
+        574
       ],
       "size": [
         360,
@@ -303,7 +304,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 5,
           "widget": {
             "name": "input_bam"
@@ -313,13 +314,13 @@
       "outputs": [
         {
           "name": "bam_file",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "bai_index",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 1,
           "links": []
         }
@@ -341,7 +342,7 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        1136
+        1150
       ],
       "size": [
         360,
@@ -353,7 +354,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 6,
           "widget": {
             "name": "input_bam"
@@ -363,13 +364,13 @@
       "outputs": [
         {
           "name": "stats_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "flagstat_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -391,7 +392,7 @@
       "type": "BismarkMethylationExtractor",
       "pos": [
         1080,
-        1196
+        1210
       ],
       "size": [
         360,
@@ -403,7 +404,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 7,
           "widget": {
             "name": "input_bam"
@@ -413,7 +414,7 @@
       "outputs": [
         {
           "name": "bedgraph_gz",
-          "type": "STRING",
+          "type": "BIO_TRACK",
           "slot_index": 0,
           "links": []
         },
@@ -445,7 +446,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_INDEX"
     ],
     [
       2,
@@ -453,7 +454,7 @@
       0,
       4,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -461,7 +462,7 @@
       1,
       4,
       2,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -469,7 +470,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       5,
@@ -477,7 +478,7 @@
       0,
       6,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       6,
@@ -485,7 +486,7 @@
       0,
       7,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       7,
@@ -493,7 +494,7 @@
       0,
       10,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ]
   ]
 }

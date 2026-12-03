@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        996
+        1024
       ],
       "color": "#264653",
       "font_size": 22,
@@ -48,7 +48,7 @@
         1044,
         24,
         432,
-        692
+        720
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -65,7 +65,7 @@
       ],
       "size": [
         360,
-        596
+        620
       ],
       "flags": {},
       "order": 0,
@@ -74,7 +74,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1,
@@ -83,7 +83,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             2
@@ -109,6 +109,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_funcprofiler",
         "",
         "",
+        "merge",
         15,
         40,
         5,
@@ -142,7 +143,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 1,
           "widget": {
             "name": "read1"
@@ -150,7 +151,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "read2"
@@ -160,7 +161,7 @@
       "outputs": [
         {
           "name": "profile_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             4
@@ -196,7 +197,7 @@
       ],
       "size": [
         360,
-        336
+        360
       ],
       "flags": {},
       "order": 2,
@@ -204,7 +205,7 @@
       "inputs": [
         {
           "name": "reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 3,
           "widget": {
             "name": "reads"
@@ -212,7 +213,7 @@
         },
         {
           "name": "taxonomic_profile",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 4,
           "widget": {
             "name": "taxonomic_profile"
@@ -222,19 +223,19 @@
       "outputs": [
         {
           "name": "genefamilies_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "pathabundance_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "pathcoverage_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": []
         }
@@ -247,6 +248,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_funcprofiler/chocophlan_db",
         "custom_nodes/ComfyBIO/data/nf_core_funcprofiler/uniref_db",
         "",
+        false,
         4,
         1,
         "",
@@ -262,7 +264,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -270,7 +272,7 @@
       1,
       3,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -278,7 +280,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -286,7 +288,7 @@
       0,
       4,
       1,
-      "STRING"
+      "BIO_MATRIX"
     ]
   ]
 }

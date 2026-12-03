@@ -11,6 +11,7 @@ if str(_ENGINE_SRC) not in sys.path:
     sys.path.insert(0, str(_ENGINE_SRC))
 
 STAGE_PACKAGES = (
+    "inputs",
     "preprocessing",
     "qc",
     "alignment",

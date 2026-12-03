@@ -127,17 +127,15 @@ class DupRadar:
                 "threads": ("INT", {"default": 4, "min": 1, "max": 64}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
                 "output_dir": ("STRING", {"default": ""}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 
-    def run(self, input_bam, gtf_file, stranded="0", paired_end=True, threads=4, max_parallel=1, output_dir="", extra_command=""):
+    def run(self, input_bam, gtf_file, stranded="0", paired_end=True, threads=4, max_parallel=1, output_dir=""):
         check_input_format(input_bam, "input_bam", _BAM)
         check_input_format(gtf_file, "gtf_file", _GTF)
         samples = resolve_single_inputs(input_bam, "input_bam", _BAM)
         gtf = discover_files(gtf_file, "gtf_file", _GTF)[0]
         exe = find_tool("Rscript", required_pkg="bioconductor-dupradar") or require_tool("Rscript", "r-base")
-        safe_extra_tokens(extra_command)
         out = resolve_output_dir(output_dir, "DupRadar")
         r_file = out / "run_dupradar.R"
         r_file.write_text(_R_SCRIPT, encoding="utf-8")

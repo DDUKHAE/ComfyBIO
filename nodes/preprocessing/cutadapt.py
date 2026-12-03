@@ -8,14 +8,14 @@ import shlex
 from pathlib import Path
 
 try:
-    from ..common import check_input_format, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool
+    from ..common import check_input_format, find_tool, get_default_output_root, record_command, resolve_output_dir, run_per_sample, run_tool
     from .fastp import _samples
 except (ImportError, ValueError):
     try:
-        from .common import check_input_format, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool
+        from .common import check_input_format, find_tool, get_default_output_root, record_command, resolve_output_dir, run_per_sample, run_tool
         from .fastp import _samples
     except (ImportError, ValueError):
-        from nodes.common import check_input_format, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool
+        from nodes.common import check_input_format, find_tool, get_default_output_root, record_command, resolve_output_dir, run_per_sample, run_tool
         from nodes.fastp import _samples
 
 class Cutadapt:
@@ -31,6 +31,7 @@ class Cutadapt:
             "required": {"read1": ("STRING", {"default": ""})},
             "optional": {
                 "read2": ("STRING", {"default": ""}),
+                "lane_mode": (["error", "merge", "separate"], {"default": "merge"}),
                 "adapter_r1": ("STRING", {"default": ""}),
                 "adapter_r2": ("STRING", {"default": ""}),
                 "quality_cutoff": ("INT", {"default": 0, "min": 0, "max": 93}),
@@ -46,10 +47,15 @@ class Cutadapt:
 
     def run(self, read1, read2="", adapter_r1="", adapter_r2="", quality_cutoff=0,
             minimum_length=0, cores=1, extra_command="", max_parallel=1,
-            error_rate=0.1, overlap=3, output_dir=""):
+            error_rate=0.1, overlap=3, output_dir="", lane_mode="merge"):
         check_input_format(read1, 'read1', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         check_input_format(read2, 'read2', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
-        samples = _samples(read1, read2)
+        merge_dir = (
+            Path(output_dir).expanduser().resolve() / "_merged_lanes"
+            if str(output_dir).strip()
+            else get_default_output_root() / "Cutadapt_merged_lanes"
+        )
+        samples = _samples(read1, read2, lane_mode=lane_mode, merge_dir=merge_dir)
         if adapter_r2 and any(rev is None for _, _, rev in samples):
             raise ValueError("adapter_r2: requires read2 for every sample; supply mate paths or leave adapter_r2 empty")
         executable = find_tool("cutadapt")

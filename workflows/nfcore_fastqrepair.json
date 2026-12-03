@@ -61,7 +61,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1,
@@ -70,7 +70,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": []
         },
@@ -111,7 +111,7 @@
       "inputs": [
         {
           "name": "sequences",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 1,
           "widget": {
             "name": "sequences"
@@ -121,7 +121,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -155,7 +155,7 @@
       "inputs": [
         {
           "name": "reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "reads"
@@ -165,13 +165,13 @@
       "outputs": [
         {
           "name": "report_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "html_reports",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -196,7 +196,7 @@
       0,
       2,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -204,7 +204,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ]
   ]
 }

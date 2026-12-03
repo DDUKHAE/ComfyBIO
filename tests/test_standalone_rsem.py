@@ -10,6 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import rsem, star
 from tests.official_data import fetch_official_data
@@ -28,7 +29,7 @@ def test_contract():
     for name, cls in rsem.NODE_CLASS_MAPPINGS.items():
         assert NODE_CLASS_MAPPINGS[name] is cls
         assert cls.OUTPUT_NODE and cls.FUNCTION == 'run'
-        assert cls.RETURN_TYPES == ('STRING',) * len(cls.RETURN_NAMES)
+        assert len(cls.RETURN_TYPES) == len(cls.RETURN_NAMES) and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     assert rsem.RSEMPrepareReference.RETURN_NAMES == ('rsem_reference_dir',)
     assert rsem.RSEMCalculateExpression.RETURN_NAMES == ('genes_results_tsv', 'isoforms_results_tsv')
     assert rsem.RSEMCalculateExpression.INPUT_TYPES()['optional']['paired_end'][1]['default'] is False

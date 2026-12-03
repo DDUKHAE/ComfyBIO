@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1140
+        1040
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,7 +33,7 @@
       "title": "Step 2 \u00b7 Metagenomics",
       "bounding": [
         544,
-        548,
+        448,
         432,
         640
       ],
@@ -52,7 +52,7 @@
       ],
       "size": [
         360,
-        224
+        136
       ],
       "flags": {},
       "order": 0,
@@ -61,7 +61,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -71,7 +71,6 @@
       },
       "widgets_values": [
         "custom_nodes/ComfyBIO/data/nf_core_multiplesequencealign",
-        "",
         ""
       ],
       "title": "BiopythonSeqIOStats"
@@ -81,7 +80,7 @@
       "type": "MafftAlign",
       "pos": [
         80,
-        644
+        544
       ],
       "size": [
         360,
@@ -94,7 +93,7 @@
       "outputs": [
         {
           "name": "aligned_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             1
@@ -118,7 +117,7 @@
       "type": "IqTreePhylogeny",
       "pos": [
         580,
-        644
+        544
       ],
       "size": [
         360,
@@ -130,7 +129,7 @@
       "inputs": [
         {
           "name": "alignment_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 1,
           "widget": {
             "name": "alignment_fasta"
@@ -140,7 +139,7 @@
       "outputs": [
         {
           "name": "treefile_nwk",
-          "type": "STRING",
+          "type": "BIO_ANNOTATION",
           "slot_index": 0,
           "links": []
         },
@@ -172,7 +171,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTA"
     ]
   ]
 }

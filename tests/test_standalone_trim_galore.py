@@ -12,6 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import trim_galore as tg
 from tests.official_data import fetch_official_data
@@ -27,7 +28,7 @@ def test_contract():
     cls = tg.TrimGalore
     inputs = cls.INPUT_TYPES()
     assert set(inputs['required']) == {'reads_fwd'}
-    assert cls.RETURN_TYPES == ('STRING',) * 3
+    assert len(cls.RETURN_TYPES) == 3 and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     assert cls.RETURN_NAMES == ('read1', 'read2', 'report')
     for key, default in [('quality', 20), ('length', 20), ('error_rate', 0.1),
                          ('stringency', 1), ('threads', 1), ('adapter', '')]:

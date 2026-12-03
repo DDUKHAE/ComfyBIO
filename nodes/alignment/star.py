@@ -8,12 +8,12 @@ import shlex
 from pathlib import Path
 
 try:
-    from ..common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+    from ..common import check_input_format, discover_samples, find_tool, get_default_output_root, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
 except (ImportError, ValueError):
     try:
-        from .common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from .common import check_input_format, discover_samples, find_tool, get_default_output_root, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
     except (ImportError, ValueError):
-        from nodes.common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from nodes.common import check_input_format, discover_samples, find_tool, get_default_output_root, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
 
 _FASTQ = ('.fq', '.fastq', '.fq.gz', '.fastq.gz')
 _INDEX = ('Genome', 'SA', 'SAindex', 'chrNameLength.txt', 'genomeParameters.txt')
@@ -32,7 +32,7 @@ def _files(value, port, extensions):
     return paths
 
 
-def _samples(fwd, rev):
+def _samples(fwd, rev, lane_mode='error', merge_dir=None):
     if is_same_directory_pair(fwd, rev):
         rev = ''
     fwds = _files(fwd, 'reads_fwd', _FASTQ)
@@ -42,12 +42,18 @@ def _samples(fwd, rev):
             revs.extend(_files(raw, 'reads_rev', _FASTQ) if raw.strip() else [None])
         if len(fwds) != len(revs):
             raise ValueError(f'reads_rev: {rev!r}: expected {len(fwds)} mate paths')
-        samples = [discover_samples(str(f), str(r) if r else '', extensions=_FASTQ)[0] for f, r in zip(fwds, revs)]
+        samples = [
+            discover_samples(str(f), str(r) if r else '', extensions=_FASTQ, lane_mode=lane_mode, merge_dir=merge_dir)[0]
+            for f, r in zip(fwds, revs)
+        ]
     else:
         samples = []
         for raw in fwd.split(','):
-            samples.extend(s for s in discover_samples(raw, extensions=_FASTQ) if s[1].name.lower().endswith(_FASTQ))
-        if {p for _, f, r in samples for p in (f, r) if p} != set(fwds):
+            samples.extend(
+                s for s in discover_samples(raw, extensions=_FASTQ, lane_mode=lane_mode, merge_dir=merge_dir)
+                if s[1].name.lower().endswith(_FASTQ)
+            )
+        if lane_mode != 'merge' and {p for _, f, r in samples for p in (f, r) if p} != set(fwds):
             raise ValueError(f'reads_fwd: ambiguous sample names: {fwd!r}')
     samples = [(sample_name(Path(sid)), f, r) for sid, f, r in samples]
     if len({s[0] for s in samples}) != len(samples):
@@ -92,7 +98,7 @@ def _check(paths):
 
 class STARGenomeGenerate:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('star_index_dir',)
@@ -168,7 +174,7 @@ class STARGenomeGenerate:
 
 class STARAlignReads:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',) * 6
     RETURN_NAMES = ('aligned_bam', 'transcriptome_bam', 'gene_counts_tab', 'splice_junctions',
@@ -179,6 +185,7 @@ class STARAlignReads:
         return {'required': {'star_index_dir': ('STRING', {'default': ''}),
                              'reads_fwd': ('STRING', {'default': ''})}, 'optional': {
             'reads_rev': ('STRING', {'default': ''}),
+            'lane_mode': (['error', 'merge', 'separate'], {'default': 'merge'}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
             'quant_mode': (['-', 'TranscriptomeSAM', 'GeneCounts', 'TranscriptomeSAM GeneCounts'],),
             'twopass_mode': (['None', 'Basic'],),
@@ -189,10 +196,15 @@ class STARAlignReads:
 
     def run(self, star_index_dir, reads_fwd, output_dir='', reads_rev='', threads=1,
             quant_mode='-', twopass_mode='None', out_unmapped_fastx=False,
-            extra_command='', max_parallel=1):
+            extra_command='', max_parallel=1, lane_mode='merge'):
         check_input_format(reads_fwd, 'reads_fwd', _FASTQ)
         check_input_format(reads_rev, 'reads_rev', _FASTQ)
-        samples = _samples(reads_fwd, reads_rev)
+        merge_dir = (
+            Path(output_dir).expanduser().resolve() / '_merged_lanes'
+            if str(output_dir).strip()
+            else get_default_output_root() / 'STARAlignReads_merged_lanes'
+        )
+        samples = _samples(reads_fwd, reads_rev, lane_mode=lane_mode, merge_dir=merge_dir)
         indexes = []
         for raw in star_index_dir.split(','):
             p = Path(raw.strip()).expanduser().resolve()

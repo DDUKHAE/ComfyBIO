@@ -120,7 +120,7 @@ def _index(raw):
 
 class HISAT2Build:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('hisat2_index',)
@@ -150,7 +150,7 @@ class HISAT2Build:
 
 class HISAT2Align:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/RNA Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',) * 4
     RETURN_NAMES = ('sam', 'summary', 'unmapped_reads_fwd', 'unmapped_reads_rev')

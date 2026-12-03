@@ -61,7 +61,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -96,7 +96,7 @@
       "outputs": [
         {
           "name": "lastdb_dir",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
             1
@@ -131,7 +131,7 @@
       "inputs": [
         {
           "name": "lastdb_dir",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "link": 1,
           "widget": {
             "name": "lastdb_dir"
@@ -166,7 +166,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_INDEX"
     ]
   ]
 }

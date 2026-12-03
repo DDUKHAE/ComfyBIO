@@ -74,13 +74,13 @@
       "outputs": [
         {
           "name": "stats_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "flagstat_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -115,7 +115,7 @@
       "outputs": [
         {
           "name": "sorted_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             1
@@ -154,7 +154,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 1,
           "widget": {
             "name": "input_bam"
@@ -164,7 +164,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             2
@@ -172,7 +172,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": []
         }
@@ -207,7 +207,7 @@
       "inputs": [
         {
           "name": "reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "reads"
@@ -217,13 +217,13 @@
       "outputs": [
         {
           "name": "report_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "html_reports",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -248,7 +248,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       2,
@@ -256,7 +256,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ]
   ]
 }

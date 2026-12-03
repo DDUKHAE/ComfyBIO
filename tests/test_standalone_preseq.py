@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import preseq
 from tests.official_data import fetch_official_data
@@ -19,7 +20,7 @@ def test_contract():
     from nodes.registry import NODE_CLASS_MAPPINGS
     cls = preseq.Preseq
     assert NODE_CLASS_MAPPINGS['Preseq'] is cls
-    assert cls.RETURN_TYPES == ('STRING',)
+    assert len(cls.RETURN_TYPES) == 1 and all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     assert cls.RETURN_NAMES == ('report',)
     assert set(cls.INPUT_TYPES()['required']) == {'input_bam'}
     for key, default in DEFAULTS.items():

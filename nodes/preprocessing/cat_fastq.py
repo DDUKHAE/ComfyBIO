@@ -55,14 +55,12 @@ class CatFastq:
                 "sample_id": ("STRING", {"default": "merged"}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
                 "output_dir": ("STRING", {"default": ""}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 
-    def run(self, read1_files, read2_files="", sample_id="merged", max_parallel=1, output_dir="", extra_command=""):
+    def run(self, read1_files, read2_files="", sample_id="merged", max_parallel=1, output_dir=""):
         check_input_format(read1_files, "read1_files", _FASTQ)
         check_input_format(read2_files, "read2_files", _FASTQ)
-        safe_extra_tokens(extra_command)
         r1_list = discover_files(read1_files, "read1_files", _FASTQ)
         r2_list = discover_files(read2_files, "read2_files", _FASTQ) if read2_files.strip() else []
         out = resolve_output_dir(output_dir, "CatFastq")

@@ -63,6 +63,7 @@ dist/
 # Data & Test results (download code and checksums are tracked; data files are not)
 data/*
 !data/download_all_workflow_data.py
+!data/reference_catalog.json
 !data/download_case_study_data.py
 !data/manifest.lock.json
 plots/

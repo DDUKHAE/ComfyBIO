@@ -11,6 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import kallisto as km
 from tests.official_data import fetch_official_data
@@ -36,7 +37,7 @@ def test_contract():
     from nodes.registry import NODE_CLASS_MAPPINGS
     for name, cls in km.NODE_CLASS_MAPPINGS.items():
         assert NODE_CLASS_MAPPINGS[name] is cls
-        assert all(t == 'STRING' for t in cls.RETURN_TYPES)
+        assert all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
     assert km.KallistoQuant.RETURN_NAMES == ('abundance_tsv', 'abundance_h5')
     assert set(km.KallistoQuant.INPUT_TYPES()['required']) == {'kallisto_index', 'reads_fwd'}
     options = km.KallistoQuant.INPUT_TYPES()['optional']

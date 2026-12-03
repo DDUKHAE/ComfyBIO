@@ -12,6 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import trimmomatic as tm
 from tests.official_data import fetch_official_data
@@ -27,7 +28,7 @@ def test_contract():
     from nodes.registry import NODE_CLASS_MAPPINGS
     assert NODE_CLASS_MAPPINGS['Trimmomatic'] is tm.Trimmomatic
     assert tm.Trimmomatic.RETURN_NAMES == ('read1', 'read2', 'unpaired_read1', 'unpaired_read2', 'report')
-    assert tm.Trimmomatic.RETURN_TYPES == ('STRING',) * 5
+    assert len(tm.Trimmomatic.RETURN_TYPES) == 5 and all(is_bio_or_string_type(t) for t in tm.Trimmomatic.RETURN_TYPES)
     assert tm.Trimmomatic.INPUT_TYPES()['optional']['threads'][1]['default'] == 0
     assert 'IS_CHANGED' not in Path(tm.__file__).read_text()
 

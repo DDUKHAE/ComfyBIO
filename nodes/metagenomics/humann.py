@@ -59,6 +59,7 @@ class HumannPathway:
                 "nucleotide_db": ("STRING", {"default": ""}),
                 "protein_db": ("STRING", {"default": ""}),
                 "taxonomic_profile": ("STRING", {"default": ""}),
+                "bypass_prescreen": ("BOOLEAN", {"default": False}),
                 "threads": ("INT", {"default": 4, "min": 1, "max": 64}),
                 "max_parallel": ("INT", {"default": 1, "min": 1, "max": 64}),
                 "output_dir": ("STRING", {"default": ""}),
@@ -66,7 +67,7 @@ class HumannPathway:
             },
         }
 
-    def run(self, reads, nucleotide_db="", protein_db="", taxonomic_profile="", threads=4, max_parallel=1, output_dir="", extra_command=""):
+    def run(self, reads, nucleotide_db="", protein_db="", taxonomic_profile="", threads=4, max_parallel=1, output_dir="", extra_command="", bypass_prescreen=False):
         check_input_format(reads, "reads", _FASTQ)
         samples = resolve_single_inputs(reads, "reads", _FASTQ)
         exe = require_tool("humann", "humann")
@@ -90,7 +91,11 @@ class HumannPathway:
                 argv += ["--nucleotide-database", str(Path(nucleotide_db.strip()).expanduser().resolve())]
             if protein_db.strip():
                 argv += ["--protein-database", str(Path(protein_db.strip()).expanduser().resolve())]
-            if prof_path and Path(prof_path).is_file() and "--taxonomic-profile" not in extra:
+            has_extra_prof = any(t.split("=", 1)[0] == "--taxonomic-profile" for t in extra)
+            if bypass_prescreen:
+                if "--bypass-prescreen" not in extra:
+                    argv.append("--bypass-prescreen")
+            elif prof_path and Path(prof_path).is_file() and not has_extra_prof:
                 argv += ["--taxonomic-profile", prof_path]
             argv += extra
             gf = sdir / f"{sid}_genefamilies.tsv"
@@ -99,24 +104,9 @@ class HumannPathway:
             try:
                 run_checked_command(argv, out, "humann", sid=sid, expected=[gf, pa, pc])
             except RuntimeError as exc:
-                msg = str(exc)
-                if "--bypass-prescreen" not in argv and (
-                    "--taxonomic-profile" in argv or any(tok in msg for tok in ("MetaPhlAn", "database", "mpa_"))
-                ):
-                    retry_argv = []
-                    skip_next = False
-                    for tok in argv:
-                        if skip_next:
-                            skip_next = False
-                            continue
-                        if tok == "--taxonomic-profile":
-                            skip_next = True
-                            continue
-                        retry_argv.append(tok)
-                    retry_argv.append("--bypass-prescreen")
-                    run_checked_command(retry_argv, out, "humann", sid=sid, expected=[gf, pa, pc])
-                else:
-                    raise
+                raise RuntimeError(
+                    f"{exc} (Check MetaPhlAn database availability / nucleotide_db, or set bypass_prescreen=True explicitly if skipping prescreening.)"
+                ) from exc
             return str(gf), str(pa), str(pc)
 
         rows = run_per_sample(one, samples, max_parallel)

@@ -100,7 +100,7 @@
       "outputs": [
         {
           "name": "trimmed_reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1,
@@ -140,7 +140,7 @@
       "inputs": [
         {
           "name": "sequences",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 1,
           "widget": {
             "name": "sequences"
@@ -150,7 +150,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -184,7 +184,7 @@
       "inputs": [
         {
           "name": "long_reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "long_reads"
@@ -194,7 +194,7 @@
       "outputs": [
         {
           "name": "assembly_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             3,
@@ -203,7 +203,7 @@
         },
         {
           "name": "assembly_gfa",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 1,
           "links": []
         }
@@ -239,7 +239,7 @@
       "inputs": [
         {
           "name": "reference",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 3,
           "widget": {
             "name": "reference"
@@ -247,7 +247,7 @@
         },
         {
           "name": "reads_fwd",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 4,
           "widget": {
             "name": "reads_fwd"
@@ -257,7 +257,7 @@
       "outputs": [
         {
           "name": "aligned_sam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             6
@@ -297,7 +297,7 @@
       "inputs": [
         {
           "name": "reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 5,
           "widget": {
             "name": "reads"
@@ -305,7 +305,7 @@
         },
         {
           "name": "overlaps_paf_or_sam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 6,
           "widget": {
             "name": "overlaps_paf_or_sam"
@@ -313,7 +313,7 @@
         },
         {
           "name": "target_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 7,
           "widget": {
             "name": "target_fasta"
@@ -323,7 +323,7 @@
       "outputs": [
         {
           "name": "polished_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             8,
@@ -361,7 +361,7 @@
       "inputs": [
         {
           "name": "assemblies_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 8,
           "widget": {
             "name": "assemblies_fasta"
@@ -371,19 +371,19 @@
       "outputs": [
         {
           "name": "report_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "report_html",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "report_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -418,7 +418,7 @@
       "inputs": [
         {
           "name": "assembly_fasta",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 9,
           "widget": {
             "name": "assembly_fasta"
@@ -428,13 +428,13 @@
       "outputs": [
         {
           "name": "short_summary_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "busco_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -462,7 +462,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -470,7 +470,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -478,7 +478,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       4,
@@ -486,7 +486,7 @@
       0,
       5,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       5,
@@ -494,7 +494,7 @@
       0,
       6,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       6,
@@ -502,7 +502,7 @@
       0,
       6,
       1,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       7,
@@ -510,7 +510,7 @@
       0,
       6,
       2,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       8,
@@ -518,7 +518,7 @@
       0,
       7,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       9,
@@ -526,7 +526,7 @@
       0,
       8,
       0,
-      "STRING"
+      "BIO_FASTA"
     ]
   ]
 }

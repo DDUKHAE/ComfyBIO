@@ -52,6 +52,7 @@ DOMAIN_ORDER: list[tuple[str, str, str, tuple[int, int]]] = [
 ]
 
 MODULE_ORDER: list[tuple[str, str, str]] = [
+    ("inputs", "Inputs & Workspace", "Inputs & Workspace (입력·워크스페이스)"),
     ("preprocessing", "Read Preprocessing", "Read Preprocessing (리드 전처리)"),
     ("qc", "Quality Control", "Quality Control (품질 관리)"),
     ("alignment", "Sequence Alignment", "Sequence Alignment (서열 정렬)"),
@@ -595,7 +596,7 @@ def collect_node_rows(wf_rows: list[dict]) -> list[dict]:
         )
 
     rows.sort(key=lambda r: (r["module_rank"], r["node_class"]))
-    assert len(rows) == 201, f"Expected 201 nodes, got {len(rows)}"
+    assert len(rows) == len(NODE_CLASS_MAPPINGS), f"Expected {len(NODE_CLASS_MAPPINGS)} nodes, got {len(rows)}"
     return rows
 
 
@@ -728,8 +729,9 @@ def write_markdown_tables(wf_rows: list[dict], node_rows: list[dict], ref_rows: 
     (ROOT / "supplementary_table_s1_workflow_catalog.md").write_text("\n".join(s1_ko_lines), encoding="utf-8")
 
     # S2 English
+    total_nodes = len(node_rows)
     s2_en_lines = [
-        "# Supplementary Table S2. Complete catalog of all 201 ComfyBIO nodes across 12 functional modules plus standby Visualization",
+        f"# Supplementary Table S2. Complete catalog of all {total_nodes} ComfyBIO nodes across {len(MODULE_ORDER)} functional modules",
         "",
         "| Functional Module | Node Class | Display Name | Wrapped Tool / Runtime | Default Conda Environment | Used in Workflows (of 62) |",
         "| --- | --- | --- | --- | --- | ---: |",
@@ -750,7 +752,7 @@ def write_markdown_tables(wf_rows: list[dict], node_rows: list[dict], ref_rows: 
 
     # S2 Korean
     s2_ko_lines = [
-        "# 보충표 S2. 12개 기능 모듈 및 예비 Visualization 모듈별 ComfyBIO 201개 노드 전체 카탈로그",
+        f"# 보충표 S2. {len(MODULE_ORDER)}개 기능 모듈별 ComfyBIO {total_nodes}개 노드 전체 카탈로그",
         "",
         "| 기능 모듈 | 노드 클래스 | 표시 이름 | 래핑 도구 / 런타임 | 기본 Conda 환경 | 사용 워크플로우 수 (62종 중) |",
         "| --- | --- | --- | --- | --- | ---: |",
@@ -921,7 +923,7 @@ def write_excel_workbook(wf_rows: list[dict], node_rows: list[dict], ref_rows: l
     ]
     _style_sheet(
         ws2,
-        "Supplementary Table S2. Complete catalog of all 201 ComfyBIO nodes across 12 functional modules plus standby Visualization",
+        f"Supplementary Table S2. Complete catalog of all {len(node_rows)} ComfyBIO nodes across {len(MODULE_ORDER)} functional modules",
         "Extracted directly from nodes/registry.py, node wrapper definitions, and bioflow/runtime/command_runner.py.",
         s2_headers,
         s2_data,

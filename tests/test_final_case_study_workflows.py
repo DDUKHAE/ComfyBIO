@@ -53,7 +53,7 @@ def test_rnaseq_default_workflow_carries_clean_quant_and_deseq2_parameters():
     assert _widget_value("TrimGalore", trim, "length") == 20
 
     salmon = by_type["SalmonQuantReads"]
-    assert _widget_value("SalmonQuantReads", salmon, "strandedness") == "reverse"
+    assert _widget_value("SalmonQuantReads", salmon, "strandedness") == "auto"
 
     tx = by_type["Tximport"]
     assert _widget_value("Tximport", tx, "counts_from_abundance") == "lengthScaledTPM"
@@ -235,6 +235,10 @@ def test_download_all_workflow_data_materialized_discovery_and_metadata(tmp_path
             if asset_spec[1] == "crispr_counts":
                 (data_root / asset_spec[2]).write_text("sgRNA\tGene\tcontrol1\ttreatment1\ng1\tTP53\t10\t5\n", encoding="utf-8")
                 dl_mod._derive_crispr_counts(data_root / asset_spec[2], dest)
+            elif asset_spec[1] == "crispr_screening_assets":
+                dl_mod._derive_crispr_screening_library(data_root / asset_spec[2], dest)
+            elif asset_spec[1] == "crispr_screening_reads":
+                dl_mod._derive_crispr_screening_reads(data_root / asset_spec[2], asset_spec[3], dest)
             elif asset_spec[1] == "dualrnaseq_meta":
                 dl_mod._derive_dualrnaseq_meta(dest)
             elif asset_spec[1] == "write_text":
@@ -271,4 +275,60 @@ def test_download_all_workflow_data_materialized_discovery_and_metadata(tmp_path
                             for child in target.iterdir():
                                 if child.is_symlink():
                                     assert child.exists(), f"{wf_path.name}: broken symlink {child}"
+
+
+def test_connected_workflows_form_single_analysis_dag():
+    """Excluding known standalone utility templates and parallel QC leaves, analysis spines form a single DAG."""
+    standalone_multi_root = {"nfcore_funcscan", "nfcore_genomeqc", "nfcore_proteinfold"}
+    qc_leaf_types = {"FastQC", "MultiQC", "SeqKitStats", "BiopythonSeqIOStats", "SamtoolsStats"}
+
+    for wf_name in (
+        "nfcore_scrnaseq",
+        "nfcore_scnanoseq",
+        "nfcore_crisprseq_screening",
+        "nfcore_bactmap",
+        "nfcore_cageseq",
+    ):
+        wf_path = Path("workflows") / f"{wf_name}.json"
+        graph = json.loads(wf_path.read_text(encoding="utf-8"))
+        spine_nodes = [n for n in graph["nodes"] if n["type"] not in qc_leaf_types]
+        ids = {n["id"] for n in spine_nodes}
+        adj = {nid: set() for nid in ids}
+        for _, src, _, dst, _, _ in graph["links"]:
+            if src in ids and dst in ids:
+                adj[src].add(dst)
+                adj[dst].add(src)
+        visited = set()
+        stack = [next(iter(ids))]
+        while stack:
+            cur = stack.pop()
+            if cur in visited:
+                continue
+            visited.add(cur)
+            stack.extend(adj[cur] - visited)
+        assert visited == ids, f"{wf_name}: main analysis spine is disconnected: missing {ids - visited}"
+
+    for wf_path in sorted(Path("workflows").glob("nfcore_*.json")):
+        if wf_path.stem in standalone_multi_root:
+            continue
+        graph = json.loads(wf_path.read_text(encoding="utf-8"))
+        spine_nodes = [n for n in graph["nodes"] if n["type"] not in qc_leaf_types]
+        if len(spine_nodes) <= 1:
+            continue
+        ids = {n["id"] for n in spine_nodes}
+        adj = {nid: set() for nid in ids}
+        for _, src, _, dst, _, _ in graph["links"]:
+            if src in ids and dst in ids:
+                adj[src].add(dst)
+                adj[dst].add(src)
+        visited = set()
+        stack = [next(iter(ids))]
+        while stack:
+            cur = stack.pop()
+            if cur in visited:
+                continue
+            visited.add(cur)
+            stack.extend(adj[cur] - visited)
+        assert visited == ids, f"{wf_path.name}: main analysis spine has disconnected nodes {ids - visited}"
+
 

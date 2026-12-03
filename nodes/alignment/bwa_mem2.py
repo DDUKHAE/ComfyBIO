@@ -4,18 +4,61 @@ Python packages: none
 External binary: bwa-mem2
 """
 
+import os
 import shlex
+import signal
+import subprocess
+import time
 from pathlib import Path
 
 try:
-    from ..common import check_input_format, discover_samples, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+    from ..common import (
+        ComfyBioInterruptedError,
+        _is_interrupted,
+        check_input_format,
+        discover_samples,
+        find_tool,
+        get_default_output_root,
+        record_command,
+        resolve_output_dir,
+        run_per_sample,
+        run_tool,
+        sample_name,
+        scan_directory,
+    )
     from ..preprocessing.fastp import _samples
 except (ImportError, ValueError):
     try:
-        from .common import check_input_format, discover_samples, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from .common import (
+            ComfyBioInterruptedError,
+            _is_interrupted,
+            check_input_format,
+            discover_samples,
+            find_tool,
+            get_default_output_root,
+            record_command,
+            resolve_output_dir,
+            run_per_sample,
+            run_tool,
+            sample_name,
+            scan_directory,
+        )
         from .fastp import _samples
     except (ImportError, ValueError):
-        from nodes.common import check_input_format, discover_samples, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from nodes.common import (
+            ComfyBioInterruptedError,
+            _is_interrupted,
+            check_input_format,
+            discover_samples,
+            find_tool,
+            get_default_output_root,
+            record_command,
+            resolve_output_dir,
+            run_per_sample,
+            run_tool,
+            sample_name,
+            scan_directory,
+        )
         from nodes.fastp import _samples
 
 _PARTS = ('.0123', '.amb', '.ann', '.bwt.2bit.64', '.pac')
@@ -84,9 +127,49 @@ def _run(argv, out, label, sam=None):
         raise RuntimeError(f'bwa-mem2 failed (exit {proc.returncode}) for {label}: {proc.stderr}; check the reported option and extra_command')
 
 
+def _kill_pgrp(proc) -> None:
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except OSError:
+        try:
+            proc.terminate()
+        except OSError:
+            pass
+
+
+def _run_piped_sorted_bam(bwa_argv, samtools_exe, bam_out: Path, threads: int, sort_memory: str, out: Path, label: str) -> None:
+    sort_argv = [samtools_exe, 'sort', '-@', str(threads), '-m', str(sort_memory or '2G'), '-o', str(bam_out), '-']
+    record_command(out, bwa_argv)
+    record_command(out, sort_argv)
+    bwa_proc = subprocess.Popen(
+        bwa_argv, cwd=str(out), stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True
+    )
+    sort_proc = subprocess.Popen(
+        sort_argv, cwd=str(out), stdin=bwa_proc.stdout, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True
+    )
+    if bwa_proc.stdout is not None:
+        bwa_proc.stdout.close()
+
+    while sort_proc.poll() is None or bwa_proc.poll() is None:
+        if _is_interrupted():
+            _kill_pgrp(bwa_proc)
+            _kill_pgrp(sort_proc)
+            bwa_proc.wait(timeout=3)
+            sort_proc.wait(timeout=3)
+            raise ComfyBioInterruptedError(f'bwa-mem2 | samtools sort interrupted for {label}')
+        time.sleep(0.15)
+
+    _, bwa_err = bwa_proc.communicate()
+    _, sort_err = sort_proc.communicate()
+    if bwa_proc.returncode:
+        raise RuntimeError(f'bwa-mem2 failed (exit {bwa_proc.returncode}) for {label}: {bwa_err.decode(errors="replace")}')
+    if sort_proc.returncode:
+        raise RuntimeError(f'samtools sort failed (exit {sort_proc.returncode}) for {label}: {sort_err.decode(errors="replace")}')
+
+
 class BwaMem2Index:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('indexed_reference',)
@@ -132,7 +215,7 @@ class BwaMem2Index:
 
 class BwaMem2Align:
     OUTPUT_NODE = True
-    CATEGORY = 'ComfyBIO/Alignment'
+    CATEGORY = 'ComfyBIO/Sequence Alignment'
     FUNCTION = 'run'
     RETURN_TYPES = ('STRING',)
     RETURN_NAMES = ('sam',)
@@ -142,31 +225,38 @@ class BwaMem2Align:
         return {'required': {'indexed_reference': ('STRING', {'default': ''}),
                              'read1': ('STRING', {'default': ''})}, 'optional': {
             'read2': ('STRING', {'default': ''}),
+            'lane_mode': (['error', 'merge', 'separate'], {'default': 'merge'}),
             'minimum_seed_length': ('INT', {'default': 19, 'min': 1, 'max': 1000000}),
             'band_width': ('INT', {'default': 100, 'min': 1, 'max': 1000000}),
             'minimum_score': ('INT', {'default': 30, 'min': 0, 'max': 1000000}),
             'threads': ('INT', {'default': 1, 'min': 1, 'max': 256}),
             'max_parallel': ('INT', {'default': 1, 'min': 1, 'max': 64}),
             'output_dir': ('STRING', {'default': ''}),
-            'extra_command': ('STRING', {'default': '', 'multiline': True})}}
+            'extra_command': ('STRING', {'default': '', 'multiline': True}),
+            'output_format': (['sorted_bam', 'sam'], {'default': 'sorted_bam'}),
+            'sort_memory': ('STRING', {'default': '2G'})}}
 
     def run(self, indexed_reference, read1, output_dir='', read2='', minimum_seed_length=19,
-            band_width=100, minimum_score=30, threads=1, extra_command='', max_parallel=1):
+            band_width=100, minimum_score=30, threads=1, extra_command='', max_parallel=1,
+            lane_mode='merge', output_format='sorted_bam', sort_memory='2G'):
         check_input_format(read1, 'read1', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         check_input_format(read2, 'read2', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
-        samples = _samples(read1, read2)
+        merge_dir = (
+            Path(output_dir).expanduser().resolve() / '_merged_lanes'
+            if str(output_dir).strip()
+            else get_default_output_root() / 'BwaMem2Align_merged_lanes'
+        )
+        samples = _samples(read1, read2, lane_mode=lane_mode, merge_dir=merge_dir)
         indexes = [_index(raw) for raw in indexed_reference.split(',')]
         if len(indexes) not in (1, len(samples)):
             raise ValueError(f'indexed_reference: {indexed_reference!r}: expected one index or {len(samples)} indexes')
         extra = _extra(extra_command)
         exe = _executable()
+        samtools_exe = find_tool('samtools') if output_format == 'sorted_bam' else None
         out = _out(output_dir, 'BwaMem2Align')
 
         def one(item):
             i, (sid, fwd, rev) = item
-            sam = out / f'{sid}.aligned.sam'
-            if sam.exists():
-                raise ValueError(f'output_dir: sample output already exists: {sam}; choose an empty output_dir')
             argv = [exe, 'mem', '-t', str(threads)]
             # Preserve native dependent defaults (e.g. -A rescales default -T).
             for flag, value, default in [('-k', minimum_seed_length, 19), ('-w', band_width, 100), ('-T', minimum_score, 30)]:
@@ -175,10 +265,19 @@ class BwaMem2Align:
             argv += [*extra, str(indexes[0 if len(indexes) == 1 else i]), str(fwd)]
             if rev:
                 argv.append(str(rev))
-            _run(argv, out, sid, sam)
-            if not sam.is_file() or sam.stat().st_size == 0:
-                raise RuntimeError(f'bwa-mem2: expected output missing or empty: {sam}')
-            return str(sam)
+            if output_format == 'sorted_bam' and samtools_exe is not None:
+                dest = out / f'{sid}.sorted.bam'
+                if dest.exists():
+                    raise ValueError(f'output_dir: sample output already exists: {dest}; choose an empty output_dir')
+                _run_piped_sorted_bam(argv, samtools_exe, dest, threads, sort_memory, out, sid)
+            else:
+                dest = out / f'{sid}.aligned.sam'
+                if dest.exists():
+                    raise ValueError(f'output_dir: sample output already exists: {dest}; choose an empty output_dir')
+                _run(argv, out, sid, dest)
+            if not dest.is_file() or dest.stat().st_size == 0:
+                raise RuntimeError(f'bwa-mem2: expected output missing or empty: {dest}')
+            return str(dest)
 
         return (','.join(run_per_sample(one, enumerate(samples), max_parallel)),)
 

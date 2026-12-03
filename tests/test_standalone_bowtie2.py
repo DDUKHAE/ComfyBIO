@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import bowtie2
 from tests.official_data import fetch_official_data
@@ -27,7 +28,7 @@ def test_contract():
     assert NODE_CLASS_MAPPINGS['Bowtie2Align'] is bowtie2.Bowtie2Align
     assert NODE_CLASS_MAPPINGS['Bowtie2Build'] is bowtie2.Bowtie2Build
     assert bowtie2.Bowtie2Align.RETURN_NAMES == ('sam', 'summary', 'unmapped_reads_fwd', 'unmapped_reads_rev')
-    assert bowtie2.Bowtie2Align.RETURN_TYPES == ('STRING',) * 4
+    assert len(bowtie2.Bowtie2Align.RETURN_TYPES) == 4 and all(is_bio_or_string_type(t) for t in bowtie2.Bowtie2Align.RETURN_TYPES)
     opts = bowtie2.Bowtie2Align.INPUT_TYPES()['optional']
     for name, value in [('threads', 1), ('minins', 0), ('maxins', 500), ('out_unmapped_fastq', False)]:
         assert opts[name][1]['default'] == value

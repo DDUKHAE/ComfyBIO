@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 RNA-Seq",
+      "title": "Step 1 \u00b7 Differential Expression",
       "bounding": [
         44,
         24,
         432,
-        940
+        1096
       ],
       "color": "#264653",
       "font_size": 22,
@@ -52,7 +52,7 @@
       ],
       "size": [
         360,
-        548
+        684
       ],
       "flags": {},
       "order": 0,
@@ -61,7 +61,7 @@
       "outputs": [
         {
           "name": "deseq2_results_csv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
             1
@@ -69,19 +69,19 @@
         },
         {
           "name": "normalized_counts_csv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "deg_summary_json",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         },
         {
           "name": "coverage_scale_factors",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 3,
           "links": []
         }
@@ -103,6 +103,9 @@
         "ratio",
         1,
         false,
+        "",
+        "none",
+        "",
         ""
       ],
       "title": "DESeq2"
@@ -124,7 +127,7 @@
       "inputs": [
         {
           "name": "deg_or_ranked_file",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "link": 1,
           "widget": {
             "name": "deg_or_ranked_file"
@@ -134,13 +137,13 @@
       "outputs": [
         {
           "name": "enrichment_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "report_dir",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -166,7 +169,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_MATRIX"
     ]
   ]
 }

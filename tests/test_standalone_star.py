@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import star
 from tests.official_data import fetch_official_data
@@ -44,7 +45,7 @@ def test_contract():
     assert set(star.STARAlignReads.INPUT_TYPES()['required']) == {'star_index_dir', 'reads_fwd'}
     assert star.STARAlignReads.RETURN_NAMES == ('aligned_bam', 'transcriptome_bam', 'gene_counts_tab',
                                               'splice_junctions', 'log_final', 'unmapped_reads_fwd')
-    assert star.STARAlignReads.RETURN_TYPES == ('STRING',) * 6
+    assert len(star.STARAlignReads.RETURN_TYPES) == 6 and all(is_bio_or_string_type(t) for t in star.STARAlignReads.RETURN_TYPES)
     assert star.STARGenomeGenerate.INPUT_TYPES()['optional']['genome_sa_index_nbases'][1]['default'] == 14
     assert set(star.NODE_CLASS_MAPPINGS) == {'STARGenomeGenerate', 'STARAlignReads'}
 

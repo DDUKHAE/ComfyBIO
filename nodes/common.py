@@ -1,15 +1,20 @@
 """Common utilities for bioinformatics nodes: sample discovery, batch processing, and UI output summaries."""
 
+import ast
 import codecs
 import collections
+import contextlib
 import contextvars
 import csv
+import hashlib
 import inspect
 import json
+import logging
 import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -18,11 +23,14 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import wraps
 from pathlib import Path
-from typing import Any, List, Optional, Tuple
+from typing import Any, List, Literal, Optional, Tuple
+
+_logger = logging.getLogger("ComfyBIO")
 
 try:
     from bioflow.runtime.command_runner import (
         extract_workflow_conda_env,
+        get_active_workflow_env,
         resolve_tool_environment,
         scoped_workflow_env,
     )
@@ -30,13 +38,16 @@ except ImportError:
     sys.path.append(str(Path(__file__).resolve().parents[1] / "engine" / "src"))
     from bioflow.runtime.command_runner import (
         extract_workflow_conda_env,
+        get_active_workflow_env,
         resolve_tool_environment,
         scoped_workflow_env,
     )
 
 from bioflow.runtime.artifacts import (
     CACHE_IGNORE_SUFFIXES,
+    CACHE_META_FILES,
     compute_input_fingerprint,
+    get_run_output_dir,
     hybrid_dir_hash,
     hybrid_file_hash,
 )
@@ -46,12 +57,21 @@ try:
 except (ImportError, ValueError):
     from nodes.preview_plots import collect_node_previews
 
+try:
+    from .result_inspector import extract_bam_sample_names
+except (ImportError, ValueError):
+    from nodes.result_inspector import extract_bam_sample_names
+
 LAST_NODE_SUMMARIES: dict[str, dict[str, Any]] = sys.modules.setdefault("_comfybio_shared_summaries", {})
+_PROMPT_WORKSPACES: dict[str, dict[str, Any]] = sys.modules.setdefault("_comfybio_prompt_workspaces", {})
 CACHE_FILENAME = ".comfybio_cache.json"
+BATCH_STATE_FILENAME = ".comfybio_batch_state.json"
 _CACHE_SUMMARY_IGNORE_SUFFIXES = CACHE_IGNORE_SUFFIXES
-_CACHE_SUMMARY_IGNORE_NAMES = frozenset({CACHE_FILENAME, "commands.jsonl"})
+_CACHE_SUMMARY_IGNORE_NAMES = CACHE_META_FILES | frozenset({"commands.jsonl"})
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _REPO_DATA_PATH_RE = re.compile(r"^(?:\./)?(?:custom_nodes/[^/]+/)?(data/.+)$")
+_RECORD_CMD_LOCK = threading.Lock()
+_BATCH_STATE_LOCK = threading.Lock()
 
 
 def resolve_repo_relative_path(value: str) -> str:
@@ -89,6 +109,73 @@ _CURRENT_PROGRESS: contextvars.ContextVar[Optional["_NodeProgressTracker"]] = co
     "_CURRENT_PROGRESS",
     default=None,
 )
+_CANCEL_EVENT: contextvars.ContextVar[Optional[threading.Event]] = contextvars.ContextVar(
+    "_CANCEL_EVENT",
+    default=None,
+)
+_ACTIVE_CONTAINER_CIDS: contextvars.ContextVar[Optional[list[Path]]] = contextvars.ContextVar(
+    "_ACTIVE_CONTAINER_CIDS",
+    default=None,
+)
+_ACTIVE_WORKSPACE: contextvars.ContextVar[Optional[dict[str, Any]]] = contextvars.ContextVar(
+    "_ACTIVE_WORKSPACE",
+    default=None,
+)
+_CURRENT_TOOL_BINARIES: contextvars.ContextVar[Optional[set[str]]] = contextvars.ContextVar(
+    "_CURRENT_TOOL_BINARIES",
+    default=None,
+)
+
+
+def get_active_workspace() -> Optional[dict[str, Any]]:
+    """Return active ProjectWorkspace configuration dict for the current execution context."""
+    return _ACTIVE_WORKSPACE.get()
+
+
+@contextlib.contextmanager
+def scoped_workspace(workspace_cfg: Optional[dict[str, Any]]):
+    """Temporarily bind a ProjectWorkspace configuration dict in the current ContextVar."""
+    if not workspace_cfg:
+        yield
+        return
+    token = _ACTIVE_WORKSPACE.set(dict(workspace_cfg))
+    try:
+        yield
+    finally:
+        _ACTIVE_WORKSPACE.reset(token)
+
+
+def register_prompt_workspace(prompt_id: str, workspace_cfg: dict[str, Any]) -> None:
+    """Associate a ProjectWorkspace config dict with a running ComfyUI prompt_id."""
+    if prompt_id and workspace_cfg:
+        _PROMPT_WORKSPACES[str(prompt_id)] = dict(workspace_cfg)
+
+
+class ComfyBioInterruptedError(RuntimeError):
+    """Fallback exception raised when execution is cancelled outside ComfyUI."""
+
+
+def _is_interrupted() -> bool:
+    """Return True if a batch cancel event or ComfyUI processing interrupt has been signaled."""
+    ev = _CANCEL_EVENT.get()
+    if ev is not None and ev.is_set():
+        return True
+    try:
+        import comfy.model_management as _mm  # type: ignore
+
+        return bool(callable(getattr(_mm, "processing_interrupted", None)) and _mm.processing_interrupted())
+    except Exception:
+        return False
+
+
+def _raise_interrupt_error(message: str = "ComfyBIO execution interrupted by user") -> None:
+    """Raise ComfyUI's InterruptProcessingException if available, else ComfyBioInterruptedError."""
+    try:
+        from comfy.model_management import InterruptProcessingException  # type: ignore
+
+        raise InterruptProcessingException(message)
+    except ImportError as exc:
+        raise ComfyBioInterruptedError(message) from exc
 
 
 def _clean_progress_line(raw: str) -> str:
@@ -913,34 +1000,134 @@ def _verify_output_manifest(manifest: list[dict[str, Any]]) -> bool:
     return True
 
 
-def _compute_disk_cache_key(cls, orig_fn, self_obj, args, kwargs) -> tuple[Optional[str], bool]:
-    """Return (cache_key, use_disk_cache) for default output_dir='' node invocations."""
+def _resolved_tool_signature(cls, active_env: str) -> str:
+    """Hash executable paths/stat metadata and Conda env state so upgrades invalidate cache."""
+    hasher = hashlib.sha256()
+    hasher.update(f"env:{active_env};".encode("utf-8"))
+    conda_roots: list[Path] = []
+    for env_key in ("CONDA_PREFIX", "MAMBA_ROOT_PREFIX", "CONDA_EXE"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            p = Path(val).expanduser()
+            if env_key == "CONDA_EXE" and p.name in ("conda", "mamba"):
+                conda_roots.append(p.parent.parent)
+            else:
+                conda_roots.append(p)
+    if active_env:
+        for root in conda_roots:
+            for cand in (root / "envs" / active_env / "conda-meta", root / "conda-meta"):
+                if cand.is_dir():
+                    try:
+                        st = cand.stat()
+                        n_meta = sum(1 for _ in cand.glob("*.json"))
+                        hasher.update(f"meta:{cand}:{st.st_mtime_ns}:{n_meta};".encode("utf-8"))
+                    except OSError:
+                        pass
+                    break
+    for tool_name in tuple(getattr(cls, "TOOL_BINARIES", ()) or ()):
+        exe = find_tool(str(tool_name))
+        if exe:
+            try:
+                rp = Path(exe).resolve()
+                st = rp.stat()
+                hasher.update(f"bin:{tool_name}:{rp}:{st.st_size}:{st.st_mtime_ns};".encode("utf-8"))
+            except OSError:
+                hasher.update(f"bin:{tool_name}:{exe};".encode("utf-8"))
+        else:
+            hasher.update(f"bin:{tool_name}:missing;".encode("utf-8"))
+    return hasher.hexdigest()[:16]
+
+
+def _verify_tool_executables(recorded_tools: Any) -> bool:
+    """Return True if all previously resolved executable paths still match on-disk size/mtime."""
+    if not isinstance(recorded_tools, list):
+        return True
+    for rec in recorded_tools:
+        if not isinstance(rec, dict):
+            return False
+        raw_exe = rec.get("realpath", "")
+        if not raw_exe:
+            continue
+        p = Path(raw_exe)
+        if not p.is_file():
+            return False
+        try:
+            st = p.stat()
+            if st.st_size != rec.get("size") or st.st_mtime_ns != rec.get("mtime_ns"):
+                return False
+        except OSError:
+            return False
+    return True
+
+
+def _compute_disk_cache_key(
+    cls, orig_fn, self_obj, args, kwargs
+) -> tuple[Optional[str], Optional[Path], bool]:
+    """Return (cache_key, explicit_output_dir_or_None, use_disk_cache)."""
     flag = os.environ.get("COMFYBIO_DISABLE_DISK_CACHE", "").strip().lower()
     if flag in ("1", "true", "yes"):
-        return None, False
+        return None, None, False
     try:
         bound = inspect.signature(orig_fn).bind(self_obj, *args, **kwargs)
         bound.apply_defaults()
     except Exception:
-        return None, False
+        return None, None, False
     params = {k: v for k, v in bound.arguments.items() if k != "self"}
-    if "output_dir" not in params or str(params.get("output_dir") or "").strip():
-        return None, False
+    if "output_dir" not in params:
+        return None, None, False
+    out_raw = str(params.get("output_dir") or "").strip()
+    explicit_dir = Path(out_raw).expanduser().resolve() if out_raw else None
+    active_env = get_active_workflow_env() or ""
     try:
         key = compute_input_fingerprint(
             __node_class__=cls.__name__,
-            __tool_env__=os.environ.get("COMFYBIO_WORKFLOW_ENV", ""),
+            __schema_ver__=2,
+            __tool_env__=active_env,
             __tool_path__=os.environ.get("COMFYBIO_TOOL_PATH", ""),
-            ignore_keys=("threads", "max_parallel", "output_dir"),
+            __tool_sig__=_resolved_tool_signature(cls, active_env),
+            ignore_keys=("threads", "max_parallel", "output_dir", "workspace"),
             **params,
         )
     except Exception:
-        return None, False
-    return key, True
+        return None, explicit_dir, False
+    return key, explicit_dir, True
 
 
-def _find_disk_cache_hit(base_out: Path, node_name: str, cache_key: str) -> Optional[tuple[Path, tuple]]:
-    """Search existing default output directories for a matching, intact disk cache entry."""
+def _cache_entry_matches(entry: dict[str, Any], node_name: str, cache_key: str) -> bool:
+    return (
+        entry.get("version") in (1, 2)
+        and entry.get("node_class") == node_name
+        and entry.get("cache_key") == cache_key
+        and isinstance(entry.get("outputs"), list)
+        and _verify_output_manifest(entry.get("output_manifest", []))
+        and _verify_tool_executables(entry.get("tool_executables"))
+    )
+
+
+def _find_disk_cache_hit(
+    base_out: Path,
+    node_name: str,
+    cache_key: str,
+    explicit_dir: Optional[Path] = None,
+) -> Optional[tuple[Path, tuple]]:
+    """Search explicit output_dir or existing default output directories for a matching cache entry."""
+    if explicit_dir is not None:
+        meta_path = explicit_dir / CACHE_FILENAME
+        if meta_path.is_file():
+            try:
+                entry = json.loads(meta_path.read_text(encoding="utf-8"))
+                if _cache_entry_matches(entry, node_name, cache_key):
+                    return explicit_dir, tuple(entry["outputs"])
+                if entry.get("cache_key") and entry.get("cache_key") != cache_key:
+                    _logger.warning(
+                        "ComfyBIO cache key changed for explicit output_dir %s (%s); overwriting previous outputs.",
+                        explicit_dir,
+                        node_name,
+                    )
+            except Exception:
+                pass
+        return None
+
     for cand in _iter_candidate_output_dirs(base_out, node_name):
         meta_path = cand / CACHE_FILENAME
         if not meta_path.is_file():
@@ -949,29 +1136,39 @@ def _find_disk_cache_hit(base_out: Path, node_name: str, cache_key: str) -> Opti
             entry = json.loads(meta_path.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if (
-            entry.get("version") == 1
-            and entry.get("node_class") == node_name
-            and entry.get("cache_key") == cache_key
-            and isinstance(entry.get("outputs"), list)
-            and _verify_output_manifest(entry.get("output_manifest", []))
-        ):
+        if _cache_entry_matches(entry, node_name, cache_key):
             return cand, tuple(entry["outputs"])
     return None
 
 
-def _write_disk_cache(run_dir: Path, node_name: str, cache_key: str, raw_tuple: tuple) -> None:
+def _write_disk_cache(
+    run_dir: Path,
+    node_name: str,
+    cache_key: str,
+    raw_tuple: tuple,
+    tool_paths: Optional[set[str]] = None,
+) -> None:
     """Persist verified cache metadata inside *run_dir* for future restarts."""
     try:
         manifest = _build_output_manifest(raw_tuple)
         if not manifest or not run_dir.is_dir():
             return
+        tool_recs: list[dict[str, Any]] = []
+        for exe in sorted(tool_paths or ()):
+            p = Path(exe)
+            if p.is_file():
+                try:
+                    st = p.stat()
+                    tool_recs.append({"realpath": str(p), "size": st.st_size, "mtime_ns": st.st_mtime_ns})
+                except OSError:
+                    pass
         payload = {
-            "version": 1,
+            "version": 2,
             "node_class": node_name,
             "cache_key": cache_key,
             "outputs": list(raw_tuple),
             "output_manifest": manifest,
+            "tool_executables": tool_recs,
         }
         tmp_path = run_dir / f".{CACHE_FILENAME}.{os.getpid()}.tmp"
         tmp_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -1051,6 +1248,89 @@ def _emit_summary_event(data: dict[str, Any]) -> None:
         pass
 
 
+def _attach_error_diagnosis(data: dict[str, Any], exc: Exception, node_class: str) -> None:
+    """Attach structured error diagnosis to summary metadata if diagnostics module is available."""
+    try:
+        from bioflow.runtime.diagnostics import diagnose_error
+
+        diag = diagnose_error(exc, node_class=node_class)
+        if diag:
+            data["diagnosis"] = diag
+    except Exception:
+        pass
+
+
+def _parse_workspace_cfg(raw: Any) -> Optional[dict[str, Any]]:
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str) and raw.strip().startswith("{"):
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            return None
+    return None
+
+
+def _workspace_base_out(ws_cfg: Optional[dict[str, Any]]) -> Path:
+    if not ws_cfg:
+        return get_default_output_root()
+    base_raw = str(ws_cfg.get("base_output_dir") or "").strip()
+    base = Path(base_raw).expanduser().resolve() if base_raw else get_default_output_root()
+    proj = str(ws_cfg.get("project_name") or "").strip()
+    rid = str(ws_cfg.get("run_id") or "").strip()
+    if proj:
+        base = base / proj
+    if rid:
+        base = base / rid
+    return base
+
+
+def _apply_workspace_thread_guard(
+    orig_fn, self_obj, args: tuple, kwargs: dict[str, Any], ws_cfg: Optional[dict[str, Any]]
+) -> tuple[tuple, dict[str, Any]]:
+    """Clamp `threads` parameter against ProjectWorkspace total_cpu_budget // max_parallel."""
+    if not ws_cfg or cls_has_no_budget(ws_cfg):
+        return args, kwargs
+    try:
+        budget = int(ws_cfg.get("total_cpu_budget") or 0)
+    except (TypeError, ValueError):
+        return args, kwargs
+    if budget <= 0:
+        return args, kwargs
+    try:
+        bound = inspect.signature(orig_fn).bind_partial(self_obj, *args, **kwargs)
+        bound.apply_defaults()
+    except Exception:
+        return args, kwargs
+    if "threads" not in bound.arguments or not isinstance(bound.arguments["threads"], int):
+        return args, kwargs
+    cur_threads = bound.arguments["threads"]
+    try:
+        mp = max(1, int(bound.arguments.get("max_parallel") or 1))
+    except (TypeError, ValueError):
+        mp = 1
+    cap = max(1, budget // mp)
+    eff = cap if cur_threads <= 0 else min(cur_threads, cap)
+    if eff != cur_threads:
+        sig_params = list(inspect.signature(orig_fn).parameters.keys())
+        if "threads" in sig_params:
+            t_idx = sig_params.index("threads") - 1
+            if 0 <= t_idx < len(args):
+                args_l = list(args)
+                args_l[t_idx] = eff
+                args = tuple(args_l)
+            else:
+                kwargs = dict(kwargs)
+                kwargs["threads"] = eff
+    return args, kwargs
+
+
+def cls_has_no_budget(ws_cfg: dict[str, Any]) -> bool:
+    return not bool(ws_cfg.get("total_cpu_budget"))
+
+
 def wrap_node_run_with_summary(cls):
     """Wrap cls.<FUNCTION> once so runs record and emit an execution summary."""
     if getattr(cls, "_comfybio_summary_wrapped", False):
@@ -1072,6 +1352,11 @@ def wrap_node_run_with_summary(cls):
         node_id = str(getattr(exec_ctx, "node_id", "") or "")
         prompt_id = str(getattr(exec_ctx, "prompt_id", "") or "")
         prompt_env = _resolve_prompt_workflow_env(prompt_id) if prompt_id else None
+        ws_cfg = (
+            _parse_workspace_cfg(kwargs.get("workspace"))
+            or (dict(_PROMPT_WORKSPACES[prompt_id]) if prompt_id and prompt_id in _PROMPT_WORKSPACES else None)
+            or get_active_workspace()
+        )
         summary_key = f"{cls.__name__}#{node_id}" if node_id else cls.__name__
 
         def _record_summary(summary_data: dict[str, Any]) -> None:
@@ -1080,57 +1365,66 @@ def wrap_node_run_with_summary(cls):
             cls._last_summary = summary_data
             LAST_NODE_SUMMARIES[summary_key] = summary_data
 
-        cache_key, use_disk_cache = _compute_disk_cache_key(cls, orig_fn, self, args, kwargs)
-        base_out = get_default_output_root()
-        if use_disk_cache and cache_key:
-            hit = _find_disk_cache_hit(base_out, cls.__name__, cache_key)
-            if hit is not None:
-                _, cached_tuple = hit
+        with scoped_workflow_env(prompt_env), scoped_workspace(ws_cfg):
+            args, kwargs = _apply_workspace_thread_guard(orig_fn, self, args, kwargs, ws_cfg)
+            cache_key, explicit_dir, use_disk_cache = _compute_disk_cache_key(cls, orig_fn, self, args, kwargs)
+            base_out = _workspace_base_out(ws_cfg)
+            if use_disk_cache and cache_key:
+                hit = _find_disk_cache_hit(base_out, cls.__name__, cache_key, explicit_dir=explicit_dir)
+                if hit is not None:
+                    _, cached_tuple = hit
+                    dt = time.perf_counter() - t0
+                    summary_text, data = summarize_node_output(
+                        cls.__name__,
+                        getattr(cls, "RETURN_NAMES", ()),
+                        cached_tuple,
+                        dt,
+                        status="CACHED",
+                    )
+                    _record_summary(data)
+                    _emit_summary_event(data)
+                    bio_result = BioNodeResult(cached_tuple, summary=summary_text, summary_data=data)
+                    if exec_ctx is not None:
+                        return {"ui": bio_result.ui, "result": cached_tuple}
+                    return bio_result
+
+            token = _CURRENT_NODE_OUT_DIR.set(None)
+            tool_tok = _CURRENT_TOOL_BINARIES.set(set())
+            prog_token = None
+            if exec_ctx is not None:
+                tracker = _NodeProgressTracker(cls.__name__, node_id)
+                prog_token = _CURRENT_PROGRESS.set(tracker)
+                tracker.emit(force=True)
+            try:
+                raw = orig_fn(self, *args, **kwargs)
+                tracked_out = _CURRENT_NODE_OUT_DIR.get()
+                used_tools = set(_CURRENT_TOOL_BINARIES.get() or ())
+            except Exception as exc:
                 dt = time.perf_counter() - t0
-                summary_text, data = summarize_node_output(
+                _, data = summarize_node_output(
                     cls.__name__,
                     getattr(cls, "RETURN_NAMES", ()),
-                    cached_tuple,
+                    (),
                     dt,
-                    status="CACHED",
+                    status="FAILED",
+                    error=str(exc),
                 )
+                _attach_error_diagnosis(data, exc, cls.__name__)
                 _record_summary(data)
                 _emit_summary_event(data)
-                bio_result = BioNodeResult(cached_tuple, summary=summary_text, summary_data=data)
-                if exec_ctx is not None:
-                    return {"ui": bio_result.ui, "result": cached_tuple}
-                return bio_result
-
-        token = _CURRENT_NODE_OUT_DIR.set(None)
-        prog_token = None
-        if exec_ctx is not None:
-            tracker = _NodeProgressTracker(cls.__name__, node_id)
-            prog_token = _CURRENT_PROGRESS.set(tracker)
-            tracker.emit(force=True)
-        try:
-            with scoped_workflow_env(prompt_env):
-                raw = orig_fn(self, *args, **kwargs)
-            tracked_out = _CURRENT_NODE_OUT_DIR.get()
-        except Exception as exc:
-            dt = time.perf_counter() - t0
-            _, data = summarize_node_output(
-                cls.__name__,
-                getattr(cls, "RETURN_NAMES", ()),
-                (),
-                dt,
-                status="FAILED",
-                error=str(exc),
-            )
-            _record_summary(data)
-            _emit_summary_event(data)
-            raise
-        finally:
-            if prog_token is not None:
-                _CURRENT_PROGRESS.reset(prog_token)
-            _CURRENT_NODE_OUT_DIR.reset(token)
+                raise
+            finally:
+                if prog_token is not None:
+                    _CURRENT_PROGRESS.reset(prog_token)
+                _CURRENT_TOOL_BINARIES.reset(tool_tok)
+                _CURRENT_NODE_OUT_DIR.reset(token)
 
         dt = time.perf_counter() - t0
         raw_tuple = raw if isinstance(raw, tuple) else (raw,)
+        if cls.__name__ == "ProjectWorkspace" and prompt_id and raw_tuple:
+            parsed_ws = _parse_workspace_cfg(raw_tuple[0])
+            if parsed_ws:
+                register_prompt_workspace(prompt_id, parsed_ws)
         summary_text, data = summarize_node_output(
             cls.__name__,
             getattr(cls, "RETURN_NAMES", ()),
@@ -1151,9 +1445,9 @@ def wrap_node_run_with_summary(cls):
             except Exception:
                 pass
         if use_disk_cache and cache_key:
-            run_dir = _infer_run_dir(cls.__name__, raw_tuple, base_out, tracked_out)
+            run_dir = explicit_dir or _infer_run_dir(cls.__name__, raw_tuple, base_out, tracked_out)
             if run_dir is not None:
-                _write_disk_cache(run_dir, cls.__name__, cache_key, raw_tuple)
+                _write_disk_cache(run_dir, cls.__name__, cache_key, raw_tuple, tool_paths=used_tools)
         _emit_summary_event(data)
         bio_result = BioNodeResult(raw_tuple, summary=summary_text, summary_data=data)
         if exec_ctx is not None:
@@ -1166,16 +1460,26 @@ def wrap_node_run_with_summary(cls):
 
 
 def resolve_output_dir(value: str, node_name: str) -> Path:
-    """Resolve explicit output_dir or fall back to an empty ComfyUI output/<node_name>[_N] directory."""
+    """Resolve explicit output_dir or fall back to workspace/default output/<node_name>[_N] directory."""
     if value and str(value).strip():
         out = Path(str(value).strip()).expanduser().resolve()
     else:
-        base = get_default_output_root()
-        out = base / node_name
-        idx = 2
-        while out.is_dir() and any(out.iterdir()):
-            out = base / f"{node_name}_{idx}"
-            idx += 1
+        ws_cfg = _ACTIVE_WORKSPACE.get()
+        if ws_cfg:
+            base = _workspace_base_out(ws_cfg)
+            base.mkdir(parents=True, exist_ok=True)
+            out = base / node_name
+            idx = 2
+            while out.is_dir() and any(out.iterdir()):
+                out = base / f"{node_name}_{idx}"
+                idx += 1
+        else:
+            base = get_default_output_root()
+            out = base / node_name
+            idx = 2
+            while out.is_dir() and any(out.iterdir()):
+                out = base / f"{node_name}_{idx}"
+                idx += 1
     out.mkdir(parents=True, exist_ok=True)
     _CURRENT_NODE_OUT_DIR.set(out)
     return out
@@ -1318,107 +1622,72 @@ def safe_extra_tokens(extra_command: str, reserved: Optional[set[str]] = None) -
 
 
 def deduplicate_argv_flags(argv: list[str]) -> list[str]:
-    """Keep managed/widget flags first and drop duplicate flag occurrences from extra_command."""
+    """Keep ALL non-extra base arguments untouched and drop duplicate flag occurrences from extra_command."""
     if not argv:
         return []
     out_argv: list[str] = [str(argv[0])]
     rest = argv[1:]
-    if any(isinstance(t, _ExtraToken) for t in rest):
-        base_flags: set[str] = set()
-        flag_takes_value: dict[str, bool] = {}
-        i = 0
-        while i < len(rest):
-            tok = rest[i]
-            if isinstance(tok, _ExtraToken):
-                i += 1
-                continue
-            if _is_cli_flag(tok):
-                flag = tok.split("=", 1)[0]
-                base_flags.add(flag)
-                if "=" in tok:
-                    flag_takes_value[flag] = True
-                elif i + 1 < len(rest) and not isinstance(rest[i + 1], _ExtraToken) and not _is_cli_flag(rest[i + 1]):
-                    flag_takes_value[flag] = True
-                    i += 1
-                else:
-                    flag_takes_value.setdefault(flag, False)
-            i += 1
+    if not any(isinstance(t, _ExtraToken) for t in rest):
+        return [str(a) for a in argv]
 
-        i = 0
-        while i < len(rest):
-            tok = rest[i]
-            if not isinstance(tok, _ExtraToken):
-                out_argv.append(str(tok))
+    base_flags: set[str] = set()
+    flag_takes_value: dict[str, bool] = {}
+    i = 0
+    while i < len(rest):
+        tok = rest[i]
+        if isinstance(tok, _ExtraToken):
+            i += 1
+            continue
+        if _is_cli_flag(tok):
+            flag = tok.split("=", 1)[0]
+            base_flags.add(flag)
+            if "=" in tok:
+                flag_takes_value[flag] = True
+            elif i + 1 < len(rest) and not isinstance(rest[i + 1], _ExtraToken) and not _is_cli_flag(rest[i + 1]):
+                flag_takes_value[flag] = True
                 i += 1
-                continue
-            if _is_cli_flag(tok):
-                flag = tok.split("=", 1)[0]
-                if flag in base_flags:
-                    if (
-                        "=" not in tok
-                        and flag_takes_value.get(flag, True)
-                        and i + 1 < len(rest)
-                        and isinstance(rest[i + 1], _ExtraToken)
-                        and not _is_cli_flag(rest[i + 1])
-                    ):
-                        i += 2
-                    else:
-                        i += 1
-                    continue
-                base_flags.add(flag)
+            else:
+                flag_takes_value.setdefault(flag, False)
+        i += 1
+
+    i = 0
+    while i < len(rest):
+        tok = rest[i]
+        if not isinstance(tok, _ExtraToken):
+            out_argv.append(str(tok))
+            i += 1
+            continue
+        if _is_cli_flag(tok):
+            flag = tok.split("=", 1)[0]
+            if flag in base_flags:
                 if (
                     "=" not in tok
+                    and flag_takes_value.get(flag, True)
                     and i + 1 < len(rest)
                     and isinstance(rest[i + 1], _ExtraToken)
                     and not _is_cli_flag(rest[i + 1])
                 ):
-                    flag_takes_value[flag] = True
-                    out_argv.append(str(tok))
-                    out_argv.append(str(rest[i + 1]))
-                    i += 2
-                else:
-                    flag_takes_value[flag] = "=" in tok
-                    out_argv.append(str(tok))
-                    i += 1
-            else:
-                out_argv.append(str(tok))
-                i += 1
-        return out_argv
-
-    seen_flags: set[str] = set()
-    flag_takes_value = {}
-    i = 0
-    while i < len(rest):
-        tok = str(rest[i])
-        if _is_cli_flag(tok):
-            flag = tok.split("=", 1)[0]
-            if flag in seen_flags:
-                if (
-                    "=" not in tok
-                    and flag_takes_value.get(flag, False)
-                    and i + 1 < len(rest)
-                    and not _is_cli_flag(str(rest[i + 1]))
-                ):
                     i += 2
                 else:
                     i += 1
                 continue
-            seen_flags.add(flag)
-            if "=" in tok:
+            base_flags.add(flag)
+            if (
+                "=" not in tok
+                and i + 1 < len(rest)
+                and isinstance(rest[i + 1], _ExtraToken)
+                and not _is_cli_flag(rest[i + 1])
+            ):
                 flag_takes_value[flag] = True
-                out_argv.append(tok)
-                i += 1
-            elif i + 1 < len(rest) and not _is_cli_flag(str(rest[i + 1])):
-                flag_takes_value[flag] = True
-                out_argv.append(tok)
+                out_argv.append(str(tok))
                 out_argv.append(str(rest[i + 1]))
                 i += 2
             else:
-                flag_takes_value[flag] = False
-                out_argv.append(tok)
+                flag_takes_value[flag] = "=" in tok
+                out_argv.append(str(tok))
                 i += 1
         else:
-            out_argv.append(tok)
+            out_argv.append(str(tok))
             i += 1
     return out_argv
 
@@ -1431,20 +1700,24 @@ def run_checked_command(
     expected: Optional[list[Optional[Path]]] = None,
     stdout_path: Optional[Path] = None,
     cwd: Optional[Path] = None,
+    env: Optional[dict[str, str]] = None,
 ) -> subprocess.CompletedProcess:
     """Record command, execute without shell, raise on failure, and verify expected outputs."""
     argv = deduplicate_argv_flags(argv)
     record_command(out, argv)
     work_cwd = str(cwd or out)
+    extra_kw: dict[str, Any] = {}
+    if env is not None:
+        extra_kw["env"] = env
     if stdout_path is not None:
         stdout_path.parent.mkdir(parents=True, exist_ok=True)
         with open(stdout_path, "wb") as out_fh:
-            proc = run_tool(argv, cwd=work_cwd, stdout=out_fh, stderr=subprocess.PIPE)
+            proc = run_tool(argv, cwd=work_cwd, stdout=out_fh, stderr=subprocess.PIPE, **extra_kw)
         if proc.returncode != 0:
             err = proc.stderr.decode("utf-8", errors="replace") if isinstance(proc.stderr, bytes) else (proc.stderr or "")
             raise RuntimeError(f"{tool_label} failed (exit {proc.returncode}){f' for {sid}' if sid else ''}: {err}")
     else:
-        proc = run_tool(argv, cwd=work_cwd, capture_output=True, text=True)
+        proc = run_tool(argv, cwd=work_cwd, capture_output=True, text=True, **extra_kw)
         if proc.returncode != 0:
             raise RuntimeError(
                 f"{tool_label} failed (exit {proc.returncode}){f' for {sid}' if sid else ''}: {proc.stderr or proc.stdout}"
@@ -1470,25 +1743,33 @@ def resolve_paired_inputs(
     fwd_port: str = "read1",
     rev_port: str = "read2",
     extensions: tuple[str, ...] = (".fastq", ".fq", ".fastq.gz", ".fq.gz"),
+    lane_mode: str = "error",
+    merge_dir: Optional[Path] = None,
 ) -> list[tuple[str, Path, Optional[Path]]]:
     """Resolve paired or single-end sequence inputs into unique `(sample_id, fwd, rev)` tuples."""
+    exts_l = tuple(e.lower() for e in extensions)
     fwd_value = resolve_repo_relative_path(str(fwd_value))
     rev_value = resolve_repo_relative_path(str(rev_value)) if rev_value else ""
     if is_same_directory_pair(fwd_value, rev_value):
         rev_value = ""
-    fwds = discover_files(fwd_value, fwd_port, extensions)
+    fwds = discover_files(fwd_value, fwd_port, exts_l)
     if rev_value and rev_value.strip(" ,"):
         revs = []
         for raw in rev_value.split(","):
-            revs.extend(discover_files(raw, rev_port, extensions) if raw.strip() else [None])
+            revs.extend(discover_files(raw, rev_port, exts_l) if raw.strip() else [None])
         if len(fwds) != len(revs):
             raise ValueError(f"{rev_port}: expected {len(fwds)} mate paths, got {len(revs)}")
-        samples = [discover_samples(str(f), str(r) if r else "", extensions=extensions)[0] for f, r in zip(fwds, revs)]
+        samples = [
+            discover_samples(
+                str(f), str(r) if r else "", extensions=exts_l, lane_mode=lane_mode, merge_dir=merge_dir
+            )[0]
+            for f, r in zip(fwds, revs)
+        ]
     else:
         samples = []
         for raw in fwd_value.split(","):
-            found = discover_samples(raw.strip(), extensions=extensions)
-            samples.extend(s for s in found if s[1].name.lower().endswith(extensions))
+            found = discover_samples(raw.strip(), extensions=exts_l, lane_mode=lane_mode, merge_dir=merge_dir)
+            samples.extend(s for s in found if s[1].name.lower().endswith(exts_l))
     samples = [(_clean_stem(sid, is_fastq=False), f, r) for sid, f, r in samples]
     ids = [s[0] for s in samples]
     if len(set(ids)) != len(ids):
@@ -1520,40 +1801,157 @@ def find_tool(name: str, required_pkg: Optional[str] = None) -> Optional[str]:
         return None
 
 
+def _terminate_process_group(proc: subprocess.Popen, grace_s: float = 3.0) -> None:
+    """Terminate an external subprocess and its entire process group (SIGTERM -> SIGKILL)."""
+    cids = _ACTIVE_CONTAINER_CIDS.get()
+    if cids:
+        for cid_file in list(cids):
+            try:
+                if cid_file.is_file():
+                    cid = cid_file.read_text(encoding="utf-8").strip()
+                    if cid:
+                        runtime = "podman" if "podman" in cid_file.name else "docker"
+                        subprocess.run([runtime, "kill", cid], capture_output=True, timeout=5)
+            except Exception:
+                pass
+    try:
+        if os.name == "posix":
+            pgid = os.getpgid(proc.pid)
+            os.killpg(pgid, signal.SIGTERM)
+        else:
+            proc.terminate()
+    except ProcessLookupError:
+        return
+    except Exception:
+        try:
+            proc.terminate()
+        except Exception:
+            return
+
+    deadline = time.monotonic() + grace_s
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            return
+        time.sleep(0.05)
+
+    try:
+        if os.name == "posix":
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        else:
+            proc.kill()
+    except ProcessLookupError:
+        return
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
+def _inject_workspace_env(argv: list[Any], env: dict[str, str]) -> None:
+    """Apply ProjectWorkspace JVM (-Xmx) and GPU (CUDA_VISIBLE_DEVICES) guards onto env."""
+    ws = _ACTIVE_WORKSPACE.get()
+    if not ws:
+        return
+    exe_name = Path(str(argv[0])).name.lower() if argv else ""
+    base_name = Path(str(argv[0])).name if argv else ""
+    java_tools = ("gatk", "picard", "snpeff", "snpsift", "qualimap", "trimmomatic", "java")
+    if any(t in exe_name for t in java_tools) or any("trimmomatic" in str(a).lower() or "snpeff" in str(a).lower() for a in argv[:3]):
+        try:
+            xmx = int(ws.get("java_xmx_gb") or 0)
+            if xmx > 0:
+                cur_j = env.get("JAVA_TOOL_OPTIONS", "")
+                if "-Xmx" not in cur_j:
+                    env["JAVA_TOOL_OPTIONS"] = f"{cur_j} -Xmx{xmx}g".strip()
+                cur_o = env.get("_JAVA_OPTIONS", "")
+                if "-Xmx" not in cur_o:
+                    env["_JAVA_OPTIONS"] = f"{cur_o} -Xmx{xmx}g".strip()
+        except (TypeError, ValueError):
+            pass
+    gpu_val = str(ws.get("gpu_device") or "auto").strip().lower()
+    if gpu_val != "auto" and ("python" in base_name or "colabfold" in exe_name or "esmfold" in exe_name or "cellbender" in exe_name):
+        if gpu_val == "cpu":
+            env["CUDA_VISIBLE_DEVICES"] = ""
+        else:
+            env["CUDA_VISIBLE_DEVICES"] = gpu_val
+
+
+def _maybe_wrap_backend_argv(argv: list[Any], env: dict[str, str], cwd_path: Path) -> tuple[list[Any], dict[str, str], Optional[Path]]:
+    """Delegate argv transformation to configured ExecutionBackend when container mode is active."""
+    try:
+        from bioflow.runtime.backends import resolve_execution_backend
+    except Exception:
+        return argv, env, None
+
+    ws = _ACTIVE_WORKSPACE.get() or {}
+    preferred = str(ws.get("backend") or os.environ.get("COMFYBIO_BACKEND", "auto")).strip()
+    if preferred in ("conda", ""):
+        return argv, env, None
+    backend = resolve_execution_backend(preferred)
+    if backend is None or backend.name == "conda":
+        return argv, env, None
+
+    tool_name = Path(str(argv[0])).name if argv else ""
+    env_name = get_active_workflow_env() or ""
+    io_paths: list[Path] = []
+    for tok in argv[1:]:
+        s = str(tok)
+        if s.startswith("/"):
+            io_paths.append(Path(s))
+    return backend.prepare_argv(tool_name, [str(a) for a in argv], env_name, cwd_path, io_paths, ws, env=env)
+
+
 def run_tool(argv, **kwargs):
-    """subprocess.run with the tool's own bin dir first on PATH and live progress streaming inside ComfyUI."""
-    if argv and os.path.isabs(str(argv[0])):
-        env = dict(kwargs.pop("env", None) or os.environ)
-        env["PATH"] = os.path.dirname(str(argv[0])) + os.pathsep + env.get("PATH", "")
-        kwargs["env"] = env
+    """Execute command in an interrupt-safe process group with tool bin PATH and live streaming."""
+    argv_list = list(argv) if argv else []
+    env_in = kwargs.pop("env", None)
+    env = dict(os.environ if env_in is None else env_in)
+    if argv_list and os.path.isabs(str(argv_list[0])):
+        env["PATH"] = os.path.dirname(str(argv_list[0])) + os.pathsep + env.get("PATH", "")
+        tool_set = _CURRENT_TOOL_BINARIES.get()
+        if tool_set is not None:
+            try:
+                tool_set.add(os.path.realpath(str(argv_list[0])))
+            except OSError:
+                pass
+    _inject_workspace_env(argv_list, env)
+    cwd_raw = kwargs.get("cwd") or os.getcwd()
+    argv_list, env, cidfile = _maybe_wrap_backend_argv(argv_list, env, Path(str(cwd_raw)))
+    kwargs["env"] = env
 
     tracker = _CURRENT_PROGRESS.get()
-    if tracker is None:
-        return subprocess.run(argv, **kwargs)
+    if tracker is not None:
+        tracker.log_command(argv_list)
 
-    tracker.log_command(argv)
-    capture_output = bool(kwargs.get("capture_output", False))
+    capture_output = bool(kwargs.pop("capture_output", False))
+    want_check = bool(kwargs.pop("check", False))
+    timeout_s = kwargs.pop("timeout", None)
+    stdin_input = kwargs.pop("input", None)
+    want_text = bool(kwargs.pop("text", False) or kwargs.pop("universal_newlines", False))
+    encoding = kwargs.pop("encoding", None) or "utf-8"
+    errors = kwargs.pop("errors", None) or "replace"
+
     pipe_out = capture_output or kwargs.get("stdout") == subprocess.PIPE
     pipe_err = capture_output or kwargs.get("stderr") == subprocess.PIPE
-    if not (pipe_out or pipe_err) or any(k in kwargs for k in ("input", "timeout", "check")):
-        return subprocess.run(argv, **kwargs)
-
-    popen_kwargs = dict(kwargs)
-    popen_kwargs.pop("capture_output", None)
-    want_text = bool(popen_kwargs.pop("text", False) or popen_kwargs.pop("universal_newlines", False))
-    encoding = popen_kwargs.pop("encoding", None) or "utf-8"
-    errors = popen_kwargs.pop("errors", None) or "replace"
     if pipe_out:
-        popen_kwargs["stdout"] = subprocess.PIPE
+        kwargs["stdout"] = subprocess.PIPE
     if pipe_err:
-        popen_kwargs["stderr"] = subprocess.PIPE
+        kwargs["stderr"] = subprocess.PIPE
+    if stdin_input is not None:
+        kwargs["stdin"] = subprocess.PIPE
+    if os.name == "posix" and "start_new_session" not in kwargs:
+        kwargs["start_new_session"] = True
 
-    proc = subprocess.Popen(argv, **popen_kwargs)
+    cids = _ACTIVE_CONTAINER_CIDS.get()
+    if cidfile is not None and cids is not None:
+        cids.append(cidfile)
+
+    proc = subprocess.Popen(argv_list, **kwargs)
     out_buf = bytearray()
     err_buf = bytearray()
 
     def _pump(pipe, buf: bytearray):
-        dec = codecs.getincrementaldecoder(encoding)(errors)
+        dec = codecs.getincrementaldecoder(encoding)(errors) if tracker is not None else None
         pending = ""
         fd = pipe.fileno()
         try:
@@ -1562,23 +1960,27 @@ def run_tool(argv, **kwargs):
                 if not chunk:
                     break
                 buf.extend(chunk)
-                text_chunk = dec.decode(chunk, False)
-                if text_chunk:
-                    pending += text_chunk
-                    while "\n" in pending:
-                        line, pending = pending.split("\n", 1)
-                        tracker.log_line(line)
-                    if "\r" in pending:
-                        parts = pending.split("\r")
-                        for part in parts[:-1]:
-                            tracker.log_line(part)
-                        pending = parts[-1]
-            tail = dec.decode(b"", True)
-            pending += tail
-            if pending.strip():
-                tracker.log_line(pending)
+                if tracker is not None and dec is not None:
+                    text_chunk = dec.decode(chunk, False)
+                    if text_chunk:
+                        pending += text_chunk
+                        while "\n" in pending:
+                            line, pending = pending.split("\n", 1)
+                            tracker.log_line(line)
+                        if "\r" in pending:
+                            parts = pending.split("\r")
+                            for part in parts[:-1]:
+                                tracker.log_line(part)
+                            pending = parts[-1]
+            if tracker is not None and dec is not None:
+                pending += dec.decode(b"", True)
+                if pending.strip():
+                    tracker.log_line(pending)
         finally:
-            pipe.close()
+            try:
+                pipe.close()
+            except Exception:
+                pass
 
     threads: list[threading.Thread] = []
     if proc.stdout is not None:
@@ -1590,7 +1992,48 @@ def run_tool(argv, **kwargs):
         t_err.start()
         threads.append(t_err)
 
-    rc = proc.wait()
+    if stdin_input is not None and proc.stdin is not None:
+        def _feed_stdin():
+            try:
+                data = stdin_input.encode(encoding, errors) if isinstance(stdin_input, str) else stdin_input
+                proc.stdin.write(data)
+                proc.stdin.close()
+            except Exception:
+                pass
+
+        t_in = threading.Thread(target=_feed_stdin, daemon=True)
+        t_in.start()
+        threads.append(t_in)
+
+    deadline = (time.monotonic() + float(timeout_s)) if timeout_s is not None else None
+    try:
+        while proc.poll() is None:
+            if _is_interrupted():
+                _terminate_process_group(proc)
+                if tracker is not None:
+                    tracker.log_line("⛔ Cancelled")
+                for t in threads:
+                    t.join(timeout=1.0)
+                _raise_interrupt_error()
+            if deadline is not None and time.monotonic() >= deadline:
+                _terminate_process_group(proc)
+                for t in threads:
+                    t.join(timeout=1.0)
+                raise subprocess.TimeoutExpired(
+                    argv_list,
+                    timeout_s,
+                    output=bytes(out_buf) if pipe_out else None,
+                    stderr=bytes(err_buf) if pipe_err else None,
+                )
+            time.sleep(0.15)
+        rc = proc.returncode
+    finally:
+        if cidfile is not None:
+            try:
+                cidfile.unlink(missing_ok=True)
+            except Exception:
+                pass
+
     for t in threads:
         t.join()
 
@@ -1600,7 +2043,9 @@ def run_tool(argv, **kwargs):
     else:
         stdout_val = bytes(out_buf) if pipe_out else None
         stderr_val = bytes(err_buf) if pipe_err else None
-    return subprocess.CompletedProcess(argv, rc, stdout_val, stderr_val)
+    if want_check and rc != 0:
+        raise subprocess.CalledProcessError(rc, argv_list, output=stdout_val, stderr=stderr_val)
+    return subprocess.CompletedProcess(argv_list, rc, stdout_val, stderr_val)
 
 
 _FASTQ_EXTS = (".fastq.gz", ".fq.gz", ".fastq", ".fq")
@@ -1698,43 +2143,200 @@ def record_command(out_dir, argv) -> None:
     """Append the exact argv and resolved executable to <out_dir>/commands.jsonl (rerun diffing)."""
     argv = [str(a) for a in argv]
     exe = shutil.which(argv[0]) or argv[0]
-    with open(Path(out_dir) / "commands.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps({"argv": argv, "executable": os.path.realpath(exe)}) + "\n")
+    with _RECORD_CMD_LOCK:
+        with open(Path(out_dir) / "commands.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"argv": argv, "executable": os.path.realpath(exe)}) + "\n")
 
 
-def run_per_sample(fn, samples, max_parallel: int = 1) -> list:
-    """fn(sample) for every sample, at most max_parallel at once; results keep input order.
+def _default_sample_input_hash(sample: Any) -> Optional[str]:
+    """Build a deterministic SHA-256 hash of Path inputs in a sample item for batch checkpointing."""
+    paths: list[Path] = []
+    def _collect(obj: Any):
+        if isinstance(obj, Path):
+            paths.append(obj)
+        elif isinstance(obj, (tuple, list)):
+            for item in obj:
+                _collect(item)
+    _collect(sample)
+    if not paths:
+        return None
+    hasher = hashlib.sha256()
+    for p in paths:
+        if p.is_file():
+            hasher.update(f"f:{p}:{hybrid_file_hash(p)};".encode("utf-8"))
+        elif p.is_dir():
+            cnt, dhash, trunc = hybrid_dir_hash(p)
+            hasher.update(f"d:{p}:{cnt}:{dhash}:{trunc};".encode("utf-8"))
+        else:
+            hasher.update(f"s:{p};".encode("utf-8"))
+    return hasher.hexdigest()
 
-    Each call spends its time in an external tool process, so threads are enough. On the first
-    failure no further sample starts; samples already running finish, then the error is raised.
-    """
+
+def _checkpoint_outputs_exist(res: Any) -> bool:
+    """Verify serialized output paths from a cached batch sample still exist on disk."""
+    vals: list[str] = []
+    if isinstance(res, str):
+        vals = [res]
+    elif isinstance(res, list):
+        vals = [str(v) for v in res if isinstance(v, str)]
+    else:
+        return True
+    checked_any = False
+    for raw in vals:
+        s = raw.strip()
+        if not s:
+            continue
+        p = Path(s)
+        if p.is_absolute():
+            checked_any = True
+            if not p.exists():
+                return False
+    return checked_any or bool(vals)
+
+
+def _deserialize_sample_result(val: Any) -> Any:
+    return tuple(val) if isinstance(val, list) else val
+
+
+def _serialize_sample_result(val: Any) -> Any:
+    if isinstance(val, tuple):
+        return list(val)
+    return val
+
+
+def _load_batch_state(state_path: Optional[Path]) -> dict[str, Any]:
+    if state_path is None or not state_path.is_file():
+        return {"samples": {}}
+    try:
+        data = json.loads(state_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("samples"), dict):
+            return data
+    except Exception:
+        pass
+    return {"samples": {}}
+
+
+def _save_batch_state(state_path: Optional[Path], state: dict[str, Any]) -> None:
+    if state_path is None:
+        return
+    try:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = state_path.parent / f".{state_path.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+        tmp.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, state_path)
+    except Exception:
+        pass
+
+
+def run_per_sample(
+    fn,
+    samples,
+    max_parallel: int = 1,
+    *,
+    checkpoint_dir: Optional[Path] = None,
+    sample_id_fn=None,
+    sample_hash_fn=None,
+) -> list:
+    """fn(sample) for every sample, at most max_parallel at once; preserves order & supports checkpoint/cancel."""
     samples = list(samples)
     tracker = _CURRENT_PROGRESS.get()
     if tracker is not None and samples:
         tracker.start_samples(len(samples))
-    if max_parallel <= 1 or len(samples) <= 1:
-        out = []
-        for idx, sample in enumerate(samples):
-            out.append(fn(sample))
-            if tracker is not None:
-                tracker.advance_sample(_sample_label(sample, idx))
-        return out
-    with ThreadPoolExecutor(max_workers=max_parallel) as pool:
-        future_to_label = {}
-        futures = []
-        for idx, sample in enumerate(samples):
-            ctx = contextvars.copy_context()
-            fut = pool.submit(ctx.run, fn, sample)
-            futures.append(fut)
-            future_to_label[fut] = _sample_label(sample, idx)
-        for done in as_completed(futures):
-            if done.exception() is not None:
-                for f in futures:
-                    f.cancel()
-                raise done.exception()
-            if tracker is not None:
-                tracker.advance_sample(future_to_label[done])
-        return [f.result() for f in futures]
+
+    disable_cache = os.environ.get("COMFYBIO_DISABLE_DISK_CACHE", "").strip().lower() in ("1", "true", "yes")
+    ckpt_dir = checkpoint_dir or _CURRENT_NODE_OUT_DIR.get()
+    state_path = (ckpt_dir / BATCH_STATE_FILENAME) if (ckpt_dir is not None and not disable_cache) else None
+
+    existing_cancel = _CANCEL_EVENT.get()
+    cancel_event = existing_cancel if existing_cancel is not None else threading.Event()
+    cids_list: list[Path] = _ACTIVE_CONTAINER_CIDS.get() if _ACTIVE_CONTAINER_CIDS.get() is not None else []
+
+    with _BATCH_STATE_LOCK:
+        batch_state = _load_batch_state(state_path)
+    sample_entries = batch_state.setdefault("samples", {})
+
+    def _sid(sample: Any, idx: int) -> str:
+        if callable(sample_id_fn):
+            return str(sample_id_fn(sample, idx))
+        return _sample_label(sample, idx)
+
+    def _shash(sample: Any) -> Optional[str]:
+        if callable(sample_hash_fn):
+            return sample_hash_fn(sample)
+        return _default_sample_input_hash(sample)
+
+    def _run_or_resume(idx: int, sample: Any):
+        if cancel_event.is_set() or _is_interrupted():
+            _raise_interrupt_error()
+        sid = _sid(sample, idx)
+        in_hash = _shash(sample) if state_path is not None else None
+        if state_path is not None and in_hash is not None:
+            with _BATCH_STATE_LOCK:
+                rec = sample_entries.get(sid)
+            if (
+                isinstance(rec, dict)
+                and rec.get("status") == "DONE"
+                and rec.get("input_hash") == in_hash
+                and _checkpoint_outputs_exist(rec.get("outputs"))
+            ):
+                return _deserialize_sample_result(rec["outputs"])
+        try:
+            res = fn(sample)
+        except Exception as exc:
+            if state_path is not None and in_hash is not None:
+                with _BATCH_STATE_LOCK:
+                    sample_entries[sid] = {"status": "FAILED", "input_hash": in_hash, "error": str(exc)}
+                    _save_batch_state(state_path, batch_state)
+            raise
+        if state_path is not None and in_hash is not None:
+            with _BATCH_STATE_LOCK:
+                sample_entries[sid] = {
+                    "status": "DONE",
+                    "input_hash": in_hash,
+                    "outputs": _serialize_sample_result(res),
+                }
+                _save_batch_state(state_path, batch_state)
+        return res
+
+    cancel_tok = _CANCEL_EVENT.set(cancel_event) if existing_cancel is None else None
+    cids_tok = _ACTIVE_CONTAINER_CIDS.set(cids_list) if _ACTIVE_CONTAINER_CIDS.get() is None else None
+    try:
+        if max_parallel <= 1 or len(samples) <= 1:
+            out = []
+            for idx, sample in enumerate(samples):
+                if cancel_event.is_set() or _is_interrupted():
+                    _raise_interrupt_error()
+                out.append(_run_or_resume(idx, sample))
+                if tracker is not None:
+                    tracker.advance_sample(_sid(sample, idx))
+            return out
+
+        with ThreadPoolExecutor(max_workers=max_parallel) as pool:
+            future_to_label = {}
+            futures = []
+            for idx, sample in enumerate(samples):
+                ctx = contextvars.copy_context()
+                fut = pool.submit(ctx.run, _run_or_resume, idx, sample)
+                futures.append(fut)
+                future_to_label[fut] = _sid(sample, idx)
+            for done in as_completed(futures):
+                exc = done.exception()
+                if exc is not None:
+                    cancel_event.set()
+                    for f in futures:
+                        f.cancel()
+                    raise exc
+                if tracker is not None:
+                    tracker.advance_sample(future_to_label[done])
+            return [f.result() for f in futures]
+    except Exception:
+        cancel_event.set()
+        raise
+    finally:
+        if cids_tok is not None:
+            _ACTIVE_CONTAINER_CIDS.reset(cids_tok)
+        if cancel_tok is not None:
+            _CANCEL_EVENT.reset(cancel_tok)
 
 
 def split_paths(value: str) -> List[Path]:
@@ -1749,16 +2351,43 @@ def sample_name(path: Path) -> str:
     return _clean_stem(path.name)
 
 
+_LANE_TAG_RE = re.compile(r"_L(\d{3})(?:[^A-Za-z0-9]|$)", re.IGNORECASE)
+
+
+def _extract_lane_number(filename: str) -> int:
+    m = _LANE_TAG_RE.search(filename)
+    return int(m.group(1)) if m else 0
+
+
+def _concat_fastq_lanes(src_paths: list[Path], dest_path: Path) -> Path:
+    """Concatenate multi-lane FASTQ(.gz) streams byte-wise into *dest_path*."""
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = dest_path.parent / f".{dest_path.name}.{os.getpid()}.tmp"
+    with open(tmp_path, "wb") as wfh:
+        for src in src_paths:
+            with open(src, "rb") as rfh:
+                shutil.copyfileobj(rfh, wfh, 1 << 20)
+    os.replace(tmp_path, dest_path)
+    return dest_path
+
+
 def discover_samples(
     fwd_input: str,
     rev_input: str = "",
     extensions: Optional[tuple[str, ...]] = None,
+    lane_mode: Literal["error", "merge", "separate"] = "error",
+    merge_dir: Optional[Path] = None,
 ) -> List[Tuple[str, Path, Optional[Path]]]:
     """Discover sample file pairs or single files from a file path, directory path, or comma-separated paths.
 
-    Returns:
-        List of (sample_id, fwd_path, rev_path_or_None)
+    Handles multi-lane Illumina FASTQs via *lane_mode*:
+      - "error" (default): raise ValueError rather than silently dropping lanes.
+      - "separate": preserve `_L001` lane suffix as distinct per-lane samples.
+      - "merge": byte-concatenate R1 (and R2) lanes per sample into *merge_dir*.
     """
+    if lane_mode not in ("error", "merge", "separate"):
+        raise ValueError(f"lane_mode: expected 'error', 'merge', or 'separate', got {lane_mode!r}")
+
     fwd_raw = resolve_repo_relative_path(str(fwd_input).strip())
     rev_raw = resolve_repo_relative_path(str(rev_input).strip()) if rev_input else ""
     if not fwd_raw:
@@ -1777,7 +2406,7 @@ def discover_samples(
             if f.is_dir():
                 rev_item = revs[idx] if idx < len(revs) else None
                 rev_arg = "" if (rev_item is None or rev_item == f) else str(rev_item)
-                sub = discover_samples(str(f), rev_arg, extensions=extensions)
+                sub = discover_samples(str(f), rev_arg, extensions=extensions, lane_mode=lane_mode, merge_dir=merge_dir)
                 samples.extend(sub)
                 continue
             r = revs[idx] if idx < len(revs) else None
@@ -1827,34 +2456,168 @@ def discover_samples(
     r1_pattern = re.compile(r"^(.*?)(?:(?:_S\d+)?_L\d{3})?(?:[._-](?:R1|1|val_1|pair1|fwd))(?:_\d{3})?(\.fastq.*|\.fq.*)$", re.IGNORECASE)
     r2_pattern = re.compile(r"^(.*?)(?:(?:_S\d+)?_L\d{3})?(?:[._-](?:R2|2|val_2|pair2|rev))(?:_\d{3})?(\.fastq.*|\.fq.*)$", re.IGNORECASE)
 
-    r1_map = {}
-    r2_map = {}
-    unpaired = []
+    r1_map: dict[str, list[tuple[int, Path]]] = {}
+    r2_map: dict[str, list[tuple[int, Path]]] = {}
+    unpaired: list[Path] = []
 
     for f in all_files:
         name = f.name
         m1 = r1_pattern.match(name)
         m2 = r2_pattern.match(name)
+        lane_num = _extract_lane_number(name)
         if m1 and not m2:
             key = _clean_stem(m1.group(1), is_fastq=False)
-            r1_map[key] = f
+            r1_map.setdefault(key, []).append((lane_num, f))
         elif m2 and not m1:
             key = _clean_stem(m2.group(1), is_fastq=False)
-            r2_map[key] = f
+            r2_map.setdefault(key, []).append((lane_num, f))
         else:
             unpaired.append(f)
 
-    samples = []
-    for key, fwd_f in r1_map.items():
-        if key in r2_map:
-            samples.append((key, fwd_f, r2_map[key]))
-        else:
-            samples.append((key, fwd_f, None))
+    samples: List[Tuple[str, Path, Optional[Path]]] = []
+    target_merge_dir: Optional[Path] = None
 
-    unmatched_r2 = [f for k, f in r2_map.items() if k not in r1_map]
+    for key in sorted(r1_map.keys()):
+        r1_lanes = sorted(r1_map[key], key=lambda item: (item[0], item[1].name))
+        r2_lanes = sorted(r2_map.get(key, []), key=lambda item: (item[0], item[1].name))
+
+        if len(r1_lanes) == 1 and len(r2_lanes) <= 1:
+            r2_f = r2_lanes[0][1] if r2_lanes else None
+            samples.append((key, r1_lanes[0][1], r2_f))
+            continue
+
+        lane_labels = ", ".join(f.name for _, f in r1_lanes)
+        if lane_mode == "error":
+            raise ValueError(
+                f"Multiple Illumina lanes detected for {key} ({lane_labels}); "
+                "connect SampleSheet or CatFastq / set lane_mode='merge'"
+            )
+
+        if r2_lanes and (len(r1_lanes) != len(r2_lanes) or [ln for ln, _ in r1_lanes] != [ln for ln, _ in r2_lanes]):
+            raise ValueError(
+                f"Mismatched Illumina lane counts or numbers between R1 and R2 for {key}: "
+                f"R1={[ln for ln, _ in r1_lanes]} vs R2={[ln for ln, _ in r2_lanes]}"
+            )
+
+        if lane_mode == "separate":
+            seen_ids: set[str] = set()
+            for idx, (ln, f_path) in enumerate(r1_lanes, start=1):
+                sid = f"{key}_L{ln:03d}" if ln > 0 else f"{key}_lane{idx}"
+                if sid in seen_ids:
+                    sid = f"{sid}_{idx}"
+                seen_ids.add(sid)
+                r_path = r2_lanes[idx - 1][1] if r2_lanes else None
+                samples.append((sid, f_path, r_path))
+            continue
+
+        # lane_mode == "merge"
+        if target_merge_dir is None:
+            if merge_dir is not None:
+                target_merge_dir = Path(merge_dir)
+            elif _CURRENT_NODE_OUT_DIR.get() is not None:
+                target_merge_dir = _CURRENT_NODE_OUT_DIR.get() / "_merged_lanes"
+            else:
+                target_merge_dir = r1_lanes[0][1].parent / "_comfybio_merged_lanes"
+
+        ext_r1 = ".fastq.gz" if r1_lanes[0][1].name.lower().endswith(".gz") else ".fastq"
+        merged_r1 = _concat_fastq_lanes([p for _, p in r1_lanes], target_merge_dir / f"{key}_R1.merged{ext_r1}")
+        merged_r2: Optional[Path] = None
+        if r2_lanes:
+            ext_r2 = ".fastq.gz" if r2_lanes[0][1].name.lower().endswith(".gz") else ".fastq"
+            merged_r2 = _concat_fastq_lanes([p for _, p in r2_lanes], target_merge_dir / f"{key}_R2.merged{ext_r2}")
+        samples.append((key, merged_r1, merged_r2))
+
+    unmatched_r2 = [f for k, lanes in r2_map.items() if k not in r1_map for _, f in sorted(lanes, key=lambda item: (item[0], item[1].name))]
     for f in unpaired + unmatched_r2:
         stem = _clean_stem(f.name)
         samples.append((stem, f, None))
 
     samples.sort(key=lambda s: s[0])
     return samples
+
+
+R_EXTRA_ARGS_HELPER = r"""
+comfybio_parse_extra <- function(raw_str, allowed_targets = NULL) {
+  if (is.null(raw_str) || !nzchar(trimws(raw_str))) return(list())
+  extra <- eval(parse(text = paste0("list(", raw_str, ")")), envir = baseenv())
+  if (!is.list(extra) || is.null(names(extra)) || any(!nzchar(names(extra))) || anyDuplicated(names(extra))) {
+    stop("extra_command: use unique named R arguments")
+  }
+  if (!is.null(allowed_targets) && any(!names(extra) %in% allowed_targets)) {
+    stop(paste("extra_command: unknown target/argument:", paste(setdiff(names(extra), allowed_targets), collapse = ", ")))
+  }
+  extra
+}
+
+comfybio_validate_args <- function(opts, fun, reserved = character()) {
+  if (is.null(opts) || !length(opts)) return(list())
+  if (!is.list(opts) || is.null(names(opts)) || any(!nzchar(names(opts))) || anyDuplicated(names(opts))) {
+    stop("extra_command: use unique named R arguments")
+  }
+  f_names <- names(formals(fun))
+  if (!("..." %in% f_names) && any(!names(opts) %in% f_names)) {
+    stop(paste("extra_command: unknown argument(s):", paste(setdiff(names(opts), f_names), collapse = ", ")))
+  }
+  if (any(names(opts) %in% reserved)) {
+    stop(paste("extra_command: managed argument(s):", paste(intersect(names(opts), reserved), collapse = ", ")))
+  }
+  opts
+}
+"""
+
+
+def parse_python_extra_kwargs(extra_command: str, allowed_keys: set[str] | frozenset[str] | dict[str, Any]) -> dict[str, Any]:
+    """Safely parse `key=value` Python kwargs from extra_command without eval()/exec()."""
+    raw = (extra_command or "").strip()
+    if not raw:
+        return {}
+    allowed = set(allowed_keys.keys()) if isinstance(allowed_keys, dict) else set(allowed_keys)
+    out: dict[str, Any] = {}
+    for tok in shlex.split(raw):
+        if "=" not in tok:
+            raise ValueError(f"extra_command: expected key=value pair, got {tok!r}")
+        key, val_str = tok.split("=", 1)
+        key = key.strip()
+        if not key or key not in allowed:
+            raise ValueError(f"extra_command: unsupported option {key!r}; allowed: {sorted(allowed)}")
+        v_s = val_str.strip()
+        if v_s in ("true", "TRUE"):
+            parsed: Any = True
+        elif v_s in ("false", "FALSE"):
+            parsed = False
+        elif v_s in ("none", "null", "NULL"):
+            parsed = None
+        else:
+            try:
+                parsed = ast.literal_eval(v_s)
+            except (ValueError, SyntaxError):
+                parsed = v_s
+        if isinstance(allowed_keys, dict) and key in allowed_keys and parsed is not None:
+            expected_t = allowed_keys[key]
+            if not isinstance(parsed, expected_t):
+                raise ValueError(f"extra_command: {key}={v_s!r} expected type {expected_t}")
+        out[key] = parsed
+    return out
+
+
+def resolve_pair_map(pair_map_json: str) -> dict[str, str]:
+    """Load `{target_id: control_or_normal_id}` mapping from JSON file or JSON string."""
+    raw = resolve_repo_relative_path((pair_map_json or "").strip())
+    if not raw:
+        return {}
+    if raw.startswith("{"):
+        data = json.loads(raw)
+    else:
+        p = Path(raw).expanduser().resolve()
+        if p.is_dir():
+            cand = scan_directory(p, (".json",))
+            if not cand:
+                raise ValueError(f"pair_map_json: no JSON file found in {p}")
+            p = cand[0]
+        if not p.is_file():
+            raise FileNotFoundError(f"pair_map_json: file not found: {p}")
+        data = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("pair_map_json: expected JSON object mapping target_id -> control/normal_id")
+    return {str(k).strip(): str(v).strip() for k, v in data.items() if str(k).strip() and str(v).strip()}
+

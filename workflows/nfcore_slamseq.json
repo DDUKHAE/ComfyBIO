@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        916
+        944
       ],
       "color": "#264653",
       "font_size": 22,
@@ -52,7 +52,7 @@
       ],
       "size": [
         360,
-        528
+        552
       ],
       "flags": {},
       "order": 0,
@@ -61,7 +61,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1
@@ -69,13 +69,13 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": []
         },
         {
           "name": "report",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 2,
           "links": []
         }
@@ -87,6 +87,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_slamseq",
         "",
         "",
+        "merge",
         20,
         20,
         "",
@@ -118,7 +119,7 @@
       "inputs": [
         {
           "name": "reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 1,
           "widget": {
             "name": "reads"
@@ -128,13 +129,13 @@
       "outputs": [
         {
           "name": "count_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "output_folder",
-          "type": "STRING",
+          "type": "BIO_DIR",
           "slot_index": 1,
           "links": []
         }
@@ -161,7 +162,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ]
   ]
 }

@@ -8,12 +8,48 @@ import shlex
 from pathlib import Path
 
 try:
-    from ..common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+    from ..common import (
+        check_input_format,
+        discover_samples,
+        find_tool,
+        get_default_output_root,
+        is_same_directory_pair,
+        record_command,
+        resolve_output_dir,
+        run_per_sample,
+        run_tool,
+        sample_name,
+        scan_directory,
+    )
 except (ImportError, ValueError):
     try:
-        from .common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from .common import (
+            check_input_format,
+            discover_samples,
+            find_tool,
+            get_default_output_root,
+            is_same_directory_pair,
+            record_command,
+            resolve_output_dir,
+            run_per_sample,
+            run_tool,
+            sample_name,
+            scan_directory,
+        )
     except (ImportError, ValueError):
-        from nodes.common import check_input_format, discover_samples, find_tool, is_same_directory_pair, record_command, resolve_output_dir, run_per_sample, run_tool, sample_name, scan_directory
+        from nodes.common import (
+            check_input_format,
+            discover_samples,
+            find_tool,
+            get_default_output_root,
+            is_same_directory_pair,
+            record_command,
+            resolve_output_dir,
+            run_per_sample,
+            run_tool,
+            sample_name,
+            scan_directory,
+        )
 
 _FASTQ = (".fastq", ".fq", ".fastq.gz", ".fq.gz")
 
@@ -39,7 +75,7 @@ def _files(value, port):
     return paths
 
 
-def _samples(read1, read2):
+def _samples(read1, read2, lane_mode="error", merge_dir=None):
     if is_same_directory_pair(read1, read2):
         read2 = ""
     fwds = _files(read1, "read1")
@@ -47,19 +83,22 @@ def _samples(read1, read2):
         revs = _files(read2, "read2")
         if len(fwds) != len(revs):
             raise ValueError(f"read2: {read2!r}: expected {len(fwds)} mate paths, got {len(revs)}")
-        samples = [discover_samples(str(f), str(r) if r else "", extensions=_FASTQ)[0] for f, r in zip(fwds, revs)]
+        samples = [
+            discover_samples(str(f), str(r) if r else "", extensions=_FASTQ, lane_mode=lane_mode, merge_dir=merge_dir)[0]
+            for f, r in zip(fwds, revs)
+        ]
     else:
         # Let the shared discovery routine pair R1/R2 in each directory.
         samples = []
         for raw in read1.split(","):
             path = Path(raw.strip()).expanduser().resolve()
+            found = discover_samples(str(path), extensions=_FASTQ, lane_mode=lane_mode, merge_dir=merge_dir)
             if path.is_dir():
-                found = discover_samples(str(path), extensions=_FASTQ)
                 samples.extend(s for s in found if s[1].name.lower().endswith(_FASTQ))
             else:
-                samples.extend(discover_samples(str(path), extensions=_FASTQ))
+                samples.extend(found)
         discovered = {p for _, f, r in samples for p in (f, r) if p is not None}
-        if discovered != set(fwds):
+        if lane_mode != "merge" and discovered != set(fwds):
             raise ValueError(f"read1: ambiguous sample names in {read1!r}; use distinct sample names in each directory")
     samples = [(sample_name(Path(sid)), f, r) for sid, f, r in samples]
     ids = [s[0] for s in samples]
@@ -82,6 +121,7 @@ class Fastp:
             "optional": {
                 "output_dir": ("STRING", {"default": ""}),
                 "read2": ("STRING", {"default": ""}),
+                "lane_mode": (["error", "merge", "separate"], {"default": "merge"}),
                 "qualified_quality_phred": ("INT", {"default": 15, "min": 0, "max": 93}),
                 "unqualified_percent_limit": ("INT", {"default": 40, "min": 0, "max": 100}),
                 "n_base_limit": ("INT", {"default": 5, "min": 0, "max": 1000000}),
@@ -101,10 +141,16 @@ class Fastp:
     def run(self, read1, output_dir="", read2="", qualified_quality_phred=15,
             unqualified_percent_limit=40, n_base_limit=5, length_required=15,
             detect_adapter_for_pe=False, correction=False, cut_front=False, cut_tail=False,
-            cut_window_size=4, cut_mean_quality=20, threads=3, extra_command="", max_parallel=1):
+            cut_window_size=4, cut_mean_quality=20, threads=3, extra_command="", max_parallel=1,
+            lane_mode="merge"):
         check_input_format(read1, 'read1', _FASTQ)
         check_input_format(read2, 'read2', _FASTQ)
-        samples = _samples(read1, read2)
+        merge_dir = (
+            Path(output_dir).expanduser().resolve() / "_merged_lanes"
+            if str(output_dir).strip()
+            else get_default_output_root() / "Fastp_merged_lanes"
+        )
+        samples = _samples(read1, read2, lane_mode=lane_mode, merge_dir=merge_dir)
         executable = find_tool("fastp")
         if executable is None:
             raise RuntimeError("fastp executable not found; install bioconda package fastp")

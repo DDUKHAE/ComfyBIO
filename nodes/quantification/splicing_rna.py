@@ -316,12 +316,90 @@ class ParacluCluster:
         return (",".join(run_per_sample(one, samples, max_parallel)),)
 
 
+class BedgraphToCtss:
+    """Convert strand-specific BedGraph files into 4-column Paraclu CTSS table (chrom, strand, pos, count)."""
+
+    OUTPUT_NODE = True
+    CATEGORY = "ComfyBIO/Quantification"
+    FUNCTION = "run"
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("ctss_tsv",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"fwd_bedgraph": ("STRING", {"default": ""})},
+            "optional": {
+                "rev_bedgraph": ("STRING", {"default": ""}),
+                "output_dir": ("STRING", {"default": ""}),
+            },
+        }
+
+    def run(self, fwd_bedgraph, rev_bedgraph="", output_dir=""):
+        exts = (".bedgraph", ".bg", ".bed", ".tsv")
+        check_input_format(fwd_bedgraph, "fwd_bedgraph", exts)
+        fwd_files = discover_files(fwd_bedgraph, "fwd_bedgraph", exts)
+        rev_files = []
+        if str(rev_bedgraph).strip():
+            check_input_format(rev_bedgraph, "rev_bedgraph", exts)
+            rev_files = discover_files(rev_bedgraph, "rev_bedgraph", exts)
+
+        counts: dict[tuple[str, str, int], float] = {}
+
+        def _ingest(paths: list[Path], forced_strand: str | None) -> None:
+            for fp in paths:
+                fname = fp.name.lower()
+                if forced_strand is None:
+                    strand = "-" if (".rev." in fname or "_rev." in fname or "minus" in fname) else "+"
+                else:
+                    strand = forced_strand
+                for line in fp.read_text(encoding="utf-8", errors="replace").splitlines():
+                    s = line.strip()
+                    if not s or s.startswith(("#", "track", "browser")):
+                        continue
+                    cols = s.split("\t")
+                    if len(cols) < 4:
+                        continue
+                    try:
+                        chrom = cols[0]
+                        start = int(cols[1])
+                        end = int(cols[2])
+                        val = float(cols[3])
+                    except ValueError:
+                        continue
+                    if val <= 0:
+                        continue
+                    # 5'-most coordinate (1-based) on forward vs reverse strand
+                    pos = (start + 1) if strand == "+" else max(start + 1, end)
+                    key = (chrom, strand, pos)
+                    counts[key] = counts.get(key, 0.0) + val
+
+        if rev_files:
+            _ingest(fwd_files, "+")
+            _ingest(rev_files, "-")
+        else:
+            _ingest(fwd_files, None)
+
+        if not counts:
+            raise ValueError("BedgraphToCtss: no positive BedGraph signal intervals found")
+
+        out = resolve_output_dir(output_dir, "BedgraphToCtss")
+        dest = out / "ctss_signals.tsv"
+        with dest.open("w", encoding="utf-8") as fh:
+            for (chrom, strand, pos) in sorted(counts):
+                val = counts[(chrom, strand, pos)]
+                val_str = str(int(val)) if val.is_integer() else f"{val:g}"
+                fh.write(f"{chrom}\t{strand}\t{pos}\t{val_str}\n")
+        return (str(dest),)
+
+
 NODE_CLASS_MAPPINGS = {
     "Suppa2Events": Suppa2Events,
     "SlamdunkAll": SlamdunkAll,
     "RiboTishPredict": RiboTishPredict,
     "PureClipPeak": PureClipPeak,
     "ParacluCluster": ParacluCluster,
+    "BedgraphToCtss": BedgraphToCtss,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "Suppa2Events": "SUPPA2: Alternative Splicing PSI",
@@ -329,4 +407,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "RiboTishPredict": "Ribo-TISH: Predict Ribo-seq ORFs",
     "PureClipPeak": "PureCLIP: CLIP-seq Crosslink Peak Calling",
     "ParacluCluster": "Paraclu: CAGE Tag Clustering",
+    "BedgraphToCtss": "BedGraph to Paraclu CTSS Table",
 }

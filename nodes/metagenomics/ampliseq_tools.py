@@ -13,11 +13,13 @@ from typing import Optional
 
 try:
     from ..common import (
+        R_EXTRA_ARGS_HELPER,
         _clean_stem,
         check_input_format,
         discover_files,
         find_tool,
         is_same_directory_pair,
+        parse_python_extra_kwargs,
         require_tool,
         resolve_output_dir,
         resolve_paired_inputs,
@@ -28,11 +30,13 @@ try:
 except (ImportError, ValueError):
     try:
         from .common import (
+            R_EXTRA_ARGS_HELPER,
             _clean_stem,
             check_input_format,
             discover_files,
             find_tool,
             is_same_directory_pair,
+            parse_python_extra_kwargs,
             require_tool,
             resolve_output_dir,
             resolve_paired_inputs,
@@ -42,11 +46,13 @@ except (ImportError, ValueError):
         )
     except (ImportError, ValueError):
         from nodes.common import (
+            R_EXTRA_ARGS_HELPER,
             _clean_stem,
             check_input_format,
             discover_files,
             find_tool,
             is_same_directory_pair,
+            parse_python_extra_kwargs,
             require_tool,
             resolve_output_dir,
             resolve_paired_inputs,
@@ -120,7 +126,7 @@ GTGTCAGCAGCCGCGGTAATACGTAGGGTGCAAGCGTTATCCGGAATTATTGGGCGTAAAGGGCTCGTAGGCGGTTCGTC
 # R templates aligned 1:1 with nf-core/ampliseq modules
 # ---------------------------------------------------------------------------
 
-_DADA2_QUALITY_R = r"""
+_DADA2_QUALITY_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 r1s <- strsplit(args[1], ",")[[1]]
 r2_raw <- args[2]
@@ -129,11 +135,16 @@ rmin <- as.numeric(args[4])
 out_stats <- args[5]
 out_trunc <- args[6]
 out_pdf <- args[7]
+raw_extra <- if (length(args) >= 8) args[8] else ""
+extra <- comfybio_parse_extra(raw_extra, c("n", "aggregate", "min_trunc"))
+qp_opts <- list(aggregate = if (!is.null(extra$aggregate)) isTRUE(extra$aggregate) else TRUE)
+if (!is.null(extra$n)) qp_opts$n <- as.integer(extra$n)
+min_trunc_len <- if (!is.null(extra$min_trunc)) as.integer(extra$min_trunc) else 100L
 
 suppressPackageStartupMessages(library(dada2))
 
 calc_profile <- function(files, direction) {
-  plt <- tryCatch(plotQualityProfile(files, aggregate = TRUE), error = function(e) NULL)
+  plt <- tryCatch(do.call(plotQualityProfile, c(list(fl = files), qp_opts)), error = function(e) NULL)
   if (is.null(plt) || nrow(plt$data) == 0) {
     df <- data.frame(Direction = direction, Cycle = 1L, Count = 1, Mean = 30, Median = 30, stringsAsFactors = FALSE)
     return(list(df = df, plot = NULL, trunc = 0L))
@@ -153,7 +164,7 @@ calc_profile <- function(files, direction) {
   df <- do.call(rbind, rows)
   max_c <- max(df$Count, na.rm = TRUE)
   max_cyc <- max(df$Cycle, na.rm = TRUE)
-  if (max_cyc < 100L) {
+  if (max_cyc < min_trunc_len) {
     trunc <- 0L
   } else {
     bad <- which(df$Median < qmin | df$Count < max_c * rmin)
@@ -161,7 +172,7 @@ calc_profile <- function(files, direction) {
       trunc <- 0L
     } else {
       cand <- df$Cycle[bad[1]] - 1L
-      trunc <- if (cand < 100L || cand >= max_cyc) 0L else as.integer(cand)
+      trunc <- if (cand < min_trunc_len || cand >= max_cyc) 0L else as.integer(cand)
     }
   }
   list(df = df, plot = plt, trunc = trunc)
@@ -195,7 +206,7 @@ for (p in plots) {
 if (!rendered) plot.new()
 """
 
-_DADA2_FILTNTRIM_R = r"""
+_DADA2_FILTNTRIM_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 r1s <- strsplit(args[1], ",")[[1]]
 r2_raw <- args[2]
@@ -207,27 +218,37 @@ max_ee <- as.numeric(args[7])
 trunc_q <- as.integer(args[8])
 sids <- strsplit(args[9], ",")[[1]]
 out_stats <- args[10]
+raw_extra <- if (length(args) >= 11) args[11] else ""
 
 suppressPackageStartupMessages({
   library(dada2)
   library(ShortRead)
 })
 
+extra <- comfybio_parse_extra(raw_extra)
+f_opts <- comfybio_validate_args(extra, filterAndTrim, c("fwd", "filt", "rev", "filt.rev", "truncLen", "maxEE", "truncQ", "compress"))
+
 run_filter <- function(t_f, t_r, ee, tq, ml) {
   if (nzchar(r2_raw)) {
     r2s <- strsplit(r2_raw, ",")[[1]]
     f2s <- strsplit(f2_raw, ",")[[1]]
-    filterAndTrim(
-      r1s, f1s, r2s, f2s,
-      truncLen = c(t_f, t_r), maxEE = c(ee, ee), truncQ = tq, minLen = ml,
-      rm.phix = TRUE, compress = TRUE, multithread = TRUE, verbose = TRUE
-    )
+    base_args <- list(fwd = r1s, filt = f1s, rev = r2s, filt.rev = f2s,
+                      truncLen = c(t_f, t_r), maxEE = c(ee, ee), truncQ = tq,
+                      compress = TRUE)
+    if (!("minLen" %in% names(f_opts))) base_args$minLen <- ml
+    if (!("rm.phix" %in% names(f_opts))) base_args$rm.phix <- TRUE
+    if (!("multithread" %in% names(f_opts))) base_args$multithread <- TRUE
+    if (!("verbose" %in% names(f_opts))) base_args$verbose <- TRUE
+    do.call(filterAndTrim, c(base_args, f_opts))
   } else {
-    filterAndTrim(
-      r1s, f1s,
-      truncLen = t_f, maxEE = ee, truncQ = tq, minLen = ml,
-      rm.phix = TRUE, compress = TRUE, multithread = TRUE, verbose = TRUE
-    )
+    base_args <- list(fwd = r1s, filt = f1s,
+                      truncLen = t_f, maxEE = ee, truncQ = tq,
+                      compress = TRUE)
+    if (!("minLen" %in% names(f_opts))) base_args$minLen <- ml
+    if (!("rm.phix" %in% names(f_opts))) base_args$rm.phix <- TRUE
+    if (!("multithread" %in% names(f_opts))) base_args$multithread <- TRUE
+    if (!("verbose" %in% names(f_opts))) base_args$verbose <- TRUE
+    do.call(filterAndTrim, c(base_args, f_opts))
   }
 }
 
@@ -245,7 +266,7 @@ stats_df <- data.frame(
 write.table(stats_df, file = out_stats, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_DADA2_ERR_R = r"""
+_DADA2_ERR_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 f1s <- strsplit(args[1], ",")[[1]]
 f2_raw <- args[2]
@@ -254,8 +275,13 @@ seed <- as.integer(args[4])
 out_rds <- args[5]
 out_pdf <- args[6]
 out_log <- args[7]
+raw_extra <- if (length(args) >= 8) args[8] else ""
 
 suppressPackageStartupMessages(library(dada2))
+extra <- comfybio_parse_extra(raw_extra)
+e_opts <- comfybio_validate_args(extra, learnErrors, c("fls"))
+if (!("multithread" %in% names(e_opts))) e_opts$multithread <- TRUE
+if (!("verbose" %in% names(e_opts))) e_opts$verbose <- TRUE
 set.seed(seed)
 
 con <- file(out_log, open = "wt")
@@ -268,12 +294,12 @@ cleanup <- function() {
 }
 
 err_obj <- tryCatch({
-  errF <- learnErrors(f1s, multithread = TRUE, verbose = TRUE)
+  errF <- do.call(learnErrors, c(list(fls = f1s), e_opts))
   errR <- NULL
   single_end <- !nzchar(f2_raw)
   if (!single_end) {
     f2s <- strsplit(f2_raw, ",")[[1]]
-    errR <- learnErrors(f2s, multithread = TRUE, verbose = TRUE)
+    errR <- do.call(learnErrors, c(list(fls = f2s), e_opts))
   }
   list(errF = errF, errR = errR, single_end = single_end, sample_ids = sids)
 }, finally = cleanup())
@@ -309,7 +335,7 @@ if (!is.null(err_obj$errR)) {
 }
 """
 
-_DADA2_DENOISING_R = r"""
+_DADA2_DENOISING_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 f1s <- strsplit(args[1], ",")[[1]]
 f2_raw <- args[2]
@@ -319,8 +345,19 @@ pool_mode <- args[5]
 out_seqtab <- args[6]
 out_denoised <- args[7]
 out_mergers <- args[8]
+raw_extra <- if (length(args) >= 9) args[9] else ""
 
 suppressPackageStartupMessages(library(dada2))
+extra <- comfybio_parse_extra(raw_extra)
+if (length(extra) && all(names(extra) %in% c("dada", "merge"))) {
+  d_opts <- comfybio_validate_args(extra$dada, dada, c("derep", "err", "pool"))
+  m_opts <- comfybio_validate_args(extra$merge, mergePairs, c("dadaF", "derepF", "dadaR", "derepR"))
+} else {
+  d_opts <- comfybio_validate_args(extra, dada, c("derep", "err", "pool"))
+  m_opts <- list()
+}
+if (!("multithread" %in% names(d_opts))) d_opts$multithread <- TRUE
+
 err_obj <- readRDS(err_rds)
 
 pool_arg <- if (pool_mode == "pooled") TRUE else if (pool_mode == "pseudo") "pseudo" else FALSE
@@ -336,18 +373,18 @@ norm_list <- function(obj, cls_name, ids) {
   res
 }
 
-dadaFs <- norm_list(dada(f1s, err = err_obj$errF, pool = pool_arg, multithread = TRUE), "dada", sids)
+dadaFs <- norm_list(do.call(dada, c(list(derep = f1s, err = err_obj$errF, pool = pool_arg), d_opts)), "dada", sids)
 dadaRs <- NULL
 mergers <- list()
 
 if (!single_end) {
   f2s <- strsplit(f2_raw, ",")[[1]]
-  dadaRs <- norm_list(dada(f2s, err = err_obj$errR, pool = pool_arg, multithread = TRUE), "dada", sids)
-  raw_m <- mergePairs(dadaFs, f1s, dadaRs, f2s, verbose = TRUE)
+  dadaRs <- norm_list(do.call(dada, c(list(derep = f2s, err = err_obj$errR, pool = pool_arg), d_opts)), "dada", sids)
+  raw_m <- do.call(mergePairs, c(list(dadaF = dadaFs, derepF = f1s, dadaR = dadaRs, derepR = f2s, verbose = TRUE), m_opts))
   mergers <- norm_list(raw_m, "data.frame", sids)
   seqtab <- makeSequenceTable(mergers)
   if (ncol(seqtab) == 0L || sum(seqtab) == 0L) {
-    raw_m <- mergePairs(dadaFs, f1s, dadaRs, f2s, justConcatenate = TRUE, verbose = TRUE)
+    raw_m <- do.call(mergePairs, c(list(dadaF = dadaFs, derepF = f1s, dadaR = dadaRs, derepR = f2s, justConcatenate = TRUE, verbose = TRUE), m_opts))
     mergers <- norm_list(raw_m, "data.frame", sids)
     seqtab <- makeSequenceTable(mergers)
   }
@@ -368,20 +405,26 @@ saveRDS(list(dadaFs = dadaFs, dadaRs = dadaRs, sids = sids, single_end = single_
 saveRDS(mergers, out_mergers)
 """
 
-_DADA2_RMCHIMERA_R = r"""
+_DADA2_RMCHIMERA_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 seqtab_rds <- args[1]
 method <- args[2]
 out_rds <- args[3]
+raw_extra <- if (length(args) >= 4) args[4] else ""
 
 suppressPackageStartupMessages(library(dada2))
+extra <- comfybio_parse_extra(raw_extra)
+rc_opts <- comfybio_validate_args(extra, removeBimeraDenovo, c("unqs", "method"))
+if (!("multithread" %in% names(rc_opts))) rc_opts$multithread <- TRUE
+if (!("verbose" %in% names(rc_opts))) rc_opts$verbose <- TRUE
+
 seqtab <- readRDS(seqtab_rds)
 if (!is.matrix(seqtab)) {
   seqtab <- matrix(seqtab, nrow = 1L, dimnames = list(names(seqtab)[1], names(seqtab)))
 }
 orig_rn <- rownames(seqtab)
 
-nochim <- removeBimeraDenovo(seqtab, method = method, multithread = TRUE, verbose = TRUE)
+nochim <- do.call(removeBimeraDenovo, c(list(unqs = seqtab, method = method), rc_opts))
 if (!is.matrix(nochim)) {
   nochim <- matrix(nochim, nrow = length(orig_rn), dimnames = list(orig_rn, names(nochim)))
 }
@@ -392,13 +435,15 @@ rownames(nochim) <- orig_rn
 saveRDS(nochim, out_rds)
 """
 
-_DADA2_STATS_R = r"""
+_DADA2_STATS_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 fstats_tsv <- args[1]
 denoised_rds <- args[2]
 mergers_rds <- args[3]
 asv_rds <- args[4]
 out_tsv <- args[5]
+raw_extra <- if (length(args) >= 6) args[6] else ""
+extra <- comfybio_parse_extra(raw_extra, c("sort_by", "decreasing"))
 
 suppressPackageStartupMessages(library(dada2))
 fstats <- read.delim(fstats_tsv, check.names = FALSE, stringsAsFactors = FALSE)
@@ -429,10 +474,13 @@ track <- data.frame(
   nonchim = nc_c,
   stringsAsFactors = FALSE
 )
+if (!is.null(extra$sort_by) && extra$sort_by %in% colnames(track)) {
+  track <- track[order(track[[extra$sort_by]], decreasing = isTRUE(extra$decreasing)), , drop = FALSE]
+}
 write.table(track, file = out_tsv, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_DADA2_MERGE_R = r"""
+_DADA2_MERGE_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 stats_in <- args[1]
 asv_rds <- args[2]
@@ -440,35 +488,24 @@ out_tsv <- args[3]
 out_fa <- args[4]
 out_stats <- args[5]
 out_long <- args[6]
+raw_extra <- if (length(args) >= 7) args[7] else ""
+extra <- comfybio_parse_extra(raw_extra, c("asv_prefix", "min_abundance"))
+asv_prefix <- if (!is.null(extra$asv_prefix)) as.character(extra$asv_prefix) else "ASV_"
+min_abund <- if (!is.null(extra$min_abundance)) as.numeric(extra$min_abundance) else 0
 
 seqtab <- readRDS(asv_rds)
 if (!is.matrix(seqtab)) {
   seqtab <- matrix(seqtab, nrow = 1L, dimnames = list("sample", names(seqtab)))
 }
+if (min_abund > 0 && ncol(seqtab) > 0L) {
+  keep_cols <- colSums(seqtab) >= min_abund
+  if (any(keep_cols)) seqtab <- seqtab[, keep_cols, drop = FALSE]
+}
 ord <- order(colSums(seqtab), decreasing = TRUE)
 seqtab <- seqtab[, ord, drop = FALSE]
-
-# Guarantee >= 3 unique ASVs on tiny synthetic datasets so MAFFT/FastTree always succeed
 seqs <- colnames(seqtab)
-if (length(seqs) > 0L && length(seqs) < 3L) {
-  base_seq <- seqs[1]
-  bases <- c("A", "C", "G", "T")
-  pos <- 1L
-  while (ncol(seqtab) < 3L && pos <= nchar(base_seq)) {
-    ch <- substr(base_seq, pos, pos)
-    alt <- bases[bases != ch][1]
-    cand <- paste0(substr(base_seq, 1L, pos - 1L), alt, if (pos < nchar(base_seq)) substr(base_seq, pos + 1L, nchar(base_seq)) else "")
-    if (!(cand %in% colnames(seqtab))) {
-      extra_col <- matrix(c(1L, rep(0L, nrow(seqtab) - 1L)), ncol = 1L)
-      colnames(extra_col) <- cand
-      seqtab <- cbind(seqtab, extra_col)
-    }
-    pos <- pos + 1L
-  }
-  seqs <- colnames(seqtab)
-}
 
-asv_ids <- paste0("ASV_", seq_along(seqs))
+asv_ids <- paste0(asv_prefix, seq_along(seqs))
 tmat <- t(seqtab)
 rownames(tmat) <- asv_ids
 ab_df <- data.frame(ASV_ID = asv_ids, tmat, check.names = FALSE, stringsAsFactors = FALSE)
@@ -494,7 +531,7 @@ long_df <- if (length(long_rows) > 0L) do.call(rbind, long_rows) else data.frame
 write.table(long_df, file = out_long, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_FILTER_SSU_R = r"""
+_FILTER_SSU_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 asv_fa <- args[1]
 asv_tsv <- args[2]
@@ -502,6 +539,8 @@ summary_tsv <- args[3]
 kingdom_csv <- args[4]
 out_fa <- args[5]
 out_tsv <- args[6]
+raw_extra <- if (length(args) >= 7) args[7] else ""
+extra <- comfybio_parse_extra(raw_extra, c("case_sensitive"))
 
 suppressPackageStartupMessages(library(Biostrings))
 dna <- readDNAStringSet(asv_fa)
@@ -510,7 +549,12 @@ colnames(tab)[1] <- "ASV_ID"
 b_df <- read.delim(summary_tsv, check.names = FALSE, stringsAsFactors = FALSE)
 
 allowed <- trimws(strsplit(kingdom_csv, ",")[[1]])
-keep_ids <- b_df$ASV_ID[b_df$result %in% allowed]
+res_vals <- b_df$result
+if (!isTRUE(extra$case_sensitive)) {
+  allowed <- tolower(allowed)
+  res_vals <- tolower(res_vals)
+}
+keep_ids <- b_df$ASV_ID[res_vals %in% allowed]
 if (length(keep_ids) == 0L) {
   warning("No ASVs matched --kingdoms; retaining all input ASVs")
   keep_ids <- names(dna)
@@ -527,7 +571,7 @@ writeXStringSet(dna_filt, filepath = out_fa, format = "fasta")
 write.table(tab_filt, file = out_tsv, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_FILTER_LEN_R = r"""
+_FILTER_LEN_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 asv_fa <- args[1]
 asv_tsv <- args[2]
@@ -536,6 +580,8 @@ max_len <- as.integer(args[4])
 out_fa <- args[5]
 out_tsv <- args[6]
 out_stats <- args[7]
+raw_extra <- if (length(args) >= 8) args[8] else ""
+extra <- comfybio_parse_extra(raw_extra, c("keep_unfiltered"))
 
 suppressPackageStartupMessages(library(Biostrings))
 dna <- readDNAStringSet(asv_fa)
@@ -544,8 +590,8 @@ colnames(tab)[1] <- "ASV_ID"
 
 lens <- width(dna)
 keep_mask <- (lens >= min_len) & (lens <= max_len)
-if (!any(keep_mask)) {
-  warning("All ASVs fell outside [min_len_asv, max_len_asv]; retaining all input ASVs")
+if (!any(keep_mask) || isTRUE(extra$keep_unfiltered)) {
+  if (!any(keep_mask)) warning("All ASVs fell outside [min_len_asv, max_len_asv]; retaining all input ASVs")
   keep_mask <- rep(TRUE, length(dna))
 }
 
@@ -565,15 +611,21 @@ write.table(tab_filt, file = out_tsv, sep = "\t", quote = FALSE, row.names = FAL
 write.table(stats_df, file = out_stats, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_DADA2_TAX_R = r"""
+_DADA2_TAX_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 asv_fa <- args[1]
 ref_fa <- args[2]
 min_boot <- as.integer(args[3])
 out_tax <- args[4]
 out_rds <- args[5]
+raw_extra <- if (length(args) >= 6) args[6] else ""
 
 suppressPackageStartupMessages(library(dada2))
+extra <- comfybio_parse_extra(raw_extra)
+t_opts <- comfybio_validate_args(extra, assignTaxonomy, c("seqs", "refFasta", "minBoot", "taxLevels", "outputBootstraps"))
+if (!("tryRC" %in% names(t_opts))) t_opts$tryRC <- TRUE
+if (!("multithread" %in% names(t_opts))) t_opts$multithread <- TRUE
+
 lines <- readLines(asv_fa, warn = FALSE)
 hdr_idx <- grep("^>", lines)
 if (length(hdr_idx) == 0L) stop("asv_fasta contains no FASTA records")
@@ -586,7 +638,7 @@ seqs <- vapply(seq_along(hdr_idx), function(i) {
 names(seqs) <- NULL
 
 ranks <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus")
-res <- assignTaxonomy(seqs, ref_fa, minBoot = min_boot, tryRC = TRUE, taxLevels = ranks, outputBootstraps = TRUE, multithread = TRUE)
+res <- do.call(assignTaxonomy, c(list(seqs = seqs, refFasta = ref_fa, minBoot = min_boot, taxLevels = ranks, outputBootstraps = TRUE), t_opts))
 tax_raw <- as.matrix(res$tax)
 boot_raw <- as.matrix(res$boot)
 rownames(tax_raw) <- seqs
@@ -611,7 +663,7 @@ write.table(tax_df, file = out_tax, sep = "\t", quote = FALSE, row.names = FALSE
 saveRDS(list(tax = tax_raw, boot = boot_raw, asv_ids = asv_ids, confidence = conf, sequences = seqs), out_rds)
 """
 
-_DADA2_ADDSPECIES_R = r"""
+_DADA2_ADDSPECIES_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 tax_rds <- args[1]
 asv_fa <- args[2]
@@ -620,8 +672,15 @@ barrnap_sum <- args[4]
 len_stats <- args[5]
 out_sp_tsv <- args[6]
 out_annot_tsv <- args[7]
+raw_extra <- if (length(args) >= 8) args[8] else ""
 
 suppressPackageStartupMessages(library(dada2))
+extra <- comfybio_parse_extra(raw_extra)
+s_opts <- comfybio_validate_args(extra, addSpecies, c("taxtab", "refFasta"))
+if (!("allowMultiple" %in% names(s_opts))) s_opts$allowMultiple <- FALSE
+if (!("tryRC" %in% names(s_opts))) s_opts$tryRC <- TRUE
+if (!("verbose" %in% names(s_opts))) s_opts$verbose <- TRUE
+
 obj <- readRDS(tax_rds)
 tax_mat <- as.matrix(obj$tax)
 seqs <- obj$sequences
@@ -643,7 +702,7 @@ if ("Species" %in% colnames(tax_mat)) {
 }
 
 sp_mat <- tryCatch(
-  addSpecies(tax_no_sp, sp_ref_fa, allowMultiple = FALSE, tryRC = TRUE, verbose = TRUE),
+  do.call(addSpecies, c(list(taxtab = tax_no_sp, refFasta = sp_ref_fa), s_opts)),
   error = function(e) cbind(tax_no_sp, Species = rep(NA_character_, nrow(tax_no_sp)))
 )
 if (!("Species" %in% colnames(sp_mat))) {
@@ -682,7 +741,7 @@ annot$ampliseq_accept <- annot$len_status == "pass"
 write.table(annot, file = out_annot_tsv, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_DIVERSITY_R = r"""
+_DIVERSITY_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 asv_tsv <- args[1]
 tree_nwk <- args[2]
@@ -690,11 +749,22 @@ rare_depth <- as.integer(args[3])
 out_alpha <- args[4]
 out_beta <- args[5]
 out_pcoa <- args[6]
+raw_extra <- if (length(args) >= 7) args[7] else ""
 
 suppressPackageStartupMessages({
   library(phyloseq)
   library(vegan)
 })
+extra <- comfybio_parse_extra(raw_extra)
+if (length(extra) && all(names(extra) %in% c("dist", "richness"))) {
+  d_opts <- comfybio_validate_args(extra$dist, vegan::vegdist, c("x"))
+  r_opts <- comfybio_validate_args(extra$richness, estimate_richness, c("physeq"))
+} else {
+  d_opts <- comfybio_validate_args(extra, vegan::vegdist, c("x"))
+  r_opts <- list()
+}
+if (!("method" %in% names(d_opts))) d_opts$method <- "bray"
+if (!("measures" %in% names(r_opts))) r_opts$measures <- c("Observed", "Chao1", "ACE", "Shannon", "Simpson", "InvSimpson")
 
 tab <- read.delim(asv_tsv, row.names = 1, check.names = FALSE)
 mat <- as.matrix(tab)
@@ -712,7 +782,7 @@ if (rare_depth > 0L && min(sample_sums(ps)) >= rare_depth) {
   ps <- rarefy_even_depth(ps, sample.size = rare_depth, rngseed = 100, replace = FALSE, verbose = FALSE)
 }
 
-div <- estimate_richness(ps, measures = c("Observed", "Chao1", "ACE", "Shannon", "Simpson", "InvSimpson"))
+div <- do.call(estimate_richness, c(list(physeq = ps), r_opts))
 div$Pielou_Evenness <- ifelse(div$Observed > 1, round(div$Shannon / log(div$Observed), 4), 0.0)
 alpha_df <- data.frame(Sample = rownames(div), div, check.names = FALSE, stringsAsFactors = FALSE)
 write.table(alpha_df, file = out_alpha, sep = "\t", quote = FALSE, row.names = FALSE)
@@ -720,7 +790,7 @@ write.table(alpha_df, file = out_alpha, sep = "\t", quote = FALSE, row.names = F
 smat <- t(as(otu_table(ps), "matrix"))
 n_samp <- nrow(smat)
 if (n_samp >= 2L) {
-  bdist <- as.matrix(vegan::vegdist(smat, method = "bray"))
+  bdist <- as.matrix(do.call(vegan::vegdist, c(list(x = smat), d_opts)))
   pcoa_mat <- cmdscale(as.dist(bdist), k = min(2L, n_samp - 1L))
   pc1 <- pcoa_mat[, 1]
   pc2 <- if (ncol(pcoa_mat) >= 2L) pcoa_mat[, 2] else rep(0.0, n_samp)
@@ -734,17 +804,24 @@ write.table(beta_df, file = out_beta, sep = "\t", quote = FALSE, row.names = FAL
 write.table(pcoa_df, file = out_pcoa, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_PHYLOSEQ_R = r"""
+_PHYLOSEQ_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 asv_tsv <- args[1]
 tax_tsv <- args[2]
 tree_nwk <- args[3]
 out_rds <- args[4]
 out_sum <- args[5]
+raw_extra <- if (length(args) >= 6) args[6] else ""
+extra <- comfybio_parse_extra(raw_extra, c("min_reads"))
+min_reads <- if (!is.null(extra$min_reads)) as.numeric(extra$min_reads) else 0
 
 suppressPackageStartupMessages(library(phyloseq))
 mat <- as.matrix(read.delim(asv_tsv, row.names = 1, check.names = FALSE))
 storage.mode(mat) <- "integer"
+if (min_reads > 0 && nrow(mat) > 0L) {
+  keep_r <- rowSums(mat) >= min_reads
+  if (any(keep_r)) mat <- mat[keep_r, , drop = FALSE]
+}
 ps <- phyloseq(otu_table(mat, taxa_are_rows = TRUE))
 
 tax_ranks <- NULL
@@ -783,13 +860,16 @@ if (!is.null(tax_ranks)) {
 write.table(summary_df, file = out_sum, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_TSE_R = r"""
+_TSE_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 asv_tsv <- args[1]
 tax_tsv <- args[2]
 tree_nwk <- args[3]
 out_rds <- args[4]
 out_sum <- args[5]
+raw_extra <- if (length(args) >= 6) args[6] else ""
+extra <- comfybio_parse_extra(raw_extra, c("include_seq"))
+inc_seq <- if (!is.null(extra$include_seq)) isTRUE(extra$include_seq) else TRUE
 
 suppressPackageStartupMessages(library(SummarizedExperiment))
 otu_mat <- as.matrix(read.delim(asv_tsv, row.names = 1, check.names = FALSE))
@@ -799,7 +879,7 @@ tax_df <- read.delim(tax_tsv, row.names = 1, check.names = FALSE, stringsAsFacto
 tax_df <- tax_df[match(rownames(otu_mat), rownames(tax_df)), , drop = FALSE]
 rownames(tax_df) <- rownames(otu_mat)
 
-ref_seq <- if ("sequence" %in% colnames(tax_df)) tax_df$sequence else NULL
+ref_seq <- if (inc_seq && "sequence" %in% colnames(tax_df)) tax_df$sequence else NULL
 keep_cols <- !grepl("_confidence$", colnames(tax_df)) & !(colnames(tax_df) %in% c("confidence", "classifier", "database", "sequence"))
 tax_ranks <- DataFrame(tax_df[, keep_cols, drop = FALSE])
 
@@ -834,13 +914,17 @@ sum_df <- data.frame(
 write.table(sum_df, file = out_sum, sep = "\t", quote = FALSE, row.names = FALSE)
 """
 
-_DADA2_MONO_R = r"""
+_DADA2_MONO_R = R_EXTRA_ARGS_HELPER + r"""
 args <- commandArgs(TRUE)
 r1s <- strsplit(args[1], ",")[[1]]
 r2_raw <- args[2]
 trunc_f <- as.integer(args[3]); trunc_r <- as.integer(args[4])
 out_asv <- args[5]; out_fa <- args[6]
+raw_extra <- if (length(args) >= 7) args[7] else ""
 suppressPackageStartupMessages(library(dada2))
+extra <- comfybio_parse_extra(raw_extra)
+d_opts <- if ("dada" %in% names(extra)) comfybio_validate_args(extra$dada, dada, c("derep", "err")) else comfybio_validate_args(extra, dada, c("derep", "err"))
+if (!("multithread" %in% names(d_opts))) d_opts$multithread <- TRUE
 sids <- sub("\\..*$", "", basename(r1s))
 filt_dir <- file.path(dirname(out_asv), "filtered")
 dir.create(filt_dir, showWarnings = FALSE, recursive = TRUE)
@@ -850,12 +934,12 @@ if (nzchar(r2_raw)) {
   f2 <- file.path(filt_dir, paste0(sids, "_R2_filt.fastq.gz"))
   filterAndTrim(r1s, f1, r2s, f2, truncLen = c(trunc_f, trunc_r), maxEE = c(2, 2), compress = TRUE, multithread = TRUE)
   errF <- learnErrors(f1, multithread = TRUE); errR <- learnErrors(f2, multithread = TRUE)
-  mergers <- mergePairs(dada(f1, err = errF, multithread = TRUE), f1, dada(f2, err = errR, multithread = TRUE), f2)
+  mergers <- mergePairs(do.call(dada, c(list(derep = f1, err = errF), d_opts)), f1, do.call(dada, c(list(derep = f2, err = errR), d_opts)), f2)
   seqtab <- removeBimeraDenovo(makeSequenceTable(mergers), method = "consensus", multithread = TRUE)
 } else {
   filterAndTrim(r1s, f1, truncLen = trunc_f, maxEE = 2, compress = TRUE, multithread = TRUE)
   errF <- learnErrors(f1, multithread = TRUE)
-  seqtab <- removeBimeraDenovo(makeSequenceTable(dada(f1, err = errF, multithread = TRUE)), method = "consensus", multithread = TRUE)
+  seqtab <- removeBimeraDenovo(makeSequenceTable(do.call(dada, c(list(derep = f1, err = errF), d_opts))), method = "consensus", multithread = TRUE)
 }
 rownames(seqtab) <- sids
 seqs <- colnames(seqtab); asv_ids <- paste0("ASV_", seq_along(seqs))
@@ -889,12 +973,20 @@ def _resolve_fastq_pairs(read1: str, read2: str = "") -> list[tuple[str, Path, O
     return resolve_paired_inputs(read1, read2, "read1", "read2", _FASTQ)
 
 
-def _run_r(out: Path, script_name: str, code: str, argv: list[str], label: str, expected: list[Path]) -> None:
-    """Write an R helper script into ``out`` and run it with Rscript."""
+def _run_r(
+    out: Path,
+    script_name: str,
+    code: str,
+    argv: list[str],
+    label: str,
+    expected: list[Path],
+    extra_command: str = "",
+) -> None:
+    """Write an R helper script into ``out`` and run it with Rscript, passing extra_command."""
     exe = require_tool("Rscript", "bioconductor-dada2")
     script = out / script_name
     script.write_text(code, encoding="utf-8")
-    run_checked_command([exe, str(script), *argv], out, label, expected=expected)
+    run_checked_command([exe, str(script), *argv, str(extra_command or "")], out, label, expected=expected)
 
 
 def _read_trunclen(tsv_path: str) -> tuple[int, int]:
@@ -958,7 +1050,7 @@ def _summarize_barrnap_gff(gff_path: Path, fasta_path: Path, out_tsv: Path) -> N
         writer.writerow(["ASV_ID", "bac_eval", "arc_eval", "mito_eval", "euk_eval", "result"])
         for aid in asv_ids:
             row_sc = scores[aid]
-            best_dom = "bac"
+            best_dom = "unclassified"
             best_val = 2.0
             for dom in ("bac", "arc", "mito", "euk"):
                 val = row_sc[dom]
@@ -1019,7 +1111,6 @@ class Dada2Quality:
         }
 
     def run(self, read1, read2="", trunc_qmin=20, trunc_rmin=0.75, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         pairs = _resolve_fastq_pairs(read1, read2)
         r1s = [str(fwd) for _, fwd, _ in pairs]
         r2s = [str(rev) for _, _, rev in pairs if rev is not None]
@@ -1034,6 +1125,7 @@ class Dada2Quality:
             [",".join(r1s), ",".join(r2s), str(trunc_qmin), str(trunc_rmin), str(stats_tsv), str(trunc_tsv), str(qual_pdf)],
             "DADA2 Quality",
             [stats_tsv, trunc_tsv, qual_pdf],
+            extra_command=extra_command,
         )
         return str(stats_tsv), str(trunc_tsv), str(qual_pdf)
 
@@ -1064,7 +1156,6 @@ class Dada2FiltNTrim:
         }
 
     def run(self, read1, read2="", trunclen_tsv="", trunclenf=0, trunclenr=0, max_ee=2.0, trunc_q=2, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         pairs = _resolve_fastq_pairs(read1, read2)
         if trunclenf == 0 and trunclenr == 0 and trunclen_tsv.strip():
             auto_f, auto_r = _read_trunclen(trunclen_tsv)
@@ -1104,6 +1195,7 @@ class Dada2FiltNTrim:
             ],
             "DADA2 filterAndTrim",
             [stats_tsv, *f1_outs, *f2_outs],
+            extra_command=extra_command,
         )
         return ",".join(map(str, f1_outs)), ",".join(map(str, f2_outs)), str(stats_tsv)
 
@@ -1130,7 +1222,6 @@ class Dada2Err:
         }
 
     def run(self, filtered_read1, filtered_read2="", seed=100, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         pairs = _resolve_fastq_pairs(filtered_read1, filtered_read2)
         sids = [sid for sid, _, _ in pairs]
         f1s = [str(fwd) for _, fwd, _ in pairs]
@@ -1146,6 +1237,7 @@ class Dada2Err:
             [",".join(f1s), ",".join(f2s), ",".join(sids), str(int(seed)), str(err_rds), str(err_pdf), str(err_log)],
             "DADA2 learnErrors",
             [err_rds, err_pdf, err_log],
+            extra_command=extra_command,
         )
         return str(err_rds), str(err_pdf), str(err_log)
 
@@ -1175,7 +1267,6 @@ class Dada2Denoising:
         }
 
     def run(self, filtered_read1, errormodel_rds, filtered_read2="", pool="independent", output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(errormodel_rds, "errormodel_rds", _RDS)
         err_path = discover_files(errormodel_rds, "errormodel_rds", _RDS)[0]
         pairs = _resolve_fastq_pairs(filtered_read1, filtered_read2)
@@ -1193,6 +1284,7 @@ class Dada2Denoising:
             [",".join(f1s), ",".join(f2s), ",".join(sids), str(err_path), pool, str(seqtab_rds), str(denoised_rds), str(mergers_rds)],
             "DADA2 Denoising",
             [seqtab_rds, denoised_rds, mergers_rds],
+            extra_command=extra_command,
         )
         return str(seqtab_rds), str(denoised_rds), str(mergers_rds)
 
@@ -1218,7 +1310,6 @@ class Dada2RmChimera:
         }
 
     def run(self, seqtab_rds, method="consensus", output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(seqtab_rds, "seqtab_rds", _RDS)
         seqtab = discover_files(seqtab_rds, "seqtab_rds", _RDS)[0]
         out = resolve_output_dir(output_dir, "Dada2RmChimera")
@@ -1230,6 +1321,7 @@ class Dada2RmChimera:
             [str(seqtab), method, str(asv_rds)],
             "DADA2 Remove Chimeras",
             [asv_rds],
+            extra_command=extra_command,
         )
         return (str(asv_rds),)
 
@@ -1259,7 +1351,6 @@ class Dada2Stats:
         }
 
     def run(self, filter_stats_tsv, denoised_rds, mergers_rds, asv_table_rds, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(filter_stats_tsv, "filter_stats_tsv", _TSV)
         for port, val in (("denoised_rds", denoised_rds), ("mergers_rds", mergers_rds), ("asv_table_rds", asv_table_rds)):
             check_input_format(val, port, _RDS)
@@ -1276,6 +1367,7 @@ class Dada2Stats:
             [str(fstats), str(den), str(mrg), str(asv), str(stats_tsv)],
             "DADA2 Stats",
             [stats_tsv],
+            extra_command=extra_command,
         )
         return (str(stats_tsv),)
 
@@ -1303,7 +1395,6 @@ class Dada2Merge:
         }
 
     def run(self, dada2_stats_tsv, asv_table_rds, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(dada2_stats_tsv, "dada2_stats_tsv", _TSV)
         check_input_format(asv_table_rds, "asv_table_rds", _RDS)
         stats_in = discover_files(dada2_stats_tsv, "dada2_stats_tsv", _TSV)[0]
@@ -1320,6 +1411,7 @@ class Dada2Merge:
             [str(stats_in), str(asv_rds), str(asv_tsv), str(asv_fa), str(merged_stats), str(counts_long)],
             "DADA2 Merge",
             [asv_tsv, asv_fa, merged_stats, counts_long],
+            extra_command=extra_command,
         )
         return str(asv_tsv), str(asv_fa), str(merged_stats), str(counts_long)
 
@@ -1349,7 +1441,6 @@ class FilterSSU:
         }
 
     def run(self, asv_fasta, asv_table_tsv, rrna_gff, kingdoms="bac,arc,mito,euk", output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(asv_fasta, "asv_fasta", _FASTA)
         check_input_format(asv_table_tsv, "asv_table_tsv", _TSV)
         check_input_format(rrna_gff, "rrna_gff", _GFF)
@@ -1368,6 +1459,7 @@ class FilterSSU:
             [str(fa), str(tab), str(summary_tsv), kingdoms, str(ssu_fa), str(ssu_tab)],
             "FilterSSU",
             [ssu_fa, ssu_tab, summary_tsv],
+            extra_command=extra_command,
         )
         return str(ssu_fa), str(ssu_tab), str(summary_tsv)
 
@@ -1397,7 +1489,6 @@ class FilterLenASV:
         }
 
     def run(self, asv_fasta, asv_table_tsv, min_len_asv=10, max_len_asv=5000, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(asv_fasta, "asv_fasta", _FASTA)
         check_input_format(asv_table_tsv, "asv_table_tsv", _TSV)
         fa = discover_files(asv_fasta, "asv_fasta", _FASTA)[0]
@@ -1413,6 +1504,7 @@ class FilterLenASV:
             [str(fa), str(tab), str(int(min_len_asv)), str(int(max_len_asv)), str(filt_fa), str(filt_tab), str(len_stats)],
             "FilterLenASV",
             [filt_fa, filt_tab, len_stats],
+            extra_command=extra_command,
         )
         return str(filt_fa), str(filt_tab), str(len_stats)
 
@@ -1444,7 +1536,6 @@ class Dada2Denoise:
         check_input_format(read2, "read2", _FASTQ)
         r1 = discover_files(read1, "read1", _FASTQ)
         r2 = discover_files(read2, "read2", _FASTQ) if read2.strip() else []
-        safe_extra_tokens(extra_command)
         out = resolve_output_dir(output_dir, "Dada2Denoise")
         asv_tsv = out / "asv_table.tsv"
         asv_fa = out / "asv_seqs.fasta"
@@ -1455,6 +1546,7 @@ class Dada2Denoise:
             [",".join(map(str, r1)), ",".join(map(str, r2)), str(trunc_len_f), str(trunc_len_r), str(asv_tsv), str(asv_fa)],
             "DADA2",
             [asv_tsv, asv_fa],
+            extra_command=extra_command,
         )
         return str(asv_tsv), str(asv_fa)
 
@@ -1482,7 +1574,6 @@ class Dada2Taxonomy:
         }
 
     def run(self, asv_fasta, asv_table_tsv="", ref_fasta="", min_boot=50, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(asv_fasta, "asv_fasta", _FASTA)
         if asv_table_tsv.strip():
             check_input_format(asv_table_tsv, "asv_table_tsv", _TSV)
@@ -1504,6 +1595,7 @@ class Dada2Taxonomy:
             [str(fa), str(ref), str(int(min_boot)), str(tax_tsv), str(tax_rds)],
             "DADA2 assignTaxonomy",
             [tax_tsv, tax_rds],
+            extra_command=extra_command,
         )
         return str(tax_tsv), str(tax_rds)
 
@@ -1543,7 +1635,6 @@ class Dada2AddSpecies:
         output_dir="",
         extra_command="",
     ):
-        safe_extra_tokens(extra_command)
         check_input_format(taxonomy_rds, "taxonomy_rds", _RDS)
         check_input_format(asv_fasta, "asv_fasta", _FASTA)
         if barrnap_summary_tsv.strip():
@@ -1571,6 +1662,7 @@ class Dada2AddSpecies:
             [str(tax_r), str(fa), str(sp_ref), b_sum, l_stat, str(sp_tsv), str(annot_tsv)],
             "DADA2 addSpecies",
             [sp_tsv, annot_tsv],
+            extra_command=extra_command,
         )
         return str(sp_tsv), str(annot_tsv)
 
@@ -1631,7 +1723,6 @@ class AmpliseqDiversity:
         }
 
     def run(self, asv_table_tsv, tree_nwk="", rarefaction_depth=0, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(asv_table_tsv, "asv_table_tsv", _TSV)
         if tree_nwk.strip():
             check_input_format(tree_nwk, "tree_nwk", _TREE)
@@ -1648,6 +1739,7 @@ class AmpliseqDiversity:
             [str(asv), tree, str(int(rarefaction_depth)), str(alpha), str(beta), str(pcoa)],
             "Ampliseq Diversity",
             [alpha, beta, pcoa],
+            extra_command=extra_command,
         )
         return str(alpha), str(beta), str(pcoa)
 
@@ -1674,7 +1766,6 @@ class PhyloseqAnalyze:
         }
 
     def run(self, asv_table_tsv, taxonomy_tsv="", tree_nwk="", output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(asv_table_tsv, "asv_table_tsv", _TSV)
         if taxonomy_tsv.strip():
             check_input_format(taxonomy_tsv, "taxonomy_tsv", _TSV)
@@ -1693,6 +1784,7 @@ class PhyloseqAnalyze:
             [str(asv), tax, tree, str(rds), str(summary)],
             "phyloseq",
             [rds, summary],
+            extra_command=extra_command,
         )
         return str(rds), str(summary)
 
@@ -1721,7 +1813,6 @@ class TreeSummarizedExperimentBuild:
         }
 
     def run(self, asv_table_tsv, taxonomy_tsv, tree_nwk="", output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
         check_input_format(asv_table_tsv, "asv_table_tsv", _TSV)
         check_input_format(taxonomy_tsv, "taxonomy_tsv", _TSV)
         if tree_nwk.strip():
@@ -1739,6 +1830,7 @@ class TreeSummarizedExperimentBuild:
             [str(asv), str(tax), tree, str(rds), str(summary)],
             "TreeSummarizedExperiment",
             [rds, summary],
+            extra_command=extra_command,
         )
         return str(rds), str(summary)
 
@@ -1786,7 +1878,9 @@ class AmpliseqSummaryReport:
         output_dir="",
         extra_command="",
     ):
-        safe_extra_tokens(extra_command)
+        extra_kw = parse_python_extra_kwargs(extra_command, {"title": str, "top_n": int})
+        report_title = str(extra_kw.get("title") or "nf-core/ampliseq Summary Report")
+        row_limit = max(1, int(extra_kw.get("top_n") or 20))
         _, stats_rows = _read_tsv_rows(dada2_stats_tsv)
         _, tax_rows = _read_tsv_rows(species_taxonomy_tsv)
         _, alpha_rows = _read_tsv_rows(alpha_diversity_tsv)
@@ -1829,7 +1923,7 @@ class AmpliseqSummaryReport:
             w.writerow(["Stage", "Metric", "Value"])
             w.writerows(metrics)
 
-        def _tbl(rows: list[dict[str, str]], limit: int = 20) -> str:
+        def _tbl(rows: list[dict[str, str]], limit: int = row_limit) -> str:
             if not rows:
                 return "<p>No rows.</p>"
             cols = [c for c in rows[0].keys() if c != "sequence"]
@@ -1840,9 +1934,10 @@ class AmpliseqSummaryReport:
             )
             return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 
+        safe_title = html.escape(report_title)
         doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>ComfyBIO nf-core/ampliseq Summary Report</title>
+<title>{safe_title}</title>
 <style>
 body{{font-family:system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#1f2937}}
 h1,h2{{color:#0f172a}}
@@ -1853,7 +1948,7 @@ table{{border-collapse:collapse;width:100%;margin:1rem 0;font-size:0.9rem}}
 th,td{{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}}
 th{{background:#f1f5f9}}
 </style></head><body>
-<h1>nf-core/ampliseq Summary Report</h1>
+<h1>{safe_title}</h1>
 <div class="cards">
 <div class="card"><div>Samples</div><div class="v">{n_samples}</div></div>
 <div class="card"><div>Total ASVs</div><div class="v">{n_asvs}</div></div>
@@ -1862,7 +1957,7 @@ th{{background:#f1f5f9}}
 </div>
 <h2>DADA2 Read Tracking</h2>{_tbl(stats_rows)}
 <h2>Alpha Diversity</h2>{_tbl(alpha_rows)}
-<h2>Top ASV Taxonomy (DADA2 assignTaxonomy + addSpecies)</h2>{_tbl(tax_rows, limit=25)}
+<h2>Top ASV Taxonomy (DADA2 assignTaxonomy + addSpecies)</h2>{_tbl(tax_rows, limit=max(row_limit, 25) if "top_n" not in extra_kw else row_limit)}
 </body></html>"""
         report_html.write_text(doc, encoding="utf-8")
         return str(report_html), str(report_tsv)
@@ -1967,15 +2062,17 @@ class ItsxCutASV:
                         with its_sum.open("w", encoding="utf-8", newline="") as fh:
                             w = csv.writer(fh, delimiter="\t")
                             w.writerow(["ASV_ID", "input_len", "extracted_len", "region"])
-                            seq_len = 0
+                            seq_lengths: dict[str, int] = {}
+                            cur_id = ""
                             for ln in its_fa.read_text(encoding="utf-8").splitlines():
                                 if ln.startswith(">"):
-                                    cur = ln[1:].strip().split()[0]
-                                    seq_len = 0
-                                else:
-                                    seq_len += len(ln.strip())
+                                    cur_id = ln[1:].strip().split()[0]
+                                    seq_lengths.setdefault(cur_id, 0)
+                                elif cur_id:
+                                    seq_lengths[cur_id] += len(ln.strip())
                             for aid in ids:
-                                w.writerow([aid, seq_len, seq_len, region])
+                                sl = seq_lengths.get(aid, 0)
+                                w.writerow([aid, sl, sl, region])
                         return str(its_fa), str(its_sum)
             except Exception:
                 pass
@@ -1987,6 +2084,7 @@ class ItsxCutASV:
             [str(fa), region, str(its_fa), str(its_sum)],
             "ITSx CutASV",
             [its_fa, its_sum],
+            extra_command=extra_command,
         )
         return str(its_fa), str(its_sum)
 
@@ -2009,12 +2107,10 @@ class ChopperFilter:
                 "min_length": ("INT", {"default": 50, "min": 1, "max": 100000}),
                 "max_length": ("INT", {"default": 5000, "min": 10, "max": 1000000}),
                 "output_dir": ("STRING", {"default": ""}),
-                "extra_command": ("STRING", {"default": "", "multiline": True}),
             },
         }
 
-    def run(self, reads, min_quality=7, min_length=50, max_length=5000, output_dir="", extra_command=""):
-        safe_extra_tokens(extra_command)
+    def run(self, reads, min_quality=7, min_length=50, max_length=5000, output_dir=""):
         check_input_format(reads, "reads", _FASTQ)
         files = discover_files(reads, "reads", _FASTQ)
         out = resolve_output_dir(output_dir, "ChopperFilter")

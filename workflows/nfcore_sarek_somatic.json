@@ -1,10 +1,10 @@
 {
   "last_node_id": 13,
-  "last_link_id": 11,
+  "last_link_id": 12,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/sarek (somatic): FastQC, Fastp, BWA-MEM2, Samtools sort/index/stats, GATK4 MarkDuplicates, Mutect2, VariantFiltration, BCFtools norm/stats & MultiQC",
+    "comfybio_case_study": "nf-core/sarek (somatic): FastQC, Fastp, BWA-MEM2, Samtools sort/index/stats, GATK4 MarkDuplicates, Mutect2, FilterMutectCalls, BCFtools norm/stats & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/sarek",
       "conda_env": "nfcore_sarek",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing & Alignment",
+      "title": "Step 1 \u00b7 Read Preprocessing & Sequence Alignment",
       "bounding": [
         44,
         24,
         432,
-        1548
+        1576
       ],
       "color": "#264653",
       "font_size": 22,
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Alignment",
+      "title": "Step 2 \u00b7 Sequence Alignment",
       "bounding": [
         544,
-        504,
+        518,
         432,
-        720
+        804
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,7 +46,7 @@
       "title": "Step 3 \u00b7 Alignment Processing",
       "bounding": [
         1044,
-        504,
+        518,
         432,
         672
       ],
@@ -59,7 +59,7 @@
       "title": "Step 4 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         1544,
-        504,
+        518,
         432,
         1160
       ],
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         2044,
-        504,
+        518,
         432,
-        1192
+        1436
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Variant Calling",
       "bounding": [
         2544,
-        504,
+        518,
         432,
-        644
+        668
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,7 +98,7 @@
       "title": "Step 7 \u00b7 Variant Calling",
       "bounding": [
         3044,
-        504,
+        518,
         432,
         644
       ],
@@ -111,7 +111,7 @@
       "title": "Step 8 \u00b7 Variant Calling",
       "bounding": [
         3544,
-        504,
+        518,
         432,
         560
       ],
@@ -130,7 +130,7 @@
       ],
       "size": [
         360,
-        596
+        620
       ],
       "flags": {},
       "order": 0,
@@ -139,7 +139,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             2
@@ -147,7 +147,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             3
@@ -173,6 +173,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_sarek",
         "",
         "",
+        "merge",
         15,
         40,
         5,
@@ -194,7 +195,7 @@
       "type": "BwaMem2Index",
       "pos": [
         80,
-        1080
+        1108
       ],
       "size": [
         360,
@@ -207,7 +208,7 @@
       "outputs": [
         {
           "name": "indexed_reference",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
             1
@@ -230,11 +231,11 @@
       "type": "BwaMem2Align",
       "pos": [
         580,
-        600
+        614
       ],
       "size": [
         360,
-        360
+        432
       ],
       "flags": {},
       "order": 2,
@@ -242,7 +243,7 @@
       "inputs": [
         {
           "name": "indexed_reference",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "link": 1,
           "widget": {
             "name": "indexed_reference"
@@ -250,7 +251,7 @@
         },
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "read1"
@@ -258,7 +259,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 3,
           "widget": {
             "name": "read2"
@@ -268,7 +269,7 @@
       "outputs": [
         {
           "name": "sam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             4
@@ -282,13 +283,16 @@
         "",
         "",
         "",
+        "merge",
         19,
         100,
         30,
         1,
         1,
         "",
-        ""
+        "",
+        "sorted_bam",
+        "2G"
       ],
       "title": "BwaMem2Align"
     },
@@ -297,7 +301,7 @@
       "type": "SamtoolsSort",
       "pos": [
         1080,
-        600
+        614
       ],
       "size": [
         360,
@@ -309,7 +313,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 4,
           "widget": {
             "name": "input_bam"
@@ -319,7 +323,7 @@
       "outputs": [
         {
           "name": "sorted_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             5,
@@ -347,7 +351,7 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        1148
+        1162
       ],
       "size": [
         360,
@@ -359,7 +363,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 5,
           "widget": {
             "name": "input_bam"
@@ -369,13 +373,13 @@
       "outputs": [
         {
           "name": "bam_file",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "bai_index",
-          "type": "STRING",
+          "type": "BIO_INDEX",
           "slot_index": 1,
           "links": []
         }
@@ -397,7 +401,7 @@
       "type": "GatkMarkDuplicates",
       "pos": [
         1580,
-        600
+        614
       ],
       "size": [
         360,
@@ -409,7 +413,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 6,
           "widget": {
             "name": "input_bam"
@@ -419,7 +423,7 @@
       "outputs": [
         {
           "name": "marked_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             7,
@@ -428,7 +432,7 @@
         },
         {
           "name": "metrics_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -449,7 +453,7 @@
       "type": "SamtoolsStats",
       "pos": [
         2080,
-        1180
+        1438
       ],
       "size": [
         360,
@@ -461,7 +465,7 @@
       "inputs": [
         {
           "name": "input_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 7,
           "widget": {
             "name": "input_bam"
@@ -471,13 +475,13 @@
       "outputs": [
         {
           "name": "stats_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "flagstat_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -499,11 +503,11 @@
       "type": "GatkMutect2",
       "pos": [
         2080,
-        600
+        614
       ],
       "size": [
         360,
-        272
+        480
       ],
       "flags": {},
       "order": 6,
@@ -511,7 +515,7 @@
       "inputs": [
         {
           "name": "tumor_bam",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 8,
           "widget": {
             "name": "tumor_bam"
@@ -521,11 +525,25 @@
       "outputs": [
         {
           "name": "somatic_vcf",
-          "type": "STRING",
+          "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
             9
           ]
+        },
+        {
+          "name": "mutect_stats",
+          "type": "BIO_MATRIX",
+          "slot_index": 1,
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "f1r2_tar_gz",
+          "type": "BIO_MATRIX",
+          "slot_index": 2,
+          "links": []
         }
       ],
       "properties": {
@@ -535,6 +553,13 @@
         "",
         "custom_nodes/ComfyBIO/data/nf_core_sarek",
         "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        false,
         1,
         "",
         ""
@@ -543,58 +568,73 @@
     },
     {
       "id": 11,
-      "type": "GatkVariantFiltration",
+      "type": "GatkFilterMutectCalls",
       "pos": [
         2580,
-        600
+        614
       ],
       "size": [
         360,
-        296
+        316
       ],
       "flags": {},
       "order": 8,
       "mode": 0,
       "inputs": [
         {
-          "name": "input_vcf",
-          "type": "STRING",
+          "name": "unfiltered_vcf",
+          "type": "BIO_VCF",
           "link": 9,
           "widget": {
-            "name": "input_vcf"
+            "name": "unfiltered_vcf"
+          }
+        },
+        {
+          "name": "mutect_stats",
+          "type": "BIO_MATRIX",
+          "link": 10,
+          "widget": {
+            "name": "mutect_stats"
           }
         }
       ],
       "outputs": [
         {
           "name": "filtered_vcf",
-          "type": "STRING",
+          "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
-            10
+            11
           ]
+        },
+        {
+          "name": "filtering_stats_tsv",
+          "type": "BIO_MATRIX",
+          "slot_index": 1,
+          "links": []
         }
       ],
       "properties": {
-        "Node name for S&R": "GatkVariantFiltration"
+        "Node name for S&R": "GatkFilterMutectCalls"
       },
       "widgets_values": [
         "",
         "custom_nodes/ComfyBIO/data/nf_core_sarek",
-        "LowQual",
-        "QUAL < 30.0",
+        "",
+        "",
+        "",
         1,
         "",
         ""
       ],
-      "title": "GatkVariantFiltration"
+      "title": "GatkFilterMutectCalls"
     },
     {
       "id": 12,
       "type": "BcftoolsNorm",
       "pos": [
         3080,
-        600
+        614
       ],
       "size": [
         360,
@@ -606,8 +646,8 @@
       "inputs": [
         {
           "name": "input_vcf",
-          "type": "STRING",
-          "link": 10,
+          "type": "BIO_VCF",
+          "link": 11,
           "widget": {
             "name": "input_vcf"
           }
@@ -616,10 +656,10 @@
       "outputs": [
         {
           "name": "norm_vcf",
-          "type": "STRING",
+          "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
-            11
+            12
           ]
         }
       ],
@@ -642,7 +682,7 @@
       "type": "BcftoolsStats",
       "pos": [
         3580,
-        600
+        614
       ],
       "size": [
         360,
@@ -654,8 +694,8 @@
       "inputs": [
         {
           "name": "input_vcf",
-          "type": "STRING",
-          "link": 11,
+          "type": "BIO_VCF",
+          "link": 12,
           "widget": {
             "name": "input_vcf"
           }
@@ -664,7 +704,7 @@
       "outputs": [
         {
           "name": "stats_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -688,7 +728,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_INDEX"
     ],
     [
       2,
@@ -696,7 +736,7 @@
       0,
       4,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -704,7 +744,7 @@
       1,
       4,
       2,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -712,7 +752,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       5,
@@ -720,7 +760,7 @@
       0,
       6,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       6,
@@ -728,7 +768,7 @@
       0,
       7,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       7,
@@ -736,7 +776,7 @@
       0,
       8,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       8,
@@ -744,7 +784,7 @@
       0,
       10,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       9,
@@ -752,23 +792,31 @@
       0,
       11,
       0,
-      "STRING"
+      "BIO_VCF"
     ],
     [
       10,
+      10,
+      1,
+      11,
+      1,
+      "BIO_MATRIX"
+    ],
+    [
+      11,
       11,
       0,
       12,
       0,
-      "STRING"
+      "BIO_VCF"
     ],
     [
-      11,
+      12,
       12,
       0,
       13,
       0,
-      "STRING"
+      "BIO_VCF"
     ]
   ]
 }

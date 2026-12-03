@@ -87,7 +87,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -122,7 +122,7 @@
       "outputs": [
         {
           "name": "alignments_paf",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
             1
@@ -159,7 +159,7 @@
       "inputs": [
         {
           "name": "alignments_paf",
-          "type": "STRING",
+          "type": "BIO_ALIGNMENT",
           "link": 1,
           "widget": {
             "name": "alignments_paf"
@@ -169,7 +169,7 @@
       "outputs": [
         {
           "name": "graph_gfa",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             2
@@ -205,7 +205,7 @@
       "inputs": [
         {
           "name": "graph_gfa",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 2,
           "widget": {
             "name": "graph_gfa"
@@ -215,7 +215,7 @@
       "outputs": [
         {
           "name": "smoothed_gfa",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
             3
@@ -250,7 +250,7 @@
       "inputs": [
         {
           "name": "graph_gfa",
-          "type": "STRING",
+          "type": "BIO_FASTA",
           "link": 3,
           "widget": {
             "name": "graph_gfa"
@@ -260,7 +260,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
@@ -290,7 +290,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_ALIGNMENT"
     ],
     [
       2,
@@ -298,7 +298,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTA"
     ],
     [
       3,
@@ -306,7 +306,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_FASTA"
     ]
   ]
 }

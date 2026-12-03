@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        996
+        1024
       ],
       "color": "#264653",
       "font_size": 22,
@@ -65,7 +65,7 @@
       ],
       "size": [
         360,
-        596
+        620
       ],
       "flags": {},
       "order": 0,
@@ -74,7 +74,7 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             1
@@ -82,7 +82,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             2
@@ -108,6 +108,7 @@
         "custom_nodes/ComfyBIO/data/nf_core_detaxizer",
         "",
         "",
+        "merge",
         15,
         40,
         5,
@@ -141,7 +142,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 1,
           "widget": {
             "name": "read1"
@@ -149,7 +150,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 2,
           "widget": {
             "name": "read2"
@@ -159,7 +160,7 @@
       "outputs": [
         {
           "name": "clean_read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
             3,
@@ -168,7 +169,7 @@
         },
         {
           "name": "clean_read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
             4
@@ -176,7 +177,7 @@
         },
         {
           "name": "refstats_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 2,
           "links": []
         }
@@ -212,7 +213,7 @@
       "inputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 3,
           "widget": {
             "name": "read1"
@@ -220,7 +221,7 @@
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "link": 4,
           "widget": {
             "name": "read2"
@@ -230,7 +231,7 @@
       "outputs": [
         {
           "name": "kraken_report",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
@@ -242,7 +243,7 @@
         },
         {
           "name": "unclassified_reads",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 2,
           "links": []
         }
@@ -279,7 +280,7 @@
       "inputs": [
         {
           "name": "sequences",
-          "type": "STRING",
+          "type": "BIO_FASTQ,BIO_FASTA",
           "link": 5,
           "widget": {
             "name": "sequences"
@@ -289,7 +290,7 @@
       "outputs": [
         {
           "name": "stats_tsv",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         }
@@ -314,7 +315,7 @@
       0,
       3,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       2,
@@ -322,7 +323,7 @@
       1,
       3,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       3,
@@ -330,7 +331,7 @@
       0,
       4,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       4,
@@ -338,7 +339,7 @@
       1,
       4,
       1,
-      "STRING"
+      "BIO_FASTQ"
     ],
     [
       5,
@@ -346,7 +347,7 @@
       0,
       5,
       0,
-      "STRING"
+      "BIO_FASTQ"
     ]
   ]
 }

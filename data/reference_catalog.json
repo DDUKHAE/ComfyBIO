@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "references": [
+    {
+      "id": "SacCer3 (nfcore_rnaseq Test)",
+      "label": "Saccharomyces cerevisiae R64-1-1 (nfcore_rnaseq bundled test)",
+      "species": "Saccharomyces cerevisiae",
+      "build": "R64-1-1",
+      "source": "nf-core/test-datasets",
+      "genome_fasta": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/genome.fasta",
+      "gtf_file": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/genes.gtf",
+      "transcriptome_fasta": "custom_nodes/ComfyBIO/data/nf_core_rnaseq/transcriptome.fasta",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {},
+      "sha256": {}
+    },
+    {
+      "id": "Human tiny g1k_v37 (nfcore_sarek Test)",
+      "label": "Homo sapiens g1k_v37 decoy chr22 tiny (nfcore_sarek bundled test)",
+      "species": "Homo sapiens",
+      "build": "g1k_v37_tiny",
+      "source": "nf-core/test-datasets",
+      "genome_fasta": "custom_nodes/ComfyBIO/data/nf_core_sarek/genome.fasta",
+      "gtf_file": "",
+      "transcriptome_fasta": "",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {},
+      "sha256": {}
+    },
+    {
+      "id": "Bacterial Ref (nfcore_bactmap Test)",
+      "label": "Escherichia coli test genome (nfcore_bactmap bundled test)",
+      "species": "Escherichia coli",
+      "build": "bactmap_test",
+      "source": "nf-core/test-datasets",
+      "genome_fasta": "custom_nodes/ComfyBIO/data/nf_core_bactmap/reference/genome.fasta",
+      "gtf_file": "",
+      "transcriptome_fasta": "",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {},
+      "sha256": {}
+    },
+    {
+      "id": "GRCh38 (Ensembl 112)",
+      "label": "Homo sapiens GRCh38 primary assembly + Ensembl 112 GTF",
+      "species": "Homo sapiens",
+      "build": "GRCh38",
+      "source": "Ensembl",
+      "genome_fasta": "",
+      "gtf_file": "",
+      "transcriptome_fasta": "",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {
+        "genome_fasta": "https://ftp.ensembl.org/pub/release-112/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz",
+        "gtf_file": "https://ftp.ensembl.org/pub/release-112/gtf/homo_sapiens/Homo_sapiens.GRCh38.112.gtf.gz",
+        "transcriptome_fasta": "https://ftp.ensembl.org/pub/release-112/fasta/homo_sapiens/cdna/Homo_sapiens.GRCh38.cdna.all.fa.gz"
+      },
+      "sha256": {}
+    },
+    {
+      "id": "GRCm39 (Ensembl 112)",
+      "label": "Mus musculus GRCm39 primary assembly + Ensembl 112 GTF",
+      "species": "Mus musculus",
+      "build": "GRCm39",
+      "source": "Ensembl",
+      "genome_fasta": "",
+      "gtf_file": "",
+      "transcriptome_fasta": "",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {
+        "genome_fasta": "https://ftp.ensembl.org/pub/release-112/fasta/mus_musculus/dna/Mus_musculus.GRCm39.dna.primary_assembly.fa.gz",
+        "gtf_file": "https://ftp.ensembl.org/pub/release-112/gtf/mus_musculus/Mus_musculus.GRCm39.112.gtf.gz",
+        "transcriptome_fasta": "https://ftp.ensembl.org/pub/release-112/fasta/mus_musculus/cdna/Mus_musculus.GRCm39.cdna.all.fa.gz"
+      },
+      "sha256": {}
+    },
+    {
+      "id": "TAIR10 (Ensembl Plants 59)",
+      "label": "Arabidopsis thaliana TAIR10 assembly + GTF",
+      "species": "Arabidopsis thaliana",
+      "build": "TAIR10",
+      "source": "Ensembl Plants",
+      "genome_fasta": "",
+      "gtf_file": "",
+      "transcriptome_fasta": "",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {
+        "genome_fasta": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-59/fasta/arabidopsis_thaliana/dna/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz",
+        "gtf_file": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-59/gtf/arabidopsis_thaliana/Arabidopsis_thaliana.TAIR10.59.gtf.gz"
+      },
+      "sha256": {}
+    },
+    {
+      "id": "SARS-CoV-2 (MN908947.3 nfcore_viralrecon)",
+      "label": "SARS-CoV-2 Wuhan-Hu-1 reference genome (nfcore_viralrecon)",
+      "species": "Severe acute respiratory syndrome coronavirus 2",
+      "build": "MN908947.3",
+      "source": "nf-core/test-datasets",
+      "genome_fasta": "custom_nodes/ComfyBIO/data/nf_core_viralrecon/genome.fasta",
+      "gtf_file": "",
+      "transcriptome_fasta": "",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {},
+      "sha256": {}
+    },
+    {
+      "id": "Kraken2 Standard-8GB (AWS BenLangmead)",
+      "label": "Kraken2 Standard 8GB prebuilt taxonomy database",
+      "species": "Metagenomic taxonomy DB",
+      "build": "standard_08gb_20240904",
+      "source": "AWS Open Data / BenLangmead",
+      "genome_fasta": "",
+      "gtf_file": "",
+      "transcriptome_fasta": "",
+      "known_sites_vcf": "",
+      "db_dir": "",
+      "urls": {
+        "db_dir": "https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20240904.tar.gz"
+      },
+      "sha256": {}
+    }
+  ]
+}

@@ -9,14 +9,14 @@ import shutil
 from pathlib import Path
 
 try:
-    from ..common import check_input_format, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool
+    from ..common import check_input_format, find_tool, get_default_output_root, record_command, resolve_output_dir, run_per_sample, run_tool
     from .fastp import _samples
 except (ImportError, ValueError):
     try:
-        from .common import check_input_format, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool
+        from .common import check_input_format, find_tool, get_default_output_root, record_command, resolve_output_dir, run_per_sample, run_tool
         from .fastp import _samples
     except (ImportError, ValueError):
-        from nodes.common import check_input_format, find_tool, record_command, resolve_output_dir, run_per_sample, run_tool
+        from nodes.common import check_input_format, find_tool, get_default_output_root, record_command, resolve_output_dir, run_per_sample, run_tool
         from nodes.fastp import _samples
 
 class TrimGalore:
@@ -33,6 +33,7 @@ class TrimGalore:
             "optional": {
                 "output_dir": ("STRING", {"default": ""}),
                 "reads_rev": ("STRING", {"default": ""}),
+                "lane_mode": (["error", "merge", "separate"], {"default": "merge"}),
                 "quality": ("INT", {"default": 20, "min": 0, "max": 93}),
                 "length": ("INT", {"default": 20, "min": 0, "max": 1000000}),
                 "adapter": ("STRING", {"default": ""}),
@@ -49,11 +50,17 @@ class TrimGalore:
 
     def run(self, reads_fwd, output_dir="", reads_rev="", quality=20, length=20,
             adapter="", adapter2="", stringency=1, error_rate=0.1, rrbs=False,
-            rrbs_library="unspecified", threads=1, extra_command="", max_parallel=1):
+            rrbs_library="unspecified", threads=1, extra_command="", max_parallel=1,
+            lane_mode="merge"):
         check_input_format(reads_fwd, 'reads_fwd', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
         check_input_format(reads_rev, 'reads_rev', ('.fq', '.fastq', '.fq.gz', '.fastq.gz'))
+        merge_dir = (
+            Path(output_dir).expanduser().resolve() / "_merged_lanes"
+            if str(output_dir).strip()
+            else get_default_output_root() / "TrimGalore_merged_lanes"
+        )
         try:
-            samples = _samples(reads_fwd, reads_rev)
+            samples = _samples(reads_fwd, reads_rev, lane_mode=lane_mode, merge_dir=merge_dir)
         except ValueError as error:
             raise ValueError(str(error).replace("read1:", "reads_fwd:").replace("read2:", "reads_rev:")) from error
         executable = find_tool("trim_galore")

@@ -10,10 +10,12 @@ try:
         discover_files,
         require_tool,
         resolve_output_dir,
+        resolve_pair_map,
         resolve_single_inputs,
         run_checked_command,
         run_per_sample,
         safe_extra_tokens,
+        sample_name,
     )
 except (ImportError, ValueError):
     try:
@@ -22,10 +24,12 @@ except (ImportError, ValueError):
             discover_files,
             require_tool,
             resolve_output_dir,
+            resolve_pair_map,
             resolve_single_inputs,
             run_checked_command,
             run_per_sample,
             safe_extra_tokens,
+            sample_name,
         )
     except (ImportError, ValueError):
         from nodes.common import (
@@ -33,10 +37,12 @@ except (ImportError, ValueError):
             discover_files,
             require_tool,
             resolve_output_dir,
+            resolve_pair_map,
             resolve_single_inputs,
             run_checked_command,
             run_per_sample,
             safe_extra_tokens,
+            sample_name,
         )
 
 _ALN = (".bam", ".sam", ".bed", ".bed.gz")
@@ -55,6 +61,7 @@ class MACS3Callpeak:
             "required": {"treatment_bam": ("STRING", {"default": ""})},
             "optional": {
                 "control_bam": ("STRING", {"default": ""}),
+                "pair_map_json": ("STRING", {"default": ""}),
                 "genome_size": ("STRING", {"default": "hs"}),
                 "format": (["AUTO", "BAM", "BAMPE", "BED", "BEDPE"], {"default": "BAMPE"}),
                 "qvalue": ("FLOAT", {"default": 0.05, "min": 1e-10, "max": 1.0}),
@@ -71,6 +78,7 @@ class MACS3Callpeak:
         self,
         treatment_bam,
         control_bam="",
+        pair_map_json="",
         genome_size="hs",
         format="BAMPE",
         qvalue=0.05,
@@ -85,6 +93,8 @@ class MACS3Callpeak:
         check_input_format(control_bam, "control_bam", _ALN)
         samples = resolve_single_inputs(treatment_bam, "treatment_bam", _ALN)
         controls = discover_files(control_bam, "control_bam", _ALN) if control_bam.strip() else []
+        pair_map = resolve_pair_map(pair_map_json) if str(pair_map_json).strip() else {}
+        ctrl_by_id = {sample_name(c): c for c in controls}
         exe = require_tool("macs3", "macs3")
         extra = safe_extra_tokens(extra_command, {"-t", "-c", "-n", "--outdir"})
         out = resolve_output_dir(output_dir, "MACS3Callpeak")
@@ -104,7 +114,16 @@ class MACS3Callpeak:
             if not has_pvalue:
                 argv += ["-q", str(qvalue)]
             if controls:
-                ctrl = controls[i] if i < len(controls) else controls[0]
+                mapped_ctrl_id = pair_map.get(sid, "").strip()
+                if mapped_ctrl_id:
+                    ctrl = ctrl_by_id.get(mapped_ctrl_id)
+                    if ctrl is None:
+                        raise ValueError(
+                            f"MACS3Callpeak: pair_map_json maps {sid!r} -> {mapped_ctrl_id!r}, "
+                            f"which is not among control_bam IDs {sorted(ctrl_by_id)}"
+                        )
+                else:
+                    ctrl = controls[i] if i < len(controls) else controls[0]
                 argv += ["-c", str(ctrl)]
             if broad:
                 argv.append("--broad")

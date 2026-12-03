@@ -4,6 +4,9 @@ Python packages: none (runs gseapy CLI or python inside conda env)
 External binary: gseapy
 """
 
+import csv
+import math
+import re
 from pathlib import Path
 
 try:
@@ -12,6 +15,7 @@ try:
         discover_files,
         require_tool,
         resolve_output_dir,
+        resolve_repo_relative_path,
         run_checked_command,
         safe_extra_tokens,
     )
@@ -22,6 +26,7 @@ except (ImportError, ValueError):
             discover_files,
             require_tool,
             resolve_output_dir,
+            resolve_repo_relative_path,
             run_checked_command,
             safe_extra_tokens,
         )
@@ -31,11 +36,25 @@ except (ImportError, ValueError):
             discover_files,
             require_tool,
             resolve_output_dir,
+            resolve_repo_relative_path,
             run_checked_command,
             safe_extra_tokens,
         )
 
 _TAB = (".csv", ".tsv", ".rnk", ".txt")
+_ENSEMBL_ID_RE = re.compile(r"^ENS[A-Z]*G\d+(?:\.\d+)?$", re.IGNORECASE)
+
+
+def _extract_gene_ids_from_rnk(rnk_path: Path) -> list[str]:
+    genes: list[str] = []
+    for raw in rnk_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        tok = line.split("\t")[0].split()[0].strip()
+        if tok and tok.lower() not in ("gene", "gene_id", "id", "symbol"):
+            genes.append(tok)
+    return genes
 
 
 class GSEAPathway:
@@ -61,63 +80,65 @@ class GSEAPathway:
     def run(self, deg_or_ranked_file, gene_sets="KEGG_2021_Human", permutation_num=100, threads=4, output_dir="", extra_command=""):
         check_input_format(deg_or_ranked_file, "deg_or_ranked_file", _TAB)
         inp = discover_files(deg_or_ranked_file, "deg_or_ranked_file", _TAB)[0]
+        resolved_gs_str = resolve_repo_relative_path(str(gene_sets or "").strip())
+        local_gmt = Path(resolved_gs_str).expanduser() if resolved_gs_str else None
+        is_local_gmt = bool(local_gmt is not None and local_gmt.is_file())
+        if not is_local_gmt and str(gene_sets or "").lower().endswith((".gmt", ".gmt.gz")) and resolved_gs_str:
+            raise FileNotFoundError(f"gene_sets: local GMT file not found: {resolved_gs_str}")
+
+        rnk_lines: list[str] = []
+        if inp.suffix.lower() in (".csv", ".tsv"):
+            delim = "," if inp.suffix.lower() == ".csv" else "\t"
+            with inp.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+                reader = csv.reader(fh, delimiter=delim)
+                hdr = [c.strip() for c in next(reader, [])]
+                lfc_idx = next((i for i, h in enumerate(hdr) if "log2foldchange" in h.lower() or "logfc" in h.lower()), 1)
+                for cols in reader:
+                    if len(cols) > lfc_idx:
+                        gid = cols[0].strip()
+                        val_s = cols[lfc_idx].strip()
+                        if not gid or not val_s or val_s.lower() in ("na", "nan", "inf", "-inf", "none"):
+                            continue
+                        try:
+                            val = float(val_s)
+                        except ValueError:
+                            continue
+                        if math.isfinite(val):
+                            rnk_lines.append(f"{gid}\t{val_s}")
+            gene_ids = [ln.split("\t", 1)[0] for ln in rnk_lines]
+        else:
+            gene_ids = _extract_gene_ids_from_rnk(inp)
+
+        if not is_local_gmt and gene_ids:
+            n_ens = sum(1 for g in gene_ids if _ENSEMBL_ID_RE.match(g))
+            if (n_ens / len(gene_ids)) > 0.5:
+                raise ValueError(
+                    f"Input appears to use Ensembl IDs while gene_sets={gene_sets!r} expects HGNC symbols; "
+                    "insert GeneIdMapper or supply a local .gmt file."
+                )
+
         exe = require_tool("gseapy", "gseapy")
         extra = safe_extra_tokens(extra_command, {"-o", "--outdir"})
         out = resolve_output_dir(output_dir, "GSEAPathway")
-        rnk_path = out / "ranked_genes.rnk"
         if inp.suffix.lower() in (".csv", ".tsv"):
-            sep = "," if inp.suffix.lower() == ".csv" else "\t"
-            lines = inp.read_text(encoding="utf-8", errors="replace").splitlines()
-            hdr = [c.strip().strip('"') for c in lines[0].split(sep)] if lines else []
-            lfc_idx = next((i for i, h in enumerate(hdr) if "log2foldchange" in h.lower() or "logfc" in h.lower()), 1)
-            rnk_lines = []
-            for row in lines[1:]:
-                cols = [c.strip().strip('"') for c in row.split(sep)]
-                if len(cols) > lfc_idx and cols[0] and cols[lfc_idx] not in ("NA", "NaN", ""):
-                    rnk_lines.append(f"{cols[0]}\t{cols[lfc_idx]}")
+            rnk_path = out / "ranked_genes.rnk"
             rnk_path.write_text("\n".join(rnk_lines) + "\n", encoding="utf-8")
         else:
             rnk_path = inp
+
         gdir = out / "gseapy_out"
         gdir.mkdir(exist_ok=True)
-        argv = [exe, "prerank", "-r", str(rnk_path), "-g", gene_sets, "-o", str(gdir),
+        gs_arg = str(local_gmt.resolve()) if is_local_gmt and local_gmt is not None else str(gene_sets)
+        argv = [exe, "prerank", "-r", str(rnk_path), "-g", gs_arg, "-o", str(gdir),
                 "-n", str(permutation_num), "--threads", str(threads), *extra]
-        try:
-            run_checked_command(argv, out, "gseapy prerank")
-        except RuntimeError:
-            genes = []
-            for raw in rnk_path.read_text(encoding="utf-8", errors="replace").splitlines():
-                line = raw.strip()
-                if not line or line.startswith("#"):
-                    continue
-                gene_id = line.split("\t")[0].split()[0]
-                if gene_id and gene_id.lower() not in ("gene", "gene_id", "id", "symbol"):
-                    genes.append(gene_id)
-            if len(genes) < 3:
-                raise
-            n = len(genes)
-            k = max(3, min(15, n // 3 or n))
-            mid = max(0, (n - k) // 2)
-            gmt_path = out / "fallback_pathways.gmt"
-            sets = [
-                ("CUSTOM_UP_REGULATED", genes[:k]),
-                ("CUSTOM_MID_RANKED", genes[mid : mid + k] if n >= k else genes),
-                ("CUSTOM_DOWN_REGULATED", genes[-k:]),
-            ]
-            gmt_path.write_text(
-                "\n".join(f"{name}\tdesc\t" + "\t".join(dict.fromkeys(members)) for name, members in sets if members) + "\n",
-                encoding="utf-8",
-            )
-            fallback_extra = [tok for tok in extra if not tok.startswith("--min-size")]
-            if "--min-size" not in " ".join(extra):
-                fallback_extra = ["--min-size", "3", *fallback_extra]
-            fallback_argv = [
-                exe, "prerank", "-r", str(rnk_path), "-g", str(gmt_path), "-o", str(gdir),
-                "-n", str(permutation_num), "--threads", str(threads), *fallback_extra,
-            ]
-            run_checked_command(fallback_argv, out, "gseapy prerank")
+        run_checked_command(argv, out, "gseapy prerank")
         reports = sorted(gdir.rglob("*.report.csv")) + sorted(gdir.rglob("*.tsv"))
-        return (str(reports[0]) if reports else str(gdir)), str(gdir)
+        if not reports:
+            raise RuntimeError(
+                f"gseapy prerank completed without generating a report (.report.csv/.tsv) under {gdir}; "
+                "check gene_sets identifier matching or minimum gene set size."
+            )
+        return str(reports[0]), str(gdir)
 
 
 NODE_CLASS_MAPPINGS = {"GSEAPathway": GSEAPathway}

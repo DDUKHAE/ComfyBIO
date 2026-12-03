@@ -1,10 +1,10 @@
 {
-  "last_node_id": 3,
-  "last_link_id": 0,
+  "last_node_id": 5,
+  "last_link_id": 2,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/crisprseq (screening): FastQC, Fastp QC, MAGeCK pooled screen test & MultiQC",
+    "comfybio_case_study": "nf-core/crisprseq (screening): FastQC, Fastp QC, MAGeCK count & pooled screen test & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/crisprseq",
       "conda_env": "nfcore_crisprseq",
@@ -17,14 +17,40 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing & Epigenomics",
+      "title": "Step 1 \u00b7 Read Preprocessing",
       "bounding": [
         44,
         24,
         432,
-        1600
+        1024
       ],
       "color": "#264653",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step 2 \u00b7 Epigenomics",
+      "bounding": [
+        544,
+        24,
+        432,
+        640
+      ],
+      "color": "#2a5c6b",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Step 3 \u00b7 Epigenomics",
+      "bounding": [
+        1044,
+        24,
+        432,
+        612
+      ],
+      "color": "#2f6678",
       "font_size": 22,
       "flags": {}
     }
@@ -39,7 +65,7 @@
       ],
       "size": [
         360,
-        596
+        620
       ],
       "flags": {},
       "order": 0,
@@ -48,13 +74,15 @@
       "outputs": [
         {
           "name": "read1",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 0,
-          "links": []
+          "links": [
+            1
+          ]
         },
         {
           "name": "read2",
-          "type": "STRING",
+          "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": []
         },
@@ -75,9 +103,10 @@
         "Node name for S&R": "Fastp"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_crisprseq",
+        "custom_nodes/ComfyBIO/data/nf_core_crisprseq/screening_reads",
         "",
         "",
+        "merge",
         15,
         40,
         5,
@@ -95,11 +124,11 @@
       "title": "Fastp"
     },
     {
-      "id": 3,
-      "type": "MageckTest",
+      "id": 5,
+      "type": "MageckCount",
       "pos": [
-        80,
-        1080
+        580,
+        120
       ],
       "size": [
         360,
@@ -108,17 +137,79 @@
       "flags": {},
       "order": 1,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "BIO_FASTQ",
+          "link": 1,
+          "widget": {
+            "name": "read1"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "count_table",
+          "type": "BIO_MATRIX",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "count_summary_txt",
+          "type": "BIO_MATRIX",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MageckCount"
+      },
+      "widgets_values": [
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_crisprseq/library",
+        "ctrl1,treat1",
+        "0",
+        "",
+        ""
+      ],
+      "title": "MageckCount"
+    },
+    {
+      "id": 3,
+      "type": "MageckTest",
+      "pos": [
+        1080,
+        120
+      ],
+      "size": [
+        360,
+        268
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "count_table",
+          "type": "BIO_DIR,BIO_MATRIX",
+          "link": 2,
+          "widget": {
+            "name": "count_table"
+          }
+        }
+      ],
       "outputs": [
         {
           "name": "gene_summary_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": []
         },
         {
           "name": "sgrna_summary_txt",
-          "type": "STRING",
+          "type": "BIO_MATRIX",
           "slot_index": 1,
           "links": []
         }
@@ -127,7 +218,7 @@
         "Node name for S&R": "MageckTest"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_crisprseq",
+        "",
         "treat1",
         "ctrl1",
         "",
@@ -136,5 +227,22 @@
       "title": "MageckTest"
     }
   ],
-  "links": []
+  "links": [
+    [
+      1,
+      2,
+      0,
+      5,
+      0,
+      "BIO_FASTQ"
+    ],
+    [
+      2,
+      5,
+      0,
+      3,
+      0,
+      "BIO_MATRIX"
+    ]
+  ]
 }

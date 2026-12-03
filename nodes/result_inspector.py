@@ -389,6 +389,7 @@ def _parse_bam_header(path: Path) -> dict[str, Any]:
         "refs": [],
         "programs": [],
         "read_groups": [],
+        "read_group_samples": [],
         "header_lines": [],
     }
     try:
@@ -402,9 +403,11 @@ def _parse_bam_header(path: Path) -> dict[str, Any]:
                 info["error"] = "Truncated BAM header"
                 return info
             l_text = struct.unpack("<I", raw_len)[0]
+            max_header_skip = 64 * 1024 * 1024
             capped = min(l_text, 2 * 1024 * 1024)
             text_bytes = fh.read(capped) if capped > 0 else b""
-            if l_text > capped:
+            header_too_large = l_text > max_header_skip
+            if not header_too_large and l_text > capped:
                 rem = l_text - capped
                 while rem > 0:
                     chunk = fh.read(min(rem, 65536))
@@ -412,30 +415,38 @@ def _parse_bam_header(path: Path) -> dict[str, Any]:
                         break
                     rem -= len(chunk)
 
-            header_text = text_bytes.decode("utf-8", errors="replace")
+            header_text = text_bytes.rstrip(b"\x00").decode("utf-8", errors="replace")
             lines = [ln for ln in header_text.splitlines() if ln.strip()]
             info["header_lines"] = lines[:120]
             for ln in lines:
                 if ln.startswith("@HD"):
-                    m_so = re.search(r"\tSO:([^\t]+)", ln)
-                    m_vn = re.search(r"\tVN:([^\t]+)", ln)
+                    m_so = re.search(r"\tSO:([^\t\x00]+)", ln)
+                    m_vn = re.search(r"\tVN:([^\t\x00]+)", ln)
                     if m_so:
                         info["sort_order"] = m_so.group(1)
                     if m_vn:
                         info["sam_version"] = m_vn.group(1)
                 elif ln.startswith("@PG"):
-                    m_pn = re.search(r"\tPN:([^\t]+)", ln) or re.search(r"\tID:([^\t]+)", ln)
-                    m_vn = re.search(r"\tVN:([^\t]+)", ln)
+                    m_pn = re.search(r"\tPN:([^\t\x00]+)", ln) or re.search(r"\tID:([^\t\x00]+)", ln)
+                    m_vn = re.search(r"\tVN:([^\t\x00]+)", ln)
                     if m_pn:
                         label = m_pn.group(1) + (f" {m_vn.group(1)}" if m_vn else "")
                         if label not in info["programs"]:
                             info["programs"].append(label)
                 elif ln.startswith("@RG"):
-                    m_id = re.search(r"\tID:([^\t]+)", ln)
-                    m_sm = re.search(r"\tSM:([^\t]+)", ln)
-                    if m_id or m_sm:
+                    m_id = re.search(r"\tID:([^\t\x00]+)", ln)
+                    m_sm = re.search(r"\tSM:([^\t\x00]+)", ln)
+                    if m_sm:
+                        sm_val = m_sm.group(1).strip()
+                        if sm_val and sm_val not in info["read_group_samples"]:
+                            info["read_group_samples"].append(sm_val)
+                    if (m_id or m_sm) and len(info["read_groups"]) < 500:
                         rg_lbl = f"{m_id.group(1) if m_id else '?'}" + (f" ({m_sm.group(1)})" if m_sm else "")
                         info["read_groups"].append(rg_lbl)
+
+            if header_too_large:
+                info["header_truncated"] = True
+                return info
 
             raw_nref = fh.read(4)
             if len(raw_nref) == 4:
@@ -444,7 +455,7 @@ def _parse_bam_header(path: Path) -> dict[str, Any]:
                     info["n_refs"] = n_ref
                     total_bp = 0
                     refs: list[dict[str, Any]] = []
-                    for _ in range(min(n_ref, 500)):
+                    for _ in range(min(n_ref, 5000)):
                         b_lname = fh.read(4)
                         if len(b_lname) < 4:
                             break
@@ -452,6 +463,8 @@ def _parse_bam_header(path: Path) -> dict[str, Any]:
                         if l_name > 4096:
                             break
                         raw_name = fh.read(l_name)
+                        if len(raw_name) < l_name:
+                            break
                         b_lref = fh.read(4)
                         if len(b_lref) < 4:
                             break
@@ -465,6 +478,15 @@ def _parse_bam_header(path: Path) -> dict[str, Any]:
     except Exception as exc:
         info["error"] = str(exc)
     return info
+
+
+def extract_bam_sample_names(bam_path: str | Path) -> list[str]:
+    """Extract unique @RG SM sample names from a BAM file using pure-Python BGZF header parsing."""
+    p = Path(bam_path).expanduser().resolve()
+    if not p.is_file():
+        return []
+    info = _parse_bam_header(p)
+    return list(info.get("read_group_samples") or [])
 
 
 def _parse_bigwig_header(path: Path) -> dict[str, Any]:

@@ -12,6 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import salmon as sm
 from tests.official_data import fetch_official_data
@@ -40,7 +41,7 @@ def test_contract():
     assert set(sm.NODE_CLASS_MAPPINGS) == {'SalmonIndex', 'SalmonQuantReads'}
     for name, cls in sm.NODE_CLASS_MAPPINGS.items():
         assert NODE_CLASS_MAPPINGS[name] is cls
-        assert all(t == 'STRING' for t in cls.RETURN_TYPES)
+        assert all(is_bio_or_string_type(t) for t in cls.RETURN_TYPES)
         assert cls.INPUT_TYPES()['optional']['threads'][1]['default'] == 0
     assert sm.SalmonIndex.RETURN_NAMES == ('salmon_index_dir',)
     assert sm.SalmonQuantReads.RETURN_NAMES == ('quant_sf', 'salmon_out_dir')

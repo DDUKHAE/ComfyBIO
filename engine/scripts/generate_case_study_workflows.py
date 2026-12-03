@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from nodes.registry import NODE_CLASS_MAPPINGS  # noqa: E402
+from nodes.bio_types import validate_bio_connection  # noqa: E402
 
 PREVIEW_ANY = "PreviewAny"
 PREVIEW_IMAGE = "PreviewImage"
@@ -271,11 +272,15 @@ def build(steps, title, benchmark=None, comfybio_meta=None):
         for k, v in s.get("w", {}).items():
             values[names.index(k)] = v
 
+        dst_spec = NODE_CLASS_MAPPINGS[ntype].INPUT_TYPES() if ntype in NODE_CLASS_MAPPINGS else {}
+        dst_decl_map = {**dst_spec.get("required", {}), **dst_spec.get("optional", {})}
         inputs = []
         for in_name, (src_id, out_name) in s.get("i", {}).items():
             src_names, src_types = _outputs(steps_by_id[src_id]["type"])
             slot = src_names.index(out_name)
-            entry = {"name": in_name, "type": src_types[slot], "link": 0}
+            dst_decl = dst_decl_map.get(in_name)
+            in_type = dst_decl[0] if (isinstance(dst_decl, tuple) and isinstance(dst_decl[0], str)) else src_types[slot]
+            entry = {"name": in_name, "type": in_type, "link": 0}
             if in_name in names:  # widget-backed input
                 entry["widget"] = {"name": in_name}
             inputs.append(entry)
@@ -401,6 +406,10 @@ def validate(graph):
     for lid, src, slot, dst, dslot, ltype in graph["links"]:
         assert src in by_id and dst in by_id, f"link {lid}: dangling node"
         assert by_id[src]["outputs"][slot]["type"] == ltype, f"link {lid}: type drift"
+        dst_type = by_id[dst]["inputs"][dslot]["type"]
+        assert validate_bio_connection(ltype, dst_type), (
+            f"link {lid}: incompatible types {ltype} -> {dst_type}"
+        )
         assert lid in by_id[src]["outputs"][slot]["links"], f"link {lid}: not registered on source"
         assert by_id[dst]["inputs"][dslot]["link"] == lid, f"link {lid}: input slot mismatch"
         assert by_id[dst]["order"] > by_id[src]["order"], f"link {lid}: not topologically ordered"

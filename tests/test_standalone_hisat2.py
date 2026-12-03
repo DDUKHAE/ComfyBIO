@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from nodes.bio_types import is_bio_or_string_type
 
 from nodes import hisat2
 from tests.official_data import fetch_official_data
@@ -41,7 +42,7 @@ def test_contract():
     assert NODE_CLASS_MAPPINGS['HISAT2Align'] is hisat2.HISAT2Align
     assert NODE_CLASS_MAPPINGS['HISAT2Build'] is hisat2.HISAT2Build
     assert hisat2.HISAT2Align.RETURN_NAMES == ('sam', 'summary', 'unmapped_reads_fwd', 'unmapped_reads_rev')
-    assert hisat2.HISAT2Align.RETURN_TYPES == ('STRING',) * 4
+    assert len(hisat2.HISAT2Align.RETURN_TYPES) == 4 and all(is_bio_or_string_type(t) for t in hisat2.HISAT2Align.RETURN_TYPES)
     options = hisat2.HISAT2Align.INPUT_TYPES()['optional']
     for key, value in [('threads', 1), ('min_intronlen', 20), ('max_intronlen', 500000), ('dta', False)]:
         assert options[key][1]['default'] == value

@@ -92,7 +92,7 @@ def main() -> None:
         y_a,
         panel_h_a,
         "A",
-        "ComfyBIO visual workflow canvas (nfcore_rnaseq template: 6 nodes across 4 stage groups)",
+        "ComfyBIO visual workflow canvas (nfcore_rnaseq template: 5 nodes across 4 stage groups)",
     )
     _add_panel(
         img_b,

@@ -151,11 +151,11 @@ def test_rnaseq_and_core_workflows_have_zero_crossings_and_stage_groups():
         "SalmonIndex",
         "SalmonQuantReads",
         "Tximport",
-        "DESeq2SampleQC",
         "DESeq2",
-    } <= by_type
+    } == by_type
     assert not (
         {
+            "DESeq2SampleQC",
             "InferStrandedness",
             "RSeQCInferExperiment",
             "QualimapRNASeq",
@@ -165,6 +165,17 @@ def test_rnaseq_and_core_workflows_have_zero_crossings_and_stage_groups():
         }
         & by_type
     ), "Redundant parallel RNA-seq tools/QC duplicates should be pruned from nfcore_rnaseq"
+
+    for name, node_cls in (
+        ("SamplePCA", NODE_CLASS_MAPPINGS["SamplePCA"]),
+        ("DeepToolsPlotProfile", NODE_CLASS_MAPPINGS["DeepToolsPlotProfile"]),
+        ("DeepToolsPlotHeatmap", NODE_CLASS_MAPPINGS["DeepToolsPlotHeatmap"]),
+    ):
+        assert node_cls.CATEGORY == "ComfyBIO/Visualization", f"{name} should live under ComfyBIO/Visualization"
+    assert "DESeq2SampleQC" not in NODE_CLASS_MAPPINGS
+    for wf_path in sorted(Path("workflows").glob("nfcore_*.json")):
+        wf_types = {n["type"] for n in json.loads(wf_path.read_text(encoding="utf-8"))["nodes"]}
+        assert "DESeq2SampleQC" not in wf_types, f"{wf_path.name} still references DESeq2SampleQC"
     spine_ys = {
         by_title[t]["pos"][1]
         for t in (

@@ -1,10 +1,10 @@
 {
   "last_node_id": 7,
-  "last_link_id": 6,
+  "last_link_id": 5,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/dualrnaseq: FastQC, Fastp, Salmon host-pathogen quantification, tximport, DESeq2 Sample QC, DESeq2 & MultiQC",
+    "comfybio_case_study": "nf-core/dualrnaseq: Fastp, Salmon host-pathogen quantification, tximport & DESeq2 (with integrated Sample PCA & Distance QC)",
     "comfybio": {
       "nfcore_pipeline": "nf-core/dualrnaseq",
       "conda_env": "nfcore_dualrnaseq",
@@ -56,12 +56,12 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Differential Expression & RNA-Seq",
+      "title": "Step 4 \u00b7 RNA-Seq",
       "bounding": [
         1544,
         504,
         432,
-        1432
+        912
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -280,8 +280,7 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            5,
-            6
+            5
           ]
         },
         {
@@ -315,72 +314,24 @@
       "title": "Tximport"
     },
     {
-      "id": 6,
-      "type": "DESeq2SampleQC",
+      "id": 7,
+      "type": "DESeq2",
       "pos": [
         1580,
         600
       ],
       "size": [
         360,
-        220
+        524
       ],
       "flags": {},
       "order": 4,
       "mode": 0,
       "inputs": [
         {
-          "name": "count_matrix",
-          "type": "STRING",
-          "link": 5,
-          "widget": {
-            "name": "count_matrix"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "pca_tsv",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": []
-        },
-        {
-          "name": "pca_png",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "DESeq2SampleQC"
-      },
-      "widgets_values": [
-        "",
-        "",
-        ""
-      ],
-      "title": "DESeq2SampleQC"
-    },
-    {
-      "id": 7,
-      "type": "DESeq2",
-      "pos": [
-        1580,
-        1120
-      ],
-      "size": [
-        360,
-        524
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {
           "name": "count_matrix_csv",
           "type": "STRING",
-          "link": 6,
+          "link": 5,
           "widget": {
             "name": "count_matrix_csv"
           }
@@ -469,14 +420,6 @@
     ],
     [
       5,
-      5,
-      0,
-      6,
-      0,
-      "STRING"
-    ],
-    [
-      6,
       5,
       0,
       7,

@@ -118,6 +118,38 @@ write.table(data.frame(sample=colnames(dds),scale=1/sf), file.path(a[2],"coverag
 sig <- !is.na(res$padj) & res$padj < as.numeric(a[6])
 write.table(data.frame(total=nrow(res),up=sum(sig & res$log2FoldChange>0,na.rm=TRUE),down=sum(sig & res$log2FoldChange<0,na.rm=TRUE),significant=sum(sig)), file.path(a[2],"statistics.tsv"),sep="\t",quote=FALSE,row.names=FALSE)
 writeLines(as.character(packageVersion("DESeq2")), file.path(a[2],"version.txt"))
+tryCatch({
+    mat <- tryCatch({
+        assay(varianceStabilizingTransformation(dds, blind=TRUE))
+    }, error=function(e) log2(counts(dds, normalized=TRUE) + 1))
+    rv <- apply(mat, 1, stats::var)
+    rv[is.na(rv)] <- 0
+    keep_idx <- which(rv > 0)
+    if (!length(keep_idx)) keep_idx <- seq_len(nrow(mat))
+    if (length(keep_idx) > 500) {
+        ord <- order(rv[keep_idx], decreasing=TRUE)
+        keep_idx <- keep_idx[ord[seq_len(500)]]
+    }
+    tmat <- t(mat[keep_idx, , drop=FALSE])
+    pca <- stats::prcomp(tmat, center=TRUE, scale.=FALSE)
+    sdev_sq <- pca$sdev^2
+    tot_v <- sum(sdev_sq)
+    pct <- if (tot_v > 0) round(100 * sdev_sq / tot_v, 2) else rep(0, length(sdev_sq))
+    snames <- rownames(pca$x)
+    coords <- data.frame(
+        sample=snames,
+        PC1=round(as.numeric(pca$x[, 1]), 6),
+        PC2=round(if (ncol(pca$x) >= 2) as.numeric(pca$x[, 2]) else rep(0, length(snames)), 6),
+        group=as.character(meta[snames, condition]),
+        pc1_pct=rep(pct[1], length(snames)),
+        pc2_pct=rep(if (length(pct) >= 2) pct[2] else 0, length(snames)),
+        stringsAsFactors=FALSE
+    )
+    write.table(coords, file.path(a[2], "sample_pca.tsv"), sep="\t", quote=FALSE, row.names=FALSE)
+    dmat <- as.matrix(stats::dist(tmat))
+    write.table(data.frame(sample=rownames(dmat), round(dmat, 4), check.names=FALSE),
+                file.path(a[2], "sample_distance.tsv"), sep="\t", quote=FALSE, row.names=FALSE)
+}, error=function(e) NULL)
 '''
 
 
@@ -207,7 +239,7 @@ class DESeq2:
         script = out / 'deseq2.R'
         script.write_text(_R_SCRIPT)
         expected = [out / n for n in ('deseq2_results.csv', 'normalized_counts.csv', 'summary.json', 'coverage_scale_factors.tsv')]
-        for p in expected + [out / 'statistics.tsv', out / 'version.txt']:
+        for p in expected + [out / 'statistics.tsv', out / 'version.txt', out / 'sample_pca.tsv', out / 'sample_distance.tsv']:
             p.unlink(missing_ok=True)
         argv = [executable, '--vanilla', str(script), str(manifest), str(out), condition_col,
                 contrast_reference, contrast_target, str(alpha), str(lfc_threshold), fit_type,

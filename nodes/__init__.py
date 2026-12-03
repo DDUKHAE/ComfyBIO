@@ -23,6 +23,7 @@ STAGE_PACKAGES = (
     "metagenomics",
     "single_cell",
     "structural_biology",
+    "visualization",
 )
 
 # Expose stage subpackages directly on nodes.__path__ so legacy imports such as

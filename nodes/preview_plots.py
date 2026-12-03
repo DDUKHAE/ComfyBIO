@@ -34,8 +34,16 @@ FASTQC_PLOT_ENTRIES = (
 )
 
 _PRIORITY_IMAGE_KEYWORDS = (
-    "sample_pca",
+    "scanpy_qc_metrics",
     "umap",
+    "plddt",
+    "pae",
+    "coverage",
+    "err_plot",
+    "indel_size_distribution",
+    "nucleotide_percentage_quilt",
+    "alignment_barplot",
+    "sample_pca",
     "heatmap",
     "profile",
     "coverage_across_reference",
@@ -45,6 +53,15 @@ _PRIORITY_IMAGE_KEYWORDS = (
     "junction",
     "insert_size",
 )
+
+_SKIP_WALK_DIRS = frozenset({
+    "busco_sequences",
+    "auto_lineage",
+    "hmmer_output",
+    "prodigal_output",
+    "placement_files",
+    "dataset",
+})
 
 _MAX_ARTIFACTS_WALK = 200
 _MAX_PREVIEWS = 18
@@ -679,7 +696,13 @@ def _collect_artifacts(
             for child in children:
                 if walked >= _MAX_ARTIFACTS_WALK:
                     break
-                if child.is_dir() and depth < 2 and not child.name.startswith("."):
+                if (
+                    child.is_dir()
+                    and depth < 2
+                    and not child.name.startswith(".")
+                    and child.name not in _SKIP_WALK_DIRS
+                    and not child.name.endswith("_humann_temp")
+                ):
                     queue.append((child, depth + 1))
                 elif child.is_file():
                     walked += 1
@@ -922,7 +945,7 @@ def _load_pca_table_cached(
     path_str: str,
     mtime_ns: int,
     size: int,
-) -> tuple[str, str, tuple[tuple[str, float, float], ...]]:
+) -> tuple[str, str, Optional[float], Optional[float], tuple[tuple[str, float, float, str], ...]]:
     del mtime_ns, size
     p = Path(path_str)
     with p.open("r", encoding="utf-8", errors="replace", newline="") as fh:
@@ -932,14 +955,19 @@ def _load_pca_table_cached(
         reader = csv.reader(fh, delimiter=delim)
         header = next(reader, None)
         if not header or len(header) < 2:
-            return ("PC1", "PC2", ())
+            return ("PC1", "PC2", None, None, ())
         cols = [c.strip().strip('"') for c in header]
         low = [c.lower() for c in cols]
-        pc1_i = next((i for i, c in enumerate(low) if c.startswith("pc1")), None)
-        pc2_i = next((i for i, c in enumerate(low) if c.startswith("pc2")), None)
+        pc1_i = next((i for i, c in enumerate(low) if c.startswith("pc1") and "pct" not in c), None)
+        pc2_i = next((i for i, c in enumerate(low) if c.startswith("pc2") and "pct" not in c), None)
         sid_i = next((i for i, c in enumerate(low) if c in ("sample", "sample_id", "id", "name")), None)
+        grp_i = next((i for i, c in enumerate(low) if c in ("group", "condition", "treatment", "phenotype")), None)
+        pct1_i = next((i for i, c in enumerate(low) if c in ("pc1_pct", "pc1_var", "pc1_variance")), None)
+        pct2_i = next((i for i, c in enumerate(low) if c in ("pc2_pct", "pc2_var", "pc2_variance")), None)
 
         raw_rows = list(reader)[:500]
+        if not raw_rows:
+            return ("PC1", "PC2", None, None, ())
         if pc1_i is None or pc2_i is None:
             num_cols = []
             for ci in range(len(cols)):
@@ -949,12 +977,14 @@ def _load_pca_table_cached(
                 except Exception:
                     pass
             if len(num_cols) < 2:
-                return ("PC1", "PC2", ())
+                return ("PC1", "PC2", None, None, ())
             pc1_i, pc2_i = num_cols[0], num_cols[1]
         if sid_i is None:
-            sid_i = next((i for i in range(len(cols)) if i not in (pc1_i, pc2_i)), -1)
+            sid_i = next((i for i in range(len(cols)) if i not in (pc1_i, pc2_i, grp_i, pct1_i, pct2_i)), -1)
 
-        out_rows: list[tuple[str, float, float]] = []
+        pc1_pct: Optional[float] = None
+        pc2_pct: Optional[float] = None
+        out_rows: list[tuple[str, float, float, str]] = []
         for idx, parts in enumerate(raw_rows):
             if len(parts) <= max(pc1_i, pc2_i):
                 continue
@@ -966,8 +996,25 @@ def _load_pca_table_cached(
             if not (math.isfinite(x_v) and math.isfinite(y_v)):
                 continue
             sid = parts[sid_i].strip().strip('"') if (0 <= sid_i < len(parts) and parts[sid_i].strip()) else f"S{idx + 1}"
-            out_rows.append((sid, x_v, y_v))
-    return (cols[pc1_i] or "PC1", cols[pc2_i] or "PC2", tuple(out_rows))
+            grp = parts[grp_i].strip().strip('"') if (grp_i is not None and grp_i < len(parts)) else ""
+            if grp.upper() == "NA":
+                grp = ""
+            if pc1_pct is None and pct1_i is not None and pct1_i < len(parts):
+                try:
+                    v1 = float(parts[pct1_i])
+                    if math.isfinite(v1) and v1 > 0:
+                        pc1_pct = v1
+                except ValueError:
+                    pass
+            if pc2_pct is None and pct2_i is not None and pct2_i < len(parts):
+                try:
+                    v2 = float(parts[pct2_i])
+                    if math.isfinite(v2) and v2 > 0:
+                        pc2_pct = v2
+                except ValueError:
+                    pass
+            out_rows.append((sid, x_v, y_v, grp))
+    return (cols[pc1_i] or "PC1", cols[pc2_i] or "PC2", pc1_pct, pc2_pct, tuple(out_rows))
 
 
 @lru_cache(maxsize=32)
@@ -1327,18 +1374,28 @@ def render_pca_svg(
     dot_r: float = 6.0,
     font: float = 10.0,
     pad: float = 0.18,
+    title: str = "Sample PCA Clustering",
 ) -> str:
     r_c = _clamp_float(dot_r, 2.0, 14.0, 6.0)
     font_c = _clamp_float(font, 0.0, 16.0, 10.0)
     pad_c = _clamp_float(pad, 0.05, 0.5, 0.18)
-    x_lbl, y_lbl, pts = _load_pca_table_cached(*_stat_key(source))
+    x_lbl, y_lbl, pc1_pct, pc2_pct, pts = _load_pca_table_cached(*_stat_key(source))
     if not pts:
         raise ValueError(f"No PCA coordinates found in {source.name}")
 
+    palette = ("#2563eb", "#dc2626", "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b")
+    grp_order: list[str] = []
+    for _, _, _, grp in pts:
+        if grp and grp not in grp_order:
+            grp_order.append(grp)
+    use_groups = len(grp_order) >= 2
+    grp_colors = {g: palette[i % len(palette)] for i, g in enumerate(grp_order)}
+    legend = [(g, grp_colors[g]) for g in grp_order[:6]] if use_groups else None
+
     plot_x = 64.0
-    plot_y = 66.0
+    plot_y = 74.0 if legend else 66.0
     plot_w = 548.0
-    plot_h = 230.0
+    plot_h = 222.0 if legend else 230.0
 
     xs = [p[1] for p in pts]
     ys = [p[2] for p in pts]
@@ -1372,11 +1429,10 @@ def render_pca_svg(
             'stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>'
         )
 
-    palette = ("#2563eb", "#10b981", "#ef4444", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b")
-    for idx, (sid, xv, yv) in enumerate(pts):
+    for idx, (sid, xv, yv, grp) in enumerate(pts):
         px = sx(xv)
         py = sy(yv)
-        col = palette[idx % len(palette)]
+        col = grp_colors[grp] if (use_groups and grp in grp_colors) else palette[idx % len(palette)]
         body.append(
             f'  <circle cx="{px:.1f}" cy="{py:.1f}" r="{r_c:.1f}" fill="{col}" stroke="#ffffff" stroke-width="1.2"/>'
         )
@@ -1399,18 +1455,21 @@ def render_pca_svg(
             f'  <text x="{plot_x - 6:.1f}" y="{sy(yv) + 3.5:.1f}" text-anchor="end" '
             f'font-size="10" fill="#64748b">{yv:.1f}</text>'
         )
+    x_axis = f"{x_lbl} ({pc1_pct:.1f}%)" if pc1_pct else x_lbl
+    y_axis = f"{y_lbl} ({pc2_pct:.1f}%)" if pc2_pct else y_lbl
     body.append(
         f'  <text x="{plot_x + plot_w / 2:.1f}" y="{SVG_HEIGHT - 10:.1f}" text-anchor="middle" '
-        f'font-size="11" font-weight="600" fill="#334155">{_svg_escape(x_lbl)}</text>'
+        f'font-size="11" font-weight="600" fill="#334155">{_svg_escape(x_axis)}</text>'
     )
     body.append(
         f'  <text x="16" y="{plot_y + plot_h / 2:.1f}" text-anchor="middle" font-size="11" font-weight="600" '
-        f'fill="#334155" transform="rotate(-90 16 {plot_y + plot_h / 2:.1f})">{_svg_escape(y_lbl)}</text>'
+        f'fill="#334155" transform="rotate(-90 16 {plot_y + plot_h / 2:.1f})">{_svg_escape(y_axis)}</text>'
     )
     return _svg_canvas(
-        "Sample PCA Clustering",
-        f"{len(pts)} samples | Dot={r_c:.0f}px, Margin={pad_c:.2f}",
+        title,
+        f"{len(pts)} samples" + (f" ({len(grp_order)} groups)" if use_groups else "") + f" | Dot={r_c:.0f}px, Margin={pad_c:.2f}",
         body,
+        legend=legend,
     )
 
 
@@ -1674,12 +1733,21 @@ def _generate_pca_preview(
     pca_files = [
         x for x in all_files if x.name.lower() == "sample_pca.tsv" and x.stat().st_size <= 5 * 1024 * 1024
     ][:1]
-    for p in pca_files:
+    pcoa_files = [
+        x for x in all_files if x.name.lower() == "pcoa.tsv" and x.stat().st_size <= 5 * 1024 * 1024
+    ][:1]
+    candidates: list[tuple[Path, str, int]] = [(p, "Sample PCA", 1) for p in pca_files] + [
+        (p, "Beta-Diversity PCoA", 2) for p in pcoa_files
+    ]
+    for p, title, min_pts in candidates:
         tdir = _target_dir(p, out_dir)
         if tdir is None:
             continue
         try:
-            svg = render_pca_svg(p, dot_r=6.0, font=10.0, pad=0.18)
+            _, _, _, _, pts = _load_pca_table_cached(*_stat_key(p))
+            if len(pts) < min_pts:
+                continue
+            svg = render_pca_svg(p, dot_r=6.0, font=10.0, pad=0.18, title=title)
         except Exception:
             continue
         interactive = {
@@ -1692,7 +1760,7 @@ def _generate_pca_preview(
                 {"key": "pad", "label": "Margin", "type": "range", "min": 0.05, "max": 0.45, "step": 0.05, "default": 0.18},
             ],
         }
-        return _write_svg(tdir, f"{_safe_sample_id(p)}_pca", "Sample PCA", svg, interactive=interactive)
+        return _write_svg(tdir, f"{_safe_sample_id(p)}_pca", title, svg, interactive=interactive)
     return None
 
 
@@ -1738,6 +1806,14 @@ def _generate_cutadapt_preview(all_files: list[Path], out_dir: Optional[Path]) -
     reports = [
         x for x in all_files if x.name.lower().endswith(".cutadapt.txt") and x.stat().st_size <= 5 * 1024 * 1024
     ][:10]
+    is_trimgalore = False
+    if not reports:
+        reports = [
+            x
+            for x in all_files
+            if x.name.lower().endswith("_trimming_report.txt") and x.stat().st_size <= 5 * 1024 * 1024
+        ][:10]
+        is_trimgalore = bool(reports)
     rows: list[tuple[str, list[float], str]] = []
     tdir: Optional[Path] = None
     for p in reports:
@@ -1752,20 +1828,22 @@ def _generate_cutadapt_preview(all_files: list[Path], out_dir: Optional[Path]) -
             kept_pct = float(m_wrt.group(2))
             filtered_pct = max(0.0, 100.0 - kept_pct)
             annot = f"{wrt:,} / {tot:,} ({kept_pct:.1f}%)"
-            rows.append((_safe_sample_id(p), [kept_pct, filtered_pct], annot))
+            rows.append((_safe_sample_id(p).removesuffix("_trimming_report"), [kept_pct, filtered_pct], annot))
             tdir = tdir or _target_dir(p, out_dir)
         except Exception:
             continue
     if not rows or tdir is None:
         return None
+    title_hdr = "TrimGalore Adapter Trimming Retention" if is_trimgalore else "Cutadapt Adapter Trimming Retention"
+    item_title = "TrimGalore Retention" if is_trimgalore else "Cutadapt Retention"
     svg = _svg_horizontal_percent_bars(
-        "Cutadapt Adapter Trimming Retention",
+        title_hdr,
         f"{len(rows)} sample(s) | Reads passing filters vs discarded",
         rows,
         [("Written (Kept)", "#10b981"), ("Filtered Out", "#cbd5e1")],
         stacked=True,
     )
-    return _write_svg(tdir, "cutadapt_retention", "Cutadapt Retention", svg)
+    return _write_svg(tdir, "cutadapt_retention", item_title, svg)
 
 
 def _generate_star_preview(all_files: list[Path], out_dir: Optional[Path]) -> Optional[dict[str, str]]:
@@ -2092,6 +2170,22 @@ def collect_node_previews(
             continue
         if stem_l == "sample_pca":
             label = "Sample PCA"
+        elif stem_l == "scanpy_qc_metrics":
+            label = "Scanpy QC Metrics"
+        elif stem_l.endswith(".umap"):
+            label = "Scanpy UMAP Clusters"
+        elif stem_l == "err_plot_f":
+            label = "DADA2 Error Model (FW)"
+        elif stem_l == "err_plot_r":
+            label = "DADA2 Error Model (RV)"
+        elif stem_l.endswith("__plddt"):
+            label = "ColabFold pLDDT"
+        elif stem_l.endswith("__pae"):
+            label = "ColabFold PAE"
+        elif stem_l.endswith("__coverage"):
+            label = "ColabFold MSA Coverage"
+        elif re.match(r"^\d+[a-z]\.", img.stem):
+            label = re.sub(r"^\d+[a-z]\.", "", img.stem).replace("_", " ")
         elif stem_l in ("profile", "heatmap"):
             label = img.parent.name
         else:
@@ -2130,5 +2224,13 @@ def collect_node_previews(
         _generate_preseq_preview,
     ):
         _add_preview(gen(all_files, out_dir))
+
+    try:
+        from .domain_preview_plots import collect_domain_previews
+    except (ImportError, ValueError):
+        from nodes.domain_preview_plots import collect_domain_previews
+
+    for item in collect_domain_previews(all_files, out_dir, existing_previews=previews):
+        _add_preview(item)
 
     return previews, html_reports

@@ -1,4 +1,4 @@
-# 보충표 S2. 12개 기능 모듈별 ComfyBIO 201개 분석 노드 전체 카탈로그
+# 보충표 S2. 12개 기능 모듈 및 예비 Visualization 모듈별 ComfyBIO 201개 노드 전체 카탈로그
 
 | 기능 모듈 | 노드 클래스 | 표시 이름 | 래핑 도구 / 런타임 | 기본 Conda 환경 | 사용 워크플로우 수 (62종 중) |
 | --- | --- | --- | --- | --- | ---: |
@@ -53,8 +53,6 @@
 | Alignment Processing (정렬 후처리) | `BedtoolsGenomeCoverage` | bedtools genomecov: Genome Coverage | `bedtools` | `bulk_rna_seq` | 4 |
 | Alignment Processing (정렬 후처리) | `DeepToolsBamCoverage` | deepTools: BAM to BigWig Coverage | `bamCoverage` | `nfcore_atacseq` | 4 |
 | Alignment Processing (정렬 후처리) | `DeepToolsComputeMatrix` | deepTools: Compute Signal Matrix | `computeMatrix` | `nfcore_atacseq` | 0 |
-| Alignment Processing (정렬 후처리) | `DeepToolsPlotHeatmap` | deepTools: Plot Signal Heatmap | `plotHeatmap` | `nfcore_atacseq` | 0 |
-| Alignment Processing (정렬 후처리) | `DeepToolsPlotProfile` | deepTools: Plot Signal Profile | `plotProfile` | `nfcore_atacseq` | 0 |
 | Alignment Processing (정렬 후처리) | `PicardCollectMultipleMetrics` | Picard: Collect Multiple Metrics | `picard` | `nfcore_sarek` | 1 |
 | Alignment Processing (정렬 후처리) | `PicardMarkDuplicates` | Picard: Mark Duplicates | `samtools, picard` | `bulk_rna_seq, nfcore_sarek` | 9 |
 | Alignment Processing (정렬 후처리) | `SamtoolsConsensus` | samtools: Call Consensus FASTA | `samtools` | `bulk_rna_seq` | 0 |
@@ -86,7 +84,6 @@
 | Quantification (정량 분석) | `Suppa2Events` | SUPPA2: Alternative Splicing PSI | `suppa.py` | `nfcore_rnasplice` | 1 |
 | Quantification (정량 분석) | `Tximport` | tximport: Import Count and TPM Matrices | `Rscript (bioconductor-tximport)` | `bulk_rna_seq` | 3 |
 | Differential Expression (차등 발현) | `DESeq2` | DESeq2: Differential Expression | `Rscript (bioconductor-deseq2)` | `bulk_rna_seq` | 3 |
-| Differential Expression (차등 발현) | `DESeq2SampleQC` | DESeq2 Sample QC: PCA & Clustering | `Rscript (bioconductor-deseq2)` | `bulk_rna_seq` | 3 |
 | Differential Expression (차등 발현) | `DEXSeqExonUsage` | DEXSeq: Differential Exon Usage | `Rscript (bioconductor-dexseq)` | `nfcore_rnasplice` | 0 |
 | Differential Expression (차등 발현) | `EdgeRDifferential` | edgeR: Differential Expression | `Rscript (bioconductor-edger)` | `nfcore_differentialabundance` | 0 |
 | Differential Expression (차등 발현) | `GSEAPathway` | GSEApy: Pathway Enrichment | `gseapy` | `nfcore_differentialabundance` | 1 |
@@ -203,5 +200,8 @@
 | Structural & Comparative (구조·비교유전체) | `BiopythonSeqTransform` | Biopython: Transform Sequences | `python (biopython)` | `nfcore_multiplesequencealign` | 0 |
 | Structural & Comparative (구조·비교유전체) | `ColabFoldPredict` | ColabFold: AlphaFold2 Structure Prediction | `colabfold_batch` | `nfcore_proteinfold` | 1 |
 | Structural & Comparative (구조·비교유전체) | `ESMFoldPredict` | ESMFold: Language-Model Structure Prediction | `esm-fold, python (fair-esm)` | `nfcore_proteinfold` | 0 |
+| Visualization (시각화 예비) | `DeepToolsPlotHeatmap` | deepTools: Plot Signal Heatmap | `plotHeatmap` | `nfcore_atacseq` | 0 |
+| Visualization (시각화 예비) | `DeepToolsPlotProfile` | deepTools: Plot Signal Profile | `plotProfile` | `nfcore_atacseq` | 0 |
+| Visualization (시각화 예비) | `SamplePCA` | Sample PCA & Distance QC | `Rscript (bioconductor-deseq2)` | `bulk_rna_seq` | 0 |
 
 > **각주:** 워크플로우 실행 시 ComfyBIO는 활성 워크플로우에 지정된 Conda 환경에서 도구를 우선 탐색하며, 단독 실행이거나 해당 환경이 없을 경우 표에 기재된 노드 기본 Conda 환경 명세(`engine/envs/<env>.yaml`)를 사용합니다. 외부 바이너리 없이 표준 Python으로 동작하는 노드(`CatFastq`, `ChopperFilter`, `AmpliseqSummaryReport`)는 호스트 Python 런타임에서 직접 실행됩니다.

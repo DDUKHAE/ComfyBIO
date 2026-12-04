@@ -291,89 +291,6 @@ OUTPUT_TYPE_OVERRIDES: dict[tuple[str, str], str] = {
     ("SourmashSketch", "signature_sig"): BIO_MATRIX,
 }
 
-ADVANCED_OPTIONAL_PARAMS: frozenset[str] = frozenset(
-    {
-        "output_dir",
-        "threads",
-        "cores",
-        "max_parallel",
-        "extra_command",
-        "extra_args",
-        "custom_args",
-        "sort_memory",
-        "lane_mode",
-        "seed",
-        "allow_shared_normal",
-    }
-)
-
-ADVANCED_NODE_PARAMS: dict[str, frozenset[str]] = {
-    "DESeq2": frozenset(
-        {
-            "alpha",
-            "lfc_threshold",
-            "fit_type",
-            "covariate_cols",
-            "sf_type",
-            "use_tximport",
-            "lfc_shrinkage",
-            "design_formula",
-            "contrasts_csv",
-        }
-    ),
-    "ReferenceBundle": frozenset(
-        {
-            "known_sites_vcf",
-            "aligner_index_dir",
-            "db_dir",
-            "auto_tx2gene",
-            "auto_faidx",
-        }
-    ),
-    "TrimGalore": frozenset({"adapter", "adapter2", "stringency", "error_rate", "rrbs", "rrbs_library"}),
-    "Fastp": frozenset(
-        {
-            "unqualified_percent_limit",
-            "n_base_limit",
-            "detect_adapter_for_pe",
-            "correction",
-            "cut_front",
-            "cut_tail",
-            "cut_window_size",
-            "cut_mean_quality",
-        }
-    ),
-    "SalmonQuantReads": frozenset({"validate_mappings", "gc_bias", "seq_bias"}),
-    "Tximport": frozenset({"sample_names", "quant_type", "tx_out", "ignore_tx_version", "ignore_after_bar"}),
-    "STARAlignReads": frozenset({"quant_mode", "twopass_mode", "out_unmapped_fastx"}),
-    "HISAT2Align": frozenset({"min_intronlen", "max_intronlen", "dta", "no_spliced_alignment", "out_unmapped_fastq"}),
-    "Bowtie2Align": frozenset({"pair_orientation", "minins", "maxins", "out_unmapped_fastq"}),
-    "BwaMem2Align": frozenset({"minimum_seed_length", "band_width", "minimum_score"}),
-    "StringTie": frozenset(
-        {
-            "read_mode",
-            "long_reads_bam",
-            "cram_reference",
-            "estimate_only",
-            "ballgown",
-            "min_transcript_length",
-            "min_coverage",
-            "min_isoform_fraction",
-        }
-    ),
-    "Preseq": frozenset({"extrap", "step", "boots", "cval", "seg_len"}),
-    "Cutadapt": frozenset({"error_rate", "overlap"}),
-    "BBDuk": frozenset({"k", "mink", "hdist", "qtrim", "trimq", "minlen"}),
-    "MACS3Callpeak": frozenset({"nomodel", "keep_dup"}),
-    "KallistoQuant": frozenset({"fragment_length", "fragment_sd", "bootstrap_samples"}),
-    "SamtoolsMarkdup": frozenset({"optical_distance", "prepare_mates", "output_format"}),
-}
-
-
-def is_advanced_optional_param(node_name: str, param_name: str) -> bool:
-    """Return True when an optional parameter should fold under ComfyUI's native advanced toggle."""
-    return param_name in ADVANCED_OPTIONAL_PARAMS or param_name in ADVANCED_NODE_PARAMS.get(node_name, ())
-
 
 def bio_input(bio_type: str, default: Any = "", **extra_cfg) -> tuple[str, dict[str, Any]]:
     """Build a ComfyUI-compatible INPUT_TYPES tuple annotated with BIO_* extensions."""
@@ -482,7 +399,6 @@ def apply_bio_types_to_registry(node_class_mappings: dict[str, type]) -> None:
                         continue
                     new_entries: dict[str, Any] = {}
                     for pname, pdecl in entries.items():
-                        entry = pdecl
                         if isinstance(pdecl, tuple) and len(pdecl) >= 1 and pdecl[0] == "STRING":
                             inferred = infer_port_bio_type(pname, is_output=False, node_name=_node)
                             if inferred:
@@ -491,17 +407,9 @@ def apply_bio_types_to_registry(node_class_mappings: dict[str, type]) -> None:
                                 if meta and meta.get("extensions") and "bio_extensions" not in cfg:
                                     cfg["bio_extensions"] = list(meta["extensions"])
                                 cfg.setdefault("bio_widget", "path" if inferred != BIO_WORKSPACE else "workspace")
-                                entry = (inferred, cfg) if len(pdecl) <= 2 else (inferred, cfg, *pdecl[2:])
-                        if (
-                            sec == "optional"
-                            and is_advanced_optional_param(_node, pname)
-                            and isinstance(entry, tuple)
-                            and len(entry) >= 1
-                        ):
-                            adv_cfg = dict(entry[1]) if len(entry) > 1 and isinstance(entry[1], dict) else {}
-                            adv_cfg.setdefault("advanced", True)
-                            entry = (entry[0], adv_cfg) if len(entry) <= 2 else (entry[0], adv_cfg, *entry[2:])
-                        new_entries[pname] = entry
+                                new_entries[pname] = (inferred, cfg) if len(pdecl) <= 2 else (inferred, cfg, *pdecl[2:])
+                                continue
+                        new_entries[pname] = pdecl
                     out_spec[sec] = new_entries
                 return out_spec
 

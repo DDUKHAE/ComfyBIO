@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        616
+        984
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Alignment Processing",
       "bounding": [
         544,
-        284,
+        468,
         432,
-        296
+        480
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Quality Control",
       "bounding": [
         1044,
-        284,
+        468,
         432,
-        268
+        452
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -65,7 +65,7 @@
       ],
       "size": [
         360,
-        92
+        252
       ],
       "flags": {},
       "order": 0,
@@ -102,11 +102,11 @@
       "type": "SamtoolsSort",
       "pos": [
         80,
-        380
+        564
       ],
       "size": [
         360,
-        144
+        304
       ],
       "flags": {},
       "order": 1,
@@ -142,11 +142,11 @@
       "type": "SamtoolsFastq",
       "pos": [
         580,
-        380
+        564
       ],
       "size": [
         360,
-        92
+        252
       ],
       "flags": {},
       "order": 2,
@@ -195,11 +195,11 @@
       "type": "FastQC",
       "pos": [
         1080,
-        380
+        564
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 3,

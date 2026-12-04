@@ -44,32 +44,53 @@ const BIO_ALL_WIDGET_TYPES = [
     "BIO_ANNOTATION,STRING",
 ];
 
-function _drawInlineFolderIcon(ctx, cx, cy, strokeColor, fillColor) {
-    // 11x8.5 px crisp vector folder path centered at (cx, cy)
-    const x = cx - 5.5;
-    const y = cy - 4.25;
+function _drawInlineFolderIcon(ctx, cx, cy) {
+    // 13x10 px high-contrast two-tone vector folder icon centered at (cx, cy)
+    const x = cx - 6.5;
+    const y = cy - 5;
     ctx.save();
+
+    // Back tab + upper flap (#d97706 rich amber)
     ctx.beginPath();
-    ctx.moveTo(x + 1, y + 1.5);
-    ctx.lineTo(x + 1, y + 7.5);
-    ctx.quadraticCurveTo(x + 1, y + 8.5, x + 2, y + 8.5);
-    ctx.lineTo(x + 10, y + 8.5);
-    ctx.quadraticCurveTo(x + 11, y + 8.5, x + 11, y + 7.5);
-    ctx.lineTo(x + 11, y + 3);
-    ctx.quadraticCurveTo(x + 11, y + 2, x + 10, y + 2);
-    ctx.lineTo(x + 5.6, y + 2);
-    ctx.lineTo(x + 4.3, y + 0.5);
-    ctx.lineTo(x + 2, y + 0.5);
-    ctx.quadraticCurveTo(x + 1, y + 0.5, x + 1, y + 1.5);
+    ctx.moveTo(x + 1.2, y + 0.5);
+    ctx.lineTo(x + 5.2, y + 0.5);
+    ctx.lineTo(x + 6.7, y + 2.2);
+    ctx.lineTo(x + 11.8, y + 2.2);
+    ctx.quadraticCurveTo(x + 12.8, y + 2.2, x + 12.8, y + 3.2);
+    ctx.lineTo(x + 12.8, y + 4.4);
+    ctx.lineTo(x + 0.2, y + 4.4);
+    ctx.lineTo(x + 0.2, y + 1.5);
+    ctx.quadraticCurveTo(x + 0.2, y + 0.5, x + 1.2, y + 0.5);
     ctx.closePath();
-    if (fillColor) {
-        ctx.fillStyle = fillColor;
-        ctx.fill();
-    }
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 1.2;
-    ctx.lineJoin = "round";
+    ctx.fillStyle = "#d97706";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+    ctx.lineWidth = 0.8;
     ctx.stroke();
+
+    // Front folder body (#fbbf24 vivid gold/amber)
+    ctx.beginPath();
+    ctx.moveTo(x + 0.2, y + 3.5);
+    ctx.lineTo(x + 12.8, y + 3.5);
+    ctx.lineTo(x + 12.8, y + 8.5);
+    ctx.quadraticCurveTo(x + 12.8, y + 9.5, x + 11.8, y + 9.5);
+    ctx.lineTo(x + 1.2, y + 9.5);
+    ctx.quadraticCurveTo(x + 0.2, y + 9.5, x + 0.2, y + 8.5);
+    ctx.closePath();
+    ctx.fillStyle = "#fbbf24";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    // Top edge highlight on front flap
+    ctx.beginPath();
+    ctx.moveTo(x + 1.0, y + 4.2);
+    ctx.lineTo(x + 12.0, y + 4.2);
+    ctx.strokeStyle = "#fef3c7";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
     ctx.restore();
 }
 
@@ -79,9 +100,7 @@ function _makeBioPathWidget(node, inputName, inputData, typeName) {
     const w = node.addWidget("string", inputName, defVal, () => {}, {
         serialize: true,
         multiline: Boolean(cfg.multiline),
-        advanced: Boolean(cfg.advanced),
     });
-    w.advanced = Boolean(cfg.advanced);
     w._bioType = typeName;
     w._bioExts = Array.isArray(cfg.bio_extensions) ? cfg.bio_extensions : [];
 
@@ -100,26 +119,20 @@ function _makeBioPathWidget(node, inputName, inputData, typeName) {
                     ctx,
                     width,
                     leftPadding: 0,
-                    rightPadding: showFolder ? 18 : 0,
+                    rightPadding: showFolder ? 22 : 0,
                 });
             }
             if (showFolder) {
                 const h = this.height || 20;
                 const y = this.y || 0;
-                const divX = width - 38;
+                const divX = width - 40;
                 ctx.beginPath();
                 ctx.moveTo(divX, y + 4);
                 ctx.lineTo(divX, y + h - 4);
-                ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+                ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
                 ctx.lineWidth = 1;
                 ctx.stroke();
-                _drawInlineFolderIcon(
-                    ctx,
-                    width - 26.5,
-                    y + h * 0.5,
-                    "#cbd5e1",
-                    "rgba(148, 163, 184, 0.16)"
-                );
+                _drawInlineFolderIcon(ctx, width - 27.5, y + h * 0.5);
             }
             ctx.restore();
         } else if (origDrawWidget) {
@@ -139,7 +152,7 @@ function _makeBioPathWidget(node, inputName, inputData, typeName) {
             typeName !== "BIO_WORKSPACE" &&
             !this.computedDisabled &&
             widgetWidth >= 120 &&
-            localX >= widgetWidth - 38 &&
+            localX >= widgetWidth - 40 &&
             localX <= widgetWidth - 12
         ) {
             openFileBrowserModal({

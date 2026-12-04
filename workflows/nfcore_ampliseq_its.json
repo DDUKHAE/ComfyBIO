@@ -20,9 +20,9 @@
       "title": "Step 1 \u00b7 Quality Control & Read Preprocessing",
       "bounding": [
         44,
-        176,
+        240,
         432,
-        748
+        1172
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Quality Control & Metagenomics",
       "bounding": [
         544,
-        176,
+        268,
         432,
-        636
+        892
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Metagenomics",
       "bounding": [
         1044,
-        464,
+        684,
         432,
-        404
+        532
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Metagenomics",
       "bounding": [
         1544,
-        464,
+        684,
         432,
-        292
+        448
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Metagenomics",
       "bounding": [
         2044,
-        464,
+        684,
         432,
-        320
+        448
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Metagenomics",
       "bounding": [
         2544,
-        464,
+        684,
         432,
-        272
+        400
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,9 +98,9 @@
       "title": "Step 7 \u00b7 Metagenomics",
       "bounding": [
         3044,
-        464,
+        684,
         432,
-        316
+        444
       ],
       "color": "#264653",
       "font_size": 22,
@@ -111,9 +111,9 @@
       "title": "Step 8 \u00b7 Metagenomics",
       "bounding": [
         3544,
-        464,
+        684,
         432,
-        316
+        444
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -124,9 +124,9 @@
       "title": "Step 9 \u00b7 Metagenomics",
       "bounding": [
         4044,
-        464,
+        684,
         432,
-        296
+        424
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -137,9 +137,9 @@
       "title": "Step 10 \u00b7 Metagenomics",
       "bounding": [
         4544,
-        464,
+        684,
         432,
-        348
+        476
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -150,9 +150,9 @@
       "title": "Step 11 \u00b7 Sequence Alignment & Metagenomics",
       "bounding": [
         5044,
-        332,
+        488,
         432,
-        588
+        844
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -163,9 +163,9 @@
       "title": "Step 12 \u00b7 Metagenomics",
       "bounding": [
         5544,
-        332,
+        488,
         432,
-        612
+        868
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -176,9 +176,9 @@
       "title": "Step 13 \u00b7 Metagenomics",
       "bounding": [
         6044,
-        312,
+        468,
         432,
-        576
+        832
       ],
       "color": "#264653",
       "font_size": 22,
@@ -189,9 +189,9 @@
       "title": "Step 14 \u00b7 Metagenomics",
       "bounding": [
         6544,
-        454,
+        674,
         432,
-        444
+        572
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -204,11 +204,11 @@
       "type": "FastQC",
       "pos": [
         80,
-        272
+        336
       ],
       "size": [
         360,
-        92
+        252
       ],
       "flags": {},
       "order": 0,
@@ -247,11 +247,11 @@
       "type": "Cutadapt",
       "pos": [
         80,
-        560
+        780
       ],
       "size": [
         360,
-        232
+        464
       ],
       "flags": {},
       "order": 1,
@@ -308,11 +308,11 @@
       "type": "Dada2Quality",
       "pos": [
         580,
-        560
+        780
       ],
       "size": [
         360,
-        136
+        248
       ],
       "flags": {},
       "order": 3,
@@ -375,11 +375,11 @@
       "type": "Dada2FiltNTrim",
       "pos": [
         1080,
-        560
+        780
       ],
       "size": [
         360,
-        184
+        296
       ],
       "flags": {},
       "order": 4,
@@ -459,11 +459,11 @@
       "type": "Dada2Err",
       "pos": [
         1580,
-        560
+        780
       ],
       "size": [
         360,
-        88
+        224
       ],
       "flags": {},
       "order": 5,
@@ -525,11 +525,11 @@
       "type": "Dada2Denoising",
       "pos": [
         2080,
-        560
+        780
       ],
       "size": [
         360,
-        112
+        224
       ],
       "flags": {},
       "order": 6,
@@ -604,11 +604,11 @@
       "type": "Dada2RmChimera",
       "pos": [
         2580,
-        560
+        780
       ],
       "size": [
         360,
-        72
+        184
       ],
       "flags": {},
       "order": 7,
@@ -650,11 +650,11 @@
       "type": "Dada2Stats",
       "pos": [
         3080,
-        560
+        780
       ],
       "size": [
         360,
-        108
+        220
       ],
       "flags": {},
       "order": 8,
@@ -721,11 +721,11 @@
       "type": "Dada2Merge",
       "pos": [
         3580,
-        560
+        780
       ],
       "size": [
         360,
-        108
+        220
       ],
       "flags": {},
       "order": 9,
@@ -796,11 +796,11 @@
       "type": "ItsxCutASV",
       "pos": [
         4080,
-        560
+        780
       ],
       "size": [
         360,
-        92
+        204
       ],
       "flags": {},
       "order": 10,
@@ -847,11 +847,11 @@
       "type": "FilterLenASV",
       "pos": [
         4580,
-        560
+        780
       ],
       "size": [
         360,
-        136
+        248
       ],
       "flags": {},
       "order": 11,
@@ -923,11 +923,11 @@
       "type": "Dada2Taxonomy",
       "pos": [
         5080,
-        692
+        976
       ],
       "size": [
         360,
-        116
+        228
       ],
       "flags": {},
       "order": 13,
@@ -984,11 +984,11 @@
       "type": "Dada2AddSpecies",
       "pos": [
         5580,
-        692
+        976
       ],
       "size": [
         360,
-        136
+        248
       ],
       "flags": {},
       "order": 15,
@@ -1055,11 +1055,11 @@
       "type": "MafftAlign",
       "pos": [
         5080,
-        428
+        584
       ],
       "size": [
         360,
-        72
+        208
       ],
       "flags": {},
       "order": 12,
@@ -1101,11 +1101,11 @@
       "type": "FastTreePhylogeny",
       "pos": [
         5580,
-        428
+        584
       ],
       "size": [
         360,
-        96
+        208
       ],
       "flags": {},
       "order": 14,
@@ -1148,11 +1148,11 @@
       "type": "AmpliseqDiversity",
       "pos": [
         6080,
-        408
+        564
       ],
       "size": [
         360,
-        112
+        224
       ],
       "flags": {},
       "order": 16,
@@ -1216,11 +1216,11 @@
       "type": "PhyloseqAnalyze",
       "pos": [
         6080,
-        692
+        976
       ],
       "size": [
         360,
-        88
+        200
       ],
       "flags": {},
       "order": 17,
@@ -1284,11 +1284,11 @@
       "type": "MultiQC",
       "pos": [
         580,
-        272
+        364
       ],
       "size": [
         360,
-        116
+        228
       ],
       "flags": {},
       "order": 2,
@@ -1336,11 +1336,11 @@
       "type": "AmpliseqSummaryReport",
       "pos": [
         6580,
-        550
+        770
       ],
       "size": [
         360,
-        216
+        328
       ],
       "flags": {},
       "order": 18,

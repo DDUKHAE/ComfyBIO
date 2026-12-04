@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        500
+        668
       ],
       "color": "#264653",
       "font_size": 22,
@@ -35,7 +35,7 @@
         544,
         24,
         432,
-        716
+        1308
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        168,
+        246,
         432,
-        364
+        660
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         1544,
-        168,
+        246,
         432,
-        500
+        840
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Variant Calling",
       "bounding": [
         2044,
-        168,
+        246,
         432,
-        268
+        424
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Variant Calling, Alignment Processing +1",
       "bounding": [
         2544,
-        168,
+        246,
         432,
-        840
+        1364
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,9 +98,9 @@
       "title": "Step 7 \u00b7 Variant Calling",
       "bounding": [
         3044,
-        168,
+        246,
         432,
-        324
+        480
       ],
       "color": "#264653",
       "font_size": 22,
@@ -111,9 +111,9 @@
       "title": "Step 8 \u00b7 Variant Calling",
       "bounding": [
         3544,
-        168,
+        246,
         432,
-        244
+        400
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -130,7 +130,7 @@
       ],
       "size": [
         360,
-        264
+        408
       ],
       "flags": {},
       "order": 0,
@@ -209,11 +209,11 @@
       "type": "Fastp",
       "pos": [
         580,
-        408
+        564
       ],
       "size": [
         360,
-        204
+        580
       ],
       "flags": {},
       "order": 2,
@@ -282,7 +282,7 @@
       ],
       "size": [
         360,
-        116
+        252
       ],
       "flags": {},
       "order": 1,
@@ -334,11 +334,11 @@
       "type": "STARAlignReads",
       "pos": [
         1080,
-        264
+        342
       ],
       "size": [
         360,
-        148
+        404
       ],
       "flags": {},
       "order": 3,
@@ -433,11 +433,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        496
+        730
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 5,
@@ -483,11 +483,11 @@
       "type": "GatkMarkDuplicates",
       "pos": [
         1580,
-        264
+        342
       ],
       "size": [
         360,
-        68
+        204
       ],
       "flags": {},
       "order": 4,
@@ -534,11 +534,11 @@
       "type": "GatkSplitNCigarReads",
       "pos": [
         2080,
-        264
+        342
       ],
       "size": [
         360,
-        68
+        204
       ],
       "flags": {},
       "order": 6,
@@ -590,11 +590,11 @@
       "type": "SamtoolsStats",
       "pos": [
         2580,
-        524
+        758
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 8,
@@ -640,11 +640,11 @@
       "type": "Mosdepth",
       "pos": [
         2580,
-        756
+        1174
       ],
       "size": [
         360,
-        136
+        296
       ],
       "flags": {},
       "order": 9,
@@ -698,11 +698,11 @@
       "type": "GatkHaplotypeCaller",
       "pos": [
         2580,
-        264
+        342
       ],
       "size": [
         360,
-        92
+        228
       ],
       "flags": {},
       "order": 7,
@@ -753,11 +753,11 @@
       "type": "GatkVariantFiltration",
       "pos": [
         3080,
-        264
+        342
       ],
       "size": [
         360,
-        116
+        252
       ],
       "flags": {},
       "order": 10,
@@ -809,11 +809,11 @@
       "type": "BcftoolsStats",
       "pos": [
         3580,
-        264
+        342
       ],
       "size": [
         360,
-        48
+        184
       ],
       "flags": {},
       "order": 11,

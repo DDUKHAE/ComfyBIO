@@ -1,10 +1,10 @@
 {
-  "last_node_id": 15,
-  "last_link_id": 10,
+  "last_node_id": 17,
+  "last_link_id": 12,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/sarek: FastQC, Fastp, BWA-MEM2, Samtools sort/index/stats, GATK4 MarkDuplicates/HaplotypeCaller/VariantFiltration, BCFtools stats & MultiQC",
+    "comfybio_case_study": "nf-core/sarek: ReferenceBundle, FastQC, Fastp, streaming BWA-MEM2 (sorted BAM), Samtools index/stats, GATK4 MarkDuplicates/HaplotypeCaller/VariantFiltration, BCFtools stats & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/sarek",
       "conda_env": "nfcore_sarek",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing & Sequence Alignment",
+      "title": "Step 1 \u00b7 Inputs",
       "bounding": [
         44,
         24,
         432,
-        1576
+        828
       ],
       "color": "#264653",
       "font_size": 22,
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Sequence Alignment",
+      "title": "Step 2 \u00b7 Sequence Alignment & Read Preprocessing",
       "bounding": [
         544,
-        518,
+        24,
         432,
-        804
+        1548
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -43,12 +43,12 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 Alignment Processing",
+      "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        518,
+        286,
         432,
-        672
+        804
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,7 +59,7 @@
       "title": "Step 4 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         1544,
-        518,
+        286,
         432,
         1160
       ],
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         2044,
-        518,
+        286,
         432,
-        1192
+        1188
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Variant Calling",
       "bounding": [
         2544,
-        518,
+        286,
         432,
-        644
+        640
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,7 +98,7 @@
       "title": "Step 7 \u00b7 Variant Calling",
       "bounding": [
         3044,
-        518,
+        286,
         432,
         560
       ],
@@ -109,18 +109,98 @@
   ],
   "nodes": [
     {
-      "id": 2,
-      "type": "Fastp",
+      "id": 17,
+      "type": "ReferenceBundle",
       "pos": [
         80,
         120
       ],
       "size": [
         360,
-        620
+        448
       ],
       "flags": {},
       "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 0,
+          "links": [
+            1,
+            9,
+            11
+          ]
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "transcriptome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "known_sites_vcf",
+          "type": "BIO_VCF",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "aligner_index_dir",
+          "type": "BIO_INDEX",
+          "slot_index": 4,
+          "links": []
+        },
+        {
+          "name": "db_dir",
+          "type": "BIO_DIR",
+          "slot_index": 5,
+          "links": []
+        },
+        {
+          "name": "tx2gene_tsv",
+          "type": "BIO_MATRIX",
+          "slot_index": 6,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceBundle"
+      },
+      "widgets_values": [
+        "custom",
+        "custom_nodes/ComfyBIO/data/nf_core_sarek",
+        "",
+        "",
+        "",
+        "",
+        "",
+        false,
+        false,
+        ""
+      ],
+      "title": "ReferenceBundle"
+    },
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        580,
+        644
+      ],
+      "size": [
+        360,
+        620
+      ],
+      "flags": {},
+      "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -129,7 +209,7 @@
           "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
-            2
+            3
           ]
         },
         {
@@ -137,7 +217,7 @@
           "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
-            3
+            4
           ]
         },
         {
@@ -181,24 +261,33 @@
       "id": 3,
       "type": "BwaMem2Index",
       "pos": [
-        80,
-        1108
+        580,
+        120
       ],
       "size": [
         360,
-        248
+        224
       ],
       "flags": {},
       "order": 1,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "reference_fasta",
+          "type": "BIO_FASTA",
+          "link": 1,
+          "widget": {
+            "name": "reference_fasta"
+          }
+        }
+      ],
       "outputs": [
         {
           "name": "indexed_reference",
           "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
-            1
+            2
           ]
         }
       ],
@@ -206,7 +295,7 @@
         "Node name for S&R": "BwaMem2Index"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_sarek",
+        "",
         1,
         "",
         ""
@@ -217,21 +306,21 @@
       "id": 4,
       "type": "BwaMem2Align",
       "pos": [
-        580,
-        614
+        1080,
+        382
       ],
       "size": [
         360,
         432
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
           "name": "indexed_reference",
           "type": "BIO_INDEX",
-          "link": 1,
+          "link": 2,
           "widget": {
             "name": "indexed_reference"
           }
@@ -239,7 +328,7 @@
         {
           "name": "read1",
           "type": "BIO_FASTQ",
-          "link": 2,
+          "link": 3,
           "widget": {
             "name": "read1"
           }
@@ -247,7 +336,7 @@
         {
           "name": "read2",
           "type": "BIO_FASTQ",
-          "link": 3,
+          "link": 4,
           "widget": {
             "name": "read2"
           }
@@ -259,7 +348,8 @@
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            4
+            5,
+            6
           ]
         }
       ],
@@ -284,61 +374,11 @@
       "title": "BwaMem2Align"
     },
     {
-      "id": 5,
-      "type": "SamtoolsSort",
-      "pos": [
-        1080,
-        614
-      ],
-      "size": [
-        360,
-        320
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "input_bam",
-          "type": "BIO_ALIGNMENT",
-          "link": 4,
-          "widget": {
-            "name": "input_bam"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "sorted_bam",
-          "type": "BIO_ALIGNMENT",
-          "slot_index": 0,
-          "links": [
-            5,
-            6
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "SamtoolsSort"
-      },
-      "widgets_values": [
-        "",
-        "coordinate",
-        "768M",
-        0,
-        1,
-        "",
-        "BAM",
-        ""
-      ],
-      "title": "SamtoolsSort"
-    },
-    {
       "id": 6,
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        1162
+        930
       ],
       "size": [
         360,
@@ -388,7 +428,7 @@
       "type": "GatkMarkDuplicates",
       "pos": [
         1580,
-        614
+        382
       ],
       "size": [
         360,
@@ -440,7 +480,7 @@
       "type": "SamtoolsStats",
       "pos": [
         2080,
-        1194
+        958
       ],
       "size": [
         360,
@@ -490,11 +530,11 @@
       "type": "GatkHaplotypeCaller",
       "pos": [
         2080,
-        614
+        382
       ],
       "size": [
         360,
-        272
+        268
       ],
       "flags": {},
       "order": 6,
@@ -507,6 +547,14 @@
           "widget": {
             "name": "input_bam"
           }
+        },
+        {
+          "name": "reference_fasta",
+          "type": "BIO_FASTA",
+          "link": 9,
+          "widget": {
+            "name": "reference_fasta"
+          }
         }
       ],
       "outputs": [
@@ -515,7 +563,7 @@
           "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
-            9
+            10
           ]
         }
       ],
@@ -524,7 +572,7 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_sarek",
+        "",
         "NONE",
         1,
         "",
@@ -537,11 +585,11 @@
       "type": "GatkVariantFiltration",
       "pos": [
         2580,
-        614
+        382
       ],
       "size": [
         360,
-        296
+        292
       ],
       "flags": {},
       "order": 8,
@@ -550,9 +598,17 @@
         {
           "name": "input_vcf",
           "type": "BIO_VCF",
-          "link": 9,
+          "link": 10,
           "widget": {
             "name": "input_vcf"
+          }
+        },
+        {
+          "name": "reference_fasta",
+          "type": "BIO_FASTA",
+          "link": 11,
+          "widget": {
+            "name": "reference_fasta"
           }
         }
       ],
@@ -562,7 +618,7 @@
           "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
-            10
+            12
           ]
         }
       ],
@@ -571,7 +627,7 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_sarek",
+        "",
         "LowQual",
         "QUAL < 30.0",
         1,
@@ -585,7 +641,7 @@
       "type": "BcftoolsStats",
       "pos": [
         3080,
-        614
+        382
       ],
       "size": [
         360,
@@ -598,7 +654,7 @@
         {
           "name": "input_vcf",
           "type": "BIO_VCF",
-          "link": 10,
+          "link": 12,
           "widget": {
             "name": "input_vcf"
           }
@@ -627,6 +683,14 @@
   "links": [
     [
       1,
+      17,
+      0,
+      3,
+      0,
+      "BIO_FASTA"
+    ],
+    [
+      2,
       3,
       0,
       4,
@@ -634,32 +698,24 @@
       "BIO_INDEX"
     ],
     [
-      2,
-      2,
-      0,
-      4,
-      1,
-      "BIO_FASTQ"
-    ],
-    [
       3,
       2,
+      0,
+      4,
+      1,
+      "BIO_FASTQ"
+    ],
+    [
+      4,
+      2,
       1,
       4,
       2,
       "BIO_FASTQ"
     ],
     [
+      5,
       4,
-      4,
-      0,
-      5,
-      0,
-      "BIO_ALIGNMENT"
-    ],
-    [
-      5,
-      5,
       0,
       6,
       0,
@@ -667,7 +723,7 @@
     ],
     [
       6,
-      5,
+      4,
       0,
       7,
       0,
@@ -691,6 +747,14 @@
     ],
     [
       9,
+      17,
+      0,
+      10,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      10,
       10,
       0,
       11,
@@ -698,7 +762,15 @@
       "BIO_VCF"
     ],
     [
-      10,
+      11,
+      17,
+      0,
+      11,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      12,
       11,
       0,
       15,

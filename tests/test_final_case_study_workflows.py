@@ -147,12 +147,50 @@ def test_rnaseq_and_core_workflows_have_zero_crossings_and_stage_groups():
     bam2fq = json.loads(Path("workflows/nfcore_bamtofastq.json").read_text(encoding="utf-8"))
     assert "FastQC" in {n["type"] for n in bam2fq["nodes"]}
     assert {
+        "SampleSheet",
+        "ReferenceBundle",
         "TrimGalore",
         "SalmonIndex",
+        "GtfToTx2Gene",
         "SalmonQuantReads",
         "Tximport",
         "DESeq2",
     } == by_type
+    rna_by_id = {n["id"]: n for n in rna["nodes"]}
+    tx_node = next(n for n in rna["nodes"] if n["type"] == "Tximport")
+    assert _widget_value("Tximport", tx_node, "tx_out") is False
+    tx_in_links = {
+        inp["name"]: rna_by_id[link_src]["type"]
+        for inp in tx_node["inputs"]
+        for lid, link_src, _, dst, _, _ in rna["links"]
+        if dst == tx_node["id"] and inp["link"] == lid
+    }
+    assert tx_in_links.get("tx2gene_tsv") == "GtfToTx2Gene"
+
+    diff = json.loads(Path("workflows/nfcore_differentialabundance.json").read_text(encoding="utf-8"))
+    assert [n["type"] for n in diff["nodes"]] == ["DESeq2", "GeneIdMapper", "GSEAPathway"]
+
+    for bwa_wf in (
+        "nfcore_sarek",
+        "nfcore_sarek_somatic",
+        "nfcore_chipseq",
+        "nfcore_seqinspector",
+        "nfcore_bactmap",
+        "nfcore_metatdenovo",
+    ):
+        bw_graph = json.loads((Path("workflows") / f"{bwa_wf}.json").read_text(encoding="utf-8"))
+        bw_types = {n["type"] for n in bw_graph["nodes"]}
+        assert "SamtoolsSort" not in bw_types, f"{bwa_wf}: redundant SamtoolsSort after streaming BwaMem2Align"
+
+    hicar = json.loads(Path("workflows/nfcore_hicar.json").read_text(encoding="utf-8"))
+    hicar_by_type = {n["type"]: n for n in hicar["nodes"]}
+    assert _widget_value("BwaMem2Align", hicar_by_type["BwaMem2Align"], "output_format") == "sam"
+    assert "SamtoolsSort" in hicar_by_type
+
+    for sc_wf in ("nfcore_scrnaseq", "nfcore_scnanoseq"):
+        sc_graph = json.loads((Path("workflows") / f"{sc_wf}.json").read_text(encoding="utf-8"))
+        sc_types = {n["type"] for n in sc_graph["nodes"]}
+        assert {"ReferenceBundle", "ScanpyRankGenes"}.issubset(sc_types), f"{sc_wf} missing upgraded single-cell nodes"
     assert not (
         {
             "DESeq2SampleQC",

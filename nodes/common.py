@@ -782,6 +782,7 @@ def summarize_node_output(
     duration_s: float,
     status: str = "SUCCESS",
     error: str = "",
+    tracked_out_dir: Optional[Path] = None,
 ) -> tuple[str, dict[str, Any]]:
     """Build a concise human-readable and structured execution summary for ComfyUI."""
     if status not in ("SUCCESS", "CACHED"):
@@ -842,28 +843,31 @@ def summarize_node_output(
         })
 
     first_out_dir: Optional[Path] = None
-    distinct_dirs = list(dict.fromkeys(parent_dirs))
-    if len(distinct_dirs) == 1:
-        first_out_dir = distinct_dirs[0]
-    elif len(distinct_dirs) > 1:
-        first_out_dir = distinct_dirs[0]
-        try:
-            common = Path(os.path.commonpath([str(d) for d in distinct_dirs]))
-            out_root = get_default_output_root()
-            strictly_below_root = (
-                out_root not in distinct_dirs[0].parents
-                or (common != out_root and out_root in common.parents)
-            )
-            if (
-                common.is_dir()
-                and common != common.parent
-                and common != out_root
-                and strictly_below_root
-                and all(len(d.relative_to(common).parts) <= 2 for d in distinct_dirs)
-            ):
-                first_out_dir = common
-        except Exception:
-            pass
+    if tracked_out_dir is not None and tracked_out_dir.is_dir():
+        first_out_dir = tracked_out_dir.resolve()
+    else:
+        distinct_dirs = list(dict.fromkeys(parent_dirs))
+        if len(distinct_dirs) == 1:
+            first_out_dir = distinct_dirs[0]
+        elif len(distinct_dirs) > 1:
+            first_out_dir = distinct_dirs[0]
+            try:
+                common = Path(os.path.commonpath([str(d) for d in distinct_dirs]))
+                out_root = get_default_output_root()
+                strictly_below_root = (
+                    out_root not in distinct_dirs[0].parents
+                    or (common != out_root and out_root in common.parents)
+                )
+                if (
+                    common.is_dir()
+                    and common != common.parent
+                    and common != out_root
+                    and strictly_below_root
+                    and all(len(d.relative_to(common).parts) <= 2 for d in distinct_dirs)
+                ):
+                    first_out_dir = common
+            except Exception:
+                pass
 
     prefix = "CACHED" if status == "CACHED" else "OK"
     header = f"{prefix} {node_name} ({duration_s:.2f}s) | {max_samples or 1} sample(s) | {_human_size(total_bytes)}"
@@ -1372,7 +1376,7 @@ def wrap_node_run_with_summary(cls):
             if use_disk_cache and cache_key:
                 hit = _find_disk_cache_hit(base_out, cls.__name__, cache_key, explicit_dir=explicit_dir)
                 if hit is not None:
-                    _, cached_tuple = hit
+                    cached_dir, cached_tuple = hit
                     dt = time.perf_counter() - t0
                     summary_text, data = summarize_node_output(
                         cls.__name__,
@@ -1380,6 +1384,7 @@ def wrap_node_run_with_summary(cls):
                         cached_tuple,
                         dt,
                         status="CACHED",
+                        tracked_out_dir=cached_dir,
                     )
                     _record_summary(data)
                     _emit_summary_event(data)
@@ -1431,6 +1436,7 @@ def wrap_node_run_with_summary(cls):
             raw_tuple,
             dt,
             status="SUCCESS",
+            tracked_out_dir=(tracked_out or explicit_dir),
         )
         _record_summary(data)
         out_dir = data.get("output_dir")
@@ -1496,12 +1502,18 @@ def is_same_directory_pair(fwd_value: str, rev_value: str) -> bool:
     return f_path.is_dir() and f_path == r_path
 
 
+_COMFYBIO_SUMMARY_FILE_RE = re.compile(r"^[A-Z][A-Za-z0-9_]*\.summary\.(?:txt|json)$")
+
+
 def scan_directory(path: Path, extensions: tuple[str, ...]) -> list[Path]:
     """Return sorted matching files in *path*, preferring direct entries over nested subdirectories."""
     exts = tuple(e.lower() for e in extensions)
     direct = sorted(
         p for p in path.iterdir()
-        if p.is_file() and not p.name.startswith(".") and p.name.lower().endswith(exts)
+        if p.is_file()
+        and not p.name.startswith(".")
+        and not _COMFYBIO_SUMMARY_FILE_RE.match(p.name)
+        and p.name.lower().endswith(exts)
     )
     if direct:
         return direct
@@ -1509,6 +1521,7 @@ def scan_directory(path: Path, extensions: tuple[str, ...]) -> list[Path]:
         p for p in path.rglob("*")
         if p.is_file()
         and not any(part.startswith(".") for part in p.relative_to(path).parts)
+        and not _COMFYBIO_SUMMARY_FILE_RE.match(p.name)
         and p.name.lower().endswith(exts)
     )
 

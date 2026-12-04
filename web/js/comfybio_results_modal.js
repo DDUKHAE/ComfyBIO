@@ -8,8 +8,6 @@ import {
 import { openTemplatesGalleryModal } from "./comfybio_templates.js";
 import { openEnvManagerModal } from "./comfybio_env_manager.js";
 
-function escHtml(s) {
-
 let _activeNodeModal = null;
 let _multiqcData = null;
 let _multiqcPromise = null;

@@ -1,4 +1,7 @@
 import json
+import re
+import shutil
+import subprocess
 from pathlib import Path
 
 EXPECTED_JS_MODULES = (
@@ -102,3 +105,42 @@ def test_example_workflows_valid_json():
             assert "links" in content, f"{wf_path.name} missing 'links' key"
             assert isinstance(content["nodes"], list)
             assert isinstance(content["links"], list)
+
+
+def test_web_js_modules_parse_as_valid_esm(tmp_path: Path):
+    """Verify every web/js/*.js module parses as valid ESM and resolves relative imports."""
+    js_dir = Path(__file__).resolve().parents[1] / "web" / "js"
+    js_files = sorted(js_dir.glob("*.js"))
+    assert len(js_files) == len(EXPECTED_JS_MODULES)
+
+    node_bin = shutil.which("node")
+    exports_map: dict[str, set[str]] = {}
+    for js_path in js_files:
+        text = js_path.read_text(encoding="utf-8")
+        if node_bin:
+            mjs_path = tmp_path / f"{js_path.name}.mjs"
+            mjs_path.write_text(text, encoding="utf-8")
+            proc = subprocess.run([node_bin, "--check", str(mjs_path)], capture_output=True, text=True)
+            assert proc.returncode == 0, f"{js_path.name} failed ESM syntax check:\n{proc.stderr}"
+
+        exps: set[str] = set()
+        for m in re.finditer(r"export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)", text):
+            exps.add(m.group(1))
+        for m in re.finditer(r"export\s*\{([^}]+)\}", text):
+            for tok in m.group(1).split(","):
+                clean = tok.strip().split()[-1] if tok.strip() else ""
+                if clean:
+                    exps.add(clean)
+        exports_map[js_path.name] = exps
+
+    for js_path in js_files:
+        text = js_path.read_text(encoding="utf-8")
+        for m in re.finditer(r'import\s*\{([^}]+)\}\s*from\s*["\']\./([^"\']+)["\']', text):
+            target = m.group(2)
+            assert target in exports_map, f"{js_path.name} imports missing module {target}"
+            for raw_name in m.group(1).split(","):
+                name = raw_name.strip().split(" as ")[0].strip()
+                if name:
+                    assert name in exports_map[target], (
+                        f"{js_path.name} imports {name!r} from {target}, which does not export it"
+                    )

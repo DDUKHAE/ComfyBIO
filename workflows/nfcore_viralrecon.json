@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        828
+        500
       ],
       "color": "#264653",
       "font_size": 22,
@@ -35,7 +35,7 @@
         544,
         24,
         432,
-        1548
+        636
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        286,
+        128,
         432,
-        828
+        372
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
-        286,
+        128,
         432,
-        672
+        328
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         2044,
-        286,
+        128,
         432,
-        1220
+        560
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Alignment Processing",
       "bounding": [
         2544,
-        286,
+        128,
         432,
-        672
+        328
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,9 +98,9 @@
       "title": "Step 7 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         3044,
-        286,
+        128,
         432,
-        2372
+        1052
       ],
       "color": "#264653",
       "font_size": 22,
@@ -111,9 +111,9 @@
       "title": "Step 8 \u00b7 Genome Assembly & Metagenomics",
       "bounding": [
         3544,
-        286,
+        128,
         432,
-        1160
+        556
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -130,7 +130,7 @@
       ],
       "size": [
         360,
-        448
+        264
       ],
       "flags": {},
       "order": 0,
@@ -206,11 +206,11 @@
       "type": "Fastp",
       "pos": [
         580,
-        644
+        328
       ],
       "size": [
         360,
-        620
+        204
       ],
       "flags": {},
       "order": 2,
@@ -279,7 +279,7 @@
       ],
       "size": [
         360,
-        224
+        48
       ],
       "flags": {},
       "order": 1,
@@ -320,11 +320,11 @@
       "type": "Bowtie2Align",
       "pos": [
         1080,
-        382
+        224
       ],
       "size": [
         360,
-        452
+        156
       ],
       "flags": {},
       "order": 3,
@@ -408,11 +408,11 @@
       "type": "SamtoolsSort",
       "pos": [
         1580,
-        382
+        224
       ],
       "size": [
         360,
-        320
+        120
       ],
       "flags": {},
       "order": 4,
@@ -458,11 +458,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         2080,
-        990
+        516
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 6,
@@ -508,11 +508,11 @@
       "type": "IvarTrim",
       "pos": [
         2080,
-        382
+        224
       ],
       "size": [
         360,
-        296
+        120
       ],
       "flags": {},
       "order": 5,
@@ -556,11 +556,11 @@
       "type": "SamtoolsSort",
       "pos": [
         2580,
-        382
+        224
       ],
       "size": [
         360,
-        320
+        120
       ],
       "flags": {},
       "order": 7,
@@ -608,11 +608,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         3080,
-        962
+        488
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 9,
@@ -658,11 +658,11 @@
       "type": "SamtoolsStats",
       "pos": [
         3080,
-        1538
+        720
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 10,
@@ -708,11 +708,11 @@
       "type": "IvarVariants",
       "pos": [
         3080,
-        2114
+        952
       ],
       "size": [
         360,
-        292
+        116
       ],
       "flags": {},
       "order": 11,
@@ -762,11 +762,11 @@
       "type": "IvarConsensus",
       "pos": [
         3080,
-        382
+        224
       ],
       "size": [
         360,
-        272
+        96
       ],
       "flags": {},
       "order": 8,
@@ -810,11 +810,11 @@
       "type": "QuastQC",
       "pos": [
         3580,
-        382
+        224
       ],
       "size": [
         360,
-        288
+        112
       ],
       "flags": {},
       "order": 12,
@@ -875,11 +875,11 @@
       "type": "NextcladeClassify",
       "pos": [
         3580,
-        982
+        508
       ],
       "size": [
         360,
-        224
+        72
       ],
       "flags": {},
       "order": 13,

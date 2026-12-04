@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1680
+        924
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Read Preprocessing & Sequence Alignment",
       "bounding": [
         544,
-        140,
+        56,
         432,
-        1376
+        716
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        450,
+        236,
         432,
-        848
+        392
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
-        450,
+        236,
         432,
-        672
+        328
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Alignment Processing & Quantification",
       "bounding": [
         2044,
-        450,
+        236,
         432,
-        2420
+        1100
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -87,11 +87,11 @@
       "type": "ReferenceBundle",
       "pos": [
         80,
-        972
+        544
       ],
       "size": [
         360,
-        448
+        264
       ],
       "flags": {},
       "order": 1,
@@ -174,7 +174,7 @@
       ],
       "size": [
         360,
-        504
+        232
       ],
       "flags": {},
       "order": 0,
@@ -227,11 +227,11 @@
       "type": "SortMeRNA",
       "pos": [
         580,
-        236
+        152
       ],
       "size": [
         360,
-        404
+        204
       ],
       "flags": {},
       "order": 2,
@@ -295,11 +295,11 @@
       "type": "STARGenomeGenerate",
       "pos": [
         580,
-        972
+        544
       ],
       "size": [
         360,
-        292
+        116
       ],
       "flags": {},
       "order": 3,
@@ -351,11 +351,11 @@
       "type": "STARAlignReads",
       "pos": [
         1080,
-        546
+        332
       ],
       "size": [
         360,
-        468
+        172
       ],
       "flags": {},
       "order": 4,
@@ -441,11 +441,11 @@
       "type": "SamtoolsSort",
       "pos": [
         1580,
-        546
+        332
       ],
       "size": [
         360,
-        320
+        120
       ],
       "flags": {},
       "order": 5,
@@ -493,11 +493,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         2080,
-        546
+        332
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 6,
@@ -543,11 +543,11 @@
       "type": "SamtoolsStats",
       "pos": [
         2080,
-        1122
+        564
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 7,
@@ -593,11 +593,11 @@
       "type": "FeatureCounts",
       "pos": [
         2080,
-        1698
+        796
       ],
       "size": [
         360,
-        340
+        164
       ],
       "flags": {},
       "order": 8,
@@ -655,11 +655,11 @@
       "type": "RiboTishPredict",
       "pos": [
         2080,
-        2358
+        1140
       ],
       "size": [
         360,
-        264
+        88
       ],
       "flags": {},
       "order": 9,

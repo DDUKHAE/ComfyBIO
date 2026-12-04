@@ -18,7 +18,7 @@ function escHtml(s) {
 export async function mountInteractivePlotCanvas(container, item) {
     if (!container || !item?.interactive) return;
     container.innerHTML = `<div style="padding:18px;text-align:center;color:#64748b;font-size:12px;">✨ Loading interactive plot data...</div>`;
-    const kind = item.interactive.kind || "volcano";
+    const kind = item.interactive.kind || item.interactive.renderer || "volcano";
     const qs = new URLSearchParams({ kind, source: item.interactive.source || "" });
     if (item.interactive.aux_source) qs.set("aux_source", item.interactive.aux_source);
 

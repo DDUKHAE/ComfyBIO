@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        828
+        500
       ],
       "color": "#264653",
       "font_size": 22,
@@ -35,7 +35,7 @@
         544,
         24,
         432,
-        1548
+        636
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        286,
+        128,
         432,
-        804
+        320
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         1544,
-        286,
+        128,
         432,
-        1160
+        500
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         2044,
-        286,
+        128,
         432,
-        1188
+        528
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Variant Calling",
       "bounding": [
         2544,
-        286,
+        128,
         432,
-        640
+        324
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,9 +98,9 @@
       "title": "Step 7 \u00b7 Variant Calling",
       "bounding": [
         3044,
-        286,
+        128,
         432,
-        560
+        244
       ],
       "color": "#264653",
       "font_size": 22,
@@ -117,7 +117,7 @@
       ],
       "size": [
         360,
-        448
+        264
       ],
       "flags": {},
       "order": 0,
@@ -193,11 +193,11 @@
       "type": "Fastp",
       "pos": [
         580,
-        644
+        328
       ],
       "size": [
         360,
-        620
+        204
       ],
       "flags": {},
       "order": 2,
@@ -266,7 +266,7 @@
       ],
       "size": [
         360,
-        224
+        48
       ],
       "flags": {},
       "order": 1,
@@ -307,11 +307,11 @@
       "type": "BwaMem2Align",
       "pos": [
         1080,
-        382
+        224
       ],
       "size": [
         360,
-        432
+        112
       ],
       "flags": {},
       "order": 3,
@@ -378,11 +378,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        930
+        456
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 5,
@@ -428,11 +428,11 @@
       "type": "GatkMarkDuplicates",
       "pos": [
         1580,
-        382
+        224
       ],
       "size": [
         360,
-        244
+        68
       ],
       "flags": {},
       "order": 4,
@@ -480,11 +480,11 @@
       "type": "SamtoolsStats",
       "pos": [
         2080,
-        958
+        484
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 7,
@@ -530,11 +530,11 @@
       "type": "GatkHaplotypeCaller",
       "pos": [
         2080,
-        382
+        224
       ],
       "size": [
         360,
-        268
+        92
       ],
       "flags": {},
       "order": 6,
@@ -585,11 +585,11 @@
       "type": "GatkVariantFiltration",
       "pos": [
         2580,
-        382
+        224
       ],
       "size": [
         360,
-        292
+        116
       ],
       "flags": {},
       "order": 8,
@@ -641,11 +641,11 @@
       "type": "BcftoolsStats",
       "pos": [
         3080,
-        382
+        224
       ],
       "size": [
         360,
-        224
+        48
       ],
       "flags": {},
       "order": 9,

@@ -44,57 +44,123 @@ const BIO_ALL_WIDGET_TYPES = [
     "BIO_ANNOTATION,STRING",
 ];
 
+function _drawInlineFolderIcon(ctx, cx, cy, strokeColor, fillColor) {
+    // 11x8.5 px crisp vector folder path centered at (cx, cy)
+    const x = cx - 5.5;
+    const y = cy - 4.25;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x + 1, y + 1.5);
+    ctx.lineTo(x + 1, y + 7.5);
+    ctx.quadraticCurveTo(x + 1, y + 8.5, x + 2, y + 8.5);
+    ctx.lineTo(x + 10, y + 8.5);
+    ctx.quadraticCurveTo(x + 11, y + 8.5, x + 11, y + 7.5);
+    ctx.lineTo(x + 11, y + 3);
+    ctx.quadraticCurveTo(x + 11, y + 2, x + 10, y + 2);
+    ctx.lineTo(x + 5.6, y + 2);
+    ctx.lineTo(x + 4.3, y + 0.5);
+    ctx.lineTo(x + 2, y + 0.5);
+    ctx.quadraticCurveTo(x + 1, y + 0.5, x + 1, y + 1.5);
+    ctx.closePath();
+    if (fillColor) {
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+    }
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1.2;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.restore();
+}
+
 function _makeBioPathWidget(node, inputName, inputData, typeName) {
     const cfg = Array.isArray(inputData) && inputData[1] && typeof inputData[1] === "object" ? inputData[1] : {};
     const defVal = cfg.default ?? "";
-    const w = node.addWidget("string", inputName, defVal, () => {}, { serialize: true, multiline: Boolean(cfg.multiline) });
+    const w = node.addWidget("string", inputName, defVal, () => {}, {
+        serialize: true,
+        multiline: Boolean(cfg.multiline),
+        advanced: Boolean(cfg.advanced),
+    });
+    w.advanced = Boolean(cfg.advanced);
     w._bioType = typeName;
     w._bioExts = Array.isArray(cfg.bio_extensions) ? cfg.bio_extensions : [];
 
-    const origDraw = w.draw;
-    const origMouse = w.mouse;
+    const origDrawWidget = w.drawWidget;
+    const origOnClick = w.onClick;
 
-    w.draw = function (ctx, targetNode, widgetWidth, y, widgetHeight) {
-        if (origDraw) origDraw.call(this, ctx, targetNode, widgetWidth, y, widgetHeight);
-        if (typeName === "BIO_WORKSPACE") return;
-        const btnW = 22;
-        const bx = widgetWidth - btnW - 6;
-        const by = y + 2;
-        const bh = Math.max(14, widgetHeight - 4);
-        ctx.save();
-        ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = BIO_TYPE_COLORS[typeName.split(",")[0]] || "#64748b";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, btnW, bh, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("📂", bx + btnW / 2, by + bh / 2);
-        ctx.restore();
+    w.drawWidget = function (ctx, options = {}) {
+        const width = options.width ?? this.width ?? node.size?.[0] ?? 240;
+        const showText = options.showText ?? true;
+        const showFolder = typeName !== "BIO_WORKSPACE" && !this.computedDisabled && showText && width >= 120;
+        if (typeof this.drawWidgetShape === "function" && typeof this.drawTruncatingText === "function") {
+            ctx.save();
+            this.drawWidgetShape(ctx, options);
+            if (showText) {
+                this.drawTruncatingText({
+                    ctx,
+                    width,
+                    leftPadding: 0,
+                    rightPadding: showFolder ? 18 : 0,
+                });
+            }
+            if (showFolder) {
+                const h = this.height || 20;
+                const y = this.y || 0;
+                const divX = width - 38;
+                ctx.beginPath();
+                ctx.moveTo(divX, y + 4);
+                ctx.lineTo(divX, y + h - 4);
+                ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                _drawInlineFolderIcon(
+                    ctx,
+                    width - 26.5,
+                    y + h * 0.5,
+                    "#cbd5e1",
+                    "rgba(148, 163, 184, 0.16)"
+                );
+            }
+            ctx.restore();
+        } else if (origDrawWidget) {
+            origDrawWidget.call(this, ctx, options);
+        }
     };
 
-    w.mouse = function (event, pos, targetNode) {
-        if (typeName !== "BIO_WORKSPACE" && event?.type === "pointerdown" && pos && targetNode?.size) {
-            const widgetWidth = targetNode.size[0];
-            if (pos[0] >= widgetWidth - 32 && pos[0] <= widgetWidth - 4) {
-                openFileBrowserModal({
-                    initialPath: String(w.value || "").trim(),
-                    bioType: typeName.split(",")[0],
-                    exts: w._bioExts,
-                    onSelect: (chosen) => {
-                        w.value = chosen;
-                        if (typeof w.callback === "function") w.callback(chosen);
-                        targetNode.setDirtyCanvas?.(true, true);
-                    },
-                });
-                return true;
-            }
+    w.onClick = function (options) {
+        const ev = options?.e;
+        const targetNode = options?.node || node;
+        const widgetWidth = this.width || targetNode?.size?.[0] || 0;
+        const localX =
+            ev && Number.isFinite(ev.canvasX) && targetNode?.pos
+                ? ev.canvasX - targetNode.pos[0]
+                : -1;
+        if (
+            typeName !== "BIO_WORKSPACE" &&
+            !this.computedDisabled &&
+            widgetWidth >= 120 &&
+            localX >= widgetWidth - 38 &&
+            localX <= widgetWidth - 12
+        ) {
+            openFileBrowserModal({
+                initialPath: String(this.value || "").trim(),
+                bioType: typeName.split(",")[0],
+                exts: this._bioExts,
+                onSelect: (chosen) => {
+                    if (typeof this.setValue === "function") {
+                        this.setValue(chosen, options);
+                    } else {
+                        this.value = chosen;
+                        if (typeof this.callback === "function") this.callback(chosen);
+                    }
+                    targetNode?.setDirtyCanvas?.(true, true);
+                },
+            });
+            return;
         }
-        return origMouse ? origMouse.call(this, event, pos, targetNode) : false;
+        if (origOnClick) {
+            return origOnClick.call(this, options);
+        }
     };
 
     return { widget: w };

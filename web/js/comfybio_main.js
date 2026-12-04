@@ -131,6 +131,63 @@ function getHeaderRect(node) {
     };
 }
 
+function getAdvancedToggleRect(node) {
+    if (!node || !node.pos || !node._bioAdvLocalRect) return null;
+    const lr = node._bioAdvLocalRect;
+    return {
+        x: node.pos[0] + lr.x,
+        y: node.pos[1] + lr.y,
+        w: lr.w,
+        h: lr.h,
+    };
+}
+
+function syncAdvancedWidgetFlags(node, nodeData) {
+    if (!node || !Array.isArray(node.widgets)) return;
+    const optSpec = nodeData?.input?.optional || {};
+    const linkedNames = new Set(
+        (node.inputs || [])
+            .filter((inp) => inp && inp.link !== null && inp.link !== undefined)
+            .map((inp) => inp.name)
+    );
+    for (const w of node.widgets) {
+        if (!w) continue;
+        const specEntry = optSpec[w.name];
+        const specCfg = Array.isArray(specEntry) && specEntry[1] && typeof specEntry[1] === "object" ? specEntry[1] : null;
+        const isAdv = Boolean(w.advanced || w.options?.advanced || specCfg?.advanced);
+        if (linkedNames.has(w.name)) {
+            w.advanced = false;
+        } else if (isAdv) {
+            w.advanced = true;
+        }
+    }
+}
+
+function compactNodeHeight(node) {
+    if (!node || node.showAdvanced || node.flags?.collapsed) return;
+    if (typeof node.computeSize !== "function" || typeof node.setSize !== "function") return;
+    const sz = node.computeSize();
+    if (Array.isArray(sz) && Number.isFinite(sz[1])) {
+        node.setSize([Math.max(node.size?.[0] || 0, sz[0]), sz[1]]);
+    }
+}
+
+function toggleNodeAdvanced(node) {
+    if (!node || !node.hasAdvancedWidgets?.()) return;
+    if (typeof node.toggleAdvanced === "function" && node.graph) {
+        node.toggleAdvanced();
+    } else {
+        node.showAdvanced = !node.showAdvanced;
+    }
+    if (!node.showAdvanced) {
+        compactNodeHeight(node);
+    } else {
+        resolveVerticalOverlaps(node);
+    }
+    node.setDirtyCanvas?.(true, true);
+    app.graph?.setDirtyCanvas?.(true, true);
+}
+
 function drawRoundedRect(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -277,6 +334,41 @@ function drawNodeStatusHeader(node, ctx) {
         ctx.fillText(label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
     }
 
+    const showAdvBtn = !node.flags?.collapsed && Boolean(node.hasAdvancedWidgets?.());
+    if (showAdvBtn) {
+        const advW = pillH;
+        const advX = pillX - advW - 4;
+        if (advX >= 60) {
+            node._bioAdvLocalRect = { x: advX, y: pillY, w: advW, h: pillH };
+            const advOpen = Boolean(node.showAdvanced);
+            const advHover = Boolean(node._bioAdvHover);
+            drawRoundedRect(ctx, advX, pillY, advW, pillH, pillH / 2);
+            ctx.fillStyle = advOpen ? "rgba(56, 189, 248, 0.28)" : "rgba(30, 41, 59, 0.65)";
+            ctx.fill();
+            if (advHover) {
+                ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+                ctx.fill();
+                ctx.strokeStyle = "#ffffffcc";
+                ctx.lineWidth = 1.4;
+            } else {
+                ctx.strokeStyle = advOpen ? "#38bdf8" : "rgba(148, 163, 184, 0.35)";
+                ctx.lineWidth = 1;
+            }
+            ctx.stroke();
+            if (scale >= 0.3) {
+                ctx.fillStyle = advOpen ? "#f8fafc" : "#cbd5e1";
+                ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+                ctx.textBaseline = "middle";
+                ctx.textAlign = "center";
+                ctx.fillText("⚙", advX + advW / 2, pillY + pillH / 2 + 0.5);
+            }
+        } else {
+            node._bioAdvLocalRect = null;
+        }
+    } else {
+        node._bioAdvLocalRect = null;
+    }
+
     ctx.restore();
 }
 
@@ -313,6 +405,24 @@ function hitTestBioHeader(gx, gy) {
     return null;
 }
 
+function hitTestBioTitleControl(gx, gy) {
+    const nodes = app.graph?._nodes;
+    if (!Array.isArray(nodes)) return null;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        if (!n?._resultState) continue;
+        const r = getHeaderRect(n);
+        if (r && gx >= r.x && gx <= r.x + r.w && gy >= r.y && gy <= r.y + r.h) {
+            return { node: n, kind: "report" };
+        }
+        const ar = getAdvancedToggleRect(n);
+        if (ar && gx >= ar.x && gx <= ar.x + ar.w && gy >= ar.y && gy <= ar.y + ar.h) {
+            return { node: n, kind: "advanced" };
+        }
+    }
+    return null;
+}
+
 let _canvasHeaderBound = false;
 function bindCanvasHeaderPointerEvents() {
     if (_canvasHeaderBound) return;
@@ -328,33 +438,43 @@ function bindCanvasHeaderPointerEvents() {
     canvasEl.addEventListener(
         "pointerdown",
         (e) => {
-            if (e.button !== 0 || _activeNodeModal) return;
+            if (e.button !== 0 || getActiveNodeModal()) return;
             const pt = eventToGraphCoords(e);
             if (!pt) return;
-            const hit = hitTestBioHeader(pt[0], pt[1]);
-            if (!hit) return;
+            const ctrlHit = hitTestBioTitleControl(pt[0], pt[1]);
+            if (!ctrlHit) return;
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
+            if (ctrlHit.kind === "advanced") {
+                toggleNodeAdvanced(ctrlHit.node);
+                return;
+            }
+            const hit = ctrlHit.node;
             openNodeResultModal(hit, hit._resultState, "overview");
         },
         { capture: true }
     );
 
     canvasEl.addEventListener("pointermove", (e) => {
-        if (_activeNodeModal) return;
+        if (getActiveNodeModal()) return;
         const pt = eventToGraphCoords(e);
-        const hit = pt ? hitTestBioHeader(pt[0], pt[1]) : null;
+        const ctrlHit = pt ? hitTestBioTitleControl(pt[0], pt[1]) : null;
         const nodes = app.graph?._nodes || [];
         let changed = false;
         for (const n of nodes) {
-            const nextHover = n === hit;
-            if (Boolean(n._bioHeaderHover) !== nextHover) {
-                n._bioHeaderHover = nextHover;
+            const nextHeaderHover = ctrlHit?.kind === "report" && ctrlHit.node === n;
+            const nextAdvHover = ctrlHit?.kind === "advanced" && ctrlHit.node === n;
+            if (Boolean(n._bioHeaderHover) !== nextHeaderHover) {
+                n._bioHeaderHover = nextHeaderHover;
+                changed = true;
+            }
+            if (Boolean(n._bioAdvHover) !== nextAdvHover) {
+                n._bioAdvHover = nextAdvHover;
                 changed = true;
             }
         }
-        const wantedCursor = hit ? "pointer" : "";
+        const wantedCursor = ctrlHit ? "pointer" : "";
         if (canvasEl.style.cursor !== wantedCursor) {
             canvasEl.style.cursor = wantedCursor;
         }
@@ -422,8 +542,9 @@ function attachLogPanel(node) {
             }
             markDirty();
             ensureMultiqcLauncher();
-            if (getActiveNodeModal()?.onNodeUpdated) {
-                _activeNodeModal.onNodeUpdated(node, false);
+            const activeModal = getActiveNodeModal();
+            if (activeModal?.onNodeUpdated) {
+                activeModal.onNodeUpdated(node, false);
             }
         },
         update(text, summary = null) {
@@ -467,8 +588,9 @@ function attachLogPanel(node) {
             invalidateNodeResultCaches(node);
             markDirty();
             ensureMultiqcLauncher();
-            if (getActiveNodeModal()?.onNodeUpdated) {
-                _activeNodeModal.onNodeUpdated(node, true);
+            const activeModal = getActiveNodeModal();
+            if (activeModal?.onNodeUpdated) {
+                activeModal.onNodeUpdated(node, true);
             }
         },
         setOpen: () => {},
@@ -575,6 +697,8 @@ app.registerExtension({
                 const sheetW = (this.widgets || []).find((w) => w.name === "samplesheet_csv");
                 this.addWidget("button", "📝 Edit Sheet", null, () => openSampleSheetEditorModal(this, sheetW), { serialize: false });
             }
+            syncAdvancedWidgetFlags(this, nodeData);
+            if (this.hasAdvancedWidgets?.()) compactNodeHeight(this);
             ensureMultiqcLauncher();
             return r;
         };
@@ -597,6 +721,8 @@ app.registerExtension({
             const r = onConfigure ? onConfigure.apply(this, arguments) : undefined;
             resetMultiqcState();
             if (!this._logPanel) attachLogPanel(this);
+            syncAdvancedWidgetFlags(this, nodeData);
+            if (this.hasAdvancedWidgets?.()) compactNodeHeight(this);
             ensureMultiqcLauncher();
             if (typeof setTimeout === "function") {
                 if (_multiqcRefreshTimer) clearTimeout(_multiqcRefreshTimer);

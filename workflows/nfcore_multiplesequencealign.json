@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1040
+        536
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Metagenomics",
       "bounding": [
         544,
-        448,
+        260,
         432,
-        640
+        324
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -52,7 +52,7 @@
       ],
       "size": [
         360,
-        136
+        72
       ],
       "flags": {},
       "order": 0,
@@ -80,11 +80,11 @@
       "type": "MafftAlign",
       "pos": [
         80,
-        544
+        356
       ],
       "size": [
         360,
-        272
+        96
       ],
       "flags": {},
       "order": 1,
@@ -117,11 +117,11 @@
       "type": "IqTreePhylogeny",
       "pos": [
         580,
-        544
+        356
       ],
       "size": [
         360,
-        292
+        116
       ],
       "flags": {},
       "order": 2,

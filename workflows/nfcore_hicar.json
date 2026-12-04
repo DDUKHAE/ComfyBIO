@@ -20,9 +20,9 @@
       "title": "Step 1 \u00b7 Inputs",
       "bounding": [
         44,
-        1040,
+        496,
         432,
-        828
+        500
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Sequence Alignment & Read Preprocessing",
       "bounding": [
         544,
-        1040,
+        496,
         432,
-        1548
+        636
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        1564,
+        704,
         432,
-        804
+        320
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Alignment Processing & Epigenomics",
       "bounding": [
         1544,
-        286,
+        128,
         432,
-        3172
+        1424
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Epigenomics & Alignment Processing",
       "bounding": [
         2044,
-        286,
+        128,
         432,
-        3172
+        1452
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Epigenomics",
       "bounding": [
         2544,
-        286,
+        128,
         432,
-        3116
+        1396
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -100,11 +100,11 @@
       "type": "ReferenceBundle",
       "pos": [
         80,
-        1136
+        592
       ],
       "size": [
         360,
-        448
+        264
       ],
       "flags": {},
       "order": 0,
@@ -179,11 +179,11 @@
       "type": "Fastp",
       "pos": [
         580,
-        1660
+        800
       ],
       "size": [
         360,
-        620
+        204
       ],
       "flags": {},
       "order": 2,
@@ -248,11 +248,11 @@
       "type": "BwaMem2Index",
       "pos": [
         580,
-        1136
+        592
       ],
       "size": [
         360,
-        224
+        48
       ],
       "flags": {},
       "order": 1,
@@ -293,11 +293,11 @@
       "type": "BwaMem2Align",
       "pos": [
         1080,
-        1660
+        800
       ],
       "size": [
         360,
-        432
+        112
       ],
       "flags": {},
       "order": 3,
@@ -364,11 +364,11 @@
       "type": "PairtoolsParseSort",
       "pos": [
         1580,
-        2938
+        1376
       ],
       "size": [
         360,
-        272
+        72
       ],
       "flags": {},
       "order": 5,
@@ -411,11 +411,11 @@
       "type": "CoolerCload",
       "pos": [
         2080,
-        2938
+        1376
       ],
       "size": [
         360,
-        272
+        96
       ],
       "flags": {},
       "order": 10,
@@ -458,11 +458,11 @@
       "type": "CoolerBalance",
       "pos": [
         2580,
-        2938
+        1376
       ],
       "size": [
         360,
-        224
+        48
       ],
       "flags": {},
       "order": 12,
@@ -501,11 +501,11 @@
       "type": "SamtoolsSort",
       "pos": [
         1580,
-        382
+        224
       ],
       "size": [
         360,
-        320
+        120
       ],
       "flags": {},
       "order": 4,
@@ -553,11 +553,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         2080,
-        1178
+        648
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 7,
@@ -603,11 +603,11 @@
       "type": "SamtoolsStats",
       "pos": [
         2080,
-        1754
+        880
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 8,
@@ -653,11 +653,11 @@
       "type": "DeepToolsBamCoverage",
       "pos": [
         2080,
-        2330
+        1112
       ],
       "size": [
         360,
-        296
+        96
       ],
       "flags": {},
       "order": 9,
@@ -699,11 +699,11 @@
       "type": "MACS3Callpeak",
       "pos": [
         2080,
-        382
+        224
       ],
       "size": [
         360,
-        456
+        232
       ],
       "flags": {},
       "order": 6,
@@ -764,11 +764,11 @@
       "type": "HomerAnnotatePeaks",
       "pos": [
         2580,
-        382
+        224
       ],
       "size": [
         360,
-        244
+        92
       ],
       "flags": {},
       "order": 11,

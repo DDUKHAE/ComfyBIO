@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1680
+        924
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Read Preprocessing & Sequence Alignment",
       "bounding": [
         544,
-        220,
+        108,
         432,
-        1296
+        664
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        450,
+        236,
         432,
-        848
+        392
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
-        450,
+        236,
         432,
-        672
+        328
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Alignment Processing",
       "bounding": [
         2044,
-        450,
+        236,
         432,
-        640
+        324
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Alignment Processing",
       "bounding": [
         2544,
-        450,
+        236,
         432,
-        1988
+        984
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,9 +98,9 @@
       "title": "Step 7 \u00b7 Quantification",
       "bounding": [
         3044,
-        450,
+        236,
         432,
-        608
+        292
       ],
       "color": "#264653",
       "font_size": 22,
@@ -113,11 +113,11 @@
       "type": "ReferenceBundle",
       "pos": [
         80,
-        972
+        544
       ],
       "size": [
         360,
-        448
+        264
       ],
       "flags": {},
       "order": 1,
@@ -198,7 +198,7 @@
       ],
       "size": [
         360,
-        504
+        232
       ],
       "flags": {},
       "order": 0,
@@ -251,11 +251,11 @@
       "type": "UmiToolsExtract",
       "pos": [
         580,
-        316
+        204
       ],
       "size": [
         360,
-        336
+        160
       ],
       "flags": {},
       "order": 2,
@@ -311,11 +311,11 @@
       "type": "STARGenomeGenerate",
       "pos": [
         580,
-        972
+        544
       ],
       "size": [
         360,
-        292
+        116
       ],
       "flags": {},
       "order": 3,
@@ -367,11 +367,11 @@
       "type": "STARAlignReads",
       "pos": [
         1080,
-        546
+        332
       ],
       "size": [
         360,
-        468
+        172
       ],
       "flags": {},
       "order": 4,
@@ -457,11 +457,11 @@
       "type": "SamtoolsSort",
       "pos": [
         1580,
-        546
+        332
       ],
       "size": [
         360,
-        320
+        120
       ],
       "flags": {},
       "order": 5,
@@ -506,11 +506,11 @@
       "type": "UmiToolsDedup",
       "pos": [
         2080,
-        546
+        332
       ],
       "size": [
         360,
-        292
+        116
       ],
       "flags": {},
       "order": 6,
@@ -561,11 +561,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         2580,
-        546
+        332
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 7,
@@ -615,11 +615,11 @@
       "type": "SamtoolsStats",
       "pos": [
         2580,
-        1122
+        564
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 8,
@@ -665,11 +665,11 @@
       "type": "BedtoolsGenomeCoverage",
       "pos": [
         2580,
-        1698
+        796
       ],
       "size": [
         360,
-        460
+        284
       ],
       "flags": {},
       "order": 9,
@@ -723,11 +723,11 @@
       "type": "PureClipPeak",
       "pos": [
         3080,
-        546
+        332
       ],
       "size": [
         360,
-        264
+        88
       ],
       "flags": {},
       "order": 10,

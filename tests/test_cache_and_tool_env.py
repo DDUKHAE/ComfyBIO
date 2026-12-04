@@ -802,11 +802,15 @@ def test_interactive_preview_sliders_render_and_route_security(tmp_path, monkeyp
     assert vol_lo != vol_hi and "Up=1, Down=1" in vol_lo and "Up=6, Down=5" in vol_hi
     assert vol_dl.endswith("_volcano_lfc0.5_padj0.1.svg")
     assert ET.fromstring(vol_hi).tag.endswith("svg")
+    vol_styled, _ = render_interactive_preview("volcano", [de_csv], params={"lfc": "0.5", "padj": "0.1", "top_n": "3", "dot_r": "5", "font": "13"})
+    assert 'r="5"' in vol_styled and 'font-size="13.0"' in vol_styled
 
     ma_lo, _ = render_interactive_preview("ma", [de_csv], params={"lfc": "2.0", "padj": "0.01", "top_n": "1"})
     ma_hi, _ = render_interactive_preview("ma", [de_csv], params={"lfc": "0.5", "padj": "0.1", "top_n": "2"})
     assert ma_lo != ma_hi and "MA Plot" in ma_hi
     assert ET.fromstring(ma_hi).tag.endswith("svg")
+    ma_styled, _ = render_interactive_preview("ma", [de_csv], params={"lfc": "0.5", "padj": "0.1", "top_n": "2", "dot_r": "5", "font": "13"})
+    assert 'r="5"' in ma_styled and 'font-size="13.0"' in ma_styled
 
     hm_a, _ = render_interactive_preview("heatmap", [norm_csv], de_csv, params={"top_n": "5", "zclip": "1.5", "palette": "Warm"})
     hm_b, hm_dl = render_interactive_preview("heatmap", [norm_csv], de_csv, params={"top_n": "10", "zclip": "3.0", "palette": "Viridis"})
@@ -834,9 +838,25 @@ def test_interactive_preview_sliders_render_and_route_security(tmp_path, monkeyp
     fp_before = compute_input_fingerprint("DESeq2", {"dir": str(de_dir)})
     de_prevs, _ = collect_node_previews("DESeq2", (str(de_csv), str(norm_csv)), de_dir)
     assert [p.get("interactive", {}).get("renderer") for p in de_prevs] == ["volcano", "heatmap", "ma"]
+    for prev in de_prevs:
+        ctrls = prev["interactive"]["controls"]
+        assert any(not c.get("advanced") for c in ctrls), f"{prev['interactive']['renderer']} missing quick controls"
+        assert any(c.get("advanced") for c in ctrls), f"{prev['interactive']['renderer']} missing advanced controls"
     assert de_prevs[1]["title"] == "Normalized DEG Heatmap"
     assert de_prevs[1]["interactive"]["aux_source"] == str(de_csv.resolve())
     assert compute_input_fingerprint("DESeq2", {"dir": str(de_dir)}) == fp_before
+
+    pca_prevs, _ = collect_node_previews("SamplePCA", (str(pca_tsv),), pca_dir)
+    pca_ctrls = pca_prevs[0]["interactive"]["controls"]
+    assert any(not c.get("advanced") for c in pca_ctrls) and any(c.get("advanced") for c in pca_ctrls)
+
+    dr_prevs, _ = collect_node_previews("DupRadar", (str(dr_tsv),), dr_dir)
+    dr_ctrls = dr_prevs[0]["interactive"]["controls"]
+    assert any(not c.get("advanced") for c in dr_ctrls) and any(c.get("advanced") for c in dr_ctrls)
+
+    ps_prevs, _ = collect_node_previews("Preseq", (str(ps_txt),), ps_dir)
+    ps_ctrls = ps_prevs[0]["interactive"]["controls"]
+    assert any(not c.get("advanced") for c in ps_ctrls) and any(c.get("advanced") for c in ps_ctrls)
 
     tx_prevs, _ = collect_node_previews("Tximport", (str(tx_dir / "gene_counts.tsv"),), tx_dir)
     assert [p.get("interactive", {}).get("renderer") for p in tx_prevs] == ["heatmap"]

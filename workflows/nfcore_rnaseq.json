@@ -20,9 +20,9 @@
       "title": "Step 1 \u00b7 Inputs",
       "bounding": [
         44,
-        24,
+        100,
         432,
-        1984
+        944
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Read Preprocessing & Quantification",
       "bounding": [
         544,
-        24,
+        100,
         432,
-        1972
+        900
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Quantification",
       "bounding": [
         1044,
-        450,
+        218,
         432,
-        776
+        320
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Quantification",
       "bounding": [
         1544,
-        450,
+        218,
         432,
-        748
+        320
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Differential Expression",
       "bounding": [
         2044,
-        450,
+        218,
         432,
-        1040
+        400
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -87,11 +87,11 @@
       "type": "SampleSheet",
       "pos": [
         80,
-        120
+        196
       ],
       "size": [
         360,
-        328
+        200
       ],
       "flags": {},
       "order": 0,
@@ -151,11 +151,11 @@
       "type": "ReferenceBundle",
       "pos": [
         80,
-        1276
+        640
       ],
       "size": [
         360,
-        448
+        264
       ],
       "flags": {},
       "order": 1,
@@ -231,11 +231,11 @@
       "type": "TrimGalore",
       "pos": [
         580,
-        120
+        196
       ],
       "size": [
         360,
-        504
+        136
       ],
       "flags": {},
       "order": 2,
@@ -309,11 +309,11 @@
       "type": "SalmonIndex",
       "pos": [
         580,
-        972
+        508
       ],
       "size": [
         360,
-        296
+        96
       ],
       "flags": {},
       "order": 3,
@@ -357,11 +357,11 @@
       "type": "GtfToTx2Gene",
       "pos": [
         580,
-        1580
+        772
       ],
       "size": [
         360,
-        180
+        116
       ],
       "flags": {},
       "order": 4,
@@ -408,11 +408,11 @@
       "type": "SalmonQuantReads",
       "pos": [
         1080,
-        546
+        314
       ],
       "size": [
         360,
-        408
+        112
       ],
       "flags": {},
       "order": 5,
@@ -483,11 +483,11 @@
       "type": "Tximport",
       "pos": [
         1580,
-        546
+        314
       ],
       "size": [
         360,
-        384
+        112
       ],
       "flags": {},
       "order": 6,
@@ -554,11 +554,11 @@
       "type": "DESeq2",
       "pos": [
         2080,
-        546
+        314
       ],
       "size": [
         360,
-        636
+        180
       ],
       "flags": {},
       "order": 7,

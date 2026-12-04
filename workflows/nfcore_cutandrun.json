@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        1496
+        640
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Sequence Alignment",
       "bounding": [
         544,
-        478,
+        208,
         432,
-        828
+        372
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Alignment Processing",
       "bounding": [
         1044,
-        478,
+        208,
         432,
-        672
+        328
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Alignment Processing",
       "bounding": [
         1544,
-        478,
+        208,
         432,
-        1792
+        788
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Alignment Processing",
       "bounding": [
         2044,
-        478,
+        208,
         432,
-        836
+        520
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Epigenomics",
       "bounding": [
         2544,
-        478,
+        208,
         432,
-        672
+        356
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -104,7 +104,7 @@
       ],
       "size": [
         360,
-        552
+        184
       ],
       "flags": {},
       "order": 0,
@@ -161,11 +161,11 @@
       "type": "Bowtie2Build",
       "pos": [
         80,
-        1028
+        488
       ],
       "size": [
         360,
-        248
+        72
       ],
       "flags": {},
       "order": 1,
@@ -197,11 +197,11 @@
       "type": "Bowtie2Align",
       "pos": [
         580,
-        574
+        304
       ],
       "size": [
         360,
-        452
+        156
       ],
       "flags": {},
       "order": 2,
@@ -285,11 +285,11 @@
       "type": "SamtoolsSort",
       "pos": [
         1080,
-        574
+        304
       ],
       "size": [
         360,
-        320
+        120
       ],
       "flags": {},
       "order": 3,
@@ -336,11 +336,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        1178
+        592
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 5,
@@ -386,11 +386,11 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        1754
+        824
       ],
       "size": [
         360,
-        268
+        68
       ],
       "flags": {},
       "order": 6,
@@ -436,11 +436,11 @@
       "type": "PicardMarkDuplicates",
       "pos": [
         1580,
-        574
+        304
       ],
       "size": [
         360,
-        292
+        116
       ],
       "flags": {},
       "order": 4,
@@ -489,11 +489,11 @@
       "type": "BedtoolsGenomeCoverage",
       "pos": [
         2080,
-        574
+        304
       ],
       "size": [
         360,
-        460
+        284
       ],
       "flags": {},
       "order": 7,
@@ -549,11 +549,11 @@
       "type": "SEACRCallpeak",
       "pos": [
         2580,
-        574
+        304
       ],
       "size": [
         360,
-        320
+        144
       ],
       "flags": {},
       "order": 8,

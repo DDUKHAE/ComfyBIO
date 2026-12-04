@@ -502,8 +502,8 @@ function buildInteractiveControlStrip(item, onParamsChanged, dark = false) {
 
     const wrap = document.createElement("div");
     wrap.style.cssText = dark
-        ? "display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 14px; padding:8px 14px; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:8px; width:min(92vw, 980px); box-sizing:border-box;"
-        : "display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; padding:3px 6px; background:#f8fafc; color:#334155; box-sizing:border-box; width:100%;";
+        ? "display:flex; flex-direction:column; gap:6px; padding:8px 14px; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:8px; width:min(92vw, 980px); box-sizing:border-box;"
+        : "display:flex; flex-direction:column; gap:4px; padding:3px 6px; background:#f8fafc; color:#334155; box-sizing:border-box; width:100%;";
     stopCanvasEvents(wrap);
 
     let throttleTimer = null;
@@ -533,8 +533,7 @@ function buildInteractiveControlStrip(item, onParamsChanged, dark = false) {
     };
 
     const syncEls = [];
-
-    for (const ctrl of controls) {
+    const mkControlEl = (ctrl) => {
         const grp = document.createElement("div");
         grp.style.cssText = "display:inline-flex; align-items:center; gap:4px; white-space:nowrap;";
 
@@ -605,7 +604,62 @@ function buildInteractiveControlStrip(item, onParamsChanged, dark = false) {
             });
             grp.append(sliderWrap, valEl);
         }
-        wrap.appendChild(grp);
+        return grp;
+    };
+
+    const rawQuick = controls.filter((c) => !c?.advanced);
+    const rawAdv = controls.filter((c) => Boolean(c?.advanced));
+    const shownQuick = rawQuick.length > 0 ? rawQuick : controls;
+    const shownAdv = rawQuick.length > 0 ? rawAdv : [];
+
+    const quickRow = document.createElement("div");
+    quickRow.style.cssText = dark
+        ? "display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 14px; width:100%;"
+        : "display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; width:100%;";
+    for (const ctrl of shownQuick) {
+        quickRow.appendChild(mkControlEl(ctrl));
+    }
+
+    const actionsWrap = document.createElement("div");
+    actionsWrap.style.cssText = dark
+        ? "display:inline-flex; align-items:center; gap:6px; margin-left:4px;"
+        : "display:inline-flex; align-items:center; gap:4px; margin-left:auto;";
+
+    let advRow = null;
+    if (shownAdv.length > 0) {
+        const advOpen = Boolean(item._advOpen);
+        const advBtn = document.createElement("button");
+        advBtn.type = "button";
+        const styleAdvBtn = (isOpen) => {
+            advBtn.textContent = isOpen ? "⚙ Advanced ▴" : "⚙ Advanced ▾";
+            if (dark) {
+                advBtn.style.cssText = isOpen
+                    ? "background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:600; cursor:pointer;"
+                    : "background:#334155; color:#cbd5e1; border:1px solid #475569; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:600; cursor:pointer;";
+            } else {
+                advBtn.style.cssText = isOpen
+                    ? "background:#e0f2fe; color:#0369a1; border:1px solid #38bdf8; border-radius:4px; height:17px; padding:0 6px; font-size:9.5px; font-weight:600; cursor:pointer;"
+                    : "background:#ffffff; color:#475569; border:1px solid #cbd5e1; border-radius:4px; height:17px; padding:0 6px; font-size:9.5px; font-weight:600; cursor:pointer;";
+            }
+        };
+        styleAdvBtn(advOpen);
+        stopCanvasEvents(advBtn);
+
+        advRow = document.createElement("div");
+        advRow.style.cssText = dark
+            ? `display:${advOpen ? "flex" : "none"}; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 14px; width:100%; padding-top:6px; border-top:1px dashed #334155;`
+            : `display:${advOpen ? "flex" : "none"}; flex-wrap:wrap; align-items:center; gap:3px 8px; width:100%; padding-top:4px; border-top:1px dashed #cbd5e1;`;
+        for (const ctrl of shownAdv) {
+            advRow.appendChild(mkControlEl(ctrl));
+        }
+
+        advBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            item._advOpen = !item._advOpen;
+            advRow.style.display = item._advOpen ? "flex" : "none";
+            styleAdvBtn(Boolean(item._advOpen));
+        });
+        actionsWrap.appendChild(advBtn);
     }
 
     const resetBtn = document.createElement("button");
@@ -614,7 +668,7 @@ function buildInteractiveControlStrip(item, onParamsChanged, dark = false) {
     resetBtn.title = "Reset parameters";
     resetBtn.style.cssText = dark
         ? "background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:2px 8px; font-size:11px; cursor:pointer;"
-        : "background:#ffffff; color:#475569; border:1px solid #cbd5e1; border-radius:4px; height:17px; padding:0 5px; font-size:9.5px; font-weight:600; cursor:pointer; margin-left:auto;";
+        : "background:#ffffff; color:#475569; border:1px solid #cbd5e1; border-radius:4px; height:17px; padding:0 5px; font-size:9.5px; font-weight:600; cursor:pointer;";
     stopCanvasEvents(resetBtn);
     resetBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -624,7 +678,10 @@ function buildInteractiveControlStrip(item, onParamsChanged, dark = false) {
         syncEls.forEach((fn) => fn());
         triggerChange(true);
     });
-    wrap.appendChild(resetBtn);
+    actionsWrap.appendChild(resetBtn);
+    quickRow.appendChild(actionsWrap);
+    wrap.appendChild(quickRow);
+    if (advRow) wrap.appendChild(advRow);
     wrap._syncFromParams = () => syncEls.forEach((fn) => fn());
     return wrap;
 }

@@ -306,6 +306,8 @@ def _svg_volcano(
     p_thresh: float = 0.05,
     lfc_thresh: float = 1.0,
     top_labels: int = 5,
+    dot_r: float = 2.7,
+    label_font: float = 9.5,
     xlabel: str = "log2(Fold Change)",
     ylabel: str = "-log10(adj p-value)",
     ma_mode: bool = False,
@@ -380,9 +382,12 @@ def _svg_volcano(
             'stroke="#cbd5e1" stroke-width="1"/>'
         )
 
+    r_sig = max(1.2, min(7.0, float(dot_r)))
+    r_ns = max(0.9, round(r_sig * 0.7, 2))
+    font_c = max(6.0, min(16.0, float(label_font)))
     color_map = {"up": "#ef4444", "down": "#2563eb", "ns": "#cbd5e1"}
     for status in ("ns", "down", "up"):
-        r = "1.9" if status == "ns" else "2.7"
+        r = f"{r_ns:.2g}" if status == "ns" else f"{r_sig:.2g}"
         op = "0.55" if status == "ns" else "0.85"
         col = color_map[status]
         for xv, yv, st, _ in points:
@@ -403,7 +408,7 @@ def _svg_volcano(
             dy = -4 if idx % 2 == 0 else 10
             body.append(
                 f'  <text x="{px + dx:.1f}" y="{max(plot_y + 11, min(plot_y + plot_h - 4, py + dy)):.1f}" '
-                f'text-anchor="{anchor}" font-size="9.5" font-weight="600" fill="#0f172a">'
+                f'text-anchor="{anchor}" font-size="{font_c:.1f}" font-weight="600" fill="#0f172a">'
                 f'{_svg_escape(_trunc(gene, 14))}</text>'
             )
 
@@ -1157,10 +1162,14 @@ def render_volcano_svg(
     lfc: float = 1.0,
     padj: float = 0.05,
     top_n: int = 5,
+    dot_r: float = 2.7,
+    font: float = 9.5,
 ) -> str:
     lfc_c = _clamp_float(lfc, 0.0, 10.0, 1.0)
     padj_c = _clamp_float(padj, 1e-10, 1.0, 0.05)
     top_c = _clamp_int(top_n, 0, 25, 5)
+    dot_c = _clamp_float(dot_r, 1.5, 6.0, 2.7)
+    font_c = _clamp_float(font, 7.0, 14.0, 9.5)
     p_col, l_col, _, rows = _load_deg_table_cached(*_stat_key(source))
     if not rows or not p_col or not l_col:
         raise ValueError(f"Unsupported or empty DEG table: {source.name}")
@@ -1177,6 +1186,8 @@ def render_volcano_svg(
         p_thresh=padj_c,
         lfc_thresh=lfc_c,
         top_labels=top_c,
+        dot_r=dot_c,
+        label_font=font_c,
     )
 
 
@@ -1187,10 +1198,14 @@ def render_ma_svg(
     lfc: float = 1.0,
     padj: float = 0.05,
     top_n: int = 5,
+    dot_r: float = 2.7,
+    font: float = 9.5,
 ) -> str:
     lfc_c = _clamp_float(lfc, 0.0, 10.0, 1.0)
     padj_c = _clamp_float(padj, 1e-10, 1.0, 0.05)
     top_c = _clamp_int(top_n, 0, 25, 5)
+    dot_c = _clamp_float(dot_r, 1.5, 6.0, 2.7)
+    font_c = _clamp_float(font, 7.0, 14.0, 9.5)
     p_col, l_col, m_col, rows = _load_deg_table_cached(*_stat_key(source))
     if not rows or not p_col or not l_col or not m_col:
         raise ValueError(f"Expression mean column unavailable in {source.name}")
@@ -1208,6 +1223,8 @@ def render_ma_svg(
         p_thresh=padj_c,
         lfc_thresh=lfc_c,
         top_labels=top_c,
+        dot_r=dot_c,
+        label_font=font_c,
         xlabel=xlabel,
         ylabel=f"log2(Fold Change) ({l_col})",
         ma_mode=True,
@@ -1561,14 +1578,18 @@ def render_interactive_preview(
         lfc = _clamp_float(q.get("lfc"), 0.0, 10.0, 1.0)
         padj = _clamp_float(q.get("padj"), 1e-10, 1.0, 0.05)
         top_n = _clamp_int(q.get("top_n"), 0, 25, 5)
-        svg = render_volcano_svg(primary, aux_source, lfc=lfc, padj=padj, top_n=top_n)
+        dot_r = _clamp_float(q.get("dot_r"), 1.5, 6.0, 2.7)
+        font = _clamp_float(q.get("font"), 7.0, 14.0, 9.5)
+        svg = render_volcano_svg(primary, aux_source, lfc=lfc, padj=padj, top_n=top_n, dot_r=dot_r, font=font)
         return svg, f"{stem}_volcano_lfc{lfc:.1f}_padj{padj:g}.svg"
 
     if r == "ma":
         lfc = _clamp_float(q.get("lfc"), 0.0, 10.0, 1.0)
         padj = _clamp_float(q.get("padj"), 1e-10, 1.0, 0.05)
         top_n = _clamp_int(q.get("top_n"), 0, 25, 5)
-        svg = render_ma_svg(primary, aux_source, lfc=lfc, padj=padj, top_n=top_n)
+        dot_r = _clamp_float(q.get("dot_r"), 1.5, 6.0, 2.7)
+        font = _clamp_float(q.get("font"), 7.0, 14.0, 9.5)
+        svg = render_ma_svg(primary, aux_source, lfc=lfc, padj=padj, top_n=top_n, dot_r=dot_r, font=font)
         return svg, f"{stem}_ma_lfc{lfc:.1f}_padj{padj:g}.svg"
 
     if r == "heatmap":
@@ -1656,9 +1677,11 @@ def _generate_volcano_preview(
             "source": str(p.resolve()),
             "aux_source": "",
             "controls": [
-                {"key": "lfc", "label": "|log2FC|", "type": "range", "min": 0.0, "max": 5.0, "step": 0.1, "default": 1.0},
-                {"key": "padj", "label": "adj p", "type": "range", "min": 0.001, "max": 0.2, "step": 0.001, "default": round(alpha, 4)},
-                {"key": "top_n", "label": "Labels", "type": "range", "min": 0, "max": 15, "step": 1, "default": 5},
+                {"key": "lfc", "label": "|log2FC|", "type": "range", "min": 0.0, "max": 5.0, "step": 0.1, "default": 1.0, "advanced": False},
+                {"key": "padj", "label": "adj p", "type": "range", "min": 0.001, "max": 0.2, "step": 0.001, "default": round(alpha, 4), "advanced": False},
+                {"key": "top_n", "label": "Labels", "type": "range", "min": 0, "max": 15, "step": 1, "default": 5, "advanced": True},
+                {"key": "dot_r", "label": "Dot", "type": "range", "min": 1.5, "max": 6.0, "step": 0.5, "default": 2.7, "advanced": True},
+                {"key": "font", "label": "Label px", "type": "range", "min": 7, "max": 14, "step": 1, "default": 9.5, "advanced": True},
             ],
         }
         return _write_svg(tdir, f"{_safe_sample_id(p)}_volcano", "DEG Volcano Plot", svg, interactive=interactive)
@@ -1683,9 +1706,11 @@ def _generate_ma_preview(
             "source": str(p.resolve()),
             "aux_source": "",
             "controls": [
-                {"key": "lfc", "label": "|log2FC|", "type": "range", "min": 0.0, "max": 5.0, "step": 0.1, "default": 1.0},
-                {"key": "padj", "label": "adj p", "type": "range", "min": 0.001, "max": 0.2, "step": 0.001, "default": round(alpha, 4)},
-                {"key": "top_n", "label": "Labels", "type": "range", "min": 0, "max": 15, "step": 1, "default": 5},
+                {"key": "lfc", "label": "|log2FC|", "type": "range", "min": 0.0, "max": 5.0, "step": 0.1, "default": 1.0, "advanced": False},
+                {"key": "padj", "label": "adj p", "type": "range", "min": 0.001, "max": 0.2, "step": 0.001, "default": round(alpha, 4), "advanced": False},
+                {"key": "top_n", "label": "Labels", "type": "range", "min": 0, "max": 15, "step": 1, "default": 5, "advanced": True},
+                {"key": "dot_r", "label": "Dot", "type": "range", "min": 1.5, "max": 6.0, "step": 0.5, "default": 2.7, "advanced": True},
+                {"key": "font", "label": "Label px", "type": "range", "min": 7, "max": 14, "step": 1, "default": 9.5, "advanced": True},
             ],
         }
         return _write_svg(tdir, f"{_safe_sample_id(p)}_ma", "DEG MA Plot", svg, interactive=interactive)
@@ -1711,9 +1736,9 @@ def _generate_heatmap_preview(
             "source": str(p.resolve()),
             "aux_source": str(aux_deg.resolve()) if aux_deg is not None else "",
             "controls": [
-                {"key": "top_n", "label": "Genes", "type": "range", "min": 5, "max": 40, "step": 5, "default": 20},
-                {"key": "zclip", "label": "Z-clip", "type": "range", "min": 1.0, "max": 4.0, "step": 0.2, "default": 2.0},
-                {"key": "palette", "label": "Palette", "type": "select", "options": ["RdBu", "Viridis", "Warm"], "default": "RdBu"},
+                {"key": "top_n", "label": "Genes", "type": "range", "min": 5, "max": 40, "step": 5, "default": 20, "advanced": False},
+                {"key": "palette", "label": "Palette", "type": "select", "options": ["RdBu", "Viridis", "Warm"], "default": "RdBu", "advanced": False},
+                {"key": "zclip", "label": "Z-clip", "type": "range", "min": 1.0, "max": 4.0, "step": 0.2, "default": 2.0, "advanced": True},
             ],
         }
         return _write_svg(
@@ -1755,9 +1780,9 @@ def _generate_pca_preview(
             "source": str(p.resolve()),
             "aux_source": "",
             "controls": [
-                {"key": "dot_r", "label": "Dot", "type": "range", "min": 3, "max": 12, "step": 1, "default": 6},
-                {"key": "font", "label": "Label px", "type": "range", "min": 0, "max": 15, "step": 1, "default": 10},
-                {"key": "pad", "label": "Margin", "type": "range", "min": 0.05, "max": 0.45, "step": 0.05, "default": 0.18},
+                {"key": "dot_r", "label": "Dot", "type": "range", "min": 3, "max": 12, "step": 1, "default": 6, "advanced": False},
+                {"key": "font", "label": "Label px", "type": "range", "min": 0, "max": 15, "step": 1, "default": 10, "advanced": True},
+                {"key": "pad", "label": "Margin", "type": "range", "min": 0.05, "max": 0.45, "step": 0.05, "default": 0.18, "advanced": True},
             ],
         }
         return _write_svg(tdir, f"{_safe_sample_id(p)}_pca", title, svg, interactive=interactive)
@@ -2100,9 +2125,9 @@ def _generate_dupradar_preview(all_files: list[Path], out_dir: Optional[Path]) -
             "source": str(p.resolve()),
             "aux_source": "",
             "controls": [
-                {"key": "bins", "label": "Bins", "type": "range", "min": 4, "max": 24, "step": 2, "default": 12},
-                {"key": "min_rpkm", "label": "Min RPKM", "type": "range", "min": 0, "max": 100, "step": 2, "default": 0},
-                {"key": "alpha", "label": "Opacity", "type": "range", "min": 0.1, "max": 1.0, "step": 0.1, "default": 0.45},
+                {"key": "min_rpkm", "label": "Min RPKM", "type": "range", "min": 0, "max": 100, "step": 2, "default": 0, "advanced": False},
+                {"key": "bins", "label": "Bins", "type": "range", "min": 4, "max": 24, "step": 2, "default": 12, "advanced": True},
+                {"key": "alpha", "label": "Opacity", "type": "range", "min": 0.1, "max": 1.0, "step": 0.1, "default": 0.45, "advanced": True},
             ],
         }
         return _write_svg(tdir, f"{sid}_dupradar", f"{sid}: DupRadar", svg, interactive=interactive)
@@ -2127,8 +2152,8 @@ def _generate_preseq_preview(all_files: list[Path], out_dir: Optional[Path]) -> 
         "source": ",".join(str(p.resolve()) for p in files),
         "aux_source": "",
         "controls": [
-            {"key": "x_pct", "label": "Depth %", "type": "range", "min": 10, "max": 100, "step": 5, "default": 100},
-            {"key": "ci", "label": "95% CI", "type": "select", "options": ["on", "off"], "default": "on"},
+            {"key": "x_pct", "label": "Depth %", "type": "range", "min": 10, "max": 100, "step": 5, "default": 100, "advanced": False},
+            {"key": "ci", "label": "95% CI", "type": "select", "options": ["on", "off"], "default": "on", "advanced": True},
         ],
     }
     return _write_svg(tdir, "preseq_complexity", "Preseq Complexity Curve", svg, interactive=interactive)

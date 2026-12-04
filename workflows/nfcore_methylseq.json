@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        668
+        1176
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Epigenomics",
       "bounding": [
         544,
-        208,
+        398,
         432,
-        292
+        476
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Epigenomics",
       "bounding": [
         1044,
-        208,
+        398,
         432,
-        272
+        428
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Alignment Processing & Epigenomics",
       "bounding": [
         1544,
-        208,
+        398,
         432,
-        588
+        956
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Alignment Processing",
       "bounding": [
         2044,
-        208,
+        398,
         432,
-        500
+        868
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -91,7 +91,7 @@
       ],
       "size": [
         360,
-        184
+        512
       ],
       "flags": {},
       "order": 0,
@@ -148,11 +148,11 @@
       "type": "BismarkGenomePreparation",
       "pos": [
         80,
-        488
+        868
       ],
       "size": [
         360,
-        96
+        208
       ],
       "flags": {},
       "order": 1,
@@ -184,11 +184,11 @@
       "type": "BismarkAlign",
       "pos": [
         580,
-        304
+        494
       ],
       "size": [
         360,
-        88
+        248
       ],
       "flags": {},
       "order": 2,
@@ -254,11 +254,11 @@
       "type": "BismarkDeduplicate",
       "pos": [
         1080,
-        304
+        494
       ],
       "size": [
         360,
-        72
+        208
       ],
       "flags": {},
       "order": 3,
@@ -301,11 +301,11 @@
       "type": "SamtoolsSort",
       "pos": [
         1580,
-        304
+        494
       ],
       "size": [
         360,
-        120
+        280
       ],
       "flags": {},
       "order": 4,
@@ -351,11 +351,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         2080,
-        304
+        494
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 6,
@@ -401,11 +401,11 @@
       "type": "SamtoolsStats",
       "pos": [
         2080,
-        536
+        910
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 7,
@@ -451,11 +451,11 @@
       "type": "BismarkMethylationExtractor",
       "pos": [
         1580,
-        596
+        970
       ],
       "size": [
         360,
-        92
+        252
       ],
       "flags": {},
       "order": 5,

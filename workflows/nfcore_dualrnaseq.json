@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        424
+        480
       ],
       "color": "#264653",
       "font_size": 22,
@@ -35,7 +35,7 @@
         544,
         24,
         432,
-        664
+        1284
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Quantification",
       "bounding": [
         1044,
-        192,
+        410,
         432,
-        320
+        616
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Quantification",
       "bounding": [
         1544,
-        192,
+        410,
         432,
-        348
+        616
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Differential Expression",
       "bounding": [
         2044,
-        192,
+        410,
         432,
-        400
+        880
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -91,7 +91,7 @@
       ],
       "size": [
         360,
-        200
+        248
       ],
       "flags": {},
       "order": 0,
@@ -155,7 +155,7 @@
       ],
       "size": [
         360,
-        156
+        532
       ],
       "flags": {},
       "order": 1,
@@ -237,11 +237,11 @@
       "type": "SalmonIndex",
       "pos": [
         580,
-        456
+        892
       ],
       "size": [
         360,
-        120
+        280
       ],
       "flags": {},
       "order": 2,
@@ -276,11 +276,11 @@
       "type": "SalmonQuantReads",
       "pos": [
         1080,
-        288
+        506
       ],
       "size": [
         360,
-        112
+        368
       ],
       "flags": {},
       "order": 3,
@@ -351,11 +351,11 @@
       "type": "Tximport",
       "pos": [
         1580,
-        288
+        506
       ],
       "size": [
         360,
-        136
+        368
       ],
       "flags": {},
       "order": 4,
@@ -414,11 +414,11 @@
       "type": "DESeq2",
       "pos": [
         2080,
-        288
+        506
       ],
       "size": [
         360,
-        180
+        596
       ],
       "flags": {},
       "order": 5,

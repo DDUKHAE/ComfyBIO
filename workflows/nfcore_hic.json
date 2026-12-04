@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        664
+        1256
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Sequence Alignment",
       "bounding": [
         544,
-        352,
+        648,
         432,
-        372
+        668
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Epigenomics & Alignment Processing",
       "bounding": [
         1044,
-        220,
+        438,
         432,
-        592
+        932
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Epigenomics & Alignment Processing",
       "bounding": [
         1544,
-        220,
+        438,
         432,
-        532
+        872
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Epigenomics",
       "bounding": [
         2044,
-        220,
+        438,
         432,
-        244
+        400
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Epigenomics",
       "bounding": [
         2544,
-        220,
+        438,
         432,
-        508
+        792
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -104,7 +104,7 @@
       ],
       "size": [
         360,
-        204
+        580
       ],
       "flags": {},
       "order": 0,
@@ -169,11 +169,11 @@
       "type": "Bowtie2Build",
       "pos": [
         80,
-        512
+        948
       ],
       "size": [
         360,
-        72
+        208
       ],
       "flags": {},
       "order": 1,
@@ -205,11 +205,11 @@
       "type": "Bowtie2Align",
       "pos": [
         580,
-        448
+        744
       ],
       "size": [
         360,
-        156
+        412
       ],
       "flags": {},
       "order": 2,
@@ -294,11 +294,11 @@
       "type": "SamtoolsSort",
       "pos": [
         1080,
-        580
+        954
       ],
       "size": [
         360,
-        120
+        280
       ],
       "flags": {},
       "order": 4,
@@ -343,11 +343,11 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        580
+        954
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 6,
@@ -393,11 +393,11 @@
       "type": "PairtoolsParseSort",
       "pos": [
         1080,
-        316
+        534
       ],
       "size": [
         360,
-        72
+        232
       ],
       "flags": {},
       "order": 3,
@@ -440,11 +440,11 @@
       "type": "CoolerCload",
       "pos": [
         1580,
-        316
+        534
       ],
       "size": [
         360,
-        96
+        232
       ],
       "flags": {},
       "order": 5,
@@ -487,11 +487,11 @@
       "type": "CoolerBalance",
       "pos": [
         2080,
-        316
+        534
       ],
       "size": [
         360,
-        48
+        184
       ],
       "flags": {},
       "order": 7,
@@ -533,11 +533,11 @@
       "type": "CooltoolsInsulation",
       "pos": [
         2580,
-        316
+        534
       ],
       "size": [
         360,
-        72
+        184
       ],
       "flags": {},
       "order": 8,
@@ -576,11 +576,11 @@
       "type": "ChromosightDetect",
       "pos": [
         2580,
-        552
+        898
       ],
       "size": [
         360,
-        72
+        208
       ],
       "flags": {},
       "order": 9,

@@ -147,12 +147,13 @@ def test_web_js_modules_parse_as_valid_esm(tmp_path: Path):
 
 
 def test_ui_ux_widget_and_advanced_controls_contracts():
-    """Verify inline vector folder widget, title-bar advanced toggle, and popup Advanced drawer contracts."""
+    """Verify vivid inline folder widget, no node-level advanced folding, and popup Advanced drawer contracts."""
     js_dir = Path(__file__).resolve().parents[1] / "web" / "js"
 
     widgets_js = (js_dir / "comfybio_widgets.js").read_text(encoding="utf-8")
     assert "w.drawWidget" in widgets_js and "w.onClick" in widgets_js
     assert "_drawInlineFolderIcon" in widgets_js
+    assert "#fbbf24" in widgets_js
     assert "w.draw =" not in widgets_js and "w.mouse =" not in widgets_js
     assert "📂" not in widgets_js
 
@@ -161,10 +162,8 @@ def test_ui_ux_widget_and_advanced_controls_contracts():
     # No bare _activeNodeModal references (only getActiveNodeModal())
     bare_refs = [m.start() for m in re.finditer(r"(?<![A-Za-z0-9_])_activeNodeModal(?![A-Za-z0-9_])", main_js)]
     assert not bare_refs, f"Bare _activeNodeModal reference(s) found in comfybio_main.js at offsets {bare_refs}"
-    assert "toggleNodeAdvanced" in main_js
-    assert "syncAdvancedWidgetFlags" in main_js
-    assert "compactNodeHeight" in main_js
-    assert "hitTestBioTitleControl" in main_js
+    assert "toggleNodeAdvanced" not in main_js
+    assert "syncAdvancedWidgetFlags" not in main_js
 
     modal_js = (js_dir / "comfybio_results_modal.js").read_text(encoding="utf-8")
     assert "Advanced" in modal_js

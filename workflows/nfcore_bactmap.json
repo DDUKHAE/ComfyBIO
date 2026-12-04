@@ -22,7 +22,7 @@
         44,
         24,
         432,
-        500
+        668
       ],
       "color": "#264653",
       "font_size": 22,
@@ -35,7 +35,7 @@
         544,
         24,
         432,
-        636
+        1228
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,9 +46,9 @@
       "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        128,
+        206,
         432,
-        320
+        644
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Variant Calling, Alignment Processing +1",
       "bounding": [
         1544,
-        128,
+        206,
         432,
-        1100
+        1836
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,9 +72,9 @@
       "title": "Step 5 \u00b7 Variant Calling",
       "bounding": [
         2044,
-        260,
+        400,
         432,
-        328
+        512
       ],
       "color": "#3d5a80",
       "font_size": 22,
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Variant Calling",
       "bounding": [
         2544,
-        128,
+        206,
         432,
-        560
+        868
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,9 +98,9 @@
       "title": "Step 7 \u00b7 Sequence Alignment & Variant Calling",
       "bounding": [
         3044,
-        128,
+        206,
         432,
-        508
+        788
       ],
       "color": "#264653",
       "font_size": 22,
@@ -111,9 +111,9 @@
       "title": "Step 8 \u00b7 Metagenomics",
       "bounding": [
         3544,
-        128,
+        206,
         432,
-        324
+        480
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -130,7 +130,7 @@
       ],
       "size": [
         360,
-        264
+        408
       ],
       "flags": {},
       "order": 0,
@@ -207,11 +207,11 @@
       "type": "Fastp",
       "pos": [
         580,
-        328
+        484
       ],
       "size": [
         360,
-        204
+        580
       ],
       "flags": {},
       "order": 2,
@@ -280,7 +280,7 @@
       ],
       "size": [
         360,
-        48
+        184
       ],
       "flags": {},
       "order": 1,
@@ -321,11 +321,11 @@
       "type": "BwaMem2Align",
       "pos": [
         1080,
-        224
+        302
       ],
       "size": [
         360,
-        112
+        392
       ],
       "flags": {},
       "order": 3,
@@ -394,11 +394,11 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        512
+        774
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 5,
@@ -444,11 +444,11 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        744
+        1190
       ],
       "size": [
         360,
-        68
+        228
       ],
       "flags": {},
       "order": 6,
@@ -494,11 +494,11 @@
       "type": "Mosdepth",
       "pos": [
         1580,
-        976
+        1606
       ],
       "size": [
         360,
-        136
+        296
       ],
       "flags": {},
       "order": 7,
@@ -552,11 +552,11 @@
       "type": "BcftoolsMpileup",
       "pos": [
         1580,
-        224
+        302
       ],
       "size": [
         360,
-        116
+        276
       ],
       "flags": {},
       "order": 4,
@@ -609,11 +609,11 @@
       "type": "BcftoolsCall",
       "pos": [
         2080,
-        356
+        496
       ],
       "size": [
         360,
-        120
+        280
       ],
       "flags": {},
       "order": 8,
@@ -659,11 +659,11 @@
       "type": "BcftoolsNorm",
       "pos": [
         2580,
-        488
+        690
       ],
       "size": [
         360,
-        92
+        252
       ],
       "flags": {},
       "order": 10,
@@ -715,11 +715,11 @@
       "type": "BcftoolsStats",
       "pos": [
         3080,
-        488
+        690
       ],
       "size": [
         360,
-        48
+        184
       ],
       "flags": {},
       "order": 12,
@@ -758,11 +758,11 @@
       "type": "BcftoolsConsensus",
       "pos": [
         2580,
-        224
+        302
       ],
       "size": [
         360,
-        68
+        204
       ],
       "flags": {},
       "order": 9,
@@ -812,11 +812,11 @@
       "type": "ConcatenateMultiFasta",
       "pos": [
         3080,
-        224
+        302
       ],
       "size": [
         360,
-        96
+        120
       ],
       "flags": {},
       "order": 11,
@@ -857,11 +857,11 @@
       "type": "IqTreePhylogeny",
       "pos": [
         3580,
-        224
+        302
       ],
       "size": [
         360,
-        116
+        252
       ],
       "flags": {},
       "order": 13,

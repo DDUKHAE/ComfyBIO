@@ -58,43 +58,10 @@ def test_all_62_workflows_pass_semantic_link_type_validation():
             )
 
 
-def test_advanced_optional_flags_and_no_linked_advanced_inputs():
-    deseq_opt = NODE_CLASS_MAPPINGS["DESeq2"].INPUT_TYPES()["optional"]
-    expected_deseq_adv = {
-        "alpha",
-        "lfc_threshold",
-        "fit_type",
-        "covariate_cols",
-        "sf_type",
-        "threads",
-        "use_tximport",
-        "extra_command",
-        "lfc_shrinkage",
-        "design_formula",
-        "contrasts_csv",
-        "output_dir",
-    }
-    for pname in expected_deseq_adv:
-        assert deseq_opt[pname][1].get("advanced") is True, f"DESeq2.{pname} should be advanced=True"
-    for pname in ("condition_col", "contrast_reference", "contrast_target"):
-        assert not deseq_opt[pname][1].get("advanced"), f"DESeq2.{pname} should remain visible (not advanced)"
-
-    ref_opt = NODE_CLASS_MAPPINGS["ReferenceBundle"].INPUT_TYPES()["optional"]
-    for pname in ("known_sites_vcf", "aligner_index_dir", "db_dir", "auto_tx2gene", "auto_faidx", "output_dir"):
-        assert ref_opt[pname][1].get("advanced") is True, f"ReferenceBundle.{pname} should be advanced=True"
-    for pname in ("genome_fasta", "gtf_file", "transcriptome_fasta"):
-        assert not ref_opt[pname][1].get("advanced"), f"ReferenceBundle.{pname} should remain visible"
-
-    for wf_path in sorted(Path("workflows").glob("nfcore_*.json")):
-        graph = json.loads(wf_path.read_text(encoding="utf-8"))
-        for node in graph["nodes"]:
-            cls = NODE_CLASS_MAPPINGS.get(node["type"])
-            if cls is None:
-                continue
-            opt = cls.INPUT_TYPES().get("optional") or {}
-            for inp in node.get("inputs", []):
-                if inp.get("link") is not None and inp["name"] in opt:
-                    cfg = opt[inp["name"]][1] if len(opt[inp["name"]]) > 1 and isinstance(opt[inp["name"]][1], dict) else {}
-                    assert not cfg.get("advanced"), (
-                        f"{wf_path.name}: linked input {node['type']}.{inp['name']} must not be advanced=True"
-                    )
+def test_no_node_inputs_have_advanced_folding():
+    for node_name, cls in NODE_CLASS_MAPPINGS.items():
+        spec = cls.INPUT_TYPES()
+        for sec in ("required", "optional"):
+            for pname, pdecl in (spec.get(sec) or {}).items():
+                cfg = pdecl[1] if isinstance(pdecl, tuple) and len(pdecl) > 1 and isinstance(pdecl[1], dict) else {}
+                assert not cfg.get("advanced"), f"{node_name}.{sec}.{pname} must not carry advanced=True"

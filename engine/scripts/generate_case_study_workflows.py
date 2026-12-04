@@ -73,16 +73,6 @@ def _multiline_widgets(node_type):
     return multiline
 
 
-def _advanced_widgets(node_type):
-    spec = NODE_CLASS_MAPPINGS[node_type].INPUT_TYPES()
-    advanced = set()
-    for name, decl in spec.get("optional", {}).items():
-        cfg = decl[1] if len(decl) > 1 and isinstance(decl[1], dict) else {}
-        if cfg.get("advanced", False):
-            advanced.add(name)
-    return advanced
-
-
 def _node_heights(ntype, inputs, out_names, widget_names):
     """Return (saved_box_height, layout_footprint_height) for ComfyUI LiteGraph + Vue UI."""
     if ntype == PREVIEW_ANY:
@@ -91,15 +81,10 @@ def _node_heights(ntype, inputs, out_names, widget_names):
         return 240, 260
     linked = {entry["name"] for entry in inputs}
     multiline = _multiline_widgets(ntype)
-    advanced = _advanced_widgets(ntype)
-    vis_single = sum(
-        1 for n in widget_names if n not in linked and n not in advanced and n not in multiline
-    )
+    vis_single = sum(1 for n in widget_names if n not in linked and n not in multiline)
     if ntype == "SampleSheet":
         vis_single += 1
-    vis_multi = sum(
-        1 for n in widget_names if n not in linked and n not in advanced and n in multiline
-    )
+    vis_multi = sum(1 for n in widget_names if n not in linked and n in multiline)
     slot_rows = max(len(inputs), len(out_names), 1)
     base_box_h = slot_rows * 20 + vis_single * 24 + vis_multi * 88 + 16
     base_layout_h = max(base_box_h, slot_rows * 24 + vis_single * 28 + vis_multi * 100 + 32)

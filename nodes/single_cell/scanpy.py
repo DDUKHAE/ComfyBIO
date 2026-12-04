@@ -348,7 +348,9 @@ fig.savefig(out_png, dpi=150, bbox_inches="tight")
 """
 
 _RANK_PY = r"""
-import json, sys
+import json, os, sys
+import numpy as np
+import pandas as pd
 import scanpy as sc
 
 inp, out_csv, out_png, groupby, method, n_genes = sys.argv[1:7]
@@ -357,7 +359,54 @@ adata = sc.read_h5ad(inp)
 if groupby not in adata.obs:
     raise ValueError(f"ScanpyRankGenes: groupby {groupby!r} not in adata.obs columns {list(adata.obs.columns)}")
 adata.obs[groupby] = adata.obs[groupby].astype("category")
-kw = {"groupby": groupby, "method": method, "n_genes": int(n_genes)}
+counts = adata.obs[groupby].value_counts()
+valid_groups = counts[counts >= 2]
+if len(valid_groups) < 2 or adata.n_vars < 1:
+    warn = {
+        "status": "WARN",
+        "skipped": False,
+        "reason": f"Too few clusters with >=2 cells ({counts.to_dict()}) for differential marker testing; exported top expressed features.",
+    }
+    with open(os.path.join(os.path.dirname(out_csv), "status.json"), "w", encoding="utf-8") as fh:
+        json.dump(warn, fh, indent=2)
+    top_k = min(int(n_genes), adata.n_vars)
+    grp_label = str(adata.obs[groupby].iloc[0]) if adata.n_obs else "0"
+    if top_k > 0 and adata.n_obs > 0:
+        mean_expr = np.asarray(adata.X.mean(axis=0)).ravel()
+        order = np.argsort(mean_expr)[::-1][:top_k]
+        top_df = pd.DataFrame({
+            "group": grp_label,
+            "names": adata.var_names.astype(str)[order],
+            "scores": mean_expr[order],
+            "logfoldchanges": 0.0,
+            "pvals": 1.0,
+            "pvals_adj": 1.0,
+        })
+    else:
+        top_df = pd.DataFrame(columns=["group", "names", "scores", "logfoldchanges", "pvals", "pvals_adj"])
+    top_df.to_csv(out_csv, index=False)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(5.5, 3.8))
+    plot_df = top_df.head(10).iloc[::-1]
+    if len(plot_df):
+        ax.barh(plot_df["names"], plot_df["scores"], color="#2563eb", alpha=0.85)
+        ax.set_xlabel("Mean Normalized Expression")
+    else:
+        ax.text(0.5, 0.5, "No features available", ha="center", va="center", transform=ax.transAxes)
+    ax.set_title(f"Top Expressed Features ({len(valid_groups)} cluster >=2 cells)")
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    sys.exit(0)
+
+if len(valid_groups) < len(counts):
+    adata = adata[adata.obs[groupby].isin(valid_groups.index), :].copy()
+    adata.obs[groupby] = adata.obs[groupby].cat.remove_unused_categories()
+
+eff_genes = min(int(n_genes), adata.n_vars)
+kw = {"groupby": groupby, "method": method, "n_genes": eff_genes}
 for k in ("use_raw", "corr_method", "pts"):
     if k in extra:
         kw[k] = extra[k]
@@ -365,12 +414,25 @@ sc.tl.rank_genes_groups(adata, **kw)
 df = sc.get.rank_genes_groups_df(adata, group=None)
 df.to_csv(out_csv, index=False)
 sc.settings.autoshow = False
-fig = sc.pl.rank_genes_groups_dotplot(adata, n_genes=min(5, int(n_genes)), show=False, return_fig=True)
-if hasattr(fig, "savefig"):
-    fig.savefig(out_png, dpi=150, bbox_inches="tight")
-else:
+try:
+    fig = sc.pl.rank_genes_groups_dotplot(adata, n_genes=min(5, eff_genes), show=False, return_fig=True)
+    if hasattr(fig, "savefig"):
+        fig.savefig(out_png, dpi=150, bbox_inches="tight")
+    else:
+        import matplotlib.pyplot as plt
+        plt.savefig(out_png, dpi=150, bbox_inches="tight")
+except Exception:
+    import matplotlib
+    matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.savefig(out_png, dpi=150, bbox_inches="tight")
+    fig, ax = plt.subplots(figsize=(5.5, 3.8))
+    top_df = df.head(10).iloc[::-1]
+    if len(top_df) and "scores" in top_df:
+        ax.barh(top_df["names"].astype(str), top_df["scores"], color="#2563eb", alpha=0.85)
+    ax.set_title(f"Top Ranked Markers ({groupby})")
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=150, bbox_inches="tight")
+    plt.close(fig)
 """
 
 

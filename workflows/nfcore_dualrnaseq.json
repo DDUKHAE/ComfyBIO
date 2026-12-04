@@ -1,10 +1,10 @@
 {
-  "last_node_id": 7,
-  "last_link_id": 5,
+  "last_node_id": 9,
+  "last_link_id": 8,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/dualrnaseq: Fastp, Salmon host-pathogen quantification, tximport & DESeq2 (with integrated Sample PCA & Distance QC)",
+    "comfybio_case_study": "nf-core/dualrnaseq: SampleSheet, Fastp, Salmon host-pathogen quantification, tximport & DESeq2 (with integrated Sample PCA & Distance QC)",
     "comfybio": {
       "nfcore_pipeline": "nf-core/dualrnaseq",
       "conda_env": "nfcore_dualrnaseq",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing & Quantification",
+      "title": "Step 1 \u00b7 Inputs",
       "bounding": [
         44,
         24,
         432,
-        1660
+        684
       ],
       "color": "#264653",
       "font_size": 22,
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Quantification",
+      "title": "Step 2 \u00b7 Read Preprocessing & Quantification",
       "bounding": [
         544,
-        518,
+        24,
         432,
-        776
+        1604
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,7 +46,7 @@
       "title": "Step 3 \u00b7 Quantification",
       "bounding": [
         1044,
-        518,
+        490,
         432,
         776
       ],
@@ -56,29 +56,42 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Differential Expression",
+      "title": "Step 4 \u00b7 Quantification",
       "bounding": [
         1544,
-        518,
+        490,
         432,
-        1068
+        776
       ],
       "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Differential Expression",
+      "bounding": [
+        2044,
+        490,
+        432,
+        1040
+      ],
+      "color": "#3d5a80",
       "font_size": 22,
       "flags": {}
     }
   ],
   "nodes": [
     {
-      "id": 2,
-      "type": "Fastp",
+      "id": 9,
+      "type": "SampleSheet",
       "pos": [
         80,
         120
       ],
       "size": [
         360,
-        620
+        328
       ],
       "flags": {},
       "order": 0,
@@ -86,11 +99,92 @@
       "inputs": [],
       "outputs": [
         {
+          "name": "read1_paths",
+          "type": "BIO_FASTQ",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "read2_paths",
+          "type": "BIO_FASTQ",
+          "slot_index": 1,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "metadata_csv",
+          "type": "BIO_METADATA",
+          "slot_index": 2,
+          "links": [
+            8
+          ]
+        },
+        {
+          "name": "pair_map_json",
+          "type": "BIO_METADATA",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "validation_summary",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SampleSheet"
+      },
+      "widgets_values": [
+        "custom_nodes/ComfyBIO/data/nf_core_dualrnaseq",
+        "custom_nodes/ComfyBIO/data/nf_core_dualrnaseq",
+        "merge",
+        ""
+      ],
+      "title": "SampleSheet"
+    },
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        572
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "read1",
+          "type": "BIO_FASTQ",
+          "link": 1,
+          "widget": {
+            "name": "read1"
+          }
+        },
+        {
+          "name": "read2",
+          "type": "BIO_FASTQ",
+          "link": 2,
+          "widget": {
+            "name": "read2"
+          }
+        }
+      ],
+      "outputs": [
+        {
           "name": "read1",
           "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
-            2
+            4
           ]
         },
         {
@@ -98,7 +192,7 @@
           "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
-            3
+            5
           ]
         },
         {
@@ -118,7 +212,7 @@
         "Node name for S&R": "Fastp"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_dualrnaseq",
+        "",
         "",
         "",
         "merge",
@@ -142,15 +236,15 @@
       "id": 3,
       "type": "SalmonIndex",
       "pos": [
-        80,
-        1108
+        580,
+        1052
       ],
       "size": [
         360,
         320
       ],
       "flags": {},
-      "order": 1,
+      "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -159,7 +253,7 @@
           "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
-            1
+            3
           ]
         }
       ],
@@ -181,21 +275,21 @@
       "id": 4,
       "type": "SalmonQuantReads",
       "pos": [
-        580,
-        614
+        1080,
+        586
       ],
       "size": [
         360,
         408
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
           "name": "salmon_index_dir",
           "type": "BIO_INDEX",
-          "link": 1,
+          "link": 3,
           "widget": {
             "name": "salmon_index_dir"
           }
@@ -203,7 +297,7 @@
         {
           "name": "reads_fwd",
           "type": "BIO_FASTQ",
-          "link": 2,
+          "link": 4,
           "widget": {
             "name": "reads_fwd"
           }
@@ -211,7 +305,7 @@
         {
           "name": "reads_rev",
           "type": "BIO_FASTQ",
-          "link": 3,
+          "link": 5,
           "widget": {
             "name": "reads_rev"
           }
@@ -223,7 +317,7 @@
           "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
-            4
+            6
           ]
         },
         {
@@ -256,21 +350,21 @@
       "id": 5,
       "type": "Tximport",
       "pos": [
-        1080,
-        614
+        1580,
+        586
       ],
       "size": [
         360,
         408
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
           "name": "quant_files",
           "type": "BIO_MATRIX",
-          "link": 4,
+          "link": 6,
           "widget": {
             "name": "quant_files"
           }
@@ -282,7 +376,7 @@
           "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
-            5
+            7
           ]
         },
         {
@@ -319,23 +413,31 @@
       "id": 7,
       "type": "DESeq2",
       "pos": [
-        1580,
-        614
+        2080,
+        586
       ],
       "size": [
         360,
-        660
+        636
       ],
       "flags": {},
-      "order": 4,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
           "name": "count_matrix_csv",
           "type": "BIO_MATRIX",
-          "link": 5,
+          "link": 7,
           "widget": {
             "name": "count_matrix_csv"
+          }
+        },
+        {
+          "name": "sample_metadata_csv",
+          "type": "BIO_MATRIX,BIO_METADATA",
+          "link": 8,
+          "widget": {
+            "name": "sample_metadata_csv"
           }
         }
       ],
@@ -370,7 +472,7 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_dualrnaseq",
+        "",
         "",
         "condition",
         "control",
@@ -393,6 +495,22 @@
   "links": [
     [
       1,
+      9,
+      0,
+      2,
+      0,
+      "BIO_FASTQ"
+    ],
+    [
+      2,
+      9,
+      1,
+      2,
+      1,
+      "BIO_FASTQ"
+    ],
+    [
+      3,
       3,
       0,
       4,
@@ -400,7 +518,7 @@
       "BIO_INDEX"
     ],
     [
-      2,
+      4,
       2,
       0,
       4,
@@ -408,7 +526,7 @@
       "BIO_FASTQ"
     ],
     [
-      3,
+      5,
       2,
       1,
       4,
@@ -416,7 +534,7 @@
       "BIO_FASTQ"
     ],
     [
-      4,
+      6,
       4,
       0,
       5,
@@ -424,12 +542,20 @@
       "BIO_MATRIX"
     ],
     [
-      5,
+      7,
       5,
       0,
       7,
       0,
       "BIO_MATRIX"
+    ],
+    [
+      8,
+      9,
+      2,
+      7,
+      1,
+      "BIO_METADATA"
     ]
   ]
 }

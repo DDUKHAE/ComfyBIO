@@ -1,7 +1,10 @@
-# Supplementary Table S2. Complete catalog of all 201 ComfyBIO nodes across 12 functional modules plus standby Visualization
+# Supplementary Table S2. Complete catalog of all 215 ComfyBIO nodes across 14 functional modules
 
 | Functional Module | Node Class | Display Name | Wrapped Tool / Runtime | Default Conda Environment | Used in Workflows (of 62) |
 | --- | --- | --- | --- | --- | ---: |
+| Inputs & Workspace | `ProjectWorkspace` | Project Workspace & Resource Guard | `Python (stdlib)` | None (host Python) | 0 |
+| Inputs & Workspace | `ReferenceBundle` | Reference Bundle & tx2gene Provider | `Python (stdlib)` | None (host Python) | 24 |
+| Inputs & Workspace | `SampleSheet` | SampleSheet: Validate Sheet & Sample Pairs | `Python (stdlib)` | None (host Python) | 2 |
 | Read Preprocessing | `AdapterRemoval` | AdapterRemoval: Trim & Collapse Reads | `AdapterRemoval, adapterremoval` | `nfcore_eager` | 2 |
 | Read Preprocessing | `BBDuk` | BBTools BBDuk: Adapter & Quality Trim | `bbduk.sh` | `nfcore_fastqrepair` | 0 |
 | Read Preprocessing | `BBRepair` | BBTools Repair: Fix Paired FASTQ | `repair.sh` | `nfcore_fastqrepair` | 1 |
@@ -27,7 +30,7 @@
 | Quality Control | `MultiQC` | MultiQC: Aggregate QC Reports | `multiqc` | `nfcore_seqinspector` | 4 |
 | Quality Control | `Preseq` | preseq: Extrapolate library complexity | `preseq` | `preseq` | 1 |
 | Quality Control | `QualimapBamQC` | Qualimap: BAM QC | `qualimap` | `nfcore_rnaseq` | 0 |
-| Quality Control | `QualimapRNASeq` | Qualimap: RNA-seq QC | `qualimap` | `nfcore_rnaseq` | 0 |
+| Quality Control | `QualimapRNASeq` | Qualimap: RNA-seq QC | `qualimap, samtools` | `nfcore_rnaseq, bulk_rna_seq` | 0 |
 | Quality Control | `RSeQCInferExperiment` | RSeQC: Infer experiment | `infer_experiment.py` | `bulk_rna_seq` | 0 |
 | Sequence Alignment | `Bowtie2Align` | Bowtie2: Align Reads | `bowtie2` | `rnaseq_aligners` | 6 |
 | Sequence Alignment | `Bowtie2Build` | Bowtie2: Build Reference Index | `bowtie2-build` | `rnaseq_aligners` | 6 |
@@ -35,9 +38,10 @@
 | Sequence Alignment | `BowtieBuild` | Bowtie: Build Genome Index | `bowtie-build` | `nfcore_smrnaseq` | 1 |
 | Sequence Alignment | `BwaIndex` | BWA: Build Reference Index | `bwa` | `nfcore_sarek` | 3 |
 | Sequence Alignment | `BwaMem` | BWA-MEM: Align Reads | `bwa` | `nfcore_sarek` | 3 |
-| Sequence Alignment | `BwaMem2Align` | BWA-MEM2: Align Reads | `bwa-mem2` | `rnaseq_aligners` | 7 |
+| Sequence Alignment | `BwaMem2Align` | BWA-MEM2: Align Reads | `samtools, bwa-mem2` | `bulk_rna_seq, rnaseq_aligners` | 7 |
 | Sequence Alignment | `BwaMem2Index` | BWA-MEM2: Build Reference Index | `bwa-mem2` | `rnaseq_aligners` | 7 |
 | Sequence Alignment | `ClustalOmegaAlign` | Clustal Omega: Multiple Sequence Alignment | `clustalo` | `nfcore_multiplesequencealign` | 0 |
+| Sequence Alignment | `ConcatenateMultiFasta` | Concatenate Multi-Sample FASTA | `Python (stdlib)` | None (host Python) | 1 |
 | Sequence Alignment | `HISAT2Align` | HISAT2: Align RNA-seq Reads | `hisat2` | `rnaseq_aligners` | 1 |
 | Sequence Alignment | `HISAT2Build` | HISAT2: Build Genome Index | `hisat2-build` | `rnaseq_aligners` | 1 |
 | Sequence Alignment | `LastAl` | LAST: Pairwise Genome Alignment | `lastal` | `nfcore_pairgenomealign` | 1 |
@@ -59,12 +63,14 @@
 | Alignment Processing | `SamtoolsFastq` | samtools: Extract FASTQ from BAM | `samtools` | `bulk_rna_seq` | 1 |
 | Alignment Processing | `SamtoolsIndex` | samtools: Index BAM/CRAM | `samtools` | `bulk_rna_seq` | 28 |
 | Alignment Processing | `SamtoolsMarkdup` | samtools: Mark Duplicates | `samtools` | `bulk_rna_seq` | 0 |
-| Alignment Processing | `SamtoolsSort` | samtools: Sort Alignments | `samtools` | `bulk_rna_seq` | 29 |
+| Alignment Processing | `SamtoolsSort` | samtools: Sort Alignments | `samtools` | `bulk_rna_seq` | 23 |
 | Alignment Processing | `SamtoolsStats` | samtools: Alignment Stats & Flagstat | `samtools` | `bulk_rna_seq` | 30 |
 | Alignment Processing | `SamtoolsView` | samtools: Filter and Convert Alignments | `samtools` | `bulk_rna_seq` | 2 |
 | Quantification | `ArribaFusion` | Arriba: Detect Gene Fusions | `arriba` | `nfcore_rnafusion` | 1 |
+| Quantification | `BedgraphToCtss` | BedGraph to Paraclu CTSS Table | `Python (stdlib)` | None (host Python) | 1 |
 | Quantification | `FeatureCounts` | featureCounts: Count Mapped Reads | `featureCounts` | `nfcore_rnaseq` | 2 |
 | Quantification | `FusionReport` | fusion-report: Summarize RNA Fusions | `fusion_report` | `nfcore_rnafusion` | 1 |
+| Quantification | `GtfToTx2Gene` | GTF to tx2gene & Gene Annotation Table | `Python (stdlib)` | None (host Python) | 1 |
 | Quantification | `KallistoH5Dump` | kallisto: Convert HDF5 to TSV | `kallisto` | `rnaseq_aligners` | 0 |
 | Quantification | `KallistoIndex` | kallisto: Build Transcriptome Index | `kallisto` | `rnaseq_aligners` | 0 |
 | Quantification | `KallistoQuant` | kallisto: Quantify Reads | `kallisto` | `rnaseq_aligners` | 0 |
@@ -87,6 +93,7 @@
 | Differential Expression | `DEXSeqExonUsage` | DEXSeq: Differential Exon Usage | `Rscript (bioconductor-dexseq)` | `nfcore_rnasplice` | 0 |
 | Differential Expression | `EdgeRDifferential` | edgeR: Differential Expression | `Rscript (bioconductor-edger)` | `nfcore_differentialabundance` | 0 |
 | Differential Expression | `GSEAPathway` | GSEApy: Pathway Enrichment | `gseapy` | `nfcore_differentialabundance` | 1 |
+| Differential Expression | `GeneIdMapper` | Gene ID Mapper (Ensembl -> Symbol) | `Python (stdlib)` | None (host Python) | 1 |
 | Variant Calling | `BcftoolsCall` | BCFtools: Call Variants | `bcftools` | `nfcore_sarek` | 5 |
 | Variant Calling | `BcftoolsConsensus` | BCFtools: Generate Consensus FASTA | `bcftools` | `nfcore_sarek` | 3 |
 | Variant Calling | `BcftoolsFilter` | BCFtools: Filter Variants | `bcftools` | `nfcore_sarek` | 0 |
@@ -96,11 +103,12 @@
 | Variant Calling | `CuteSV` | cuteSV: Long-Read SV Calling | `cuteSV` | `nfcore_nanoseq` | 0 |
 | Variant Calling | `GatkApplyBQSR` | GATK4: ApplyBQSR | `gatk` | `nfcore_sarek` | 0 |
 | Variant Calling | `GatkBaseRecalibrator` | GATK4: BaseRecalibrator | `gatk` | `nfcore_sarek` | 0 |
+| Variant Calling | `GatkFilterMutectCalls` | GATK4: FilterMutectCalls | `gatk` | `nfcore_sarek` | 1 |
 | Variant Calling | `GatkHaplotypeCaller` | GATK4: HaplotypeCaller | `gatk` | `nfcore_sarek` | 2 |
-| Variant Calling | `GatkMarkDuplicates` | GATK4: MarkDuplicates | `samtools, gatk` | `bulk_rna_seq, nfcore_sarek` | 3 |
-| Variant Calling | `GatkMutect2` | GATK4: Mutect2 Somatic Calling | `gatk` | `nfcore_sarek` | 1 |
+| Variant Calling | `GatkMarkDuplicates` | GATK4: MarkDuplicates | `gatk, samtools` | `nfcore_sarek, bulk_rna_seq` | 3 |
+| Variant Calling | `GatkMutect2` | GATK4: Mutect2 Somatic Calling | `gatk, samtools` | `nfcore_sarek, bulk_rna_seq` | 1 |
 | Variant Calling | `GatkSplitNCigarReads` | GATK4: SplitNCigarReads | `gatk` | `nfcore_sarek` | 1 |
-| Variant Calling | `GatkVariantFiltration` | GATK4: VariantFiltration | `gatk` | `nfcore_sarek` | 3 |
+| Variant Calling | `GatkVariantFiltration` | GATK4: VariantFiltration | `gatk` | `nfcore_sarek` | 2 |
 | Variant Calling | `IvarConsensus` | iVar: Generate Consensus FASTA | `ivar, samtools` | `nfcore_viralrecon, bulk_rna_seq` | 1 |
 | Variant Calling | `IvarTrim` | iVar: Trim Amplicon Primers | `ivar` | `nfcore_viralrecon` | 1 |
 | Variant Calling | `IvarVariants` | iVar: Call Intrahost Variants | `ivar, samtools` | `nfcore_viralrecon, bulk_rna_seq` | 1 |
@@ -125,6 +133,7 @@
 | Epigenomics | `HomerFindPeaks` | HOMER: Find Peaks | `findPeaks` | `nfcore_atacseq` | 1 |
 | Epigenomics | `HomerMakeTagDirectory` | HOMER: Make Tag Directory | `makeTagDirectory` | `nfcore_atacseq` | 1 |
 | Epigenomics | `MACS3Callpeak` | MACS3: Call Chromatin Peaks | `macs3` | `nfcore_atacseq` | 3 |
+| Epigenomics | `MageckCount` | MAGeCK: Count sgRNAs from FASTQ | `mageck` | `nfcore_crisprseq` | 1 |
 | Epigenomics | `MageckTest` | MAGeCK: CRISPR Pooled Screen Analysis | `mageck` | `nfcore_crisprseq` | 1 |
 | Epigenomics | `MethylDackelExtract` | MethylDackel: Extract Methylation | `MethylDackel` | `nfcore_methylseq` | 0 |
 | Epigenomics | `PairtoolsParseSort` | pairtools: Parse & Sort Hi-C Pairs | `pairtools` | `nfcore_hic` | 2 |
@@ -185,12 +194,17 @@
 | Metagenomics | `SourmashSketch` | sourmash: Sketch K-mer Signatures | `sourmash` | `nfcore_kmermaid` | 1 |
 | Metagenomics | `SylphProfile` | sylph: Fast Metagenomic Taxonomic Profiling | `sylph` | `nfcore_taxprofiler` | 0 |
 | Metagenomics | `TreeSummarizedExperimentBuild` | TreeSummarizedExperiment: Build R Object | `Rscript (bioconductor-dada2)` | `nfcore_ampliseq` | 0 |
+| Single-Cell | `AlevinFryToH5ad` | alevin-fry: Convert Quant to H5AD | `python (anndata)` | `nfcore_scrnaseq` | 1 |
 | Single-Cell | `AnnDataInspect` | AnnData: Inspect H5AD Dataset | `python (anndata)` | `nfcore_scrnaseq` | 1 |
 | Single-Cell | `CellBenderRemoveBackground` | CellBender: Remove Ambient RNA | `cellbender` | `nfcore_scrnaseq` | 0 |
+| Single-Cell | `CountsMatrixToH5ad` | Counts Matrix / IsoQuant: Convert to H5AD | `python (anndata)` | `nfcore_scrnaseq` | 1 |
 | Single-Cell | `IsoQuantLongRead` | IsoQuant: Long-Read Isoform Quantification | `isoquant.py, isoquant` | `nfcore_isoseq, nfcore_scnanoseq` | 2 |
 | Single-Cell | `ScanpyCluster` | Scanpy: PCA, UMAP & Leiden Clustering | `python (scanpy)` | `nfcore_scrnaseq` | 2 |
+| Single-Cell | `ScanpyDoubletDetect` | Scanpy: Doublet Detection (Scrublet) | `python (scanpy)` | `nfcore_scrnaseq` | 0 |
+| Single-Cell | `ScanpyIntegrate` | Scanpy: Batch Integration (Harmony/BBKNN) | `python (scanpy)` | `nfcore_scrnaseq` | 0 |
 | Single-Cell | `ScanpyNormalize` | Scanpy: Normalize & HVGs | `python (scanpy)` | `nfcore_scrnaseq` | 2 |
 | Single-Cell | `ScanpyQC` | Scanpy: Single-Cell QC & Filter | `python (scanpy)` | `nfcore_scrnaseq` | 2 |
+| Single-Cell | `ScanpyRankGenes` | Scanpy: Rank Cluster Marker Genes | `python (scanpy)` | `nfcore_scrnaseq` | 2 |
 | Single-Cell | `SimpleafIndex` | simpleaf: Build scRNA-seq Reference Index | `simpleaf` | `nfcore_scrnaseq` | 1 |
 | Single-Cell | `SimpleafQuant` | simpleaf: Quantify Single-Cell RNA-seq | `simpleaf` | `nfcore_scrnaseq` | 1 |
 | Structural & Comparative | `AutoDockVinaDock` | AutoDock Vina: Molecular Docking | `vina` | `vina` | 0 |

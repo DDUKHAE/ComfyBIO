@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import gzip
+import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -191,3 +193,105 @@ def test_diagnostics_covers_common_bioinformatics_failures():
         diag = diagnose_error(exc, node_class="TestNode")
         assert diag["code"] == expected_code
         assert diag["suggested_fix"]
+
+
+def test_samplesheet_metadata_only_auto_pairs_reads_dir(tmp_path: Path):
+    fq_dir = tmp_path / "reads"
+    fq_dir.mkdir()
+    for fname in ("S1_R1.fastq.gz", "S1_R2.fastq.gz", "S2_R1.fastq.gz", "S2_R2.fastq.gz"):
+        with gzip.open(fq_dir / fname, "wb") as fh:
+            fh.write(f"@{fname}\nACGT\n+\nIIII\n".encode())
+
+    meta_csv = tmp_path / "sample_metadata.csv"
+    meta_csv.write_text("sample_id,condition\nS2,treated\nS1,control\n", encoding="utf-8")
+
+    r1, r2, out_meta, pair_json, summary_json = NODE_CLASS_MAPPINGS["SampleSheet"]().run(
+        samplesheet_csv=str(meta_csv),
+        reads_dir=str(fq_dir),
+        output_dir=str(tmp_path / "ss_meta_only"),
+    )
+    assert [Path(p).name for p in r1.split(",")] == ["S2_R1.fastq.gz", "S1_R1.fastq.gz"]
+    assert [Path(p).name for p in r2.split(",")] == ["S2_R2.fastq.gz", "S1_R2.fastq.gz"]
+    assert Path(out_meta).is_file()
+    assert pair_json == ""
+    assert json.loads(summary_json)["paired_end"] is True
+
+    bad_csv = tmp_path / "missing_sample.csv"
+    bad_csv.write_text("sample_id,condition\nS_MISSING,control\n", encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="not found in reads_dir"):
+        NODE_CLASS_MAPPINGS["SampleSheet"]().run(
+            samplesheet_csv=str(bad_csv),
+            reads_dir=str(fq_dir),
+            output_dir=str(tmp_path / "ss_missing"),
+        )
+
+
+def test_scanpy_rank_genes_single_cluster_small_cohort_fallback(tmp_path: Path, monkeypatch):
+    import anndata as ad
+    import numpy as np
+    import pandas as pd
+
+    if importlib.util.find_spec("scanpy") is not None:
+        monkeypatch.setattr("nodes.single_cell.scanpy._resolve_scanpy", lambda: sys.executable)
+
+    adata = ad.AnnData(
+        X=np.array([[1.0, 4.0, 2.0], [0.5, 3.0, 1.5], [2.0, 5.0, 0.5]], dtype=np.float32),
+        obs=pd.DataFrame({"leiden": ["0", "0", "0"]}, index=["c1", "c2", "c3"]),
+        var=pd.DataFrame(index=["GeneA", "GeneB", "GeneC"]),
+    )
+    in_h5ad = tmp_path / "single_cluster.h5ad"
+    adata.write_h5ad(in_h5ad)
+
+    out_dir = tmp_path / "rank_out"
+    markers_csv, dotplot_png = NODE_CLASS_MAPPINGS["ScanpyRankGenes"]().run(
+        h5ad_file=str(in_h5ad),
+        groupby="leiden",
+        n_genes=5,
+        output_dir=str(out_dir),
+    )
+    assert Path(markers_csv).is_file()
+    assert Path(dotplot_png).is_file()
+    status = json.loads((out_dir / "status.json").read_text(encoding="utf-8"))
+    assert status["status"] == "WARN" and status["skipped"] is False
+    df = pd.read_csv(markers_csv)
+    assert list(df["names"]) == ["GeneB", "GeneC", "GeneA"]
+
+
+def test_reference_bundle_and_samplesheet_never_write_summaries_into_input_dir(tmp_path: Path):
+    in_dir = tmp_path / "data_in"
+    in_dir.mkdir()
+    (in_dir / "genome.fasta").write_text(">chr1\nACGTACGT\n", encoding="utf-8")
+    (in_dir / "chrom.sizes").write_text("chr1\t8\n", encoding="utf-8")
+    for fname in ("S1_R1.fastq.gz", "S1_R2.fastq.gz"):
+        with gzip.open(in_dir / fname, "wb") as fh:
+            fh.write(f"@{fname}\nACGT\n+\nIIII\n".encode())
+    meta_csv = in_dir / "sample_metadata.csv"
+    meta_csv.write_text("sample_id,condition\nS1,control\n", encoding="utf-8")
+
+    ref_out = tmp_path / "ref_out"
+    ref_out.mkdir()
+    NODE_CLASS_MAPPINGS["ReferenceBundle"]().run(
+        preset="custom",
+        genome_fasta=str(in_dir),
+        auto_tx2gene=False,
+        output_dir=str(ref_out),
+    )
+    assert not any(in_dir.glob("*.summary.*"))
+    assert (ref_out / "ReferenceBundle.summary.txt").is_file()
+    assert (ref_out / "ReferenceBundle.summary.json").is_file()
+
+    ss_out = tmp_path / "ss_out"
+    ss_out.mkdir()
+    NODE_CLASS_MAPPINGS["SampleSheet"]().run(
+        samplesheet_csv=str(meta_csv),
+        reads_dir=str(in_dir),
+        output_dir=str(ss_out),
+    )
+    assert not any(in_dir.glob("*.summary.*"))
+    assert (ss_out / "SampleSheet.summary.txt").is_file()
+    assert (ss_out / "SampleSheet.summary.json").is_file()
+
+    (ref_out / "chrom.sizes").write_text("chr1\t8\n", encoding="utf-8")
+    (ref_out / "s1.mosdepth.summary.txt").write_text("chrom\tmean\n", encoding="utf-8")
+    scanned = [p.name for p in common.scan_directory(ref_out, (".txt", ".sizes"))]
+    assert scanned == ["chrom.sizes", "s1.mosdepth.summary.txt"]

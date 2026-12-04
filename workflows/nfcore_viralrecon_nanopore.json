@@ -1,10 +1,10 @@
 {
-  "last_node_id": 13,
-  "last_link_id": 10,
+  "last_node_id": 16,
+  "last_link_id": 14,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/viralrecon (Nanopore): FastQC, Porechop, minimap2 map-ont alignment, Samtools sort/index/stats, BCFtools mpileup/call/norm/stats/consensus, Nextclade & MultiQC",
+    "comfybio_case_study": "nf-core/viralrecon (Nanopore): ReferenceBundle, FastQC, Porechop, minimap2 map-ont alignment, Samtools sort/index/stats, BCFtools mpileup/call/norm/stats/consensus, Nextclade & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/viralrecon",
       "conda_env": "nfcore_viralrecon",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing",
+      "title": "Step 1 \u00b7 Inputs & Read Preprocessing",
       "bounding": [
         44,
         24,
         432,
-        644
+        1436
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Sequence Alignment",
       "bounding": [
         544,
-        24,
+        420,
         432,
-        700
+        696
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,7 +46,7 @@
       "title": "Step 3 \u00b7 Alignment Processing",
       "bounding": [
         1044,
-        24,
+        420,
         432,
         672
       ],
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Variant Calling & Alignment Processing",
       "bounding": [
         1544,
-        24,
+        420,
         432,
-        1824
+        1820
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,7 +72,7 @@
       "title": "Step 5 \u00b7 Variant Calling",
       "bounding": [
         2044,
-        24,
+        420,
         432,
         672
       ],
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Variant Calling",
       "bounding": [
         2544,
-        24,
+        420,
         432,
-        644
+        640
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,9 +98,9 @@
       "title": "Step 7 \u00b7 Variant Calling",
       "bounding": [
         3044,
-        24,
+        420,
         432,
-        1112
+        1108
       ],
       "color": "#264653",
       "font_size": 22,
@@ -111,7 +111,7 @@
       "title": "Step 8 \u00b7 Metagenomics",
       "bounding": [
         3544,
-        24,
+        420,
         432,
         560
       ],
@@ -122,18 +122,99 @@
   ],
   "nodes": [
     {
-      "id": 2,
-      "type": "Porechop",
+      "id": 16,
+      "type": "ReferenceBundle",
       "pos": [
         80,
         120
       ],
       "size": [
         360,
-        296
+        448
       ],
       "flags": {},
       "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 0,
+          "links": [
+            1,
+            7,
+            10,
+            13
+          ]
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "transcriptome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "known_sites_vcf",
+          "type": "BIO_VCF",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "aligner_index_dir",
+          "type": "BIO_INDEX",
+          "slot_index": 4,
+          "links": []
+        },
+        {
+          "name": "db_dir",
+          "type": "BIO_DIR",
+          "slot_index": 5,
+          "links": []
+        },
+        {
+          "name": "tx2gene_tsv",
+          "type": "BIO_MATRIX",
+          "slot_index": 6,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceBundle"
+      },
+      "widgets_values": [
+        "custom",
+        "custom_nodes/ComfyBIO/data/nf_core_viralrecon/reference",
+        "",
+        "",
+        "",
+        "",
+        "",
+        false,
+        false,
+        ""
+      ],
+      "title": "ReferenceBundle"
+    },
+    {
+      "id": 2,
+      "type": "Porechop",
+      "pos": [
+        80,
+        912
+      ],
+      "size": [
+        360,
+        296
+      ],
+      "flags": {},
+      "order": 1,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -142,7 +223,7 @@
           "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
-            1
+            2
           ]
         }
       ],
@@ -164,20 +245,28 @@
       "type": "Minimap2Align",
       "pos": [
         580,
-        120
+        516
       ],
       "size": [
         360,
-        344
+        340
       ],
       "flags": {},
-      "order": 1,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
+          "name": "reference",
+          "type": "BIO_FASTA",
+          "link": 1,
+          "widget": {
+            "name": "reference"
+          }
+        },
+        {
           "name": "reads_fwd",
           "type": "BIO_FASTQ",
-          "link": 1,
+          "link": 2,
           "widget": {
             "name": "reads_fwd"
           }
@@ -189,7 +278,7 @@
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            2
+            3
           ]
         }
       ],
@@ -197,7 +286,7 @@
         "Node name for S&R": "Minimap2Align"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_viralrecon/reference",
+        "",
         "",
         "",
         "map-ont",
@@ -214,20 +303,20 @@
       "type": "SamtoolsSort",
       "pos": [
         1080,
-        120
+        516
       ],
       "size": [
         360,
         320
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 2,
+          "link": 3,
           "widget": {
             "name": "input_bam"
           }
@@ -239,9 +328,9 @@
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            3,
             4,
-            5
+            5,
+            6
           ]
         }
       ],
@@ -265,20 +354,20 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        756
+        1148
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 4,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 3,
+          "link": 4,
           "widget": {
             "name": "input_bam"
           }
@@ -315,20 +404,20 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        1332
+        1724
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 5,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 4,
+          "link": 5,
           "widget": {
             "name": "input_bam"
           }
@@ -365,22 +454,30 @@
       "type": "BcftoolsMpileup",
       "pos": [
         1580,
-        120
+        516
       ],
       "size": [
         360,
-        320
+        316
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 5,
+          "link": 6,
           "widget": {
             "name": "input_bam"
+          }
+        },
+        {
+          "name": "reference_fasta",
+          "type": "BIO_FASTA",
+          "link": 7,
+          "widget": {
+            "name": "reference_fasta"
           }
         }
       ],
@@ -390,7 +487,7 @@
           "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
-            6
+            8
           ]
         }
       ],
@@ -399,7 +496,7 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_viralrecon/reference",
+        "",
         250,
         13,
         2,
@@ -414,20 +511,20 @@
       "type": "BcftoolsCall",
       "pos": [
         2080,
-        120
+        516
       ],
       "size": [
         360,
         320
       ],
       "flags": {},
-      "order": 6,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
           "name": "mpileup_bcf",
           "type": "BIO_VCF",
-          "link": 6,
+          "link": 8,
           "widget": {
             "name": "mpileup_bcf"
           }
@@ -439,7 +536,7 @@
           "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
-            7
+            9
           ]
         }
       ],
@@ -463,22 +560,30 @@
       "type": "BcftoolsNorm",
       "pos": [
         2580,
-        120
+        516
       ],
       "size": [
         360,
-        296
+        292
       ],
       "flags": {},
-      "order": 7,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "BIO_VCF",
-          "link": 7,
+          "link": 9,
           "widget": {
             "name": "input_vcf"
+          }
+        },
+        {
+          "name": "reference_fasta",
+          "type": "BIO_FASTA",
+          "link": 10,
+          "widget": {
+            "name": "reference_fasta"
           }
         }
       ],
@@ -488,8 +593,8 @@
           "type": "BIO_VCF",
           "slot_index": 0,
           "links": [
-            8,
-            9
+            11,
+            12
           ]
         }
       ],
@@ -498,7 +603,7 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_viralrecon/reference",
+        "",
         "-any",
         2,
         1,
@@ -512,20 +617,20 @@
       "type": "BcftoolsStats",
       "pos": [
         3080,
-        672
+        1064
       ],
       "size": [
         360,
         224
       ],
       "flags": {},
-      "order": 9,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "BIO_VCF",
-          "link": 8,
+          "link": 11,
           "widget": {
             "name": "input_vcf"
           }
@@ -555,22 +660,30 @@
       "type": "BcftoolsConsensus",
       "pos": [
         3080,
-        120
+        516
       ],
       "size": [
         360,
-        248
+        244
       ],
       "flags": {},
-      "order": 8,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
           "name": "input_vcf",
           "type": "BIO_VCF",
-          "link": 9,
+          "link": 12,
           "widget": {
             "name": "input_vcf"
+          }
+        },
+        {
+          "name": "reference_fasta",
+          "type": "BIO_FASTA",
+          "link": 13,
+          "widget": {
+            "name": "reference_fasta"
           }
         }
       ],
@@ -580,7 +693,7 @@
           "type": "BIO_FASTA",
           "slot_index": 0,
           "links": [
-            10
+            14
           ]
         }
       ],
@@ -589,7 +702,7 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_viralrecon/reference",
+        "",
         1,
         "",
         ""
@@ -601,20 +714,20 @@
       "type": "NextcladeClassify",
       "pos": [
         3580,
-        120
+        516
       ],
       "size": [
         360,
         224
       ],
       "flags": {},
-      "order": 10,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "name": "consensus_fasta",
           "type": "BIO_FASTA",
-          "link": 10,
+          "link": 14,
           "widget": {
             "name": "consensus_fasta"
           }
@@ -643,14 +756,22 @@
   "links": [
     [
       1,
-      2,
+      16,
       0,
       3,
       0,
-      "BIO_FASTQ"
+      "BIO_FASTA"
     ],
     [
       2,
+      2,
+      0,
+      3,
+      1,
+      "BIO_FASTQ"
+    ],
+    [
+      3,
       3,
       0,
       4,
@@ -658,7 +779,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      3,
+      4,
       4,
       0,
       5,
@@ -666,7 +787,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      4,
+      5,
       4,
       0,
       6,
@@ -674,7 +795,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      5,
+      6,
       4,
       0,
       8,
@@ -682,7 +803,15 @@
       "BIO_ALIGNMENT"
     ],
     [
-      6,
+      7,
+      16,
+      0,
+      8,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      8,
       8,
       0,
       9,
@@ -690,7 +819,7 @@
       "BIO_VCF"
     ],
     [
-      7,
+      9,
       9,
       0,
       10,
@@ -698,7 +827,15 @@
       "BIO_VCF"
     ],
     [
-      8,
+      10,
+      16,
+      0,
+      10,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      11,
       10,
       0,
       11,
@@ -706,7 +843,7 @@
       "BIO_VCF"
     ],
     [
-      9,
+      12,
       10,
       0,
       12,
@@ -714,7 +851,15 @@
       "BIO_VCF"
     ],
     [
-      10,
+      13,
+      16,
+      0,
+      12,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      14,
       12,
       0,
       13,

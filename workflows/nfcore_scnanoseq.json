@@ -1,10 +1,10 @@
 {
-  "last_node_id": 13,
-  "last_link_id": 10,
+  "last_node_id": 15,
+  "last_link_id": 15,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/scnanoseq: FastQC, UMI-tools extract, minimap2 splice alignment, Samtools sort/index/stats, Picard MarkDuplicates, IsoQuant, Scanpy QC/norm/cluster & MultiQC",
+    "comfybio_case_study": "nf-core/scnanoseq: ReferenceBundle, FastQC, UMI-tools extract, minimap2 splice alignment, Samtools sort/index/stats, Picard MarkDuplicates, IsoQuant, CountsMatrixToH5ad, Scanpy QC (GTF MT-aware), norm, cluster, marker ranking & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/scnanoseq",
       "conda_env": "nfcore_scnanoseq",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing",
+      "title": "Step 1 \u00b7 Inputs & Read Preprocessing",
       "bounding": [
         44,
         24,
         432,
-        720
+        1512
       ],
       "color": "#264653",
       "font_size": 22,
@@ -33,9 +33,9 @@
       "title": "Step 2 \u00b7 Sequence Alignment",
       "bounding": [
         544,
-        24,
+        420,
         432,
-        700
+        696
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -46,7 +46,7 @@
       "title": "Step 3 \u00b7 Alignment Processing",
       "bounding": [
         1044,
-        24,
+        420,
         432,
         672
       ],
@@ -59,9 +59,9 @@
       "title": "Step 4 \u00b7 Single-Cell & Alignment Processing",
       "bounding": [
         1544,
-        24,
+        420,
         432,
-        2424
+        2392
       ],
       "color": "#355c7d",
       "font_size": 22,
@@ -72,7 +72,7 @@
       "title": "Step 5 \u00b7 Single-Cell",
       "bounding": [
         2044,
-        24,
+        420,
         432,
         432
       ],
@@ -85,9 +85,9 @@
       "title": "Step 6 \u00b7 Single-Cell",
       "bounding": [
         2544,
-        24,
+        420,
         432,
-        672
+        668
       ],
       "color": "#48567a",
       "font_size": 22,
@@ -98,7 +98,7 @@
       "title": "Step 7 \u00b7 Single-Cell",
       "bounding": [
         3044,
-        24,
+        420,
         432,
         588
       ],
@@ -111,29 +111,124 @@
       "title": "Step 8 \u00b7 Single-Cell",
       "bounding": [
         3544,
-        24,
+        420,
         432,
         640
       ],
       "color": "#2a5c6b",
       "font_size": 22,
       "flags": {}
+    },
+    {
+      "id": 9,
+      "title": "Step 9 \u00b7 Single-Cell",
+      "bounding": [
+        4044,
+        420,
+        432,
+        640
+      ],
+      "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
     }
   ],
   "nodes": [
     {
-      "id": 2,
-      "type": "UmiToolsExtract",
+      "id": 14,
+      "type": "ReferenceBundle",
       "pos": [
         80,
         120
       ],
       "size": [
         360,
-        360
+        448
       ],
       "flags": {},
       "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 0,
+          "links": [
+            1,
+            8
+          ]
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "slot_index": 1,
+          "links": [
+            9,
+            12
+          ]
+        },
+        {
+          "name": "transcriptome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "known_sites_vcf",
+          "type": "BIO_VCF",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "aligner_index_dir",
+          "type": "BIO_INDEX",
+          "slot_index": 4,
+          "links": []
+        },
+        {
+          "name": "db_dir",
+          "type": "BIO_DIR",
+          "slot_index": 5,
+          "links": []
+        },
+        {
+          "name": "tx2gene_tsv",
+          "type": "BIO_MATRIX",
+          "slot_index": 6,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceBundle"
+      },
+      "widgets_values": [
+        "custom",
+        "custom_nodes/ComfyBIO/data/nf_core_scnanoseq",
+        "custom_nodes/ComfyBIO/data/nf_core_scnanoseq",
+        "",
+        "",
+        "",
+        "",
+        false,
+        false,
+        ""
+      ],
+      "title": "ReferenceBundle"
+    },
+    {
+      "id": 2,
+      "type": "UmiToolsExtract",
+      "pos": [
+        80,
+        912
+      ],
+      "size": [
+        360,
+        360
+      ],
+      "flags": {},
+      "order": 1,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -142,7 +237,7 @@
           "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
-            1
+            2
           ]
         },
         {
@@ -177,20 +272,28 @@
       "type": "Minimap2Align",
       "pos": [
         580,
-        120
+        516
       ],
       "size": [
         360,
-        344
+        340
       ],
       "flags": {},
-      "order": 1,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
+          "name": "reference",
+          "type": "BIO_FASTA",
+          "link": 1,
+          "widget": {
+            "name": "reference"
+          }
+        },
+        {
           "name": "reads_fwd",
           "type": "BIO_FASTQ",
-          "link": 1,
+          "link": 2,
           "widget": {
             "name": "reads_fwd"
           }
@@ -202,7 +305,7 @@
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            2
+            3
           ]
         }
       ],
@@ -210,7 +313,7 @@
         "Node name for S&R": "Minimap2Align"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_scnanoseq",
+        "",
         "",
         "",
         "splice",
@@ -227,20 +330,20 @@
       "type": "SamtoolsSort",
       "pos": [
         1080,
-        120
+        516
       ],
       "size": [
         360,
         320
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 2,
+          "link": 3,
           "widget": {
             "name": "input_bam"
           }
@@ -252,10 +355,10 @@
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            3,
             4,
             5,
-            6
+            6,
+            7
           ]
         }
       ],
@@ -279,20 +382,20 @@
       "type": "SamtoolsIndex",
       "pos": [
         1580,
-        752
+        1116
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 4,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 3,
+          "link": 4,
           "widget": {
             "name": "input_bam"
           }
@@ -329,20 +432,20 @@
       "type": "SamtoolsStats",
       "pos": [
         1580,
-        1328
+        1692
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 5,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 4,
+          "link": 5,
           "widget": {
             "name": "input_bam"
           }
@@ -379,20 +482,20 @@
       "type": "PicardMarkDuplicates",
       "pos": [
         1580,
-        1904
+        2268
       ],
       "size": [
         360,
         292
       ],
       "flags": {},
-      "order": 6,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 5,
+          "link": 6,
           "widget": {
             "name": "input_bam"
           }
@@ -430,22 +533,38 @@
       "type": "IsoQuantLongRead",
       "pos": [
         1580,
-        120
+        516
       ],
       "size": [
         360,
-        316
+        288
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 6,
+          "link": 7,
           "widget": {
             "name": "input_bam"
+          }
+        },
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "link": 8,
+          "widget": {
+            "name": "genome_fasta"
+          }
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "link": 9,
+          "widget": {
+            "name": "gtf_file"
           }
         }
       ],
@@ -455,7 +574,7 @@
           "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
-            7
+            10
           ]
         },
         {
@@ -470,8 +589,8 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_scnanoseq",
-        "custom_nodes/ComfyBIO/data/nf_core_scnanoseq",
+        "",
+        "",
         "nanopore",
         4,
         "",
@@ -484,20 +603,20 @@
       "type": "CountsMatrixToH5ad",
       "pos": [
         2080,
-        120
+        516
       ],
       "size": [
         360,
         112
       ],
       "flags": {},
-      "order": 7,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
           "name": "counts_input",
           "type": "BIO_DIR,BIO_MATRIX",
-          "link": 7,
+          "link": 10,
           "widget": {
             "name": "counts_input"
           }
@@ -509,7 +628,7 @@
           "type": "BIO_H5AD",
           "slot_index": 0,
           "links": [
-            8
+            11
           ]
         }
       ],
@@ -527,22 +646,30 @@
       "type": "ScanpyQC",
       "pos": [
         2580,
-        120
+        516
       ],
       "size": [
         360,
-        320
+        316
       ],
       "flags": {},
-      "order": 8,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
           "name": "h5ad_file",
           "type": "BIO_DIR,BIO_H5AD",
-          "link": 8,
+          "link": 11,
           "widget": {
             "name": "h5ad_file"
+          }
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "link": 12,
+          "widget": {
+            "name": "gtf_file"
           }
         }
       ],
@@ -552,7 +679,7 @@
           "type": "BIO_H5AD",
           "slot_index": 0,
           "links": [
-            9
+            13
           ]
         }
       ],
@@ -576,20 +703,20 @@
       "type": "ScanpyNormalize",
       "pos": [
         3080,
-        120
+        516
       ],
       "size": [
         360,
         248
       ],
       "flags": {},
-      "order": 9,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
           "name": "h5ad_file",
           "type": "BIO_H5AD",
-          "link": 9,
+          "link": 13,
           "widget": {
             "name": "h5ad_file"
           }
@@ -601,7 +728,7 @@
           "type": "BIO_H5AD",
           "slot_index": 0,
           "links": [
-            10
+            14
           ]
         }
       ],
@@ -622,20 +749,20 @@
       "type": "ScanpyCluster",
       "pos": [
         3580,
-        120
+        516
       ],
       "size": [
         360,
         292
       ],
       "flags": {},
-      "order": 10,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "name": "h5ad_file",
           "type": "BIO_H5AD",
-          "link": 10,
+          "link": 14,
           "widget": {
             "name": "h5ad_file"
           }
@@ -646,7 +773,9 @@
           "name": "clustered_h5ad",
           "type": "BIO_H5AD",
           "slot_index": 0,
-          "links": []
+          "links": [
+            15
+          ]
         },
         {
           "name": "umap_png",
@@ -667,19 +796,78 @@
         ""
       ],
       "title": "ScanpyCluster"
+    },
+    {
+      "id": 15,
+      "type": "ScanpyRankGenes",
+      "pos": [
+        4080,
+        516
+      ],
+      "size": [
+        360,
+        292
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "h5ad_file",
+          "type": "BIO_H5AD",
+          "link": 15,
+          "widget": {
+            "name": "h5ad_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "markers_csv",
+          "type": "BIO_MATRIX",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "marker_dotplot_png",
+          "type": "BIO_DIR",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ScanpyRankGenes"
+      },
+      "widgets_values": [
+        "",
+        "leiden",
+        "wilcoxon",
+        25,
+        "",
+        ""
+      ],
+      "title": "ScanpyRankGenes"
     }
   ],
   "links": [
     [
       1,
-      2,
+      14,
       0,
       3,
       0,
-      "BIO_FASTQ"
+      "BIO_FASTA"
     ],
     [
       2,
+      2,
+      0,
+      3,
+      1,
+      "BIO_FASTQ"
+    ],
+    [
+      3,
       3,
       0,
       4,
@@ -687,7 +875,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      3,
+      4,
       4,
       0,
       5,
@@ -695,7 +883,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      4,
+      5,
       4,
       0,
       6,
@@ -703,7 +891,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      5,
+      6,
       4,
       0,
       7,
@@ -711,7 +899,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      6,
+      7,
       4,
       0,
       8,
@@ -719,7 +907,23 @@
       "BIO_ALIGNMENT"
     ],
     [
-      7,
+      8,
+      14,
+      0,
+      8,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      9,
+      14,
+      1,
+      8,
+      2,
+      "BIO_ANNOTATION"
+    ],
+    [
+      10,
       8,
       0,
       13,
@@ -727,7 +931,7 @@
       "BIO_MATRIX"
     ],
     [
-      8,
+      11,
       13,
       0,
       9,
@@ -735,7 +939,15 @@
       "BIO_H5AD"
     ],
     [
+      12,
+      14,
+      1,
       9,
+      1,
+      "BIO_ANNOTATION"
+    ],
+    [
+      13,
       9,
       0,
       10,
@@ -743,10 +955,18 @@
       "BIO_H5AD"
     ],
     [
-      10,
+      14,
       10,
       0,
       11,
+      0,
+      "BIO_H5AD"
+    ],
+    [
+      15,
+      11,
+      0,
+      15,
       0,
       "BIO_H5AD"
     ]

@@ -145,6 +145,19 @@ class SampleSheet:
             is_chip = "control" in col_set
             schema = "somatic" if is_somatic else ("epigenomics" if is_chip else "rnaseq_general")
 
+            # Auto-pair reads_dir FASTQs when CSV is a metadata-only table lacking FASTQ path columns
+            has_fastq_col = bool({"fastq_1", "read1", "r1"} & col_set)
+            disc_map: dict[str, tuple[Path, Path | None]] = {}
+            if not has_fastq_col and rdir is not None:
+                discovered = discover_samples(
+                    str(rdir),
+                    extensions=_FASTQ_EXTS,
+                    lane_mode=lane_mode,
+                    merge_dir=out / "merged_fastqs",
+                )
+                for d_sid, fwd, rev in discovered:
+                    disc_map[d_sid] = (fwd, rev)
+
             # Group multi-lane rows by sample_id (or sample_lane when lane_mode == separate)
             grouped: dict[str, list[dict[str, Any]]] = {}
             for idx, row in enumerate(rows, 1):
@@ -168,6 +181,14 @@ class SampleSheet:
             for sid, items in grouped.items():
                 f1s = [it["f1"] for it in items if it["f1"] is not None]
                 f2s = [it["f2"] for it in items if it["f2"] is not None]
+                if not f1s and not has_fastq_col and rdir is not None:
+                    if sid not in disc_map:
+                        raise FileNotFoundError(
+                            f"SampleSheet: sample {sid!r} from metadata not found in reads_dir {rdir}"
+                        )
+                    d_f1, d_f2 = disc_map[sid]
+                    f1s = [d_f1]
+                    f2s = [d_f2] if d_f2 is not None else []
                 if f2s and len(f2s) != len(f1s):
                     raise ValueError(f"SampleSheet sample {sid!r}: mismatched single/paired lanes across rows")
                 if len(f1s) > 1:

@@ -1,10 +1,10 @@
 {
-  "last_node_id": 11,
-  "last_link_id": 7,
+  "last_node_id": 13,
+  "last_link_id": 12,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/rnafusion: FastQC, Fastp, STAR chimeric alignment, Samtools index/stats, Arriba fusion detection, fusion-report & MultiQC",
+    "comfybio_case_study": "nf-core/rnafusion: ReferenceBundle, FastQC, Fastp, STAR chimeric alignment, Samtools index/stats, Arriba fusion detection, fusion-report & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/rnafusion",
       "conda_env": "nfcore_rnafusion",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Read Preprocessing & Sequence Alignment",
+      "title": "Step 1 \u00b7 Inputs",
       "bounding": [
         44,
         24,
         432,
-        1660
+        828
       ],
       "color": "#264653",
       "font_size": 22,
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Sequence Alignment",
+      "title": "Step 2 \u00b7 Sequence Alignment & Read Preprocessing",
       "bounding": [
         544,
-        518,
+        24,
         432,
-        820
+        1628
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -43,12 +43,12 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 Quantification & Alignment Processing",
+      "title": "Step 3 \u00b7 Sequence Alignment",
       "bounding": [
         1044,
-        518,
+        326,
         432,
-        1820
+        820
       ],
       "color": "#2f6678",
       "font_size": 22,
@@ -56,32 +56,129 @@
     },
     {
       "id": 4,
-      "title": "Step 4 \u00b7 Quantification",
+      "title": "Step 4 \u00b7 Quantification & Alignment Processing",
       "bounding": [
         1544,
-        518,
+        326,
         432,
-        588
+        1788
       ],
       "color": "#355c7d",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step 5 \u00b7 Quantification",
+      "bounding": [
+        2044,
+        326,
+        432,
+        584
+      ],
+      "color": "#3d5a80",
       "font_size": 22,
       "flags": {}
     }
   ],
   "nodes": [
     {
-      "id": 2,
-      "type": "Fastp",
+      "id": 13,
+      "type": "ReferenceBundle",
       "pos": [
         80,
         120
       ],
       "size": [
         360,
-        620
+        448
       ],
       "flags": {},
       "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 0,
+          "links": [
+            1,
+            9
+          ]
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "slot_index": 1,
+          "links": [
+            2,
+            10
+          ]
+        },
+        {
+          "name": "transcriptome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "known_sites_vcf",
+          "type": "BIO_VCF",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "aligner_index_dir",
+          "type": "BIO_INDEX",
+          "slot_index": 4,
+          "links": []
+        },
+        {
+          "name": "db_dir",
+          "type": "BIO_DIR",
+          "slot_index": 5,
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "tx2gene_tsv",
+          "type": "BIO_MATRIX",
+          "slot_index": 6,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceBundle"
+      },
+      "widgets_values": [
+        "custom",
+        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
+        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
+        "",
+        "",
+        "",
+        "custom_nodes/ComfyBIO/data/nf_core_rnafusion/fusion_report_db",
+        false,
+        false,
+        ""
+      ],
+      "title": "ReferenceBundle"
+    },
+    {
+      "id": 2,
+      "type": "Fastp",
+      "pos": [
+        580,
+        724
+      ],
+      "size": [
+        360,
+        620
+      ],
+      "flags": {},
+      "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -90,7 +187,7 @@
           "type": "BIO_FASTQ",
           "slot_index": 0,
           "links": [
-            2
+            4
           ]
         },
         {
@@ -98,7 +195,7 @@
           "type": "BIO_FASTQ",
           "slot_index": 1,
           "links": [
-            3
+            5
           ]
         },
         {
@@ -142,24 +239,41 @@
       "id": 3,
       "type": "STARGenomeGenerate",
       "pos": [
-        80,
-        1108
+        580,
+        120
       ],
       "size": [
         360,
-        320
+        292
       ],
       "flags": {},
       "order": 1,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "link": 1,
+          "widget": {
+            "name": "genome_fasta"
+          }
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "link": 2,
+          "widget": {
+            "name": "gtf_file"
+          }
+        }
+      ],
       "outputs": [
         {
           "name": "star_index_dir",
           "type": "BIO_INDEX",
           "slot_index": 0,
           "links": [
-            1
+            3
           ]
         }
       ],
@@ -167,8 +281,8 @@
         "Node name for S&R": "STARGenomeGenerate"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
-        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
+        "",
+        "",
         100,
         11,
         1,
@@ -181,21 +295,21 @@
       "id": 4,
       "type": "STARAlignReads",
       "pos": [
-        580,
-        614
+        1080,
+        422
       ],
       "size": [
         360,
         444
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
           "name": "star_index_dir",
           "type": "BIO_INDEX",
-          "link": 1,
+          "link": 3,
           "widget": {
             "name": "star_index_dir"
           }
@@ -203,7 +317,7 @@
         {
           "name": "reads_fwd",
           "type": "BIO_FASTQ",
-          "link": 2,
+          "link": 4,
           "widget": {
             "name": "reads_fwd"
           }
@@ -211,7 +325,7 @@
         {
           "name": "reads_rev",
           "type": "BIO_FASTQ",
-          "link": 3,
+          "link": 5,
           "widget": {
             "name": "reads_rev"
           }
@@ -223,9 +337,9 @@
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            4,
-            5,
-            6
+            6,
+            7,
+            8
           ]
         },
         {
@@ -281,21 +395,21 @@
       "id": 5,
       "type": "SamtoolsIndex",
       "pos": [
-        1080,
-        1246
+        1580,
+        1022
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 4,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 4,
+          "link": 6,
           "widget": {
             "name": "input_bam"
           }
@@ -331,21 +445,21 @@
       "id": 6,
       "type": "SamtoolsStats",
       "pos": [
-        1080,
-        1822
+        1580,
+        1598
       ],
       "size": [
         360,
         268
       ],
       "flags": {},
-      "order": 5,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 5,
+          "link": 7,
           "widget": {
             "name": "input_bam"
           }
@@ -381,23 +495,39 @@
       "id": 10,
       "type": "ArribaFusion",
       "pos": [
-        1080,
-        614
+        1580,
+        422
       ],
       "size": [
         360,
-        316
+        288
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 6,
+          "link": 8,
           "widget": {
             "name": "input_bam"
+          }
+        },
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "link": 9,
+          "widget": {
+            "name": "genome_fasta"
+          }
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "link": 10,
+          "widget": {
+            "name": "gtf_file"
           }
         }
       ],
@@ -407,7 +537,7 @@
           "type": "BIO_MATRIX",
           "slot_index": 0,
           "links": [
-            7
+            11
           ]
         },
         {
@@ -422,8 +552,8 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
-        "custom_nodes/ComfyBIO/data/nf_core_rnafusion",
+        "",
+        "",
         "",
         1,
         "",
@@ -435,23 +565,31 @@
       "id": 11,
       "type": "FusionReport",
       "pos": [
-        1580,
-        614
+        2080,
+        422
       ],
       "size": [
         360,
-        248
+        244
       ],
       "flags": {},
-      "order": 6,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
           "name": "arriba_fusions_tsv",
           "type": "BIO_MATRIX",
-          "link": 7,
+          "link": 11,
           "widget": {
             "name": "arriba_fusions_tsv"
+          }
+        },
+        {
+          "name": "db_dir",
+          "type": "BIO_DIR",
+          "link": 12,
+          "widget": {
+            "name": "db_dir"
           }
         }
       ],
@@ -469,7 +607,7 @@
       "widgets_values": [
         "",
         "sample",
-        "custom_nodes/ComfyBIO/data/nf_core_rnafusion/fusion_report_db",
+        "",
         "",
         ""
       ],
@@ -479,6 +617,22 @@
   "links": [
     [
       1,
+      13,
+      0,
+      3,
+      0,
+      "BIO_FASTA"
+    ],
+    [
+      2,
+      13,
+      1,
+      3,
+      1,
+      "BIO_ANNOTATION"
+    ],
+    [
+      3,
       3,
       0,
       4,
@@ -486,7 +640,7 @@
       "BIO_INDEX"
     ],
     [
-      2,
+      4,
       2,
       0,
       4,
@@ -494,7 +648,7 @@
       "BIO_FASTQ"
     ],
     [
-      3,
+      5,
       2,
       1,
       4,
@@ -502,36 +656,60 @@
       "BIO_FASTQ"
     ],
     [
-      4,
-      4,
-      0,
-      5,
-      0,
-      "BIO_ALIGNMENT"
-    ],
-    [
-      5,
-      4,
-      0,
-      6,
-      0,
-      "BIO_ALIGNMENT"
-    ],
-    [
       6,
       4,
       0,
-      10,
+      5,
       0,
       "BIO_ALIGNMENT"
     ],
     [
       7,
+      4,
+      0,
+      6,
+      0,
+      "BIO_ALIGNMENT"
+    ],
+    [
+      8,
+      4,
+      0,
+      10,
+      0,
+      "BIO_ALIGNMENT"
+    ],
+    [
+      9,
+      13,
+      0,
+      10,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      10,
+      13,
+      1,
+      10,
+      2,
+      "BIO_ANNOTATION"
+    ],
+    [
+      11,
       10,
       0,
       11,
       0,
       "BIO_MATRIX"
+    ],
+    [
+      12,
+      13,
+      5,
+      11,
+      1,
+      "BIO_DIR"
     ]
   ]
 }

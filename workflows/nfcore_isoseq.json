@@ -1,10 +1,10 @@
 {
-  "last_node_id": 6,
-  "last_link_id": 4,
+  "last_node_id": 8,
+  "last_link_id": 7,
   "version": 0.4,
   "config": {},
   "extra": {
-    "comfybio_case_study": "nf-core/isoseq: FastQC, minimap2 splice:hq alignment, Samtools sort/index/stats, IsoQuant full-length isoform calling & MultiQC",
+    "comfybio_case_study": "nf-core/isoseq: ReferenceBundle, FastQC, minimap2 splice:hq alignment, Samtools sort/index/stats, IsoQuant full-length isoform calling & MultiQC",
     "comfybio": {
       "nfcore_pipeline": "nf-core/isoseq",
       "conda_env": "nfcore_isoseq",
@@ -17,12 +17,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "Step 1 \u00b7 Sequence Alignment",
+      "title": "Step 1 \u00b7 Inputs",
       "bounding": [
         44,
         24,
         432,
-        728
+        828
       ],
       "color": "#264653",
       "font_size": 22,
@@ -30,12 +30,12 @@
     },
     {
       "id": 2,
-      "title": "Step 2 \u00b7 Alignment Processing",
+      "title": "Step 2 \u00b7 Sequence Alignment",
       "bounding": [
         544,
         24,
         432,
-        672
+        700
       ],
       "color": "#2a5c6b",
       "font_size": 22,
@@ -43,29 +43,42 @@
     },
     {
       "id": 3,
-      "title": "Step 3 \u00b7 Alignment Processing & Single-Cell",
+      "title": "Step 3 \u00b7 Alignment Processing",
       "bounding": [
         1044,
         24,
         432,
-        1820
+        672
       ],
       "color": "#2f6678",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Step 4 \u00b7 Alignment Processing & Single-Cell",
+      "bounding": [
+        1544,
+        24,
+        432,
+        1788
+      ],
+      "color": "#355c7d",
       "font_size": 22,
       "flags": {}
     }
   ],
   "nodes": [
     {
-      "id": 2,
-      "type": "Minimap2Align",
+      "id": 8,
+      "type": "ReferenceBundle",
       "pos": [
         80,
         120
       ],
       "size": [
         360,
-        368
+        448
       ],
       "flags": {},
       "order": 0,
@@ -73,11 +86,101 @@
       "inputs": [],
       "outputs": [
         {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 0,
+          "links": [
+            1,
+            6
+          ]
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "slot_index": 1,
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "transcriptome_fasta",
+          "type": "BIO_FASTA",
+          "slot_index": 2,
+          "links": []
+        },
+        {
+          "name": "known_sites_vcf",
+          "type": "BIO_VCF",
+          "slot_index": 3,
+          "links": []
+        },
+        {
+          "name": "aligner_index_dir",
+          "type": "BIO_INDEX",
+          "slot_index": 4,
+          "links": []
+        },
+        {
+          "name": "db_dir",
+          "type": "BIO_DIR",
+          "slot_index": 5,
+          "links": []
+        },
+        {
+          "name": "tx2gene_tsv",
+          "type": "BIO_MATRIX",
+          "slot_index": 6,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceBundle"
+      },
+      "widgets_values": [
+        "custom",
+        "custom_nodes/ComfyBIO/data/nf_core_isoseq/reference",
+        "custom_nodes/ComfyBIO/data/nf_core_isoseq/reference",
+        "",
+        "",
+        "",
+        "",
+        false,
+        false,
+        ""
+      ],
+      "title": "ReferenceBundle"
+    },
+    {
+      "id": 2,
+      "type": "Minimap2Align",
+      "pos": [
+        580,
+        120
+      ],
+      "size": [
+        360,
+        344
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference",
+          "type": "BIO_FASTA",
+          "link": 1,
+          "widget": {
+            "name": "reference"
+          }
+        }
+      ],
+      "outputs": [
+        {
           "name": "aligned_sam",
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            1
+            2
           ]
         }
       ],
@@ -85,7 +188,7 @@
         "Node name for S&R": "Minimap2Align"
       },
       "widgets_values": [
-        "custom_nodes/ComfyBIO/data/nf_core_isoseq/reference",
+        "",
         "custom_nodes/ComfyBIO/data/nf_core_isoseq/reads",
         "",
         "splice:hq",
@@ -101,7 +204,7 @@
       "id": 3,
       "type": "SamtoolsSort",
       "pos": [
-        580,
+        1080,
         120
       ],
       "size": [
@@ -109,13 +212,13 @@
         320
       ],
       "flags": {},
-      "order": 1,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 1,
+          "link": 2,
           "widget": {
             "name": "input_bam"
           }
@@ -127,9 +230,9 @@
           "type": "BIO_ALIGNMENT",
           "slot_index": 0,
           "links": [
-            2,
             3,
-            4
+            4,
+            5
           ]
         }
       ],
@@ -152,7 +255,7 @@
       "id": 4,
       "type": "SamtoolsIndex",
       "pos": [
-        1080,
+        1580,
         120
       ],
       "size": [
@@ -160,13 +263,13 @@
         268
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 2,
+          "link": 3,
           "widget": {
             "name": "input_bam"
           }
@@ -202,7 +305,7 @@
       "id": 5,
       "type": "SamtoolsStats",
       "pos": [
-        1080,
+        1580,
         696
       ],
       "size": [
@@ -210,13 +313,13 @@
         268
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 3,
+          "link": 4,
           "widget": {
             "name": "input_bam"
           }
@@ -252,23 +355,39 @@
       "id": 6,
       "type": "IsoQuantLongRead",
       "pos": [
-        1080,
+        1580,
         1272
       ],
       "size": [
         360,
-        316
+        288
       ],
       "flags": {},
-      "order": 4,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
           "name": "input_bam",
           "type": "BIO_ALIGNMENT",
-          "link": 4,
+          "link": 5,
           "widget": {
             "name": "input_bam"
+          }
+        },
+        {
+          "name": "genome_fasta",
+          "type": "BIO_FASTA",
+          "link": 6,
+          "widget": {
+            "name": "genome_fasta"
+          }
+        },
+        {
+          "name": "gtf_file",
+          "type": "BIO_ANNOTATION",
+          "link": 7,
+          "widget": {
+            "name": "gtf_file"
           }
         }
       ],
@@ -291,8 +410,8 @@
       },
       "widgets_values": [
         "",
-        "custom_nodes/ComfyBIO/data/nf_core_isoseq/reference",
-        "custom_nodes/ComfyBIO/data/nf_core_isoseq/reference",
+        "",
+        "",
         "pacbio_ccs",
         4,
         "",
@@ -304,6 +423,14 @@
   "links": [
     [
       1,
+      8,
+      0,
+      2,
+      0,
+      "BIO_FASTA"
+    ],
+    [
+      2,
       2,
       0,
       3,
@@ -311,7 +438,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      2,
+      3,
       3,
       0,
       4,
@@ -319,7 +446,7 @@
       "BIO_ALIGNMENT"
     ],
     [
-      3,
+      4,
       3,
       0,
       5,
@@ -327,12 +454,28 @@
       "BIO_ALIGNMENT"
     ],
     [
-      4,
+      5,
       3,
       0,
       6,
       0,
       "BIO_ALIGNMENT"
+    ],
+    [
+      6,
+      8,
+      0,
+      6,
+      1,
+      "BIO_FASTA"
+    ],
+    [
+      7,
+      8,
+      1,
+      6,
+      2,
+      "BIO_ANNOTATION"
     ]
   ]
 }
